@@ -1,0 +1,1338 @@
+# TADBIR Comprehensive — Workflows Module
+
+**FROM:** Chief Software Architect — TADBIR Comprehensive  
+**TO:** Google AI Studio — Frontend Developer  
+**MISSION:** Implement the Workflows module as the shared business-process, approvals, routing and automation engine for TADBIR Comprehensive.
+
+## 1. Mission
+
+Implement a functional Workflow Management module inside the existing shared React application.
+
+The module must support:
+
+1. Workflow definitions and versioning.
+2. Process stages and transitions.
+3. Workflow triggers.
+4. Approval processes.
+5. Task and responsibility assignments.
+6. Conditional routing.
+7. Parallel approvals.
+8. Sequential approvals.
+9. Form-based process inputs.
+10. Workflow execution instances.
+11. Deadlines and escalation.
+12. Business rules.
+13. Automated actions within the browser prototype.
+14. Workflow history and audit.
+15. Reusable workflow templates.
+16. Integration with other TADBIR modules.
+17. Workflow monitoring and reporting.
+
+You own all UI/UX decisions.
+
+This specification defines only product functionality, business logic, entity relationships and acceptance scenarios.
+
+Use the existing shared React application and shared versioned `localStorage` repository.
+
+Do not create a separate frontend application, Backend, authentication system, organization system or Workspace system.
+
+## 2. Fundamental Workflow Concepts
+
+Distinguish these entities:
+
+### Workflow Definition
+
+A reusable description of a business process.
+
+### Workflow Version
+
+An immutable published version of a Workflow Definition.
+
+### Workflow Instance
+
+One execution of a specific published Workflow Version.
+
+### Workflow Step
+
+A logical unit of work or decision within a Workflow Definition.
+
+### Workflow Task
+
+An actionable assignment created when a Workflow Instance reaches a human-operated step.
+
+### Workflow Transition
+
+A permitted movement between steps.
+
+### Workflow Trigger
+
+An event or explicit action that starts a Workflow Instance.
+
+### Workflow Action
+
+An operation performed when a step or transition is executed.
+
+### Workflow Event
+
+A record of a significant occurrence during execution.
+
+Do not confuse a Workflow Definition with a running Workflow Instance.
+
+Editing a definition must not silently change active instances.
+
+## 3. Workspace Ownership
+
+Every Workflow Definition belongs to exactly one Workspace.
+
+Required relationships:
+
+- Workspace → WorkflowDefinitions.
+- WorkflowDefinition → WorkflowVersions.
+- WorkflowVersion → WorkflowSteps.
+- WorkflowVersion → WorkflowTransitions.
+- WorkflowVersion → WorkflowTriggers.
+- WorkflowVersion → WorkflowActions.
+- WorkflowVersion → WorkflowInstances.
+- WorkflowInstance → WorkflowTasks.
+- WorkflowInstance → WorkflowEvents.
+
+Workflow execution must respect the active Workspace and the permissions of authorized actors.
+
+A Workflow may reference records from other modules within the same eligible Workspace.
+
+Do not allow cross-Workspace modification through arbitrary entity references.
+
+## 4. Workflow Definition
+
+Required fields:
+
+- id
+- workspaceId
+- name
+- code
+- description
+- category
+- status
+- ownerUserId
+- latestVersionId, optional
+- publishedVersionId, optional
+- createdByUserId
+- createdAt
+- updatedAt
+- archivedAt, optional
+
+Support:
+
+- Create Workflow.
+- Edit Workflow.
+- Duplicate Workflow.
+- Archive Workflow.
+- Restore Workflow.
+- Assign owner.
+- Organize by category.
+- Create draft version.
+- Publish version.
+- Retire version.
+- View version history.
+- View associated execution instances.
+
+Workflow codes must be unique within each Workspace.
+
+## 5. Workflow Lifecycle
+
+Definition statuses:
+
+- Draft.
+- Active.
+- Paused.
+- Retired.
+- Archived.
+
+Version statuses:
+
+- Draft.
+- Published.
+- Retired.
+
+Rules:
+
+- Only validated versions can be published.
+- Published versions are immutable.
+- Editing a published Workflow creates a new draft version.
+- Existing instances continue using the version on which they started.
+- Pausing a Workflow prevents new starts unless explicitly permitted.
+- Pausing a definition does not automatically destroy existing instances.
+- Archived definitions must preserve historical instances.
+
+## 6. Workflow Versioning
+
+Each Workflow Version must contain a complete executable snapshot of:
+
+- Steps.
+- Transitions.
+- Conditions.
+- Trigger configuration.
+- Action definitions.
+- Assignment rules.
+- Form references.
+- Timeouts.
+- Escalation rules.
+- Completion requirements.
+
+Required fields:
+
+- id
+- workflowDefinitionId
+- versionNumber
+- status
+- publishedAt, optional
+- publishedByUserId, optional
+- configurationSnapshot
+- createdAt
+
+Historical instances must remain interpretable after later versions are published.
+
+Do not reuse mutable draft objects as authoritative published snapshots.
+
+## 7. Workflow Step Types
+
+Support the following step types:
+
+### Start
+
+The entry point for a Workflow Instance.
+
+### Human Task
+
+Requires action by a person.
+
+Examples:
+
+- Review submitted Form.
+- Validate application.
+- Complete assigned operation.
+- Provide requested information.
+
+### Approval
+
+Requires an approval decision by authorized actors.
+
+### Condition
+
+Evaluates a structured rule and determines the next branch.
+
+### Automated Action
+
+Executes a supported local business operation.
+
+### Wait
+
+Pauses progression until a configured time or supported event condition.
+
+### Parallel Split
+
+Starts multiple branches.
+
+### Parallel Join
+
+Waits for required branches to finish.
+
+### End
+
+Completes or terminates the process.
+
+Do not allow arbitrary JavaScript code execution within Workflow definitions.
+
+Use structured configuration and a controlled action registry.
+
+## 8. Workflow Steps
+
+Required fields:
+
+- id
+- workflowVersionId
+- key
+- name
+- description
+- stepType
+- configuration
+- assignmentRuleId, optional
+- timeoutRuleId, optional
+- createdAt
+
+Step keys must be unique within one Workflow Version.
+
+Each published Workflow must have exactly one valid Start step.
+
+It must have at least one reachable End step.
+
+All mandatory reachable paths should have a valid termination or explicitly defined waiting behavior.
+
+## 9. Transitions
+
+A Transition defines movement between steps.
+
+Required fields:
+
+- id
+- workflowVersionId
+- sourceStepId
+- targetStepId
+- label
+- transitionType
+- conditionId, optional
+- priority
+- isDefault
+
+Support:
+
+- Unconditional transition.
+- Conditional transition.
+- Approval transition.
+- Rejection transition.
+- Timeout transition.
+- Exception transition.
+
+Rules:
+
+- Source and target must belong to the same Workflow Version.
+- References must be valid.
+- Ambiguous transitions must be resolved by explicit priorities or exclusive conditions.
+- Invalid unreachable steps must be detected before publication.
+- Automatic infinite loops must be prevented.
+- Intentional loopbacks require explicit iteration limits or suitable human/wait boundaries.
+
+## 10. Workflow Validation
+
+Before publishing, validate:
+
+1. One Start step exists.
+2. At least one End step is reachable.
+3. All transition references exist.
+4. Required steps are connected.
+5. Conditions use supported operators.
+6. Assignment rules are valid.
+7. Referenced Forms and modules are valid for the Workspace.
+8. Parallel branches have a compatible join or explicitly independent termination.
+9. Timeouts are valid.
+10. Unsupported actions are rejected.
+11. Undefined variables are detected.
+12. Automatic cycles are prevented.
+13. Step keys are unique.
+14. The Workflow can be executed by the available local engine.
+
+Provide actionable validation findings.
+
+Do not publish invalid definitions.
+
+## 11. Workflow Triggers
+
+Support triggers such as:
+
+### Manual
+
+An authorized user starts a Workflow.
+
+### Form Submission
+
+A specific published Form receives a valid submission.
+
+### Registration Submitted
+
+A participant submits a Registration.
+
+### Registration Approved
+
+A Registration is approved.
+
+### CRM Lead Created
+
+A new Lead is recorded.
+
+### CRM Lead Qualified
+
+A Lead reaches qualified status.
+
+### HR Leave Submitted
+
+An employee submits a leave request.
+
+### HR Application Submitted
+
+A recruitment application is created.
+
+### Event Registration Closed
+
+An event's registration period closes.
+
+### Competition Entry Submitted
+
+A competition entry is submitted.
+
+### Challenge Evidence Submitted
+
+A challenge participant submits evidence.
+
+### Scheduled
+
+A defined scheduled time is reached.
+
+For this localStorage prototype, scheduled triggers are evaluated only when the application runs or when a deterministic simulation clock is advanced.
+
+Do not claim unattended server-side execution.
+
+## 12. Trigger Configuration
+
+Each trigger must define:
+
+- id
+- workflowVersionId
+- triggerType
+- sourceModule
+- sourceEvent
+- sourceEntityType
+- filterConditions
+- enabled
+- idempotencyPolicy
+
+Rules:
+
+- Match only appropriate Workspace events.
+- Validate the source record.
+- Verify the Workflow is eligible to start.
+- Prevent unintended duplicate starts.
+- Preserve a trigger event reference on the created instance.
+- Do not automatically start every published Workflow for every event.
+
+## 13. Workflow Variables
+
+Workflow Instances may contain structured variables.
+
+Support:
+
+- Text.
+- Number.
+- Boolean.
+- Date.
+- DateTime.
+- Enum.
+- Entity reference.
+- List of allowed primitive values.
+- Structured validated values.
+
+Variable definitions include:
+
+- key
+- type
+- required
+- defaultValue
+- source
+- validationRules
+
+Values may originate from:
+
+- Manual input.
+- FormSubmission answers.
+- Trigger event.
+- Related entity.
+- Previous step output.
+- Explicit local action output.
+
+Do not copy complete sensitive records unnecessarily into Workflow variables.
+
+Prefer references where possible.
+
+## 14. Conditional Rules
+
+Support condition operators:
+
+- equals
+- not equals
+- greater than
+- greater than or equal
+- less than
+- less than or equal
+- contains
+- in list
+- not in list
+- is empty
+- is not empty
+- date before
+- date after
+
+Support:
+
+- AND.
+- OR.
+- NOT.
+- Nested rule groups where useful.
+
+Conditions must reference declared variables or approved source fields.
+
+Use deterministic evaluation.
+
+Do not execute user-provided JavaScript expressions.
+
+## 15. Workflow Instances
+
+Required fields:
+
+- id
+- workspaceId
+- workflowDefinitionId
+- workflowVersionId
+- status
+- sourceModule, optional
+- sourceEntityType, optional
+- sourceEntityId, optional
+- triggerEventId, optional
+- startedByUserId, optional
+- startedAt
+- completedAt, optional
+- cancelledAt, optional
+- currentVariables
+- outcome, optional
+
+Statuses:
+
+- Running.
+- Waiting.
+- Suspended.
+- Completed.
+- Rejected.
+- Cancelled.
+- Failed.
+
+Support:
+
+- Start instance.
+- Resume instance.
+- Suspend instance.
+- Cancel instance.
+- Retry permitted failed actions.
+- Inspect current steps.
+- Inspect assignments.
+- View execution history.
+- View final outcome.
+
+Do not overwrite execution history when instances change state.
+
+## 16. Workflow Engine Execution
+
+Implement a deterministic local workflow engine.
+
+Core behavior:
+
+1. Receive a valid trigger or manual start.
+2. Resolve the active published Workflow Version.
+3. Validate source ownership and permissions.
+4. Check trigger idempotency.
+5. Create a Workflow Instance.
+6. Initialize typed variables.
+7. Activate the Start step.
+8. Resolve valid outgoing transitions.
+9. Execute automatic steps in a controlled sequence.
+10. Create human tasks for human-operated steps.
+11. Stop progression when waiting for a human, timer or external event.
+12. Resume when a valid completion event occurs.
+13. Track parallel branches.
+14. Finish at the appropriate End step.
+15. Record every significant execution event.
+
+Use bounded execution to prevent infinite loops.
+
+Do not use timers or browser callbacks as the sole authoritative state for a long-running workflow.
+
+Persist checkpoints and compute pending actions when the application resumes.
+
+## 17. Human Workflow Tasks
+
+Human tasks must contain:
+
+- id
+- workflowInstanceId
+- workflowStepId
+- workspaceId
+- title
+- description
+- assigneeUserId, optional
+- assigneeRoleId, optional
+- candidateUserIds, optional
+- status
+- createdAt
+- dueAt, optional
+- claimedAt, optional
+- completedAt, optional
+- outcome, optional
+
+Statuses:
+
+- Available.
+- Claimed.
+- In progress.
+- Completed.
+- Cancelled.
+- Expired.
+
+Support:
+
+- Assign.
+- Claim.
+- Release.
+- Reassign when permitted.
+- Complete.
+- Reject where appropriate.
+- Add completion comments.
+- View assignment history.
+
+A user must have effective Workspace access and the relevant Workflow capability to complete a human task.
+
+A role name alone does not guarantee permission.
+
+## 18. Workflow Tasks versus Tasks Module
+
+Workflow Tasks are internal process execution records.
+
+They are distinct from ordinary Tasks module records.
+
+A Workflow may create or link a Tasks module Task through an explicit supported action.
+
+Do not duplicate the full Tasks module inside Workflows.
+
+Preserve a reference between:
+
+- Workflow Task.
+- Optional Tasks module Task.
+
+Completion of one must not silently complete the other unless an explicit synchronization rule exists.
+
+## 19. Approval Processes
+
+Support an Approval step with:
+
+- One approver.
+- Several sequential approvers.
+- Several parallel approvers.
+- Any-one approval.
+- All-required approval.
+- Minimum-count approval.
+- Threshold approval.
+
+Approval decisions:
+
+- Approve.
+- Reject.
+- Request changes.
+- Abstain, where configured.
+
+Required approval records:
+
+- id
+- workflowTaskId
+- approverUserId
+- decision
+- comment
+- decidedAt
+
+Rules:
+
+- Prevent duplicate decisions by the same approver for the same active approval round.
+- Validate approver eligibility.
+- Preserve decisions.
+- Define how rejection affects the overall step.
+- Support resubmission after requested changes when configured.
+- Never treat simply viewing an approval as approval.
+
+## 20. Approval Assignment Rules
+
+Approvers may be resolved from:
+
+- Specific authorized User.
+- Workspace Role.
+- Organization Role where the scope is valid.
+- Employee Manager from HRM.
+- Related record Owner.
+- Explicit submitted approver group.
+
+Rules:
+
+- Resolve users at the appropriate time according to the configured assignment policy.
+- Validate scope.
+- Do not grant access to unrelated records.
+- Handle an unavailable approver.
+- Support authorized reassignment.
+- Preserve the original assignment history.
+
+A manager relationship in HRM does not automatically imply unrestricted access to the employee's confidential information.
+
+## 21. Parallel Execution
+
+Support:
+
+- Parallel branch activation.
+- Independent branch task creation.
+- Branch completion tracking.
+- Required-all joining.
+- Required-any joining when configured.
+- Explicit cancellation or resolution of leftover branches.
+
+Represent execution using branch tokens or an equivalent explicit model.
+
+Do not determine parallel completion solely by checking whether every visible task is completed.
+
+Preserve branch identity and join conditions.
+
+Prevent duplicate continuation when multiple branch completions occur close together.
+
+## 22. Wait Steps
+
+A Wait step may be based on:
+
+- A fixed date/time.
+- A duration.
+- A related record status.
+- A supported local business event.
+
+Persist:
+
+- Waiting condition.
+- Next eligible evaluation time.
+- Related event reference.
+- Current wait status.
+
+When the application reopens, evaluate eligible waits and resume valid instances.
+
+Support a deterministic demo clock for testing.
+
+Do not claim that localStorage workflows execute while the browser is closed.
+
+## 23. Timeouts and Escalation
+
+Support:
+
+- Step deadlines.
+- Approval deadlines.
+- Reminder records.
+- Escalation after a defined delay.
+- Reassignment to another eligible user or role.
+- Timeout outcome.
+- Cancellation policies.
+
+Escalation must be configured explicitly.
+
+Do not change an approval decision merely because its deadline passes.
+
+A timeout may:
+
+- Notify.
+- Reassign.
+- Mark expired.
+- Trigger a timeout transition.
+
+The chosen behavior must match the Workflow definition.
+
+## 24. Workflow Actions
+
+Create a controlled action registry.
+
+Initial supported actions may include:
+
+- Update a permitted source-record status.
+- Create a Tasks module Task.
+- Create a notification record.
+- Assign a responsible User.
+- Update allowed Workflow variables.
+- Append a comment or activity record.
+- Create an approval record.
+- Open a follow-up process.
+- Link an existing Form or record.
+
+Every action type must have:
+
+- Stable key.
+- Configuration schema.
+- Input validation.
+- Permission rules.
+- Execution handler.
+- Result contract.
+- Idempotency policy.
+- Error behavior.
+
+Do not permit arbitrary code injection, dynamic imports or evaluation of user-authored code.
+
+If an action is not supported, do not silently treat it as completed.
+
+## 25. Cross-Module Action Boundaries
+
+Workflows may orchestrate other modules but do not replace their business rules.
+
+For example:
+
+### HRM
+
+Workflow may request leave approval.
+
+HRM remains authoritative for:
+
+- Leave eligibility.
+- Leave balance.
+- Approved leave outcome.
+
+### Forms
+
+Workflow may start after a FormSubmission.
+
+Forms remains authoritative for:
+
+- Form definition.
+- Form version.
+- Answers.
+- Submission validity.
+
+### CRM
+
+Workflow may process a qualified Lead.
+
+CRM remains authoritative for:
+
+- Lead lifecycle.
+- Opportunity creation.
+- Pipeline status.
+
+### Registrations
+
+Workflow may coordinate registration review.
+
+Registration remains authoritative for:
+
+- Capacity.
+- Eligibility.
+- Final registration status.
+
+### Competitions
+
+Workflow may coordinate entry review.
+
+Competitions remains authoritative for:
+
+- Entry eligibility.
+- Judge assignment.
+- Scoring.
+- Result publication.
+
+### Procurement
+
+Workflow may approve purchase requests.
+
+Procurement remains authoritative for:
+
+- Procurement lifecycle.
+- Budget rules.
+- Purchasing records.
+
+A Workflow action must invoke the source module's domain operation or explicitly supported repository method.
+
+Do not directly mutate another module's raw records and bypass its validations.
+
+## 26. Forms Integration
+
+A Workflow may use Forms for:
+
+- Start inputs.
+- Human step inputs.
+- Approval comments.
+- Change requests.
+- Final outcome submissions.
+
+Required relationships:
+
+- WorkflowVersion → FormVersion.
+- WorkflowInstance → Source FormSubmission.
+- WorkflowTask → Optional Step FormSubmission.
+
+Published workflows must preserve the exact FormVersion references used at publication.
+
+Changing a Form must not reinterpret historical Workflow data.
+
+## 27. HRM Integration
+
+Support Workflow triggers and actions for:
+
+- Leave requests.
+- Attendance corrections.
+- Recruitment approvals.
+- Contract approvals.
+- Onboarding steps.
+- Offboarding steps.
+
+Example:
+
+1. Employee submits LeaveRequest.
+2. HRM validates request.
+3. Workflow starts.
+4. Manager approval is requested.
+5. Authorized approver decides.
+6. Workflow completes.
+7. HRM receives the approved or rejected outcome.
+8. HRM applies its own leave rules and records the final status.
+
+Do not change leave balances directly from generic Workflow code.
+
+## 28. CRM Integration
+
+Support workflows such as:
+
+- Lead qualification.
+- Opportunity approval.
+- Proposal review.
+- Contract-request preparation.
+- Customer onboarding coordination.
+
+Example:
+
+1. A CRM Lead is qualified.
+2. Workflow begins.
+3. Sales manager reviews it.
+4. Required follow-up tasks are generated.
+5. CRM applies any approved state transitions.
+6. Outcome and history remain linked.
+
+Do not automatically mark an Opportunity Won based only on a generic approval without an explicit CRM rule.
+
+## 29. Events and Registrations Integration
+
+Support workflows for:
+
+- Registration review.
+- Eligibility validation.
+- Waitlist review.
+- Event preparation.
+- Attendance reconciliation.
+
+Registration capacity rules must remain enforced by the Registration module.
+
+Workflow approval alone must not exceed registration capacity.
+
+## 30. Competitions and Challenges Integration
+
+Support:
+
+- Competition entry screening.
+- Eligibility review.
+- Judge assignment approval.
+- Results publication approval.
+- Challenge evidence review.
+- Completion validation.
+
+The Competition module owns scores and rankings.
+
+The Challenge module owns progress and completion rules.
+
+Workflows coordinates human decisions and approvals.
+
+## 31. Procurement Integration
+
+Keep an extensible contract for future Procurement operations:
+
+- Purchase request submitted.
+- Budget review.
+- Department approval.
+- Procurement approval.
+- Purchase authorization.
+- Completion or rejection.
+
+Do not invent a full Procurement module inside Workflows.
+
+## 32. Notification and Action Inbox Integration
+
+Workflow tasks may generate action-required items.
+
+If the shared Central Action Inbox exists in the local prototype:
+
+- Register an action item linked to the WorkflowTask.
+- Preserve source reference.
+- Resolve the inbox item after task completion.
+- Avoid duplicate inbox entries.
+- Respect scope and permissions.
+
+If the inbox is not implemented:
+
+- Maintain a reusable integration contract.
+- Store an appropriate local notification/action record if supported.
+- Do not invent a separate full inbox platform.
+
+Notifications must not be treated as proof that email or SMS was sent.
+
+## 33. Workflow Templates
+
+Support reusable templates such as:
+
+- Single approval.
+- Sequential approval.
+- Parallel approval.
+- HR leave request.
+- Recruitment review.
+- CRM lead qualification.
+- Registration approval.
+- Competition entry screening.
+- Procurement request approval.
+
+Template entities must define reusable configurations.
+
+Creating a Workflow from a template must:
+
+- Generate new IDs.
+- Remap internal Step and Transition references.
+- Preserve valid rule structure.
+- Avoid copying old execution instances.
+- Avoid duplicating source business records.
+
+Templates may be:
+
+- Workspace-specific.
+- Product-provided read-only examples.
+
+Product-provided templates must not be confused with existing live Workflows.
+
+## 34. Workflow History and Audit
+
+Record:
+
+- Workflow created.
+- Version published.
+- Instance started.
+- Step activated.
+- Task assigned.
+- Task claimed.
+- Approval recorded.
+- Transition selected.
+- Automated action executed.
+- Timeout triggered.
+- Escalation performed.
+- Instance suspended.
+- Instance resumed.
+- Instance completed.
+- Instance failed.
+- Instance cancelled.
+
+History records require:
+
+- id
+- workspaceId
+- workflowInstanceId
+- actorUserId, optional
+- eventType
+- stepId, optional
+- taskId, optional
+- occurredAt
+- payloadSummary
+
+Avoid storing sensitive source records in generic logs.
+
+Historical records should remain interpretable after Workflow definitions evolve.
+
+## 35. Workflow Monitoring
+
+Support:
+
+- Active instances.
+- Waiting instances.
+- Overdue workflow tasks.
+- My assigned tasks.
+- Team assigned tasks.
+- Failed instances.
+- Completed instances.
+- Average completion time.
+- Approval turnaround time.
+- Workflow execution volume.
+- Rejection count.
+- Timeout count.
+
+All metrics must be derived from stored instances and events.
+
+Do not invent operational statistics.
+
+## 36. Idempotency
+
+Prevent duplicate execution for:
+
+- Repeated trigger events.
+- Repeated button submissions.
+- Retried actions.
+- Duplicate approval attempts.
+- Parallel branch completions.
+- Workflow completion.
+
+Use explicit idempotency keys or a stable operation identity.
+
+Example:
+
+`workflowVersionId + triggerEventId + configured trigger key`
+
+The exact key must reflect the business rule and allow intentional multiple instances where configured.
+
+A repeated action must not create duplicate HR requests, CRM Opportunities, registrations or Tasks.
+
+## 37. Error Handling and Recovery
+
+Support:
+
+- Invalid workflow definition.
+- Missing source record.
+- Revoked assignee access.
+- Unavailable approver.
+- Invalid condition.
+- Unsupported action.
+- Failed local write.
+- Corrupt persisted workflow state.
+- Interrupted browser session.
+- Retryable action failure.
+- Non-retryable business validation failure.
+
+Persist failure state and relevant diagnostic information.
+
+Do not silently mark failed operations as successful.
+
+Use bounded retries for eligible idempotent operations.
+
+Provide explicit resume or recovery behavior.
+
+## 38. Relationship Model
+
+Use these entities or equivalent normalized models:
+
+```text
+Workspace
+ └── WorkflowDefinition
+      ├── WorkflowVersion
+      │    ├── WorkflowStep
+      │    ├── WorkflowTransition
+      │    ├── WorkflowCondition
+      │    ├── WorkflowTrigger
+      │    ├── WorkflowActionDefinition
+      │    └── WorkflowAssignmentRule
+      │
+      └── WorkflowInstance
+           ├── WorkflowExecutionToken
+           ├── WorkflowTask
+           │    ├── WorkflowAssignment
+           │    └── ApprovalDecision
+           ├── WorkflowVariableValue
+           ├── WorkflowActionExecution
+           ├── WorkflowTimer
+           └── WorkflowEvent
+
+WorkflowInstance
+ ├── source → FormSubmission
+ ├── source → HRM Request
+ ├── source → CRM Lead / Opportunity
+ ├── source → Registration
+ ├── source → Competition Entry
+ ├── source → Challenge Evidence
+ └── source → Procurement Request
+```
+
+Maintain stable IDs.
+
+Store source references, not large duplicate source records.
+
+## 39. localStorage Repository
+
+Use the existing shared versioned localStorage repository.
+
+Persist:
+
+- Workflow definitions.
+- Draft and published versions.
+- Steps.
+- Transitions.
+- Conditions.
+- Triggers.
+- Actions.
+- Assignment rules.
+- Templates.
+- Instances.
+- Execution tokens.
+- Tasks.
+- Approvals.
+- Variables.
+- Timers.
+- Action execution records.
+- Events.
+- Failure and recovery states.
+
+Requirements:
+
+- Workspace isolation within the frontend prototype.
+- Referential integrity.
+- Valid state transitions.
+- Logical atomic updates.
+- Idempotency.
+- Schema migration compatibility.
+- Correct persistence after refresh.
+- No large binary files.
+- No sensitive real business records.
+- No direct raw localStorage mutation from UI components.
+
+Treat the existing repository's domain operations as the integration boundary.
+
+## 40. Functional Acceptance Scenarios
+
+### Scenario A — Simple Approval
+
+1. Create a Workflow.
+2. Define a Start step.
+3. Add one Approval step.
+4. Add approved and rejected transitions.
+5. Add End outcomes.
+6. Publish the Workflow.
+7. Start an instance.
+8. Assign the approver.
+9. Record approval.
+10. Complete the instance.
+11. Refresh the browser and verify history.
+
+### Scenario B — Sequential Approval
+
+1. Configure two approvers in sequence.
+2. Start an instance.
+3. First approver approves.
+4. Verify second approval becomes active.
+5. Second approver approves.
+6. Complete the instance.
+7. Verify correct ordering and decisions.
+
+### Scenario C — Parallel Approval
+
+1. Create two parallel approval branches.
+2. Start an instance.
+3. Approve one branch.
+4. Verify the join does not complete prematurely.
+5. Approve the second branch.
+6. Verify one and only one continuation occurs.
+
+### Scenario D — HR Leave Approval
+
+1. Create a fictional Employee.
+2. Submit a LeaveRequest.
+3. Trigger a Workflow.
+4. Resolve the eligible manager.
+5. Record approval.
+6. Invoke the HRM-approved domain action.
+7. Verify HRM updates the leave request and balance.
+8. Verify duplicate event processing does not duplicate the action.
+
+### Scenario E — Form-Based Registration Review
+
+1. Create a Form.
+2. Publish a FormVersion.
+3. Configure a RegistrationProgram.
+4. Submit a Registration.
+5. Trigger a Workflow.
+6. Assign review tasks.
+7. Approve the registration.
+8. Verify capacity rules are still respected.
+9. Preserve submission and review history.
+
+### Scenario F — CRM Lead Approval
+
+1. Create a Lead.
+2. Qualify it.
+3. Trigger a Workflow.
+4. Assign approval.
+5. Complete review.
+6. Perform the explicitly configured CRM action.
+7. Verify existing source attribution is retained.
+
+### Scenario G — Versioning
+
+1. Publish Workflow Version 1.
+2. Start Instance A.
+3. Create and publish Version 2.
+4. Start Instance B.
+5. Verify Instance A continues using Version 1.
+6. Verify Instance B uses Version 2.
+7. Verify historical execution remains interpretable.
+
+### Scenario H — Timeout and Escalation
+
+1. Create an approval step with a deadline.
+2. Start a Workflow.
+3. Advance the deterministic demo clock.
+4. Trigger timeout evaluation.
+5. Perform the configured escalation.
+6. Preserve the original assignment and escalation history.
+
+### Scenario I — Idempotent Trigger
+
+1. Configure an event trigger.
+2. Publish the Workflow.
+3. Emit a matching local event.
+4. Verify one instance starts.
+5. Reprocess the same event ID.
+6. Verify no duplicate instance starts unless the configured policy explicitly allows it.
+
+### Scenario J — Browser Persistence
+
+1. Start several Workflow Instances.
+2. Complete one approval.
+3. Leave another instance waiting.
+4. Refresh the browser.
+5. Verify current instances, tasks, variables and histories persist.
+6. Resume an eligible instance.
+7. Verify progression continues correctly.
+
+## 41. Completion Criteria
+
+The module is complete when:
+
+1. Workflow Definitions can be created and versioned.
+2. Published versions are immutable.
+3. Workflow graph validation works.
+4. Manual and supported event triggers work.
+5. Workflow Instances execute deterministically.
+6. Human tasks and assignment work.
+7. Sequential and parallel approvals work.
+8. Conditions and transitions work.
+9. Wait steps and timeouts persist.
+10. Escalation rules work.
+11. Controlled automated actions execute safely.
+12. Cross-module domain boundaries are respected.
+13. Idempotency prevents accidental duplicate execution.
+14. Execution history and monitoring are available.
+15. Failed operations are represented honestly.
+16. All data persists in shared localStorage.
+17. Existing modules continue functioning.
+18. Workspace and permission boundaries remain consistent.
+
+## 42. Final Instruction
+
+Implement the Workflows module inside the existing shared React application.
+
+Own all UI/UX decisions independently.
+
+Use the existing localStorage repository and domain relationships.
+
+Do not build another Backend or application.
+
+Prioritize:
+
+- Functional completeness.
+- Correct workflow execution.
+- Reliable state transitions.
+- Accurate cross-module integration.
+- Version safety.
+- Idempotency.
+- Persistence.
+- Recovery.
+
+At completion, report:
+
+- Implemented Workflow capabilities.
+- Data entities.
+- Workflow engine rules.
+- Cross-module integrations.
+- Tested execution scenarios.
+- Remaining limitations.
+
+**START IMPLEMENTING THE WORKFLOWS MODULE NOW.**

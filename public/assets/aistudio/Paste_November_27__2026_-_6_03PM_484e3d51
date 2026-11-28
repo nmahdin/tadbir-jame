@@ -1,0 +1,2855 @@
+# TADBIR Comprehensive — Advanced Forms, Registrations, Surveys, Events, Competitions & Challenges 2.0
+
+**FROM:** Chief Software Architect — TADBIR Comprehensive  
+**TO:** Google AI Studio — Frontend Developer  
+**MISSION:** Audit, preserve, consolidate, repair and comprehensively expand the existing Forms, Registrations, Surveys, Events, Competitions and Challenges capabilities into six deeply functional, integrated specialist systems.
+
+**EXECUTION:** Implement directly in the existing shared React application.  
+**PERSISTENCE:** Existing shared, schema-versioned `localStorage` repository.  
+**UI/UX:** Entirely your responsibility.  
+**PRIORITY:** Critical — Full functional implementation, not superficial CRUD pages.
+
+---
+
+# 1. Critical Product Directive
+
+The current implementation of Forms, Registration, Surveys, Events, Competitions and Challenges is considered functionally incomplete.
+
+Your responsibility is to transform these areas into mature, interconnected business applications within TADBIR Comprehensive.
+
+**Do not create another parallel implementation beside the existing one.**
+
+Inspect the current implementation, preserve useful functionality, correct deficiencies, consolidate duplicate structures and expand functionality.
+
+The expected result must provide the operational depth of dedicated professional tools for:
+
+- Form creation and submission management.
+- Program and participant registration.
+- Survey research and analysis.
+- Event planning and execution.
+- Competition administration and judging.
+- Challenge participation and progress tracking.
+
+These capabilities share a common platform but maintain clear domain boundaries.
+
+## Non-negotiable principles
+
+1. One React source codebase.
+2. One shared application account and Workspace system.
+3. One common browser-local persistence repository.
+4. No new Backend.
+5. No additional authentication system.
+6. No duplicate Form builder for every module.
+7. No duplicate Registration engine for Events and Competitions.
+8. No duplicated participant identities without explicit association.
+9. No independent application or subdomain per module.
+10. No real payment, messaging or external identity verification.
+11. No fabricated completion of unsupported operations.
+12. No empty feature pages presented as completed modules.
+13. Preserve current records and relationships during migration.
+14. Maintain compatibility with existing other TADBIR modules.
+
+You have full ownership of UI/UX decisions.
+
+This specification intentionally does not define colors, typography, layout, component shapes, visual references or styling.
+
+Implement functional systems and choose the user experience yourself.
+
+---
+
+# 2. Mandatory Audit of Existing Implementation
+
+Before changing code:
+
+1. Locate every existing Forms-related file, route, component, data model and repository operation.
+2. Inspect current Registration capabilities and their use by other modules.
+3. Inspect Surveys, Events, Competitions and Challenges implementations.
+4. Identify existing Form definitions, fields, submissions and results.
+5. Identify participant records and their ownership.
+6. Identify existing Event registrations and attendance records.
+7. Identify existing Competition submissions, judges, scores and results.
+8. Identify existing Challenge progress and milestones.
+9. Inspect cross-module references to Campaigns, CRM, HRM, Workflows, Tasks, Calendar and DAM.
+10. Review existing localStorage schema versions and migration history.
+11. Identify duplicate entities and conflicting status models.
+12. Identify pages that only display fixtures or do not perform genuine domain operations.
+13. Build an internal matrix showing implemented, partial, missing, broken and duplicated features.
+14. Determine a safe, non-destructive consolidation strategy.
+15. Create a recoverable local-data migration before changing persistent structures.
+
+Preserve stable IDs where feasible.
+
+Do not delete existing user-created browser data because the new model is more comprehensive.
+
+If an old record lacks information required by the new model, preserve it in a legacy-compatible state or create an explicit repair process.
+
+Do not fabricate missing consent, approval, payment, judging or attendance history.
+
+## Audit output
+
+The final delivery report must explain:
+
+- Existing features discovered.
+- Reused functionality.
+- Refactored functionality.
+- Removed duplication.
+- Migrated entities.
+- Unresolved legacy inconsistencies.
+- Functional regressions checked.
+
+---
+
+# 3. Overall Functional Architecture
+
+The overall solution contains the following business domains.
+
+## A. Forms
+
+The shared engine for creating structured forms, collecting responses, validating data and managing submissions.
+
+## B. Registrations
+
+The shared engine for participation applications, eligibility, approval, capacity, waitlists, participant records and attendance eligibility.
+
+## C. Surveys
+
+A research and feedback system built on the shared form-question and response capabilities, with its own audience, anonymity and analytics rules.
+
+## D. Events
+
+A complete event-management application supporting preparation, sessions, speakers, registration, attendance and post-event processes.
+
+## E. Competitions
+
+A complete competition-management application supporting calls for entries, eligibility, categories, submissions, rounds, judges, scoring, ranking and results.
+
+## F. Challenges
+
+A participation and progress-management application supporting goals, milestones, evidence, reviews, achievements and optional leaderboards.
+
+**Registration is a shared business capability.** It does not need to be a separate commercial Workspace module.
+
+Keep Forms and Registrations reusable and independent of any single Event, Competition or Challenge.
+
+---
+
+# 4. Workspace, Ownership and Identity
+
+Every internal Form, Survey, Event, Competition and Challenge belongs to exactly one valid Workspace.
+
+Every record must preserve its Workspace ownership.
+
+Distinguish:
+
+- TADBIR User.
+- Organization Member.
+- Workspace Member.
+- External Participant.
+- Registration Applicant.
+- Competition Team.
+- Judge.
+- Event Attendee.
+- Survey Respondent.
+- Challenge Participant.
+
+These identities are related but not interchangeable.
+
+An external participant may exist without a TADBIR account.
+
+Registering for an event does not grant Workspace membership.
+
+Being assigned as a competition judge does not grant general access to organizational records.
+
+Submitting a survey does not create a CRM Contact automatically.
+
+A participant may interact with several activities within one Workspace without duplicate identity creation when an authorized, reliable match is available.
+
+Records from unrelated Workspaces must not be silently combined.
+
+## Participant identity model
+
+Use or consolidate a `Participant` record containing:
+
+- id
+- owningWorkspaceId
+- participantType
+- displayName
+- linkedUserId, optional
+- status
+- createdAt
+- updatedAt
+
+Use separate supporting entities for:
+
+- Contact methods.
+- Participant profiles.
+- Participant external identifiers.
+- Explicit User associations.
+- Participant consent records.
+- Participant organization affiliation.
+- Participant history.
+
+Do not store real identity-card numbers, medical information, confidential documents or sensitive participant records in localStorage.
+
+---
+
+# 5. Advanced Forms — Functional Navigation Hierarchy
+
+The Forms module must be a complete specialist application.
+
+Required functional areas:
+
+## Form Management
+
+- All Forms.
+- My Forms.
+- Draft Forms.
+- Published Forms.
+- Paused Forms.
+- Closed Forms.
+- Archived Forms.
+- Form Categories.
+- Form Templates.
+
+## Form Construction
+
+- Form Definition.
+- Form Sections.
+- Form Pages.
+- Form Fields.
+- Reusable Field Groups.
+- Field Validation.
+- Conditional Logic.
+- Calculated Fields.
+- Field Dependencies.
+- Form Variables.
+- Confirmation Rules.
+- Form Settings.
+
+## Form Distribution
+
+- Internal Forms.
+- Public Forms.
+- Access Rules.
+- Submission Windows.
+- Invitation Links.
+- Distribution References.
+- Participant Eligibility.
+- Form Access History.
+
+## Submission Management
+
+- All Submissions.
+- Draft Submissions.
+- Completed Submissions.
+- Pending Reviews.
+- Approved Submissions.
+- Rejected Submissions.
+- Withdrawn Submissions.
+- Submission Details.
+- Submission Attachments.
+- Review History.
+
+## Data and Analytics
+
+- Response Statistics.
+- Question-Level Results.
+- Submission Trends.
+- Completion Metrics.
+- Export.
+- Import.
+- Duplicate Review.
+- Submission Validation.
+- Data Mapping.
+
+## Administration
+
+- Form Categories.
+- Templates.
+- Field Definitions.
+- Response Policies.
+- Validation Rules.
+- Access Permissions.
+- Retention Settings.
+- Integrations.
+- Form Audit History.
+
+Each functional area must contain meaningful operations.
+
+Do not create empty destinations merely to achieve a deep menu.
+
+---
+
+# 6. Form Definitions
+
+Create or consolidate `FormDefinition`.
+
+Suggested fields:
+
+- id
+- workspaceId
+- code
+- name
+- description
+- categoryId
+- ownerUserId
+- purpose
+- status
+- currentPublishedVersionId
+- openingAt
+- closingAt
+- responseLimit
+- accessPolicyId
+- submissionPolicyId
+- createdAt
+- updatedAt
+- archivedAt
+
+Form codes must be unique within a Workspace.
+
+Support:
+
+- Create Form.
+- Edit Draft.
+- Duplicate Form.
+- Archive.
+- Restore.
+- Assign owner.
+- Categorize.
+- Create new version.
+- Preview functional validation.
+- Publish.
+- Pause.
+- Resume.
+- Close.
+- Review response data.
+
+A Form may be reused by multiple eligible RegistrationPrograms or other modules.
+
+However, every consuming process must reference an exact published FormVersion.
+
+---
+
+# 7. Form Versioning
+
+Create `FormVersion`:
+
+- id
+- formId
+- versionNumber
+- status
+- structureSnapshot
+- settingsSnapshot
+- publishedAt
+- publishedByUserId
+- createdAt
+
+Statuses:
+
+- Draft.
+- Published.
+- Retired.
+
+Rules:
+
+1. Draft versions may be edited.
+2. Published versions are immutable.
+3. Structural edits to a published Form create a new Draft version.
+4. Existing responses remain linked to their original version.
+5. New submissions use the currently selected eligible published version.
+6. Retiring a version does not delete its historical responses.
+7. Form response reports must remain interpretable across versions.
+8. Field IDs must remain stable across versions when the field meaning is unchanged.
+9. Material changes to field meaning require a new identity or explicit migration rule.
+10. Form version publication must validate the entire form structure.
+
+---
+
+# 8. Multi-Page and Multi-Section Forms
+
+Support:
+
+- Single-page Forms.
+- Multi-page Forms.
+- Sections.
+- Section descriptions.
+- Conditional pages.
+- Required steps.
+- Optional steps.
+- Repeating sections.
+- Form progress.
+- Draft continuation where configured.
+
+Data entities may include:
+
+- FormPage.
+- FormSection.
+- FormField.
+- FormFieldGroup.
+- FormNavigationRule.
+
+A form may contain pages with several sections and fields.
+
+Required pages must be completed before final submission unless explicit exceptions apply.
+
+Navigation between pages must respect conditional visibility and validation.
+
+A previously entered answer must not be accidentally deleted merely because the participant navigates backward.
+
+If a change makes an earlier answer inapplicable, follow a declared retention or clearing policy.
+
+---
+
+# 9. Comprehensive Form Field Library
+
+Support the following field types.
+
+## Text and Identity Fields
+
+- Short text.
+- Long text.
+- Email.
+- Phone.
+- Website.
+- Name.
+- Organization name.
+- Address.
+- Structured address parts.
+- Text with pattern validation.
+
+## Number and Calculation Fields
+
+- Integer.
+- Decimal.
+- Currency amount.
+- Percentage.
+- Numeric range.
+- Calculated numeric field.
+- Hidden calculated value.
+
+## Date and Time Fields
+
+- Date.
+- Time.
+- DateTime.
+- Date range.
+- Time range.
+- Year.
+- Duration.
+
+## Selection Fields
+
+- Single choice.
+- Multiple choice.
+- Dropdown.
+- Searchable choice.
+- Yes/No.
+- Multi-select.
+- Dependent select.
+- Ranking.
+- Matrix selection.
+
+## Feedback Fields
+
+- Star rating.
+- Numeric rating.
+- Likert scale.
+- Satisfaction score.
+- NPS 0–10.
+- Agreement scale.
+- Emoji or sentiment choice, when configured.
+
+## Structural Fields
+
+- Heading.
+- Paragraph.
+- Divider.
+- Instructions.
+- Group.
+- Repeating group.
+- Conditional section.
+- Hidden contextual field.
+
+## Special Fields
+
+- File attachment metadata.
+- Consent.
+- Terms acknowledgment.
+- Confirmation checkbox.
+- Participant reference.
+- Registration reference.
+- Existing record selection where authorized.
+- Structured team-member details.
+- Repeated item list.
+
+Do not store large binary files in localStorage.
+
+If files are not genuinely stored through an available safe mechanism, represent only fictional attachment metadata and do not claim permanent file upload capability.
+
+---
+
+# 10. Advanced Field Configuration
+
+Every field definition may contain:
+
+- id
+- formVersionId
+- pageId
+- sectionId
+- key
+- type
+- label
+- description
+- helpText
+- required
+- defaultValue
+- options
+- validationRules
+- visibilityRules
+- calculationRules
+- displayOrder
+- exportPolicy
+- dataClassification
+- readOnly
+- sourceMapping
+
+Support:
+
+- Required and optional fields.
+- Custom labels.
+- Help information.
+- Default values.
+- Option management.
+- Multi-select limits.
+- Minimum/maximum number.
+- Minimum/maximum text length.
+- Date constraints.
+- Pattern validation.
+- Cross-field validation.
+- Conditional requiredness.
+- Field visibility.
+- Read-only derived values.
+- Dependencies on other fields.
+- Repeated-field limits.
+
+Rules must reference stable field IDs or keys.
+
+Never rely on mutable field labels as identifiers.
+
+---
+
+# 11. Conditional Logic Engine
+
+Build one reusable declarative conditional-rule engine for Forms.
+
+Support:
+
+- Show Field.
+- Hide Field.
+- Require Field.
+- Make Field Optional.
+- Show Section.
+- Hide Section.
+- Skip Page.
+- Route to Page.
+- Enable or disable specific options.
+- Calculate value.
+- Reject invalid combinations.
+- Determine a configured submission outcome.
+
+Supported comparisons:
+
+- Equals.
+- Not equals.
+- Greater than.
+- Less than.
+- Greater or equal.
+- Less or equal.
+- Contains.
+- Does not contain.
+- Is empty.
+- Is not empty.
+- Is selected.
+- Is in list.
+- Date before.
+- Date after.
+
+Support grouped AND/OR conditions.
+
+Rules:
+
+- Evaluate deterministically.
+- Validate referenced fields.
+- Prevent circular dependencies.
+- Detect unreachable required pages.
+- Prevent impossible mandatory conditions.
+- Do not execute arbitrary JavaScript supplied by form authors.
+- Do not silently accept unsupported operators.
+
+---
+
+# 12. Calculated Fields
+
+Support controlled calculations such as:
+
+- Sum.
+- Average.
+- Minimum.
+- Maximum.
+- Count.
+- Multiplication.
+- Division with zero handling.
+- Conditional values.
+- Percentage.
+- Weighted scores.
+- Date differences.
+- Simple derived totals.
+
+Use typed operands and structured calculation expressions.
+
+Avoid arbitrary executable expressions.
+
+Where calculations involve money, use integer Toman and deterministic rounding.
+
+Calculated fields must recompute consistently when dependencies change.
+
+A calculated field must not be editable unless explicitly configured as an overridable field with traceable override history.
+
+---
+
+# 13. Repeating Groups and Composite Answers
+
+Forms must support repeated structures such as:
+
+- Team members.
+- Family members.
+- Project items.
+- Products requested.
+- Previous work experiences.
+- Multiple addresses.
+- Multiple attachments.
+- Competition entry collaborators.
+
+Each repeated item needs a stable item ID.
+
+Validate:
+
+- Minimum number of items.
+- Maximum number of items.
+- Required fields in each item.
+- Duplicate entries where prohibited.
+- Conditional requirements.
+
+Do not flatten repeating answers into ambiguous text.
+
+Preserve their structured representation for review and reporting.
+
+---
+
+# 14. Form Access and Distribution
+
+Support access policies such as:
+
+- Internal Workspace members.
+- Authorized Organization members.
+- Selected demo participants.
+- Explicit invitation holders.
+- Public browser-local simulation.
+- Registration-linked participants.
+- One-time access references.
+
+Access rules may include:
+
+- Opening date.
+- Closing date.
+- Maximum total responses.
+- Maximum responses per participant.
+- Registration eligibility.
+- Invitation eligibility.
+- Draft continuation.
+- Edit-after-submit policy.
+- Withdrawal policy.
+
+For the browser-only prototype, public links and invitation references are simulated local capabilities.
+
+Do not claim that records are publicly reachable across devices or browsers unless a real hosted backend exists.
+
+Do not treat opaque local URLs as production-secure access tokens.
+
+---
+
+# 15. Form Submission Engine
+
+Create `FormSubmission`:
+
+- id
+- workspaceId
+- formId
+- formVersionId
+- participantId, optional
+- sourceContextType, optional
+- sourceContextId, optional
+- status
+- answers
+- startedAt
+- lastSavedAt
+- submittedAt
+- reviewedAt
+- withdrawnAt
+- submissionNumber
+- idempotencyKey
+
+Support:
+
+- Start response.
+- Save Draft.
+- Resume Draft.
+- Validate current page.
+- Validate full Form.
+- Submit.
+- Edit after submission where permitted.
+- Withdraw.
+- Review.
+- Approve.
+- Reject.
+- Request changes.
+- Resubmit when configured.
+- Archive response where permitted.
+
+Distinguish submission lifecycle from review lifecycle when necessary.
+
+For example, a submitted response may be awaiting review without becoming a Draft again.
+
+A submitted response must preserve the exact FormVersion used.
+
+---
+
+# 16. Submission Validation and Duplicate Control
+
+Validate:
+
+- Form availability.
+- Eligible participant.
+- Required visible fields.
+- Field types.
+- Allowed options.
+- Conditional rules.
+- Repeating-group constraints.
+- Submission limit.
+- Per-participant response limit.
+- Duplicate-submission policy.
+- Source context validity.
+- Time window.
+- Consent requirements.
+
+Do not trust only a rendered form's required indicators.
+
+The shared local domain operation must validate submission data before committing changes.
+
+Use idempotency to prevent accidental duplicate final submissions.
+
+---
+
+# 17. Submission Review and Approval
+
+A Form may configure a review policy:
+
+- No review.
+- Single reviewer.
+- Sequential reviewers.
+- Parallel reviewers.
+- Manual selection.
+- Workflow-based review.
+
+A Review record must contain:
+
+- id
+- submissionId
+- reviewerUserId
+- decision
+- comment
+- decidedAt
+- reviewRound
+
+Decision types:
+
+- Approve.
+- Reject.
+- Request changes.
+- Abstain where allowed.
+
+Where Workflows is implemented, use the shared engine.
+
+Do not build another independent complex approval engine inside Forms.
+
+Do not treat form submission as approval.
+
+Do not treat opening a submission as acknowledgment or approval.
+
+---
+
+# 18. Form Templates
+
+Support a reusable template catalog.
+
+Examples:
+
+- Contact Form.
+- General Application.
+- Event Registration.
+- Competition Registration.
+- Team Registration.
+- Volunteer Registration.
+- Feedback Form.
+- Satisfaction Survey.
+- Employee Request.
+- Recruitment Application.
+- Purchase Request.
+- Service Request.
+- Evaluation Form.
+- Judge Scoring Form.
+
+Templates must include valid Form structures, field definitions, validation and any supported conditional logic.
+
+Creating a Form from a template must:
+
+- Generate new IDs.
+- Remap internal references.
+- Preserve valid rules.
+- Not copy existing submissions.
+- Not copy participant identities.
+- Not copy confidential source data.
+
+Templates may be global read-only definitions or Workspace-owned custom definitions.
+
+---
+
+# 19. Form Analytics and Data Administration
+
+Support:
+
+- Total submissions.
+- Draft count.
+- Final submissions.
+- Valid/invalid responses.
+- Reviewed submissions.
+- Approved/rejected counts.
+- Submissions over time.
+- Question-level response statistics.
+- Option distributions.
+- Average ratings.
+- Numeric aggregates.
+- Exportable datasets.
+- Filtered response exports.
+- Version-specific reports.
+- Cross-version reports only where fields are semantically compatible.
+
+Do not fabricate Form views, abandonment rates or completion rates unless the required events and denominators are actually recorded.
+
+Support import and export of validated non-sensitive fictional Form data.
+
+---
+
+# 20. Registration System — Full Functional Hierarchy
+
+Registration must be a shared system with meaningful operational capabilities.
+
+Required functional areas:
+
+- Registration Programs.
+- Registration Configuration.
+- Registration Forms.
+- Registrants.
+- Individual Registrations.
+- Team Registrations.
+- Pending Applications.
+- Approved Applications.
+- Rejected Applications.
+- Waitlists.
+- Participant Eligibility.
+- Capacity Management.
+- Registration Reviews.
+- Registration Changes.
+- Registration Cancellation.
+- Confirmation Records.
+- Attendance Eligibility.
+- Registration Reports.
+- Registration Settings.
+
+Do not implement separate unrelated registration engines for Events, Competitions and Challenges.
+
+---
+
+# 21. Registration Programs
+
+Create `RegistrationProgram`:
+
+- id
+- workspaceId
+- targetType
+- targetId
+- name
+- status
+- registrationFormVersionId
+- opensAt
+- closesAt
+- capacity
+- waitlistEnabled
+- approvalPolicy
+- participationType
+- eligibilityRules
+- duplicatePolicy
+- cancellationPolicy
+- createdAt
+
+Targets may include:
+
+- Event.
+- EventSession.
+- Competition.
+- CompetitionCategory.
+- Challenge.
+- Future registered program types.
+
+A RegistrationProgram must always have a valid eligible target.
+
+A target may have multiple RegistrationPrograms only when explicitly supported by its business rules.
+
+---
+
+# 22. Registration Lifecycle
+
+Support:
+
+- Draft.
+- Submitted.
+- Pending review.
+- Changes requested.
+- Approved.
+- Rejected.
+- Waitlisted.
+- Cancelled.
+- Withdrawn.
+- Expired.
+
+Keep participant application state separate from actual attendance, judging, submission or challenge progress.
+
+Required capabilities:
+
+- Apply.
+- Resume Draft.
+- Submit.
+- Review.
+- Approve.
+- Reject with reason.
+- Request changes.
+- Resubmit.
+- Put on waitlist.
+- Promote from waitlist.
+- Cancel.
+- Withdraw.
+- View history.
+
+Use explicit valid state transitions.
+
+Repeated approval must not consume capacity twice.
+
+---
+
+# 23. Registration Eligibility
+
+Eligibility rules may include:
+
+- Registration window.
+- Participant classification.
+- Age category when fictional and explicitly required.
+- Existing prior participation.
+- Team size.
+- Competition category.
+- Required Form answers.
+- Required consent.
+- Invitation eligibility.
+- Per-participant application count.
+- Prior approval status.
+- Other validated conditions.
+
+Do not implement arbitrary scripts.
+
+Do not ask for real government identifiers or sensitive identity documents.
+
+Eligibility checks must be consistent and auditable.
+
+---
+
+# 24. Capacity and Waitlists
+
+Registration capacity must be computed from the configured statuses that actually reserve capacity.
+
+Required behavior:
+
+- Capacity limit.
+- Unlimited capacity where configured.
+- Reservation policy.
+- Approved occupancy.
+- Waitlist.
+- Waitlist ordering.
+- Eligibility for promotion.
+- Explicit promotion operation.
+- Capacity release upon eligible cancellation.
+- Protection against double allocation.
+
+Example:
+
+If capacity is 100 and 100 eligible approved registrations consume capacity, the next applicant cannot become approved without a valid released place or authorized policy exception.
+
+Waitlist position must remain stable under the configured ordering policy.
+
+Do not count rejected or withdrawn registrations as occupying capacity.
+
+---
+
+# 25. Participant and Team Registration
+
+Support:
+
+- Individual participant.
+- Team.
+- Organization representative where applicable.
+- Team captain.
+- Team members.
+- Team eligibility.
+- Team-size constraints.
+- Team registration changes.
+
+Create or consolidate:
+
+- Participant.
+- ParticipantContactMethod.
+- ParticipantTeam.
+- TeamMembership.
+- Registration.
+- RegistrationHistory.
+
+A Team is not a Workspace membership group.
+
+Joining a Team does not grant access to internal Workspace data.
+
+Team identities should be reusable within valid participation contexts, but eligibility must be evaluated independently for each target.
+
+---
+
+# 26. Registration Confirmation and Attendance Eligibility
+
+A Registration may generate an internal confirmation reference.
+
+Support:
+
+- Confirmation number.
+- Confirmed participant information.
+- Eligible event/session references.
+- Cancellation status.
+- Check-in eligibility.
+- Duplicate check-in detection.
+
+Confirmation records in this browser-local prototype are fictional local records.
+
+Do not claim that confirmation emails or SMS were delivered.
+
+Do not claim a local confirmation reference provides production identity verification.
+
+---
+
+# 27. Surveys — Full Specialist System
+
+Surveys must be a comprehensive research and feedback module, not merely Forms with a different name.
+
+Use the shared Forms field and submission engine.
+
+Survey-specific capabilities include:
+
+- Survey definition.
+- Survey versions.
+- Survey audience.
+- Invitation records.
+- Anonymous/identified mode.
+- Response policies.
+- Question branching.
+- Response collection.
+- Survey completion.
+- Survey closing.
+- Aggregation.
+- Cross-question analysis.
+- Survey reports.
+- Results export.
+- Survey templates.
+- Survey settings.
+
+Survey lifecycle:
+
+- Draft.
+- Scheduled.
+- Open.
+- Paused.
+- Closed.
+- Archived.
+
+---
+
+# 28. Survey Question Types and Rules
+
+Reuse standard Forms question types, with support for:
+
+- Single choice.
+- Multiple choice.
+- Likert scale.
+- Rating.
+- NPS.
+- Ranking.
+- Matrix.
+- Satisfaction score.
+- Open-ended response.
+- Conditional follow-up questions.
+
+For each survey:
+
+- Define target population.
+- Define response limit.
+- Configure duplicate-response policy.
+- Configure identified or anonymous responses.
+- Configure mandatory questions.
+- Configure opening and closing dates.
+- Configure optional response editing.
+
+Do not build a separate incompatible answer engine.
+
+---
+
+# 29. Anonymous and Identified Surveys
+
+Explicitly distinguish:
+
+### Identified Survey
+
+Responses may reference an eligible Participant or User when the survey policy and permissions permit it.
+
+### Anonymous Survey
+
+Response records used for normal analysis must not directly store Participant IDs or identifying contact details.
+
+If invitations are used to enforce one response per invitee, keep response eligibility tracking separate from answer content.
+
+Do not provide an identity join path through ordinary survey reports.
+
+Because the entire prototype is stored in browser-local data, do not claim cryptographically guaranteed anonymity or privacy against someone with direct access to browser storage.
+
+Never link anonymous answers into CRM Contact histories.
+
+---
+
+# 30. Survey Audience and Distribution
+
+Support audiences such as:
+
+- Workspace members.
+- Organization members.
+- Selected Participants.
+- Event attendees.
+- Competition participants.
+- Challenge participants.
+- CRM audience segments where explicitly permitted.
+- Public simulated respondents.
+
+Support:
+
+- Audience snapshots.
+- Dynamic eligible audiences where configured.
+- Invitations.
+- Invitation status.
+- Survey participation progress.
+- Non-response counts when the invited population is known.
+
+Invitation records do not imply that real messages were delivered.
+
+---
+
+# 31. Survey Analytics
+
+Calculate:
+
+- Total valid responses.
+- Question distributions.
+- Average rating.
+- NPS.
+- Satisfaction percentages.
+- Likert distributions.
+- Ranking results.
+- Matrix question aggregates.
+- Response trends.
+- Group comparison where permitted.
+- Completion rate where a valid denominator exists.
+- Missing-answer counts.
+- Survey version comparisons when compatible.
+
+For NPS:
+
+- Promoters: 9–10.
+- Passives: 7–8.
+- Detractors: 0–6.
+- NPS = percentage of promoters minus percentage of detractors.
+
+Do not invent missing response data.
+
+Do not expose individual answers through an aggregate when the survey's anonymity policy forbids it.
+
+Small-group reporting may require suppression to avoid exposing individual respondents.
+
+---
+
+# 32. Events — Full Functional Hierarchy
+
+Events must operate as a specialist event-management system.
+
+Required functional areas:
+
+## Event Management
+
+- All Events.
+- Draft Events.
+- Upcoming Events.
+- Active Events.
+- Completed Events.
+- Cancelled Events.
+- Event Categories.
+- Event Templates.
+
+## Planning
+
+- Event Details.
+- Event Schedule.
+- Sessions.
+- Tracks.
+- Venues.
+- Organizers.
+- Speakers.
+- Facilitators.
+- Event Team.
+- Preparation Activities.
+- Requirements and Resources.
+
+## Participation
+
+- Registration Programs.
+- Registrations.
+- Approved Participants.
+- Waitlists.
+- Session Enrollment.
+- Attendance.
+- Check-In.
+- No-Shows.
+- Participation Records.
+
+## Execution
+
+- Session Status.
+- Session Attendance.
+- Schedule Changes.
+- Event Announcements.
+- Event Activity History.
+- Operational Issues.
+
+## Post-Event
+
+- Feedback Surveys.
+- Participation Summary.
+- Session Reports.
+- Completion Records.
+- Event Performance.
+- Event Archive.
+
+## Administration
+
+- Event Settings.
+- Categories.
+- Venues.
+- Registration Rules.
+- Attendance Policies.
+- Event Permissions.
+- Event Templates.
+
+---
+
+# 33. Event Data Model
+
+Create or consolidate:
+
+- Event.
+- EventCategory.
+- EventVenue.
+- EventSession.
+- EventTrack.
+- EventSpeaker.
+- EventSpeakerAssignment.
+- EventOrganizerAssignment.
+- EventResourceRequirement.
+- EventRegistrationLink.
+- EventSessionEnrollment.
+- EventAttendance.
+- EventAnnouncementRecord.
+- EventFeedbackLink.
+- EventActivityEvent.
+
+Important fields on Event:
+
+- id
+- workspaceId
+- code
+- title
+- description
+- eventType
+- lifecycleStatus
+- publicationStatus
+- registrationStatus
+- startsAt
+- endsAt
+- timezone
+- venueId
+- capacity
+- ownerUserId
+- createdAt
+
+Keep event lifecycle, publication status and registration status separate when their behavior differs.
+
+An Event may be published while registration is closed.
+
+An Event may contain several sessions.
+
+A participant may register for an Event without registering for every session.
+
+---
+
+# 34. Event Sessions, Tracks and Capacity
+
+Support:
+
+- Multiple sessions.
+- Parallel tracks.
+- Session speakers.
+- Session capacity.
+- Session enrollment.
+- Start/end dates.
+- Session cancellation.
+- Attendance.
+- Conflict detection.
+- Waitlists where relevant.
+
+Validate:
+
+- Session references.
+- Allowed time ranges.
+- Venue availability where modeled.
+- Speaker schedule conflicts where modeled.
+- Enrollment eligibility.
+- Session capacity.
+- Event-level registration requirements.
+
+Do not assume an approved event registration guarantees a seat in a separately capacity-limited session.
+
+---
+
+# 35. Event Attendance
+
+Support:
+
+- Event check-in.
+- Session check-in.
+- Manual attendance correction.
+- No-show recording.
+- Attendance history.
+- Duplicate check-in prevention.
+- Participant-level attendance summary.
+
+Attendance must reference an eligible Participant and the correct Event or Session.
+
+Attendance must not be inferred solely from registration.
+
+Check-in is simulated in the current frontend prototype.
+
+Do not claim physical identity validation or real QR verification without corresponding infrastructure.
+
+---
+
+# 36. Competition — Full Specialist System
+
+Competitions must function as a complete competition-administration application.
+
+Required functional areas:
+
+## Competition Management
+
+- All Competitions.
+- Competition Definitions.
+- Categories.
+- Competition Rules.
+- Eligibility.
+- Competition Templates.
+- Competition Calendar.
+- Competition Team.
+
+## Applications and Participation
+
+- Registration Programs.
+- Applicants.
+- Approved Participants.
+- Team Registrations.
+- Eligibility Review.
+- Waitlists.
+- Participation History.
+
+## Entries and Submissions
+
+- Entry Requirements.
+- Entry Forms.
+- Draft Entries.
+- Submitted Entries.
+- Withdrawn Entries.
+- Entry Files and References.
+- Entry Validation.
+- Submission Deadlines.
+
+## Judging
+
+- Judge Directory.
+- Judge Assignments.
+- Evaluation Criteria.
+- Scorecards.
+- Evaluation Rounds.
+- Pending Evaluations.
+- Submitted Evaluations.
+- Conflicts of Interest.
+- Score Review.
+- Judging Progress.
+
+## Results
+
+- Preliminary Results.
+- Rankings.
+- Tie Resolution.
+- Result Approval.
+- Final Results.
+- Winners.
+- Awards.
+- Result Publication.
+- Result History.
+
+## Reports and Administration
+
+- Registration Reports.
+- Entry Reports.
+- Judge Performance.
+- Score Distributions.
+- Category Results.
+- Competition Settings.
+- Judging Policies.
+- Competition Permissions.
+- Competition Audit History.
+
+All these areas require actual domain behavior, not only navigation entries.
+
+---
+
+# 37. Competition Definition and Lifecycle
+
+A Competition includes:
+
+- id
+- workspaceId
+- code
+- name
+- description
+- ownerUserId
+- competitionType
+- participationType
+- status
+- publicationStatus
+- registrationOpensAt
+- registrationClosesAt
+- submissionOpensAt
+- submissionClosesAt
+- judgingStartsAt
+- judgingEndsAt
+- resultsPublishAt
+- timezone
+- createdAt
+- updatedAt
+
+Lifecycle may include:
+
+- Draft.
+- Published.
+- Registration open.
+- Registration closed.
+- Submission open.
+- Submission closed.
+- Screening.
+- Judging.
+- Results review.
+- Results published.
+- Completed.
+- Cancelled.
+- Archived.
+
+Model independent lifecycle dimensions separately when required.
+
+Prevent invalid transitions.
+
+Publication of results must always be explicit.
+
+---
+
+# 38. Competition Categories and Rules
+
+A Competition may contain several Categories.
+
+Each Category may define:
+
+- Name.
+- Eligibility.
+- Capacity.
+- Individual/team participation.
+- Allowed number of Entries.
+- Entry FormVersion.
+- Required attachments.
+- Evaluation criteria.
+- Judging method.
+- Ranking policy.
+- Award rules.
+- Submission period overrides where permitted.
+
+A Participant may enter several Categories only if explicitly allowed.
+
+Category eligibility must be checked independently.
+
+---
+
+# 39. Competition Entries
+
+Create `CompetitionEntry`:
+
+- id
+- workspaceId
+- competitionId
+- categoryId
+- registrationId
+- participantId or teamId
+- entryCode
+- title
+- description
+- formSubmissionId, optional
+- status
+- submittedAt
+- withdrawnAt
+- createdAt
+- updatedAt
+
+Statuses:
+
+- Draft.
+- Submitted.
+- Under screening.
+- Changes requested.
+- Eligible.
+- Ineligible.
+- Under judging.
+- Evaluated.
+- Withdrawn.
+- Disqualified.
+
+Support:
+
+- Draft Entry.
+- Edit Draft.
+- Submit.
+- Validate required information.
+- Link attachment metadata.
+- Screen eligibility.
+- Request changes.
+- Resubmit where allowed.
+- Withdraw.
+- Disqualify with reason.
+- Preserve all review history.
+
+A Competition Entry must have valid registration and category relationships.
+
+Repeated final submission must be idempotent.
+
+---
+
+# 40. Competition Rounds
+
+Support multi-round competitions.
+
+Examples:
+
+- Initial Screening.
+- Preliminary Judging.
+- Semi-final.
+- Final.
+- Special Review.
+
+Create:
+
+- CompetitionRound.
+- RoundEntry.
+- RoundAssignment.
+- RoundOutcome.
+
+Each round defines:
+
+- Eligible Entries.
+- Judging criteria.
+- Judge assignments.
+- Advancement policy.
+- Round status.
+- Start and end dates.
+- Result snapshot.
+
+Advancement must be explicit or follow a configured deterministic rule.
+
+Do not silently rewrite scores from previous rounds.
+
+---
+
+# 41. Judges and Evaluators
+
+A Judge may be:
+
+- An authorized Workspace User.
+- An explicitly registered external evaluator with restricted local participation capability.
+
+Being a Judge does not automatically grant Workspace membership or access to other records.
+
+Support:
+
+- Judge profile.
+- Expertise categories.
+- Assignment eligibility.
+- Assigned Competitions.
+- Assigned Categories.
+- Assigned Entries.
+- Evaluation workload.
+- Submission deadlines.
+- Evaluation history.
+- Conflict-of-interest declarations.
+
+A Judge must only evaluate valid assigned Entries.
+
+One Judge must not submit conflicting final evaluations for the same Entry, criterion set and judging round.
+
+---
+
+# 42. Evaluation Criteria and Scorecards
+
+Create:
+
+- EvaluationCriterion.
+- EvaluationRubric.
+- Scorecard.
+- JudgeEvaluation.
+- CriterionScore.
+
+Criteria may include:
+
+- Originality.
+- Technical quality.
+- Execution.
+- Impact.
+- Completeness.
+- Presentation.
+- Other competition-defined categories.
+
+Each criterion may define:
+
+- Scoring scale.
+- Weight.
+- Requiredness.
+- Description.
+- Minimum score.
+- Maximum score.
+
+Support:
+
+- Draft Evaluation.
+- Per-criterion scoring.
+- Reviewer comments.
+- Submit Evaluation.
+- Reopen through authorized review where allowed.
+- Preserve score revisions.
+- Finalize Evaluation.
+
+Do not calculate rankings from incomplete evaluations unless the configured policy explicitly allows provisional rankings.
+
+---
+
+# 43. Competition Scoring Engine
+
+Support:
+
+- Weighted criteria.
+- Multiple Judges.
+- Average aggregation.
+- Weighted judge aggregation where configured.
+- Round-specific scores.
+- Normalization only when explicitly configured.
+- Minimum required evaluations.
+- Disqualified Entry exclusion.
+- Tie detection.
+- Tie-breaker policy.
+- Manual adjustment with recorded reason.
+
+Calculations must use saved evaluations.
+
+Keep score rounding deterministic.
+
+Do not use arbitrary hidden scoring bonuses.
+
+Scores must retain their rubric and evaluation-version references.
+
+A finalized scoring snapshot must not change retroactively when a rubric is edited later.
+
+---
+
+# 44. Conflicts of Interest
+
+Support Judge conflict declarations.
+
+Examples:
+
+- Judge is a Participant.
+- Judge is a member of the competing Team.
+- Judge has a relevant relationship with an Entry.
+- Manual declared conflict.
+
+A declared conflict may:
+
+- Block assignment.
+- Require reassignment.
+- Require explicit authorized exception, where policy allows.
+
+Preserve conflict history.
+
+Do not silently allow a conflicted Judge to finalize scoring when the competition policy prohibits it.
+
+---
+
+# 45. Competition Results and Awards
+
+Support:
+
+- Provisional rankings.
+- Category rankings.
+- Final ranking review.
+- Tie resolution.
+- Results approval.
+- Final publication.
+- Winners.
+- Awards.
+- Certificates metadata.
+- Result history.
+
+A ResultSnapshot should contain:
+
+- Competition ID.
+- Category ID.
+- Round ID where applicable.
+- Scoring configuration/version.
+- Ranked Entry IDs.
+- Scores.
+- Tie-break outcomes.
+- Approval actor.
+- Publication timestamp.
+
+Results must not become public simply because all judges submitted their evaluations.
+
+Authorized publication is required.
+
+Do not fabricate real prizes, certificates or payments.
+
+---
+
+# 46. Appeals and Corrections
+
+Support an optional competition appeal process.
+
+Capabilities:
+
+- Submit appeal.
+- Select challenged decision.
+- Provide reason.
+- Assign reviewer.
+- Record review.
+- Uphold or amend decision.
+- Record outcome.
+- Preserve original decision and audit history.
+
+An appeal must not silently overwrite a finalized evaluation or published result.
+
+Where a published result changes, create a new revision and preserve the previous snapshot.
+
+---
+
+# 47. Challenges — Full Specialist System
+
+Challenges must be distinct from Competitions.
+
+A Challenge tracks participation and progress toward configured goals.
+
+A Competition focuses on comparing or judging Entries according to a scoring framework.
+
+Required Challenge capability areas:
+
+- Challenge Management.
+- Challenge Templates.
+- Challenge Categories.
+- Eligibility.
+- Registration.
+- Participants and Teams.
+- Goals.
+- Milestones.
+- Activities.
+- Progress Tracking.
+- Evidence Submission.
+- Evidence Review.
+- Participant Status.
+- Achievements.
+- Completion Rules.
+- Optional Leaderboards.
+- Challenge Results.
+- Challenge Reporting.
+- Challenge Settings.
+
+---
+
+# 48. Challenge Definition
+
+Create `Challenge`:
+
+- id
+- workspaceId
+- code
+- name
+- description
+- category
+- ownerUserId
+- participationType
+- startsAt
+- endsAt
+- timezone
+- status
+- targetDefinition
+- progressPolicy
+- evidencePolicy
+- completionPolicy
+- createdAt
+- updatedAt
+
+Lifecycle:
+
+- Draft.
+- Published.
+- Registration open.
+- Active.
+- Paused.
+- Completed.
+- Cancelled.
+- Archived.
+
+Challenge status transitions must be validated.
+
+A Challenge may run without competition-style ranking.
+
+---
+
+# 49. Challenge Goals and Milestones
+
+A Challenge may contain:
+
+- Overall goal.
+- Several milestones.
+- Recurring activities.
+- Numeric targets.
+- Time-based targets.
+- Evidence requirements.
+
+Create:
+
+- ChallengeGoal.
+- ChallengeMilestone.
+- ChallengeActivityDefinition.
+- ChallengeParticipation.
+- ChallengeProgressEntry.
+
+A Milestone may define:
+
+- Required actions.
+- Target value.
+- Completion criteria.
+- Prerequisite milestones.
+- Evidence requirement.
+- Verification policy.
+
+Prevent invalid cyclic milestone dependencies.
+
+---
+
+# 50. Challenge Participation
+
+Support:
+
+- Individual participation.
+- Team participation.
+- Eligibility checks.
+- Start participation.
+- Record progress.
+- Pause where permitted.
+- Submit evidence.
+- Request review.
+- Complete milestone.
+- Complete overall Challenge.
+- Withdraw participation.
+
+A ChallengeParticipation must reference the correct Participant or Team.
+
+Do not infer challenge completion merely from enrollment.
+
+---
+
+# 51. Evidence Submission and Review
+
+Evidence may include:
+
+- Written description.
+- Numeric progress record.
+- Completed Task reference.
+- FormSubmission reference.
+- Attachment metadata.
+- Event attendance reference.
+- Other approved structured proof.
+
+Create:
+
+- ChallengeEvidence.
+- EvidenceReview.
+- EvidenceRevision.
+
+Support:
+
+- Draft evidence.
+- Submit evidence.
+- Validate required fields.
+- Review.
+- Approve.
+- Reject with reason.
+- Request changes.
+- Resubmit.
+- Preserve previous evidence versions.
+
+Do not store large files or sensitive participant documents in localStorage.
+
+Approved evidence can contribute to progress according to the Challenge's configured rule.
+
+Unreviewed evidence must not count as approved achievement when review is required.
+
+---
+
+# 52. Progress Calculation
+
+Support:
+
+- Count-based progress.
+- Percentage progress.
+- Weighted milestones.
+- Numeric target completion.
+- Required checklist completion.
+- Time-based participation.
+- Approved evidence.
+- Manual authorized adjustments.
+
+Use configurable progress rules.
+
+Do not automatically count all submitted evidence as valid completion.
+
+Avoid double counting repeated progress events.
+
+Clamp percentage-based completion to the defined valid range unless the Challenge explicitly permits overachievement tracking.
+
+Preserve raw actual values separately when overachievement is allowed.
+
+---
+
+# 53. Achievements and Leaderboards
+
+Support optional:
+
+- Achievement definitions.
+- Achievement awards.
+- Milestone completion records.
+- Participation certificates metadata.
+- Progress rankings.
+- Leaderboards.
+- Team leaderboards.
+
+Leaderboards must be enabled explicitly and calculated using defined rules.
+
+Do not force ranking onto noncompetitive wellness, education or participation Challenges.
+
+Achievements must reference actual completed criteria.
+
+Do not duplicate achievement awards for the same qualifying event unless explicitly permitted.
+
+---
+
+# 54. Shared Participant Identity and Consent
+
+Forms, Registrations, Surveys, Events, Competitions and Challenges must share compatible Participant references.
+
+Consent must be purpose-specific.
+
+Distinguish:
+
+- Participation terms acknowledgment.
+- Contact permission.
+- Marketing consent.
+- Data-sharing consent.
+- Survey consent.
+- Competition submission terms.
+
+Event registration must not automatically grant marketing consent.
+
+Survey responses must not automatically become CRM Leads.
+
+Participant identities must not be merged solely by similar names.
+
+When identities are linked, preserve the association reason and originating records.
+
+---
+
+# 55. Cross-Module Relationships
+
+## Forms → Registrations
+
+RegistrationProgram references an exact FormVersion.
+
+Registration may reference the resulting FormSubmission.
+
+## Forms → Surveys
+
+Surveys reuse Form question and answer capabilities while retaining survey-specific audience and anonymity policies.
+
+## Forms → HRM
+
+Job applications and HR requests may reference FormSubmissions.
+
+HRM remains authoritative for recruitment and employment outcomes.
+
+## Forms → CRM
+
+Configured mappings may create Contacts or Leads from eligible submissions.
+
+Conversions must be explicit or follow a preconfigured authorized rule.
+
+## Forms → Workflows
+
+FormSubmission events may start eligible WorkflowInstances.
+
+Workflow execution remains authoritative for multi-step approvals.
+
+## Registrations → Events
+
+Approved registrations determine eligibility for attendance according to Event policy.
+
+## Registrations → Competitions
+
+Approved registrations determine eligibility to submit Competition Entries according to Competition rules.
+
+## Registrations → Challenges
+
+Approved registrations or permitted direct joins determine eligibility for ChallengeParticipation.
+
+## Surveys → Events
+
+Events may reference pre-event, in-event and post-event Surveys.
+
+## Surveys → Competitions
+
+Competitions may use Surveys for participant feedback.
+
+Survey responses must not alter judging scores unless an explicitly defined competition rule authorizes audience voting.
+
+## Surveys → Challenges
+
+Challenges may use Surveys for progress feedback or completion evaluation where configured.
+
+## Competitions → Workflows
+
+Competition screening, appeals and result approvals may use Workflows.
+
+## Challenges → Workflows
+
+Evidence review may use Workflows.
+
+## Events → Calendar
+
+Event and Session scheduling may reference Calendar records.
+
+Do not create duplicate authoritative schedule data.
+
+## Events / Competitions / Challenges → Campaigns
+
+Campaigns may promote these activities and track outcomes through explicit links.
+
+## All Domains → Tasks
+
+Tasks may coordinate internal operational work.
+
+Do not create duplicate Tasks without explicit actions.
+
+## All Domains → DAM
+
+Use DAM asset references and document metadata.
+
+Do not duplicate media binaries inside localStorage.
+
+## All Domains → Workspace
+
+Ownership and permission boundaries are inherited from the active Workspace.
+
+---
+
+# 56. Shared Cross-Module Link Registry
+
+Introduce or consolidate a validated generic reference mechanism where appropriate.
+
+Suggested `DomainEntityLink`:
+
+- id
+- workspaceId
+- sourceModule
+- sourceEntityType
+- sourceEntityId
+- targetModule
+- targetEntityType
+- targetEntityId
+- relationshipType
+- createdAt
+- createdByUserId
+
+Rules:
+
+- Validate entity existence.
+- Validate compatible Workspace scope.
+- Prevent duplicate identical links.
+- Preserve source ownership.
+- Avoid circular business relationships when the relationship type requires a hierarchy.
+- Handle archived targets safely.
+- Preserve history where the link is part of a completed business process.
+
+Do not use generic references as an excuse to skip required domain-specific relationships or validation.
+
+---
+
+# 57. Normalized Data Model
+
+Use existing compatible entities or create consolidated equivalents.
+
+## Shared Form Entities
+
+- FormDefinition.
+- FormVersion.
+- FormPage.
+- FormSection.
+- FormField.
+- FormFieldOption.
+- FormFieldGroup.
+- FormConditionalRule.
+- FormCalculationRule.
+- FormAccessPolicy.
+- FormSubmissionPolicy.
+- FormTemplate.
+- FormSubmission.
+- FormAnswer.
+- FormReview.
+- FormAuditEvent.
+
+## Shared Participant and Registration Entities
+
+- Participant.
+- ParticipantContactMethod.
+- ParticipantIdentityLink.
+- ParticipantConsent.
+- ParticipantTeam.
+- TeamMembership.
+- RegistrationProgram.
+- Registration.
+- RegistrationHistory.
+- RegistrationReview.
+- WaitlistEntry.
+- RegistrationConfirmation.
+
+## Survey Entities
+
+- Survey.
+- SurveyVersionLink.
+- SurveyAudience.
+- SurveyInvitation.
+- SurveyResponse.
+- SurveyAggregateSnapshot.
+- SurveyAuditEvent.
+
+## Event Entities
+
+- Event.
+- EventCategory.
+- EventVenue.
+- EventTrack.
+- EventSession.
+- EventSpeaker.
+- EventSpeakerAssignment.
+- EventOrganizerAssignment.
+- EventSessionEnrollment.
+- EventAttendance.
+- EventFeedbackLink.
+- EventAuditEvent.
+
+## Competition Entities
+
+- Competition.
+- CompetitionCategory.
+- CompetitionRule.
+- CompetitionRound.
+- CompetitionEntry.
+- EntryRevision.
+- EntryScreening.
+- JudgeProfile.
+- JudgeAssignment.
+- JudgeConflictDeclaration.
+- EvaluationRubric.
+- EvaluationCriterion.
+- JudgeEvaluation.
+- CriterionScore.
+- RoundOutcome.
+- CompetitionRanking.
+- ResultSnapshot.
+- CompetitionAward.
+- CompetitionAppeal.
+- CompetitionAuditEvent.
+
+## Challenge Entities
+
+- Challenge.
+- ChallengeGoal.
+- ChallengeMilestone.
+- ChallengeActivityDefinition.
+- ChallengeParticipation.
+- ChallengeProgressEntry.
+- ChallengeEvidence.
+- EvidenceReview.
+- ChallengeAchievement.
+- ChallengeLeaderboardSnapshot.
+- ChallengeAuditEvent.
+
+Reuse rather than duplicate existing compatible models.
+
+---
+
+# 58. Data Integrity and Domain Invariants
+
+Enforce:
+
+1. Every internal parent record has a valid Workspace.
+2. FormSubmissions reference valid FormVersions.
+3. Published FormVersions are immutable.
+4. Conditional rules cannot contain invalid circular dependencies.
+5. Required answers are validated according to actual effective visibility.
+6. Registration references a valid RegistrationProgram and target.
+7. Duplicate registration rules are enforced.
+8. Capacity cannot be exceeded through repeated approvals.
+9. Waitlist promotion is controlled.
+10. A Participant does not automatically become a User.
+11. A Team does not automatically become an Organization or Workspace member.
+12. Survey anonymity rules remain intact.
+13. Event registration does not automatically imply attendance.
+14. Session attendance requires the appropriate eligible relationship.
+15. Competition Entries require valid registration and category references.
+16. Judges may evaluate only assigned eligible Entries.
+17. Conflict-of-interest restrictions are respected.
+18. Evaluation scores come from saved criteria scores.
+19. Published competition results retain immutable snapshots.
+20. Challenge completion follows configured progress and evidence rules.
+21. Repeated evidence processing must not double-count progress.
+22. Parent archival must not silently delete dependent history.
+23. Workspace access remains scoped.
+24. Important operations are idempotent.
+25. Historical records remain interpretable after migrations.
+26. No result, approval, attendance or payment is fabricated.
+27. All supported data persists after browser refresh.
+
+---
+
+# 59. localStorage Repository and Migration
+
+Use the existing shared versioned data repository.
+
+Do not introduce six separate incompatible localStorage mechanisms.
+
+Requirements:
+
+- Stable IDs.
+- Schema-version metadata.
+- Non-destructive migrations.
+- Safe migration ordering.
+- Referential validation.
+- Atomic logical updates where supported.
+- Controlled domain operations.
+- Idempotency keys.
+- Correct Workspace filtering.
+- Record archival.
+- Import and export.
+- Corrupt-data recovery.
+- Storage quota handling.
+- Persistence after refresh.
+- Compatibility with existing CRM, HRM, Campaigns and Workflows links.
+
+Before migration:
+
+- Preserve a recoverable export of existing local state.
+- Identify old and new entity mappings.
+- Preserve historical references.
+- Avoid duplicate participant and response creation.
+- Never fabricate old approval or scoring records.
+- Report unresolved migration conflicts.
+
+Store only fictional or nonsensitive data.
+
+Do not store large file binaries, government identity data, real medical records or confidential application documents in browser localStorage.
+
+Browser localStorage is not a production multi-user database, authorization boundary or reliable public submission service.
+
+---
+
+# 60. Domain Service Responsibilities
+
+Use dedicated domain operations, not arbitrary raw record updates.
+
+Examples:
+
+### Forms Domain
+
+- createForm
+- addFormVersion
+- validateFormDefinition
+- publishFormVersion
+- startSubmission
+- saveSubmissionDraft
+- validateSubmission
+- submitForm
+- reviewSubmission
+- withdrawSubmission
+
+### Registration Domain
+
+- createRegistrationProgram
+- checkRegistrationEligibility
+- submitRegistration
+- approveRegistration
+- rejectRegistration
+- waitlistRegistration
+- promoteWaitlistedRegistration
+- cancelRegistration
+
+### Surveys Domain
+
+- publishSurvey
+- submitSurveyResponse
+- validateResponsePolicy
+- calculateSurveyResults
+- closeSurvey
+
+### Events Domain
+
+- createEvent
+- createSession
+- enrollSession
+- checkInParticipant
+- recordAttendance
+- completeEvent
+
+### Competitions Domain
+
+- createCompetition
+- submitCompetitionEntry
+- screenEntry
+- assignJudge
+- submitEvaluation
+- calculateRoundScores
+- publishCompetitionResults
+- reviewAppeal
+
+### Challenges Domain
+
+- createChallenge
+- joinChallenge
+- recordProgress
+- submitEvidence
+- reviewEvidence
+- calculateCompletion
+- awardAchievement
+
+Use the application's existing naming conventions where possible.
+
+These are conceptual domain operations, not instructions to invent Backend APIs.
+
+---
+
+# 61. Business History and Audit
+
+Record significant business actions, including:
+
+- Form created.
+- FormVersion published.
+- Submission created.
+- Submission submitted.
+- Submission approved or rejected.
+- Registration submitted.
+- Registration approved.
+- Registration waitlisted or promoted.
+- Event scheduled.
+- Event session changed.
+- Participant checked in.
+- Competition entry submitted.
+- Entry screened.
+- Judge assigned.
+- Evaluation submitted.
+- Result published.
+- Appeal resolved.
+- Challenge progress updated.
+- Evidence approved.
+- Achievement awarded.
+- Data migrated.
+
+Each event should contain:
+
+- id
+- workspaceId
+- actor reference where applicable
+- entity reference
+- event type
+- timestamp
+- status transition
+- relevant non-sensitive summary
+
+Business history must not be replaced by only a generic `updatedAt` timestamp.
+
+Do not expose confidential participant answers in ordinary audit summaries.
+
+---
+
+# 62. Reporting Requirements
+
+Provide meaningful reports based on stored records.
+
+## Forms
+
+- Submissions by form.
+- Submissions by version.
+- Response distributions.
+- Review outcomes.
+- Submission trends.
+- Validation issues.
+
+## Registrations
+
+- Submitted applications.
+- Approved applications.
+- Rejections.
+- Waitlist counts.
+- Capacity utilization.
+- Cancellation rates.
+- Applicant conversion to approved participant.
+
+## Surveys
+
+- Response count.
+- Response rate where denominator is known.
+- Question distributions.
+- NPS.
+- Satisfaction metrics.
+- Survey trends.
+- Compatible cohort comparisons.
+
+## Events
+
+- Event count.
+- Upcoming events.
+- Registered participants.
+- Approved participants.
+- Attendance.
+- Session utilization.
+- No-shows.
+- Feedback results.
+
+## Competitions
+
+- Registrations.
+- Entries by category.
+- Eligible entries.
+- Evaluation completion.
+- Judge workload.
+- Score distributions.
+- Category rankings.
+- Published results.
+- Appeals.
+
+## Challenges
+
+- Active participants.
+- Participation progress.
+- Completed milestones.
+- Evidence submitted.
+- Evidence approved.
+- Completion rate.
+- Achievements.
+- Optional leaderboard results.
+
+Every metric must have a correct source, denominator and date scope.
+
+Do not fabricate numbers to make reports visually appealing.
+
+---
+
+# 63. End-to-End Acceptance Scenario — Advanced Form
+
+1. Create a multi-page Form.
+2. Add several sections.
+3. Add text, number, multiple-choice, matrix and repeating-group questions.
+4. Configure required fields.
+5. Configure conditional visibility.
+6. Configure a calculated field.
+7. Configure cross-field validation.
+8. Publish Version 1.
+9. Submit a valid response.
+10. Reject an invalid response.
+11. Save another Draft response.
+12. Resume it.
+13. Submit it.
+14. Create Draft Version 2.
+15. Modify the form structure.
+16. Publish Version 2.
+17. Submit a new response.
+18. Verify Version 1 submissions remain interpretable.
+19. Review and approve an eligible response.
+20. Refresh and verify all records.
+
+---
+
+# 64. End-to-End Acceptance Scenario — Registration
+
+1. Create an Event.
+2. Create an advanced registration Form.
+3. Publish the FormVersion.
+4. Configure RegistrationProgram.
+5. Set capacity to two.
+6. Register Participant A.
+7. Register Participant B.
+8. Approve both.
+9. Register Participant C.
+10. Place C on the waitlist.
+11. Cancel A's registration.
+12. Promote C explicitly.
+13. Verify capacity remains valid.
+14. Reattempt C's approval.
+15. Verify no duplicate capacity consumption.
+16. Refresh and verify all relationships.
+
+---
+
+# 65. End-to-End Acceptance Scenario — Anonymous Survey
+
+1. Create a Survey.
+2. Configure an anonymous response policy.
+3. Add NPS and rating questions.
+4. Define eligible survey audience.
+5. Publish.
+6. Submit several responses.
+7. Reject duplicates when configured.
+8. Calculate NPS and response statistics.
+9. Verify ordinary response records do not link directly to participant identity.
+10. Verify CRM cannot resolve anonymous answers to Contacts.
+11. Close Survey.
+12. Refresh and verify results.
+
+---
+
+# 66. End-to-End Acceptance Scenario — Professional Event
+
+1. Create a multi-session Event.
+2. Define venue and timezone.
+3. Add speakers.
+4. Configure two sessions with different capacities.
+5. Create a RegistrationProgram.
+6. Register participants.
+7. Approve eligible registrations.
+8. Enroll participants into Sessions.
+9. Enforce session capacity.
+10. Record Event check-in.
+11. Record Session attendance.
+12. Mark no-shows.
+13. Link a post-event Survey.
+14. Collect feedback.
+15. Complete Event.
+16. Verify attendance and feedback reports.
+
+---
+
+# 67. End-to-End Acceptance Scenario — Multi-Round Competition
+
+1. Create a Competition.
+2. Define two Categories.
+3. Configure eligibility and registration.
+4. Define entry requirements.
+5. Publish registration.
+6. Approve participants.
+7. Submit Entries.
+8. Screen Entries.
+9. Create preliminary and final judging rounds.
+10. Define weighted criteria.
+11. Register eligible Judges.
+12. Record a Judge conflict.
+13. Verify conflicting assignment is blocked.
+14. Assign valid Judges.
+15. Record evaluations.
+16. Calculate preliminary ranking.
+17. Advance eligible Entries.
+18. Complete final evaluations.
+19. Apply configured tie-break rules.
+20. Review final results.
+21. Publish explicitly.
+22. Preserve result snapshot.
+23. Submit an Appeal.
+24. Review the Appeal.
+25. Preserve result revision history where applicable.
+26. Refresh and verify all relationships.
+
+---
+
+# 68. End-to-End Acceptance Scenario — Team Challenge
+
+1. Create a Challenge.
+2. Define several milestones.
+3. Configure individual or team participation.
+4. Register a Team.
+5. Validate member eligibility.
+6. Start participation.
+7. Record progress.
+8. Submit evidence.
+9. Reject one evidence submission with a reason.
+10. Resubmit corrected evidence.
+11. Approve it.
+12. Recalculate progress.
+13. Complete required milestones.
+14. Award achievement once.
+15. Produce an optional leaderboard only if configured.
+16. Refresh and verify progress and history.
+
+---
+
+# 69. End-to-End Acceptance Scenario — Cross-Module Integration
+
+1. Create a Campaign.
+2. Create an Event associated with the Campaign.
+3. Configure Registration through a published Form.
+4. Collect Registrations.
+5. Explicitly configure eligible Form-to-CRM mapping.
+6. Create a CRM Lead from one authorized submission.
+7. Verify repeated processing does not duplicate the Lead.
+8. Record Event attendance.
+9. Send no real external messages.
+10. Link an identified post-event Survey where permitted.
+11. Compute Campaign outcomes from authorized source records.
+12. Verify source ownership remains with the correct module.
+13. Verify no unrelated Workspace data appears.
+
+---
+
+# 70. Regression and Migration Acceptance
+
+1. Begin with the existing browser-local data.
+2. Preserve a recovery export.
+3. Apply schema migrations.
+4. Verify existing Forms remain accessible.
+5. Verify old FormSubmissions remain correctly linked.
+6. Verify existing Registrations remain valid.
+7. Verify Event and Competition references remain valid.
+8. Verify old Survey responses remain interpretable.
+9. Verify Challenge progress is preserved.
+10. Verify CRM and Campaign links are not broken.
+11. Refresh.
+12. Verify no duplicate data was created.
+13. Repeat migration initialization.
+14. Verify migrations are idempotent.
+15. Verify existing unrelated modules still work.
+
+---
+
+# 71. Implementation Sequence
+
+Complete the work in this order:
+
+### Stage A — Existing Implementation Audit
+
+Inspect source files, data models, routes, relationships and incomplete features.
+
+### Stage B — Safe Data Consolidation
+
+Unify shared identities, Forms, Registrations and versioned storage without losing existing records.
+
+### Stage C — Advanced Forms Foundation
+
+Complete Forms, multi-page structures, field types, conditional rules, calculations, validation, versioning and submissions.
+
+### Stage D — Forms Administration
+
+Complete templates, access policies, submission review, imports/exports, analytics and history.
+
+### Stage E — Shared Registration Engine
+
+Complete participant identities, applications, eligibility, capacity, waitlists, approval and confirmation.
+
+### Stage F — Surveys
+
+Complete audiences, anonymous/identified policies, responses, advanced question types and reporting.
+
+### Stage G — Events
+
+Complete planning, sessions, tracks, organizers, registration, attendance, feedback and reporting.
+
+### Stage H — Competitions
+
+Complete categories, entries, eligibility, rounds, judges, scoring, conflicts, rankings, awards, results and appeals.
+
+### Stage I — Challenges
+
+Complete goals, milestones, participation, evidence review, progress, achievements and reports.
+
+### Stage J — Cross-Module Integration
+
+Connect existing CRM, Campaigns, Workflows, Calendar, Tasks, HRM and DAM through explicit validated references.
+
+### Stage K — Comprehensive Functional Hierarchies
+
+Ensure each large module has meaningful, working specialist subareas rather than a single page or superficial navigation.
+
+### Stage L — Verification
+
+Run domain-rule tests, schema migration checks, persistence checks, functional scenarios and regression tests.
+
+Continue through normal implementation and corrections autonomously.
+
+Do not stop after creating a plan or a partial set of pages.
+
+If a dependency is unavailable, complete independent work and report the exact limitation rather than creating a fake working integration.
+
+---
+
+# 72. Definition of Done
+
+The assignment is complete only when:
+
+1. Existing functionality and records are preserved.
+2. One unified Forms engine exists.
+3. Advanced Forms support multi-page structures.
+4. The field library covers the defined professional use cases.
+5. Conditional logic works.
+6. Calculated fields work.
+7. Form validation works consistently.
+8. Published FormVersions are immutable.
+9. Form submissions preserve their version references.
+10. Draft, submit, review and resubmit workflows work.
+11. Registration is shared across eligible modules.
+12. Capacity and waitlists work.
+13. Participant and Team identities remain consistent.
+14. Surveys support anonymity, audiences and real aggregation.
+15. Events support multi-session planning and attendance.
+16. Competitions support categories, submissions, rounds, judges and scoring.
+17. Competition results require explicit publication and preserve snapshots.
+18. Challenges support milestones, evidence review and genuine progress calculation.
+19. Cross-module references are validated.
+20. Workspace ownership is respected.
+21. Important operations are idempotent.
+22. Local data persists after refresh.
+23. Existing user-created demo data survives migration.
+24. No duplicate competing Form or Registration implementations remain.
+25. Every major functional navigation area represents working capabilities.
+26. Domain-rule tests pass.
+27. Existing unrelated TADBIR modules remain functional.
+28. Remaining limitations are reported honestly.
+
+Do not declare a domain complete merely because its menu, page, table or buttons exist.
+
+---
+
+# 73. Required Final Report
+
+At completion, provide:
+
+1. Existing implementation audit.
+2. Features preserved.
+3. Features corrected.
+4. Features newly implemented.
+5. Duplicated systems consolidated.
+6. Final Forms capability inventory.
+7. Final Registration capability inventory.
+8. Final Surveys capability inventory.
+9. Final Events capability inventory.
+10. Final Competitions capability inventory.
+11. Final Challenges capability inventory.
+12. Data models and entity relationships.
+13. Storage schema version and migration results.
+14. Cross-module integrations.
+15. Business rules verified.
+16. Acceptance scenarios executed.
+17. Regression tests.
+18. Known limitations.
+19. Features deferred and their exact dependencies.
+
+Clearly distinguish:
+
+- Fully functional.
+- Partially functional.
+- Integration pending.
+- Not implemented.
+
+Do not report a static page as a completed business capability.
+
+---
+
+# 74. Final Directive
+
+**Transform the current incomplete Forms, Registration, Surveys, Events, Competitions and Challenges implementations into a coherent family of specialist applications built on one shared advanced Forms engine and one shared Registration system.**
+
+Preserve all useful existing functionality.
+
+Protect legacy local data through safe migration.
+
+Implement the business logic, relationships, validations, versioning, reporting and cross-module workflows.
+
+Keep everything inside the existing TADBIR React application.
+
+Use the shared localStorage repository.
+
+Own all UI/UX decisions independently.
+
+Do not create a Backend or independent applications.
+
+Do not fabricate real-world integrations, payments, identity verification or communication delivery.
+
+**START IMPLEMENTING AND COMPLETING THIS MISSION NOW.**

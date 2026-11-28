@@ -1,0 +1,6 @@
+{
+  "name": "Woodsy Toys Admin Panel",
+  "description": "پنل مدیریت یکپارچه فروشگاه اسباب‌بازی چوبی و آموزشی وودزی تویز — مدیریت فروش، صدور فاکتور، قیمت‌گذاری چندسطحی، انبار و طرف‌های حساب",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

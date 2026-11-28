@@ -1,0 +1,1175 @@
+TADBIR Comprehensive — Finance Module: Complete Financial Management System
+FROM: Chief Software Architect — TADBIR Comprehensive
+TO: Google AI Studio — Frontend Developer
+MISSION: Audit, preserve, unify and substantially expand the existing Finance module into a comprehensive financial management system inside the existing React application.
+EXECUTION: Implement directly in the current source code.
+PERSISTENCE: Existing shared versioned localStorage repository.
+UI/UX OWNERSHIP: Entirely yours.
+1. Critical Instructions
+TADBIR already has a partially implemented Finance module.
+DO NOT build a second Finance module from scratch without inspecting the existing implementation.
+Before implementing new features:
+Inspect every existing Finance-related route, component, feature, type, repository and stored entity.
+Identify what the current Finance module already supports.
+Find incomplete workflows and missing relationships.
+Identify duplicated or conflicting financial concepts.
+Preserve correct records, existing data, functional interactions and useful code.
+Extend, refactor or consolidate the existing implementation as needed.
+Migrate existing localStorage financial records safely into the unified schema.
+Ensure historical records remain readable and correctly linked.
+Preserve compatible existing routes or provide redirects.
+Avoid two competing financial dashboards, two expense systems, two invoice systems or two account ledgers.
+Do not delete existing local data simply because the new architecture is more comprehensive.
+If an existing record cannot be migrated safely, preserve it, report the incompatibility and provide an explicit recovery or migration path.
+Product Expectation
+Finance must be developed as if we were building a serious, full-featured financial management application.
+It must not consist of a single sidebar entry and a few superficial CRUD pages.
+Finance must have its own complete functional hierarchy, workflows, financial records, controls, reporting capabilities and settings.
+However, it must remain inside the same shared TADBIR React application.
+No separate standalone frontend, login system, account system or Backend should be created.
+2. UI/UX Autonomy
+You are entirely responsible for visual and interaction design.
+This specification does not prescribe:
+Colors.
+Typography.
+Component appearance.
+Spacing.
+Animation style.
+Dashboard layout.
+Table appearance.
+Visual design references.
+Design the Finance experience as an integrated, professional financial application.
+The required functional navigation hierarchy is described below, but you may determine how it is presented.
+Do not sacrifice functional depth for visual simplicity.
+Do not create empty sections or decorative pages merely to satisfy the menu structure.
+Every implemented section must provide meaningful domain functionality.
+3. Module Architecture and Navigation Hierarchy
+The Finance module is a major Workspace capability.
+It requires a dedicated functional navigation hierarchy under Financial Management / مدیریت مالی.
+Organize the capability areas as follows.
+Group A — Financial Overview
+Financial Dashboard.
+Financial Position.
+Cash Flow Overview.
+Receivables Summary.
+Payables Summary.
+Income and Expense Summary.
+Budget Overview.
+Recent Financial Activities.
+Group B — Accounting
+Chart of Accounts.
+Account Groups.
+Account Details.
+Journal Entries.
+Journal Entry Drafts.
+Journal Posting.
+General Ledger.
+Account Ledger.
+Trial Balance.
+Accounting Periods.
+Opening Balances.
+Adjustments and Reversals.
+Group C — Accounts Receivable
+Customers / Financial Parties.
+Sales Invoices.
+Invoice Items.
+Receivables.
+Customer Receipts.
+Credit Notes.
+Outstanding Balances.
+Settlement Allocations.
+Aging Analysis.
+Group D — Accounts Payable
+Suppliers / Financial Parties.
+Purchase Invoices.
+Payables.
+Supplier Payments.
+Debit and Credit Adjustments.
+Outstanding Balances.
+Settlement Allocations.
+Aging Analysis.
+Group E — Treasury and Banking
+Cash Accounts.
+Bank Accounts.
+Cash Transactions.
+Bank Transactions.
+Transfers Between Accounts.
+Payment and Receipt Records.
+Reconciliation.
+Unmatched Transactions.
+Cash and Bank Balances.
+Group F — Income and Expenses
+Income Records.
+Expense Records.
+Income Categories.
+Expense Categories.
+Recurring Income.
+Recurring Expenses.
+Expense Approvals.
+Project-Related Costs.
+Campaign-Related Costs.
+Expense Attachments and References.
+Group G — Budgets and Cost Control
+Budgets.
+Budget Periods.
+Budget Lines.
+Cost Centers.
+Department Allocations.
+Project Allocations.
+Campaign Allocations.
+Procurement Commitments.
+Budget Utilization.
+Budget Variance Analysis.
+Group H — Financial Reports
+Profit and Loss.
+Balance Sheet.
+Cash Flow Statement.
+Trial Balance.
+General Ledger Reports.
+Income Reports.
+Expense Reports.
+Receivables Reports.
+Payables Reports.
+Aging Reports.
+Budget Reports.
+Project Financial Reports.
+Campaign Financial Reports.
+Period Comparison Reports.
+Group I — Financial Administration
+Fiscal Years.
+Accounting Period Settings.
+Financial Numbering Rules.
+Transaction Categories.
+Tax Configuration.
+Financial Roles and Permissions.
+Opening Balance Management.
+Reconciliation Rules.
+Data Validation.
+Financial Audit History.
+Financial Settings.
+This is a functional navigation taxonomy.
+Implement the underlying features so that navigation corresponds to actual working capabilities.
+4. Domain Separation
+There are two separate financial domains within TADBIR.
+A. Platform Commercial Billing
+This is TADBIR's own subscription and commercial system.
+It manages:
+TADBIR subscription plans.
+Personal and organization SaaS subscriptions.
+Plan quotes.
+Subscription orders.
+SaaS payment attempts.
+Subscription invoices and receipts.
+Platform reconciliation.
+B. Workspace Finance
+This is the Finance module being implemented now.
+It manages:
+Workspace financial accounts.
+Income.
+Expenses.
+Accounting.
+Receivables.
+Payables.
+Cash and banks.
+Budgets.
+Operational financial reporting.
+Do not merge these domains.
+An organization paying TADBIR for its subscription does not automatically create a financial transaction in the organization's operational Finance ledger.
+A Workspace customer invoice is not a TADBIR subscription invoice.
+A Procurement PurchaseOrder is not a TADBIR SaaS Billing Order.
+These domains may later have explicit integrations but must retain separate authoritative records.
+5. Ownership and Scope
+Every Finance record belongs to a valid Workspace.
+A Workspace may be:
+Personal.
+Organization-owned.
+An organization may own several Workspaces with separate financial records.
+Do not automatically consolidate or mix their accounting data.
+Where organization-level consolidation is desired in the future, use explicit read-only aggregation or a separately designed consolidation process.
+Every financial record must maintain:
+workspaceId.
+Relevant legal or operational ownership references.
+Accounting period or financial date where applicable.
+Creation and modification audit information.
+Currency and amount rules.
+Associated business entities.
+All relationships must remain correctly scoped.
+6. Monetary Representation
+The current local prototype uses integer Toman for monetary amounts.
+Rules:
+Use integer amounts.
+Do not use binary floating-point arithmetic for authoritative monetary values.
+Use deterministic rounding only where explicitly required.
+Store discounts and tax amounts separately where applicable.
+Preserve monetary snapshots on posted or issued records.
+Negative amounts are allowed only where their specific financial meaning is explicitly defined.
+Do not silently alter historical monetary values after posting.
+Do not implement multi-currency conversions or exchange-rate accounting without a separate approved specification.
+7. Financial Parties
+Create or unify a general FinancialParty concept.
+Financial parties may represent:
+Customers.
+Suppliers.
+Contractors.
+Employees for authorized reimbursements.
+Other counterparties.
+Suggested fields:
+id
+workspaceId
+partyType
+displayName
+externalReferenceType, optional
+externalReferenceId, optional
+status
+contactReference
+createdAt
+updatedAt
+A FinancialParty may link to:
+CRM Contact.
+CRM Company.
+Procurement Supplier.
+HRM Employee.
+However:
+CRM Contacts are not automatically financial parties.
+Procurement Suppliers are not automatically CRM Companies.
+HRM Employees are not automatically accounts payable records.
+FinancialParty identity is separate from TADBIR User and Organization identity.
+Support explicit linking and controlled duplicate detection.
+8. Accounting Foundation
+Implement a coherent accounting system using a double-entry ledger.
+Core Principles
+Every posted JournalEntry must be balanced.
+Each JournalEntry contains two or more lines.
+Total debits must equal total credits.
+Posted entries are immutable.
+Corrections use reversal or adjustment entries.
+Draft entries may be edited.
+Posting requires valid accounts and an open period.
+Each entry belongs to one Workspace.
+Accounting reports derive from posted ledger activity.
+Operational source documents must not generate duplicate ledger postings.
+The accounting engine must be independent of visual components.
+9. Chart of Accounts
+Create FinanceAccount:
+id
+workspaceId
+code
+name
+accountType
+parentAccountId, optional
+normalBalance
+postingAllowed
+status
+createdAt
+updatedAt
+Account types:
+Asset.
+Liability.
+Equity.
+Revenue.
+Expense.
+Support:
+Create accounts.
+Edit eligible accounts.
+Create account groups.
+Define hierarchical parent accounts.
+Activate or deactivate accounts.
+Control posting eligibility.
+Assign account codes.
+View balances.
+View account transactions.
+Rules:
+Account codes must be unique within the Workspace.
+Hierarchies cannot contain cycles.
+Posting to non-posting group accounts is prohibited.
+Accounts with posted history cannot be destructively deleted.
+Account-type changes must not invalidate historical postings.
+10. Journal Entries
+Create JournalEntry:
+id
+workspaceId
+journalNumber
+entryDate
+periodId
+description
+sourceType, optional
+sourceId, optional
+status
+createdByUserId
+postedByUserId, optional
+postedAt, optional
+reversalOfEntryId, optional
+createdAt
+Create JournalLine:
+id
+journalEntryId
+accountId
+debitToman
+creditToman
+description
+financialPartyId, optional
+costCenterId, optional
+projectId, optional
+campaignId, optional
+Support:
+Create draft entry.
+Add lines.
+Edit draft.
+Validate.
+Post.
+Reverse.
+Create adjustment.
+Inspect posting history.
+Validation:
+At least two lines.
+Total debit equals total credit.
+No line has both a positive debit and credit.
+Line accounts are valid and posting-enabled.
+All references belong to the correct Workspace.
+Accounting period is open.
+Posted entries cannot be edited or silently removed.
+11. Ledger and Trial Balance
+Build derived accounting calculations for:
+General ledger.
+Account-specific ledger.
+Period opening balance.
+Period activity.
+Closing balance.
+Trial balance.
+Unbalanced draft detection.
+All calculations must derive from posted JournalLines.
+Draft entries must not affect official posted balances.
+Account balances must respect debit/credit orientation and account type.
+Avoid independently maintained mutable balance fields that can drift away from journal entries.
+12. Accounting Periods
+Create:
+FiscalYear
+id
+workspaceId
+name
+startsAt
+endsAt
+status
+AccountingPeriod
+id
+fiscalYearId
+workspaceId
+startsAt
+endsAt
+status
+Statuses:
+Open.
+Closing.
+Closed.
+Rules:
+Period ranges must not overlap within a single accounting calendar.
+New posting in closed periods is prohibited.
+Closing must check invalid or incomplete accounting conditions.
+Period close must be explicit and auditable.
+Reopening a closed period requires a distinct authorized action and recorded reason.
+Do not implement irreversible year-end transformations without the ability to review and validate them.
+13. Opening Balances
+Support initial financial opening balances.
+Opening balances must be represented by balanced opening JournalEntries.
+Do not store unrelated account balances outside the ledger as a second accounting truth.
+Support:
+Opening balance draft.
+Validation.
+Posting.
+Reversal or correction according to period rules.
+14. Income Management
+Support income records such as:
+Sales revenue.
+Service revenue.
+Project income.
+Event revenue.
+Other operating income.
+Create an operational IncomeRecord with:
+id
+workspaceId
+financialPartyId, optional
+categoryId
+amountToman
+incomeDate
+description
+status
+relatedProjectId, optional
+relatedEventId, optional
+relatedCampaignId, optional
+sourceType, optional
+sourceId, optional
+Income lifecycle:
+Draft.
+Confirmed.
+Cancelled.
+Reversed.
+Confirming an IncomeRecord must not automatically double count revenue already recognized through an issued SalesInvoice.
+Use explicit source and accounting treatment rules.
+15. Expense Management
+Support:
+Expense entry.
+Expense categories.
+Project expenses.
+Campaign expenses.
+Department expenses.
+Reimbursements as fictional operational records.
+Expense approval.
+Expense history.
+Create ExpenseRecord:
+id
+workspaceId
+categoryId
+financialPartyId, optional
+amountToman
+expenseDate
+description
+status
+costCenterId, optional
+projectId, optional
+campaignId, optional
+procurementReferenceId, optional
+createdByUserId
+Statuses:
+Draft.
+Submitted.
+Approved.
+Rejected.
+Recorded.
+Reversed.
+Separate expense approval from payment settlement.
+A recorded expense is not automatically a paid expense.
+Do not double count a Procurement supplier invoice and its related Finance expense.
+16. Receivables
+Implement Accounts Receivable for money owed to the Workspace.
+Core entities:
+SalesInvoice.
+SalesInvoiceLine.
+CustomerReceipt.
+ReceivableAllocation.
+SalesCreditNote.
+SalesInvoice
+Fields:
+id
+workspaceId
+invoiceNumber
+financialPartyId
+issueDate
+dueDate
+status
+subtotalToman
+discountToman
+taxToman
+totalToman
+createdAt
+Statuses:
+Draft.
+Issued.
+Partially paid.
+Paid.
+Overdue.
+Cancelled.
+Credited.
+Distinguish derived overdue classification from underlying document lifecycle where necessary.
+Support:
+Create invoice.
+Add invoice items.
+Issue invoice.
+Record payment receipts.
+Partially settle.
+Fully settle.
+Apply credit notes.
+View outstanding balance.
+Inspect history.
+Issued invoice snapshots must be preserved.
+17. Receivable Allocations
+Create ReceivableAllocation:
+id
+workspaceId
+receiptId
+salesInvoiceId
+amountToman
+status
+createdAt
+Rules:
+One receipt may settle several invoices.
+One invoice may receive several allocations.
+Valid total allocations cannot exceed the receivable amount.
+Reversed allocations do not count as settled.
+Repeated allocation actions must not double count.
+Excess amounts must be represented as unapplied credit or explicitly rejected.
+18. Payables
+Implement Accounts Payable.
+Core entities:
+PurchaseInvoice.
+PurchaseInvoiceLine.
+SupplierPayment.
+PayableAllocation.
+SupplierCreditNote.
+A PurchaseInvoice may link to an existing Procurement SupplierInvoice.
+Where Procurement already owns an operational SupplierInvoice, do not create an unrelated duplicate invoice for the same source.
+Use an explicit Finance payable representation and source link.
+Support:
+Create or import an authorized purchase invoice.
+Review and approve.
+Recognize payable.
+Record partial payment.
+Record full payment.
+Apply credit note.
+View outstanding balance.
+View aging reports.
+A Procurement approval is not itself proof of actual payment.
+19. Treasury and Cash Management
+Implement:
+Cash accounts.
+Bank accounts.
+Opening balances.
+Incoming transactions.
+Outgoing transactions.
+Internal transfers.
+Cash/bank ledger.
+Reconciliation.
+Create TreasuryAccount:
+id
+workspaceId
+name
+accountType
+relatedLedgerAccountId
+currency
+status
+For Bank Accounts, store fictional non-sensitive identifiers only.
+Do not store real banking credentials.
+Do not connect real bank APIs.
+Treasury Transaction
+id
+workspaceId
+treasuryAccountId
+transactionType
+amountToman
+transactionDate
+financialPartyId, optional
+sourceType
+sourceId
+status
+Support:
+Draft.
+Confirm.
+Reverse.
+Reconcile.
+Treasury transactions must be associated with corresponding accounting entries where accounting is enabled.
+Prevent duplicate ledger effects.
+20. Transfers Between Accounts
+Support transfers between Cash and Bank accounts.
+A transfer must:
+Reference one source TreasuryAccount.
+Reference one destination TreasuryAccount.
+Use a positive amount.
+Prevent same-account transfers unless explicitly permitted for a special operation.
+Preserve one logical transfer identity.
+Produce balanced accounting consequences.
+Be idempotent.
+Preserve reversal history.
+Do not represent a transfer as income or expense.
+21. Reconciliation
+Support manual reconciliation between:
+Treasury transactions.
+Fictional bank statement entries.
+Ledger postings.
+Create:
+ReconciliationSession.
+ReconciliationMatch.
+ReconciliationException.
+Support:
+Import fictional statement rows.
+Match transactions.
+Flag unmatched transactions.
+Detect amount differences.
+Resolve exceptions.
+Finalize reconciliation.
+Preserve history.
+Do not claim live bank connectivity.
+22. Budget Management
+Create:
+Budget
+id
+workspaceId
+name
+fiscalYearId
+status
+approvedAt, optional
+BudgetLine
+id
+budgetId
+categoryId
+costCenterId, optional
+projectId, optional
+campaignId, optional
+plannedAmountToman
+revisedAmountToman
+periodId, optional
+Support:
+Create Budget.
+Create Budget lines.
+Submit for approval.
+Approve.
+Revise.
+Compare actual versus planned.
+Track available amount.
+Review over-budget conditions.
+Do not equate budget allocation with recorded expense or actual payment.
+23. Budget Commitments
+Finance must distinguish:
+Planned amount.
+Committed amount.
+Invoiced amount.
+Posted expense.
+Paid amount.
+Link to Procurement through explicit source references.
+For example:
+Approved purchase request may represent planned demand.
+Issued purchase order may represent a commitment.
+Approved supplier invoice may represent payable and recognized expenditure according to configured accounting policy.
+Payment represents settlement.
+Avoid counting the same procurement lifecycle amount several times as actual spending.
+24. Cost Centers
+Create CostCenter:
+id
+workspaceId
+code
+name
+parentCostCenterId, optional
+managerUserId, optional
+status
+Support:
+Create.
+Edit.
+Archive.
+Hierarchical organization.
+Budget allocation.
+Expense allocation.
+Cost reporting.
+Prevent circular cost-center hierarchies.
+Cost Centers may optionally reference HRM Departments.
+They are not automatically identical concepts.
+25. Project Financial Management
+Projects may generate:
+Approved budgets.
+Estimated costs.
+Actual expenses.
+Procurement commitments.
+Income.
+Receivables.
+Payments.
+Time-based costs where supported.
+Finance must support explicit linking to Projects.
+Calculate:
+Planned budget.
+Committed costs.
+Recorded costs.
+Income.
+Budget variance.
+Project financial result.
+Use actual stored records.
+Do not invent project revenue or profitability when source values are missing.
+26. Campaign Financial Management
+Campaigns may link to:
+Budget.
+Cost Center.
+Expenses.
+Procurement records.
+Financial income where applicable.
+A CampaignExpense created by the Campaigns module should not automatically become a second independent Finance expense.
+Support explicit synchronization or linking.
+Choose one authoritative record for each actual financial event.
+Preserve references and avoid double counting.
+27. CRM Integration
+Finance may reference CRM Contacts and Companies as Financial Parties.
+Support:
+Customer invoices.
+Outstanding balances.
+Receipt history.
+Opportunity-to-invoice explicit conversion where supported.
+An Opportunity marked Won does not automatically become a SalesInvoice.
+A CRM Company is not automatically a financial account.
+Invoices require separate explicit issuance.
+28. Procurement Integration
+Support:
+SupplierInvoice linkage.
+Payables creation.
+PurchaseOrder commitment references.
+Payment allocations.
+Supplier balances.
+Invoice matching status references.
+Procurement is authoritative for:
+Purchase requests.
+Supplier quotations.
+Purchase orders.
+Goods receipts.
+Service acceptance.
+Finance is authoritative for:
+Ledger postings.
+Accounts payable recognition.
+Treasury payments.
+Financial settlement.
+Accounting reports.
+Use idempotent integration operations.
+A Procurement SupplierInvoice may generate at most one active payable recognition for the same source identity and recognition type.
+29. HRM Integration
+Support appropriate links for:
+Employee reimbursements.
+Department budgets.
+Training expenses.
+Authorized employee-related operational costs.
+Do not implement payroll, statutory deductions, tax withholding or legally compliant salary processing inside this assignment.
+HRM Employee is not automatically a FinancialParty or a system User.
+Use explicit authorized references.
+30. Forms and Workflows Integration
+Forms may be used for:
+Expense submission.
+Reimbursement request.
+Payment request.
+Budget adjustment request.
+Workflows may coordinate:
+Expense approval.
+Budget approval.
+Payment authorization.
+Financial period closing review.
+Finance remains authoritative for financial validation, posting and settlement.
+Do not create a second workflow engine.
+Do not allow generic workflow approval to bypass financial posting rules.
+31. Meetings, Events and Other Module Integration
+Allow optional explicit references from financial records to:
+Events.
+Competitions.
+Challenges.
+Meetings.
+Operational Records.
+A linked activity does not automatically create a financial effect.
+Financial recognition requires an appropriate Finance domain operation.
+32. Recurring Financial Records
+Support reusable schedules for recurring:
+Income.
+Expense.
+Invoice draft.
+Payment reminder.
+Create a RecurringFinanceRule containing:
+workspaceId
+ruleType
+frequency
+nextDueAt
+endAt, optional
+sourceTemplate
+status
+For the browser-only prototype:
+Evaluate due records when the application is open.
+Optionally support an explicit demo clock.
+Prevent duplicate generation for the same scheduled occurrence.
+Keep generated records in Draft unless explicit policy allows otherwise.
+Do not claim that recurring items are generated in the background while the browser is closed.
+33. Tax Configuration
+Support generic, configurable financial tax rules.
+Required:
+TaxRule.
+TaxRate.
+Effective dates.
+Applicable transaction types.
+Explicit exemption settings where configured.
+Do not assume any jurisdiction's current legal tax rates.
+Do not implement jurisdiction-specific statutory compliance without a separate specification.
+Issued invoices must preserve the tax calculation snapshot used at issuance.
+Changing a TaxRule must not retroactively change previously issued invoices.
+34. Financial Reports
+Reports must derive from actual saved records.
+Accounting Reports
+General Ledger.
+Account Ledger.
+Trial Balance.
+Profit and Loss.
+Balance Sheet.
+Cash Flow Statement.
+Operational Reports
+Income by category.
+Expense by category.
+Expenses by department.
+Expenses by Project.
+Expenses by Campaign.
+Customer receivables.
+Supplier payables.
+Invoice aging.
+Cash position.
+Budget utilization.
+Budget variance.
+Procurement commitments.
+Financial period comparisons.
+A financially meaningful report must identify its data sources and calculation rules.
+Avoid fabricated totals.
+Do not calculate profitability by simply subtracting cash payments from cash receipts if the report is intended to represent accrual accounting.
+35. Profit and Loss
+Calculate the Profit and Loss report from posted Revenue and Expense ledger accounts.
+Support:
+Selected period.
+Comparison period.
+Revenue.
+Expense.
+Net result.
+Account-level breakdown.
+Do not mix draft and posted transactions.
+Do not substitute pending receivables or payables for posted accounting results without appropriate recognition entries.
+36. Balance Sheet
+Calculate from posted:
+Asset accounts.
+Liability accounts.
+Equity accounts.
+Ensure the accounting equation remains valid under configured reporting conventions.
+Handle opening balances and retained earnings consistently.
+Do not present an apparently balanced report by inserting fabricated adjustment amounts.
+37. Cash Flow Reporting
+For the prototype, support cash flow reporting based on actual posted treasury movements and their configured classifications.
+Clearly distinguish:
+Operating.
+Investing.
+Financing.
+Unclassified.
+Internal transfers between two owned cash/bank accounts must not inflate total net cash flow.
+Do not claim full statutory cash flow compliance without an approved accounting methodology.
+38. Financial Status and Transaction Integrity
+Distinguish:
+Draft.
+Submitted.
+Approved.
+Issued.
+Posted.
+Partially settled.
+Settled.
+Reversed.
+Cancelled.
+These meanings vary by entity and must not be collapsed into one universal status model.
+Examples:
+Invoice issued ≠ Invoice paid.
+Expense approved ≠ Expense paid.
+Journal posted ≠ Bank reconciled.
+Purchase Order issued ≠ Goods received.
+Subscription payment ≠ Workspace Finance payment.
+Preserve valid state transitions.
+39. Reversals and Corrections
+Posted accounting records must not be directly mutated or deleted.
+Support:
+Reversal entry.
+Correcting entry.
+Credit note.
+Payment allocation reversal.
+Treasury transaction reversal.
+Preserve:
+Original record.
+Reversal record.
+Reason.
+Actor.
+Timestamp.
+Reference relationship.
+Reversal operations must be idempotent.
+Do not permit repeated reversal of the same amount without an explicit valid subsequent correction.
+40. Financial Audit History
+Record significant events:
+Account created.
+Account changed.
+Journal submitted.
+Journal posted.
+Journal reversed.
+Invoice issued.
+Receipt allocated.
+Payment recorded.
+Budget approved.
+Period closed.
+Period reopened.
+Reconciliation completed.
+Source record linked.
+Historical data migrated.
+Each event must reference:
+Workspace.
+Actor.
+Entity.
+Action.
+Timestamp.
+Relevant old/new status or values.
+Reason where required.
+Do not confuse ordinary user notes with accounting audit history.
+41. Permission Model
+Reuse the existing scoped permission system.
+Conceptual capabilities:
+View financial overview.
+Manage financial accounts.
+Create journal drafts.
+Post journal entries.
+Reverse posted entries.
+Manage income.
+Manage expenses.
+Approve expenses.
+Manage receivables.
+Issue sales invoices.
+Record receipts.
+Manage payables.
+Approve supplier invoices.
+Record supplier payments.
+Manage treasury.
+Reconcile bank records.
+Manage budgets.
+Approve budgets.
+View reports.
+Manage financial periods.
+Manage Finance settings.
+Support separation of duties when configured.
+Creating a financial record does not automatically grant authority to approve, post or settle it.
+These permission rules are simulations in the localStorage prototype, not production security.
+42. Core Data Relationships
+Use these or equivalent normalized entities:
+Text
+Workspace
+ └── Finance
+      ├── FinancialParty
+      │    ├── CRM Contact / Company link
+      │    └── Procurement Supplier link
+      │
+      ├── FiscalYear
+      │    └── AccountingPeriod
+      │
+      ├── FinanceAccount
+      │    └── JournalLine
+      │
+      ├── JournalEntry
+      │    ├── JournalLine
+      │    └── Reversal relationship
+      │
+      ├── SalesInvoice
+      │    ├── SalesInvoiceLine
+      │    └── ReceivableAllocation
+      │
+      ├── PurchaseInvoice
+      │    ├── PurchaseInvoiceLine
+      │    └── PayableAllocation
+      │
+      ├── CustomerReceipt
+      ├── SupplierPayment
+      │
+      ├── TreasuryAccount
+      │    ├── TreasuryTransaction
+      │    ├── TreasuryTransfer
+      │    └── ReconciliationSession
+      │
+      ├── Budget
+      │    └── BudgetLine
+      │
+      ├── CostCenter
+      ├── IncomeRecord
+      ├── ExpenseRecord
+      ├── RecurringFinanceRule
+      ├── TaxRule
+      ├── FinancialSourceLink
+      └── FinanceAuditEvent
+
+FinancialSourceLink
+ ├── CRM
+ ├── Procurement
+ ├── Projects
+ ├── Campaigns
+ ├── HRM
+ ├── Forms
+ └── Workflows
+Do not duplicate entire external source records.
+Use validated references and immutable financial snapshots where required.
+43. Existing Finance Data Migration
+The application already has a partial Finance implementation.
+Before changing financial storage:
+Identify the existing schema version.
+Identify existing financial entities.
+Determine semantic equivalence with the new domain model.
+Preserve stable existing IDs where feasible.
+Map old categories and accounts to the new model.
+Identify records without sufficient information for automated conversion.
+Preserve historical values.
+Avoid inventing balancing entries to make inconsistent historical data appear valid.
+Use a versioned, repeatable migration.
+Back up the old local state through the existing export/recovery mechanism.
+Validate all migrated references.
+Avoid creating duplicate transactions.
+Test repeated migration execution.
+Keep rollback/recovery possible.
+For historical operational entries that lack double-entry information, retain them as clearly identified legacy operational records rather than falsely posting fabricated journals.
+44. Shared localStorage Persistence
+Use the existing centralized, versioned repository.
+Persist:
+Accounts.
+Journal entries and lines.
+Financial parties.
+Fiscal years and periods.
+Invoices.
+Receipts.
+Payments.
+Allocations.
+Treasury transactions.
+Reconciliation records.
+Budgets.
+Cost centers.
+Income.
+Expenses.
+Tax rules.
+Recurring rules.
+Source links.
+Audit events.
+Migration metadata.
+Requirements:
+Stable IDs.
+Referential integrity.
+Workspace isolation in the browser prototype.
+Atomic logical updates.
+Idempotent posting and settlement actions.
+Immutable posted snapshots.
+Valid financial calculations.
+Storage schema migration compatibility.
+Persistence after browser refresh.
+Safe export/import.
+Handling of storage quota errors.
+Do not place real credentials, banking secrets, tax identifiers or confidential financial documents in localStorage.
+45. Functional Acceptance Scenarios
+Scenario A — Existing Module Preservation
+Inspect the current Finance implementation.
+Identify existing records.
+Add or migrate to the unified Finance repository.
+Verify old data remains available.
+Verify existing functional operations still work.
+Verify no duplicate financial records appear.
+Scenario B — Accounting
+Create an accounting period.
+Configure ledger accounts.
+Create a JournalEntry.
+Add balanced debit and credit lines.
+Post the JournalEntry.
+Verify account balances.
+Verify Trial Balance.
+Attempt an invalid unbalanced entry.
+Verify it cannot be posted.
+Reverse a posted entry.
+Verify historical traceability and corrected balances.
+Scenario C — Customer Invoice
+Create or link a FinancialParty.
+Issue a SalesInvoice.
+Record a partial CustomerReceipt.
+Allocate the receipt.
+Verify outstanding balance.
+Record a second receipt.
+Verify the invoice becomes fully settled.
+Prevent duplicate allocations.
+Scenario D — Supplier Invoice and Procurement
+Create a Procurement SupplierInvoice.
+Link it to Finance.
+Recognize the payable once.
+Record a partial fictional payment.
+Allocate payment.
+Verify outstanding liability.
+Ensure repeated import does not create duplicate payable recognition.
+Scenario E — Treasury
+Create two TreasuryAccounts.
+Record an internal transfer.
+Verify source and destination balances.
+Verify the accounting effect is balanced.
+Verify the transfer is not counted as revenue or expense.
+Scenario F — Budget Control
+Create a Budget.
+Add BudgetLines.
+Link a Project or CostCenter.
+Record planned allocation.
+Link an issued Procurement PurchaseOrder.
+Record an invoice and expense.
+Verify planned, committed, invoiced and paid amounts remain distinct.
+Calculate variance correctly.
+Scenario G — Reports
+Create several balanced posted journal entries.
+View Trial Balance.
+Calculate Profit and Loss.
+Calculate Balance Sheet.
+Calculate Cash Flow from classified treasury movements.
+Verify calculations match stored posted data.
+Verify draft entries do not change official report totals.
+Scenario H — Period Closing
+Open a financial period.
+Post valid transactions.
+Validate period close.
+Close the period.
+Attempt a new posting into the closed period.
+Verify the operation is rejected.
+Reopen through an authorized recorded action.
+Verify full audit history remains intact.
+Scenario I — Cross-Module Integrity
+Link a CRM customer to a FinancialParty.
+Issue an invoice.
+Link a Procurement SupplierInvoice.
+Track an associated Project expense.
+Link a Campaign budget.
+Verify references remain correct.
+Verify no financial event is double counted.
+Scenario J — Workspace Isolation and Persistence
+Create financial records in Workspace A.
+Create different records in Workspace B.
+Switch Workspace.
+Verify proper scope.
+Refresh the browser.
+Verify all records and relationships persist.
+46. Implementation Sequence
+Complete the mission in this order:
+Existing Finance source and data audit.
+Unified domain model and migration.
+Financial parties and fiscal periods.
+Chart of accounts.
+Journal and posting engine.
+Treasury.
+Receivables.
+Payables.
+Income and expenses.
+Budgets and cost centers.
+Procurement and CRM integrations.
+Project, Campaign and HRM references.
+Financial reporting.
+Audit, permissions and validations.
+Complete Finance functional navigation hierarchy.
+Migration and regression testing.
+Final comprehensive implementation report.
+Do not stop after generating a plan.
+Continue through normal implementation and correction cycles.
+Do not proceed by adding empty navigation destinations.
+47. Completion Criteria
+Finance is complete when:
+Existing Finance functionality has been preserved and unified.
+There is only one coherent Finance domain inside the application.
+Finance provides a full functional hierarchy with multiple meaningful sections.
+Chart of Accounts works.
+Double-entry journals can be created, validated, posted and reversed.
+Ledger balances and Trial Balance are correct.
+Receivables and payables work.
+Treasury transfers and reconciliation operate.
+Income and expenses are handled without double counting.
+Budgets and cost allocations function.
+Procurement, CRM, Projects and Campaigns can reference Finance correctly.
+Accounting periods and closing rules are enforced.
+Reports are computed from valid recorded data.
+Financial history is preserved.
+Existing legacy data is safely handled.
+All records remain available after refresh.
+Workspace scoping is consistent.
+No production financial or banking functionality is falsely claimed.
+Automated business-rule checks pass.
+Existing non-Finance modules remain functional.
+48. Final Report
+At completion, report:
+Existing Finance features discovered.
+Features preserved.
+Features consolidated or replaced.
+Data migrations performed.
+Final functional sections and navigation hierarchy.
+Implemented accounting and financial capabilities.
+Data models.
+Cross-module relationships.
+Posting and settlement rules.
+Reports and their calculation sources.
+Automated tests and acceptance scenarios.
+Known limitations and deferred features.
+Do not report a feature as complete merely because its navigation entry or page exists.
+FINAL DIRECTIVE: Turn the existing partial Finance module into one integrated, comprehensive, internally consistent financial management system within TADBIR's shared React application.
+START IMPLEMENTING NOW.
