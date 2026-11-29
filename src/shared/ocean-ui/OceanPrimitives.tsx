@@ -1,6 +1,6 @@
 import React, { useId, useMemo } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, CheckCircle2, Clock, Info, ShieldAlert } from 'lucide-react';
+import { AlertCircle, Ban, CheckCircle2, Clock, Hourglass, Info, ShieldAlert } from 'lucide-react';
 import { evaluateQuotaMetric, toPersianDigits } from '../../core/logic/platformRules';
 import type { ResourceQuotaMetric } from '../../core/types';
 import { PageHeader as UnifiedPageHeader } from '../../components/layout/PageHeader';
@@ -120,16 +120,16 @@ export const OceanField: React.FC<{
       className="block text-[12.5px] font-medium text-[var(--ocean-ink-secondary)]"
     >
       {label}
-      {required && <span className="text-[#E11D48] mr-1">*</span>}
+      {required && <span className="text-[var(--tadbir-error-fg)] mr-1">*</span>}
     </label>
     {children}
     {error ? (
-      <p className="text-[12px] text-[#E11D48] dark:text-rose-400 flex items-center gap-1">
+      <p className="text-[12px] text-[var(--tadbir-error-fg)] flex items-center gap-1">
         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
         <span>{error}</span>
       </p>
     ) : hint ? (
-      <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">{hint}</p>
+      <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">{hint}</p>
     ) : null}
   </div>
 );
@@ -209,7 +209,7 @@ export const OceanInput = React.forwardRef<
       disabled={disabled}
       placeholder={placeholder}
       aria-label={ariaLabel}
-      className={`w-full h-10 px-3 rounded-xl bg-[var(--ocean-surface)] border border-[#D4DFF2] dark:border-slate-700/75 text-[13px] text-[var(--ocean-ink)] placeholder:text-[var(--ocean-ink-muted)] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 focus:outline-none transition-[border-color,box-shadow] duration-200 disabled:opacity-55 ${className}`}
+      className={`w-full h-10 px-3 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-secondary-border)] text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[#2563EB]/15 focus:outline-none transition-[border-color,box-shadow] duration-200 disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] ${className}`}
       {...props}
     />
   );
@@ -324,7 +324,7 @@ export const OceanTextarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaEl
   ...props
 }) => (
   <textarea
-    className={`w-full p-3 rounded-xl bg-[var(--ocean-surface)] border border-[#D4DFF2] dark:border-slate-700/75 text-[13px] text-[var(--ocean-ink)] placeholder:text-[var(--ocean-ink-muted)] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 focus:outline-none transition-[border-color,box-shadow] duration-200 resize-y ${className}`}
+    className={`w-full p-3 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-secondary-border)] text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[#2563EB]/15 focus:outline-none transition-[border-color,box-shadow] duration-200 resize-y ${className}`}
     {...props}
   />
 );
@@ -347,7 +347,7 @@ export const OceanSegmentedTabs: React.FC<{
       aria-label={ariaLabel}
       className={`${
         wrap ? 'flex flex-wrap w-full' : 'inline-flex overflow-x-auto max-w-full no-scrollbar'
-      } items-center gap-1 p-1 rounded-2xl bg-[#E8EEF9]/80 dark:bg-[#0E172C]/90 border border-[#D7E2F6]/80 dark:border-slate-800`}
+      } items-center gap-1 p-1 rounded-2xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)]`}
     >
       {tabs.map((tab) => {
         const active = tab.id === activeId;
@@ -360,8 +360,8 @@ export const OceanSegmentedTabs: React.FC<{
             onClick={() => onChange(tab.id)}
             className={`relative h-8 px-3 rounded-xl text-[12.5px] whitespace-nowrap shrink-0 transition-[color,transform] duration-150 active:scale-[0.98] cursor-pointer inline-flex items-center gap-1.5 ${
               active
-                ? 'text-[#1D4ED8] dark:text-white font-semibold'
-                : 'text-[#55627A] hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-slate-200 font-medium'
+                ? 'text-[var(--tadbir-primary-text)] dark:text-white font-semibold'
+                : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] font-medium'
             }`}
           >
             {active && (
@@ -369,7 +369,7 @@ export const OceanSegmentedTabs: React.FC<{
                 layoutId={indicatorId}
                 transition={SOFT_SPRING}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-xl bg-white dark:bg-[#2563EB] shadow-[0_2px_8px_rgba(37,99,235,0.14)] dark:shadow-[0_4px_14px_rgba(37,99,235,0.4)]"
+                className="absolute inset-0 rounded-xl bg-[var(--tadbir-surface)] dark:bg-[var(--tadbir-primary)] border border-[var(--tadbir-border-subtle)] dark:border-transparent shadow-[0_2px_8px_rgba(37,99,235,0.12)] dark:shadow-[0_4px_14px_rgba(37,99,235,0.35)]"
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -378,8 +378,8 @@ export const OceanSegmentedTabs: React.FC<{
                 <span
                   className={`text-[11px] tabular-nums ${
                     active
-                      ? 'text-[#2563EB] dark:text-blue-100'
-                      : 'text-[#8693AA] dark:text-slate-500'
+                      ? 'text-[var(--tadbir-primary-text)] dark:text-blue-100'
+                      : 'text-[var(--tadbir-text-muted)]'
                   }`}
                 >
                   ({toPersianDigits(tab.count)})
@@ -399,28 +399,40 @@ export type OceanStatusTone =
   | 'success'
   | 'warning'
   | 'danger'
+  | 'error'
   | 'info'
   | 'neutral'
+  | 'pending'
+  | 'disabled'
   | 'emerald'
   | 'amber'
   | 'rose'
   | 'blue'
   | 'slate';
 
-const NORMALIZE_STATUS_TONE: Record<
-  OceanStatusTone,
-  'success' | 'warning' | 'danger' | 'info' | 'neutral'
-> = {
+type CanonicalBadgeTone =
+  | 'success'
+  | 'warning'
+  | 'error'
+  | 'info'
+  | 'neutral'
+  | 'pending'
+  | 'disabled';
+
+const NORMALIZE_STATUS_TONE: Record<OceanStatusTone, CanonicalBadgeTone> = {
   success: 'success',
   emerald: 'success',
   warning: 'warning',
   amber: 'warning',
-  danger: 'danger',
-  rose: 'danger',
+  danger: 'error',
+  error: 'error',
+  rose: 'error',
   info: 'info',
   blue: 'info',
   neutral: 'neutral',
   slate: 'neutral',
+  pending: 'pending',
+  disabled: 'disabled',
 };
 
 export const OceanStatusBadge: React.FC<{
@@ -428,17 +440,21 @@ export const OceanStatusBadge: React.FC<{
   label: string;
 }> = ({ tone, label }) => {
   const normalized = NORMALIZE_STATUS_TONE[tone] ?? 'neutral';
-  const styles: Record<'success' | 'warning' | 'danger' | 'info' | 'neutral', string> = {
+  const styles: Record<CanonicalBadgeTone, string> = {
     success:
-      'text-[#15803D] dark:text-emerald-300 bg-[#ECFDF5] dark:bg-emerald-950/50 border-[#A7F3D0] dark:border-emerald-800/50',
+      'text-[var(--tadbir-success-fg)] bg-[var(--tadbir-success-bg)] border-[var(--tadbir-success-border)]',
     warning:
-      'text-[#B45309] dark:text-amber-300 bg-[#FFFBEB] dark:bg-amber-950/50 border-[#FDE68A] dark:border-amber-800/50',
-    danger:
-      'text-[#BE123C] dark:text-rose-300 bg-[#FFF1F2] dark:bg-rose-950/50 border-[#FECDD3] dark:border-rose-800/50',
+      'text-[var(--tadbir-warning-fg)] bg-[var(--tadbir-warning-bg)] border-[var(--tadbir-warning-border)]',
+    error:
+      'text-[var(--tadbir-error-fg)] bg-[var(--tadbir-error-bg)] border-[var(--tadbir-error-border)]',
     info:
-      'text-[#1D4ED8] dark:text-blue-300 bg-[#EFF6FF] dark:bg-blue-950/50 border-[#BFDBFE] dark:border-blue-800/50',
+      'text-[var(--tadbir-info-fg)] bg-[var(--tadbir-info-bg)] border-[var(--tadbir-info-border)]',
     neutral:
-      'text-[var(--ocean-ink-secondary)] bg-[#F8FAFD] dark:bg-slate-800/60 border-[#DCE5F5] dark:border-slate-700/70',
+      'text-[var(--tadbir-neutral-fg)] bg-[var(--tadbir-neutral-bg)] border-[var(--tadbir-neutral-border)]',
+    pending:
+      'text-[var(--tadbir-pending-fg)] bg-[var(--tadbir-pending-bg)] border-[var(--tadbir-pending-border)]',
+    disabled:
+      'text-[var(--tadbir-disabled-fg)] bg-[var(--tadbir-disabled-bg)] border-[var(--tadbir-disabled-border)]',
   };
 
   const Icon =
@@ -446,15 +462,19 @@ export const OceanStatusBadge: React.FC<{
       ? CheckCircle2
       : normalized === 'warning'
         ? Clock
-        : normalized === 'danger'
+        : normalized === 'error'
           ? ShieldAlert
-          : Info;
+          : normalized === 'pending'
+            ? Hourglass
+            : normalized === 'disabled'
+              ? Ban
+              : Info;
 
   return (
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[10px] border text-[11.5px] font-medium whitespace-nowrap ${styles[normalized]}`}
     >
-      <Icon className="w-3.5 h-3.5 shrink-0" />
+      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>
     </span>
   );
@@ -467,45 +487,51 @@ export const OceanQuotaBar: React.FC<{
 }> = ({ metric }) => {
   const evalResult = evaluateQuotaMetric(metric);
   const barColor = !evalResult.known
-    ? 'bg-slate-300 dark:bg-slate-700'
+    ? 'bg-[var(--tadbir-disabled-border)]'
     : evalResult.isOverQuota
-      ? 'bg-[#E11D48]'
+      ? 'bg-[var(--tadbir-error-fg)]'
       : evalResult.isAtLimit
-        ? 'bg-[#D97706]'
-        : 'bg-[var(--ocean-primary)]';
+        ? 'bg-[var(--tadbir-warning-fg)]'
+        : 'bg-[var(--tadbir-primary)]';
 
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2 text-[12.5px]">
-        <span className="font-medium text-[var(--ocean-ink)]">{metric.label}</span>
-        <span className="tabular-nums text-[var(--ocean-ink-secondary)]">
+        <span className="font-medium text-[var(--tadbir-text-primary)]">{metric.label}</span>
+        <span className="tabular-nums text-[var(--tadbir-text-secondary)]">
           {evalResult.known ? (
             <>
-              <strong className={evalResult.isOverQuota ? 'text-[#E11D48]' : 'text-[var(--ocean-ink)]'}>
+              <strong
+                className={
+                  evalResult.isOverQuota
+                    ? 'text-[var(--tadbir-error-fg)]'
+                    : 'text-[var(--tadbir-text-primary)]'
+                }
+              >
                 {toPersianDigits(evalResult.used ?? 0)}
               </strong>{' '}
               از {toPersianDigits(metric.limit)} {metric.unit}
               {evalResult.remaining !== null && !evalResult.isOverQuota && (
-                <span className="text-[var(--ocean-ink-muted)] mr-1.5">
+                <span className="text-[var(--tadbir-text-muted)] mr-1.5">
                   (باقیمانده: {toPersianDigits(evalResult.remaining)})
                 </span>
               )}
             </>
           ) : (
-            <span className="text-[var(--ocean-ink-muted)]">
+            <span className="text-[var(--tadbir-text-muted)]">
               مصرف نامشخص (سقف طرح: {toPersianDigits(metric.limit)} {metric.unit})
             </span>
           )}
         </span>
       </div>
-      <div className="h-2 rounded-full bg-[var(--ocean-border-subtle)] overflow-hidden">
+      <div className="h-2 rounded-full bg-[var(--tadbir-border-subtle)] overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${barColor}`}
           style={{ width: `${evalResult.known ? evalResult.percentUsed : 0}%` }}
         />
       </div>
       {evalResult.isOverQuota && (
-        <p className="text-[11.5px] text-[#BE123C] dark:text-rose-300">
+        <p className="text-[11.5px] text-[var(--tadbir-error-fg)]">
           مصرف بالاتر از سقف طرح است؛ داده‌های فعلی حفظ می‌شوند اما ایجاد مورد جدید مسدود است.
         </p>
       )}

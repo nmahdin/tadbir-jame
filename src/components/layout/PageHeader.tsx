@@ -49,45 +49,27 @@ interface PageHeaderProps {
 
 type ModuleAccent = 'blue' | 'teal' | 'amber' | 'violet' | 'coral' | 'indigo' | 'sky';
 
+const CALM_OCEAN_ACCENT = {
+  tile: 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] border border-[var(--tadbir-info-border)]',
+  eyebrow: 'text-[var(--tadbir-text-muted)]',
+  wash: 'from-[var(--tadbir-primary-subtle)]/55 via-transparent to-transparent',
+};
+
 const MODULE_ACCENT_STYLES: Record<
   ModuleAccent,
   { tile: string; eyebrow: string; wash: string }
 > = {
-  blue: {
-    tile: 'bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow-[0_6px_14px_-6px_rgba(37,99,235,0.45)]',
-    eyebrow: 'text-[#2563EB] dark:text-blue-400',
-    wash: 'from-[#2563EB]/[0.07] via-[#60A5FA]/[0.03] to-transparent dark:from-blue-500/[0.12] dark:via-blue-400/[0.04]',
-  },
-  teal: {
-    tile: 'bg-gradient-to-br from-[#14B8A6] to-[#0D9488] text-white shadow-[0_6px_14px_-6px_rgba(13,148,136,0.42)]',
-    eyebrow: 'text-[#0D9488] dark:text-teal-400',
-    wash: 'from-[#0D9488]/[0.08] via-[#2DD4BF]/[0.03] to-transparent dark:from-teal-500/[0.12] dark:via-teal-400/[0.04]',
-  },
+  blue: CALM_OCEAN_ACCENT,
+  teal: CALM_OCEAN_ACCENT,
   amber: {
-    tile: 'bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-white shadow-[0_6px_14px_-6px_rgba(217,119,6,0.42)]',
-    eyebrow: 'text-[#B45309] dark:text-amber-400',
-    wash: 'from-[#D97706]/[0.08] via-[#FBBF24]/[0.03] to-transparent dark:from-amber-500/[0.12] dark:via-amber-400/[0.04]',
+    tile: 'bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-text-primary)] border border-[var(--tadbir-border)]',
+    eyebrow: 'text-[var(--tadbir-text-muted)]',
+    wash: 'from-[var(--tadbir-surface-subtle)]/70 via-transparent to-transparent',
   },
-  violet: {
-    tile: 'bg-gradient-to-br from-[#8B5CF6] to-[#7C3AED] text-white shadow-[0_6px_14px_-6px_rgba(124,58,237,0.42)]',
-    eyebrow: 'text-[#7C3AED] dark:text-violet-400',
-    wash: 'from-[#7C3AED]/[0.08] via-[#A78BFA]/[0.03] to-transparent dark:from-violet-500/[0.14] dark:via-violet-400/[0.05]',
-  },
-  coral: {
-    tile: 'bg-gradient-to-br from-[#FB7185] to-[#E11D48] text-white shadow-[0_6px_14px_-6px_rgba(225,29,72,0.4)]',
-    eyebrow: 'text-[#E11D48] dark:text-rose-400',
-    wash: 'from-[#E11D48]/[0.07] via-[#FB7185]/[0.03] to-transparent dark:from-rose-500/[0.12] dark:via-rose-400/[0.04]',
-  },
-  indigo: {
-    tile: 'bg-gradient-to-br from-[#6366F1] to-[#4F46E5] text-white shadow-[0_6px_14px_-6px_rgba(79,70,229,0.42)]',
-    eyebrow: 'text-[#4F46E5] dark:text-indigo-400',
-    wash: 'from-[#4F46E5]/[0.08] via-[#818CF8]/[0.03] to-transparent dark:from-indigo-500/[0.13] dark:via-indigo-400/[0.04]',
-  },
-  sky: {
-    tile: 'bg-gradient-to-br from-[#0EA5E9] to-[#0284C7] text-white shadow-[0_6px_14px_-6px_rgba(2,132,199,0.42)]',
-    eyebrow: 'text-[#0284C7] dark:text-sky-400',
-    wash: 'from-[#0284C7]/[0.08] via-[#38BDF8]/[0.03] to-transparent dark:from-sky-500/[0.12] dark:via-sky-400/[0.04]',
-  },
+  violet: CALM_OCEAN_ACCENT,
+  coral: CALM_OCEAN_ACCENT,
+  indigo: CALM_OCEAN_ACCENT,
+  sky: CALM_OCEAN_ACCENT,
 };
 
 function resolveRoutePresentation(
@@ -276,9 +258,9 @@ function resolveRoutePresentation(
   }
   if (pathname.startsWith('/crm')) {
     return {
-      eyebrow: 'مدیریت ارتباط با مشتریان (CRM)',
+      eyebrow: 'مدیریت ارتباط با مشتریان',
       icon: <Handshake className="w-5 h-5" />,
-      accent: 'teal',
+      accent: 'blue',
     };
   }
   if (pathname.startsWith('/hrm')) {
@@ -351,11 +333,11 @@ export function PageHeader({
   }, [tooltipPinned]);
 
   const backControlClass =
-    'no-print group/back inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#55627A] dark:text-slate-400 hover:text-[#2563EB] dark:hover:text-blue-400 hover:bg-[#EFF4FD]/90 dark:hover:bg-white/10 px-2.5 py-1 -mr-2.5 rounded-xl transition-colors cursor-pointer';
+    'no-print group/back inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-surface-hover)] px-2.5 py-1 -mr-2.5 rounded-xl transition-colors cursor-pointer';
 
   return (
     <header className="woodsy-card relative z-20 overflow-visible px-4 py-3.5 sm:px-6 sm:py-4.5">
-      {/* Subtle module-tinted ambient gradient wash clipped to card radius */}
+      {/* Restrained subtle surface highlight clipped to card radius */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 rounded-[22px] overflow-hidden bg-gradient-to-l ${accentStyle.wash}`}
@@ -387,22 +369,22 @@ export function PageHeader({
               {icon ?? auto.icon}
             </div>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px]">
-                <span className={`font-semibold ${accentStyle.eyebrow}`}>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px]">
+                <span className={`font-medium ${accentStyle.eyebrow}`}>
                   {eyebrow ?? auto.eyebrow}
                 </span>
                 {meta && (
                   <>
-                    <span aria-hidden="true" className="text-[#CBD5E1] dark:text-slate-600">
+                    <span aria-hidden="true" className="text-[var(--tadbir-border-strong)]">
                       ·
                     </span>
-                    <span className="text-[#64748B] dark:text-slate-400">{meta}</span>
+                    <span className="text-[var(--tadbir-text-muted)]">{meta}</span>
                   </>
                 )}
               </div>
 
               <div className="flex items-center gap-2 mt-0.5">
-                <h1 className="text-[18px] sm:text-[22px] font-bold tracking-[-0.02em] text-[#0F172A] dark:text-slate-100 leading-snug text-balance">
+                <h1 className="text-[18px] sm:text-[22px] font-bold tracking-[-0.02em] text-[var(--tadbir-text-primary)] leading-snug text-balance">
                   {title}
                 </h1>
 
@@ -425,7 +407,7 @@ export function PageHeader({
                           setTooltipHovered(false);
                         }
                       }}
-                      className="w-6.5 h-6.5 rounded-lg text-[#64748B] dark:text-slate-400 hover:text-[#2563EB] dark:hover:text-blue-300 hover:bg-[#EBF2FF] dark:hover:bg-blue-500/20 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
+                      className="w-6.5 h-6.5 rounded-lg text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-primary-subtle)] flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                     >
                       <Info className="w-4 h-4" />
                     </button>
@@ -458,7 +440,7 @@ export function PageHeader({
         </div>
 
         {tabs && (
-          <div className="pt-3 border-t border-[#E6ECF8]/90 dark:border-slate-800/80">
+          <div className="pt-3 border-t border-[var(--tadbir-border-subtle)]">
             {tabs}
           </div>
         )}

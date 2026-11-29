@@ -348,7 +348,7 @@ export const MODULE_SHELL_CATALOG: Record<string, ModuleShellDescriptor> = {
   },
   hrm: {
     moduleKey: 'hrm',
-    shortLabelFa: 'منابع انسانی',
+    shortLabelFa: 'منابع',
     iconKey: 'briefcase',
     rootPath: '/hrm',
     capabilityCategory: 'operations_finance',

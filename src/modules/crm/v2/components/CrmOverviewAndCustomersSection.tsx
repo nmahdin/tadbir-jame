@@ -135,76 +135,90 @@ export const CrmOverviewSection: React.FC<{
 
   return (
     <div className="space-y-5">
-      {/* Top 4 Executive KPI Widgets */}
+      {/* Top 4 Executive KPI Widgets — Calm neutral surfaces; semantic warning only for real overdue items */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <OceanWidget className="p-4 flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-[12px] text-[var(--ocean-ink-muted)] font-medium">مخاطبان و شرکت‌های فعال</p>
-            <p className="text-[22px] font-bold text-[var(--ocean-ink)] tabular-nums">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] font-medium">مخاطبان و شرکت‌های فعال</p>
+            <p className="text-[22px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
               {toPersianDigits(rep.totalActiveContacts)}{' '}
-              <span className="text-[13px] font-medium text-[var(--ocean-ink-muted)]">
+              <span className="text-[13px] font-medium text-[var(--tadbir-text-muted)]">
                 / {toPersianDigits(rep.totalActiveCompanies)} شرکت
               </span>
             </p>
-            <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
               {toPersianDigits(crm.contactDuplicates.length)} جفت تکراری برای بررسی ادغام
             </p>
           </div>
-          <span className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-[#2563EB] dark:text-blue-400 flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-subtle)] text-[var(--tadbir-text-secondary)] flex items-center justify-center shrink-0">
             <Users className="w-5 h-5" />
           </span>
         </OceanWidget>
 
         <OceanWidget className="p-4 flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-[12px] text-[var(--ocean-ink-muted)] font-medium">سرنخ‌ها و نرخ تبدیل</p>
-            <p className="text-[22px] font-bold text-[var(--ocean-ink)] tabular-nums">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] font-medium">سرنخ‌ها و نرخ تبدیل</p>
+            <p className="text-[22px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
               {toPersianDigits(rep.totalLeads)}{' '}
-              <span className="text-[13px] font-medium text-emerald-600 dark:text-emerald-400">
+              <span className="text-[13px] font-medium text-[var(--tadbir-success-fg)]">
                 ({rep.leadConversionRatePercent !== null ? `${toPersianDigits(rep.leadConversionRatePercent)}٪ تبدیل` : 'بدون تبدیل'})
               </span>
             </p>
-            <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
               صلاحیت‌سنجی موفق:{' '}
               {rep.qualificationRatePercent !== null ? `${toPersianDigits(rep.qualificationRatePercent)}٪` : '—'} ·{' '}
               {toPersianDigits(unassignedLeads.length)} بدون مسئول
             </p>
           </div>
-          <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-subtle)] text-[var(--tadbir-text-secondary)] flex items-center justify-center shrink-0">
             <Target className="w-5 h-5" />
           </span>
         </OceanWidget>
 
         <OceanWidget className="p-4 flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-[12px] text-[var(--ocean-ink-muted)] font-medium">پیش‌بینی وزنی پایپ‌لاین باز</p>
-            <p className="text-[18px] font-bold text-[var(--ocean-ink)] tabular-nums">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] font-medium">پیش‌بینی وزنی پایپ‌لاین باز</p>
+            <p className="text-[18px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
               {formatToman(rep.weightedForecastToman)}
             </p>
-            <p className="text-[11.5px] text-[var(--ocean-ink-muted)] tabular-nums">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums">
               کل باز: {formatToman(rep.openPipelineValueToman)} ({toPersianDigits(rep.openOpportunitiesCount)} فرصت)
             </p>
           </div>
-          <span className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-subtle)] text-[var(--tadbir-text-secondary)] flex items-center justify-center shrink-0">
             <Kanban className="w-5 h-5" />
           </span>
         </OceanWidget>
 
         <OceanWidget className="p-4 flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-[12px] text-[var(--ocean-ink-muted)] font-medium">پیگیری معوق و پرونده‌های خدمات</p>
-            <p className="text-[22px] font-bold text-[var(--ocean-ink)] tabular-nums">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] font-medium">پیگیری معوق و پرونده‌های خدمات</p>
+            <p className="text-[22px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
               {toPersianDigits(myWorkSummary.overdueActivities.length)}{' '}
-              <span className="text-[13px] font-medium text-amber-600 dark:text-amber-400">معوق</span>{' '}
-              <span className="text-[13px] font-medium text-[var(--ocean-ink-muted)]">
+              <span
+                className={`text-[13px] font-medium ${
+                  myWorkSummary.overdueActivities.length > 0
+                    ? 'text-[var(--tadbir-warning-fg)]'
+                    : 'text-[var(--tadbir-text-muted)]'
+                }`}
+              >
+                معوق
+              </span>{' '}
+              <span className="text-[13px] font-medium text-[var(--tadbir-text-muted)]">
                 / {toPersianDigits(rep.serviceCaseSummary.openCount)} پرونده باز
               </span>
             </p>
-            <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
               نرخ برد معاملات: {rep.winRatePercent !== null ? `${toPersianDigits(rep.winRatePercent)}٪` : 'نامشخص'}
             </p>
           </div>
-          <span className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <span
+            className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
+              myWorkSummary.overdueActivities.length > 0
+                ? 'bg-[var(--tadbir-warning-bg)] border-[var(--tadbir-warning-border)] text-[var(--tadbir-warning-icon)]'
+                : 'bg-[var(--tadbir-surface-subtle)] border-[var(--tadbir-border-subtle)] text-[var(--tadbir-text-secondary)]'
+            }`}
+          >
             <CalendarClock className="w-5 h-5" />
           </span>
         </OceanWidget>
@@ -215,10 +229,10 @@ export const CrmOverviewSection: React.FC<{
         myWorkSummary.overdueActivities.length > 0 ||
         escalatedCases.length > 0 ||
         unassignedLeads.length > 0) && (
-        <OceanPanel className="p-4 border-amber-200/80 dark:border-amber-800/60 bg-amber-50/50 dark:bg-amber-950/20">
+        <OceanPanel className="p-4 !border-[var(--tadbir-warning-border)] !bg-[var(--tadbir-warning-bg)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-[13px] font-bold text-amber-800 dark:text-amber-300">
-              <AlertTriangle className="w-4 h-4 shrink-0" />
+            <div className="flex items-center gap-2 text-[13px] font-bold text-[var(--tadbir-warning-fg)]">
+              <AlertTriangle className="w-4 h-4 text-[var(--tadbir-warning-icon)] shrink-0" />
               <span>موارد نیازمند توجه فوری در فضای کاری {crm.activeWorkspace.name}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -250,12 +264,12 @@ export const CrmOverviewSection: React.FC<{
       {/* My Work & Today's Follow-Ups + Overdue Activities */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
         <OceanPanel className="xl:col-span-7 p-4 space-y-4">
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--ocean-border-subtle)]">
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--tadbir-border-subtle)]">
             <div>
-              <h3 className="text-[14.5px] font-bold text-[var(--ocean-ink)]">
-                کارتابل من (My Work) — {v2.user.fullName}
+              <h3 className="text-[14.5px] font-bold text-[var(--tadbir-text-primary)]">
+                کارتابل من — {v2.user.fullName}
               </h3>
-              <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
+              <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                 خلاصه پیگیری‌های امروز ({today})، فعالیت‌های معوق و پرونده‌های جاری شما
               </p>
             </div>
@@ -265,40 +279,40 @@ export const CrmOverviewSection: React.FC<{
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="rounded-xl bg-[var(--ocean-surface-muted)] p-3 text-center">
-              <p className="text-[18px] font-bold tabular-nums text-[var(--ocean-ink)]">
+            <div className="rounded-xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-subtle)] p-3 text-center">
+              <p className="text-[18px] font-bold tabular-nums text-[var(--tadbir-text-primary)]">
                 {toPersianDigits(myWorkSummary.myOpenLeads.length)}
               </p>
-              <p className="text-[11px] text-[var(--ocean-ink-muted)]">سرنخ‌های باز من</p>
+              <p className="text-[11px] text-[var(--tadbir-text-muted)]">سرنخ‌های باز من</p>
             </div>
-            <div className="rounded-xl bg-[var(--ocean-surface-muted)] p-3 text-center">
-              <p className="text-[18px] font-bold tabular-nums text-[#2563EB]">
+            <div className="rounded-xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-subtle)] p-3 text-center">
+              <p className="text-[18px] font-bold tabular-nums text-[var(--tadbir-text-primary)]">
                 {toPersianDigits(myWorkSummary.myOpenOpps.length)}
               </p>
-              <p className="text-[11px] text-[var(--ocean-ink-muted)]">فرصت‌های فعال من</p>
+              <p className="text-[11px] text-[var(--tadbir-text-muted)]">فرصت‌های فعال من</p>
             </div>
-            <div className="rounded-xl bg-[var(--ocean-surface-muted)] p-3 text-center">
-              <p className="text-[18px] font-bold tabular-nums text-emerald-600">
+            <div className="rounded-xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-subtle)] p-3 text-center">
+              <p className="text-[18px] font-bold tabular-nums text-[var(--tadbir-text-primary)]">
                 {toPersianDigits(myWorkSummary.todayFollowUps.length)}
               </p>
-              <p className="text-[11px] text-[var(--ocean-ink-muted)]">پیگیری امروز</p>
+              <p className="text-[11px] text-[var(--tadbir-text-muted)]">پیگیری امروز</p>
             </div>
-            <div className="rounded-xl bg-[var(--ocean-surface-muted)] p-3 text-center">
-              <p className="text-[18px] font-bold tabular-nums text-rose-600">
+            <div className="rounded-xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-subtle)] p-3 text-center">
+              <p className="text-[18px] font-bold tabular-nums text-[var(--tadbir-text-primary)]">
                 {toPersianDigits(myWorkSummary.myOpenCases.length)}
               </p>
-              <p className="text-[11px] text-[var(--ocean-ink-muted)]">پرونده خدمات من</p>
+              <p className="text-[11px] text-[var(--tadbir-text-muted)]">پرونده خدمات من</p>
             </div>
           </div>
 
           {/* Overdue & Today Actionable Queue */}
           <div className="space-y-2">
-            <p className="text-[12.5px] font-bold text-[var(--ocean-ink)] flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-amber-600" />
+            <p className="text-[12.5px] font-bold text-[var(--tadbir-text-primary)] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[var(--tadbir-warning-icon)]" />
               <span>فعالیت‌های معوق و پیگیری‌های فوری</span>
             </p>
             {myWorkSummary.overdueActivities.length === 0 && myWorkSummary.todayFollowUps.length === 0 ? (
-              <p className="text-[12px] text-[var(--ocean-ink-muted)] rounded-xl bg-[var(--ocean-surface-muted)] p-3">
+              <p className="text-[12px] text-[var(--tadbir-text-muted)] rounded-xl bg-[var(--tadbir-surface-subtle)] p-3">
                 فعالیت معوق یا پیگیری فوری بازی برای امروز ثبت نشده است.
               </p>
             ) : (
@@ -311,17 +325,17 @@ export const CrmOverviewSection: React.FC<{
                     return (
                       <div
                         key={act.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 px-3 py-2.5 text-[12px]"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface)] px-3 py-2.5 text-[12px]"
                       >
                         <div className="space-y-0.5 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-semibold text-[var(--ocean-ink)]">{act.title}</span>
+                            <span className="font-semibold text-[var(--tadbir-text-primary)]">{act.title}</span>
                             <OceanStatusBadge
-                              tone={overdue ? 'danger' : 'info'}
+                              tone={overdue ? 'error' : 'info'}
                               label={overdue ? 'معوق' : 'پیگیری امروز'}
                             />
                           </div>
-                          <p className="text-[11px] text-[var(--ocean-ink-muted)]">
+                          <p className="text-[11px] text-[var(--tadbir-text-muted)]">
                             سررسید: {act.scheduledAt ?? 'نامشخص'} · مسئول: {act.assignedUserName ?? 'تخصیص‌نیافته'}
                           </p>
                         </div>
@@ -330,7 +344,7 @@ export const CrmOverviewSection: React.FC<{
                             size="sm"
                             variant="secondary"
                             disabled={!v2.hasPermission('manage_activities')}
-                            onClick={() => crm.completeActivity(act.id, 'completed', 'تکمیل سریع از نمای کلی CRM')}
+                            onClick={() => crm.completeActivity(act.id, 'completed', 'تکمیل سریع از نمای کلی ارتباط با مشتریان')}
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>تکمیل</span>
@@ -348,7 +362,7 @@ export const CrmOverviewSection: React.FC<{
         <div className="xl:col-span-5 space-y-4">
           <OceanPanel className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-[14px] font-bold text-[var(--ocean-ink)]">خلاصه پایپ‌لاین فروش</h3>
+              <h3 className="text-[14px] font-bold text-[var(--tadbir-text-primary)]">خلاصه پایپ‌لاین فروش</h3>
               <OceanButton size="sm" variant="secondary" onClick={() => onNavigateSection('opportunities')}>
                 ورود به پایپ‌لاین
               </OceanButton>
@@ -357,17 +371,17 @@ export const CrmOverviewSection: React.FC<{
               {rep.opportunitiesByStage.slice(0, 6).map((st) => (
                 <div
                   key={st.stageId}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[var(--ocean-surface-muted)] px-3 py-2 text-[12px]"
+                  className="flex items-center justify-between gap-2 rounded-xl bg-[var(--tadbir-surface-subtle)] px-3 py-2 text-[12px]"
                 >
                   <div className="min-w-0">
-                    <span className="font-semibold text-[var(--ocean-ink)]">{st.stageName}</span>
-                    <span className="mr-2 text-[11px] text-[var(--ocean-ink-muted)]">
+                    <span className="font-semibold text-[var(--tadbir-text-primary)]">{st.stageName}</span>
+                    <span className="mr-2 text-[11px] text-[var(--tadbir-text-muted)]">
                       ({toPersianDigits(st.count)} فرصت)
                     </span>
                   </div>
                   <div className="text-left tabular-nums">
-                    <div className="font-bold text-[var(--ocean-ink)]">{formatToman(st.weightedValueToman)}</div>
-                    <div className="text-[10.5px] text-[var(--ocean-ink-muted)]">
+                    <div className="font-bold text-[var(--tadbir-text-primary)]">{formatToman(st.weightedValueToman)}</div>
+                    <div className="text-[10.5px] text-[var(--tadbir-text-muted)]">
                       کل: {formatToman(st.valueToman)}
                     </div>
                   </div>
@@ -378,30 +392,30 @@ export const CrmOverviewSection: React.FC<{
 
           <OceanPanel className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-[14px] font-bold text-[var(--ocean-ink)]">اهداف فروش و تحقق (Sales Targets)</h3>
+              <h3 className="text-[14px] font-bold text-[var(--tadbir-text-primary)]">اهداف فروش و میزان تحقق</h3>
               <OceanButton size="sm" variant="secondary" onClick={() => onNavigateSection('reports')}>
                 گزارش کامل
               </OceanButton>
             </div>
             {targetProgressList.length === 0 ? (
-              <p className="text-[12px] text-[var(--ocean-ink-muted)]">هدف فروشی در این فضای کاری تعریف نشده است.</p>
+              <p className="text-[12px] text-[var(--tadbir-text-muted)]">هدف فروشی در این فضای کاری تعریف نشده است.</p>
             ) : (
               <div className="space-y-3">
                 {targetProgressList.slice(0, 4).map(({ target, actualValue, attainmentPercent }) => (
                   <div key={target.id} className="space-y-1">
                     <div className="flex items-center justify-between text-[12px]">
-                      <span className="font-semibold text-[var(--ocean-ink)]">{target.name}</span>
-                      <span className="font-bold tabular-nums text-[#2563EB]">
+                      <span className="font-semibold text-[var(--tadbir-text-primary)]">{target.name}</span>
+                      <span className="font-bold tabular-nums text-[var(--tadbir-primary-text)]">
                         {attainmentPercent !== null ? `${toPersianDigits(attainmentPercent)}٪` : '—'}
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-[var(--ocean-surface-muted)] overflow-hidden">
+                    <div className="h-2 rounded-full bg-[var(--tadbir-surface-subtle)] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#2563EB] transition-all"
+                        className="h-full rounded-full bg-[var(--tadbir-primary)] transition-all"
                         style={{ width: `${Math.min(100, attainmentPercent ?? 0)}%` }}
                       />
                     </div>
-                    <p className="text-[11px] text-[var(--ocean-ink-muted)] tabular-nums">
+                    <p className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums">
                       محقق‌شده:{' '}
                       {target.metric === 'won_deal_value' || target.metric === 'open_pipeline_value'
                         ? `${formatToman(actualValue)} از ${formatToman(target.targetValue)}`
@@ -420,7 +434,7 @@ export const CrmOverviewSection: React.FC<{
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
         <OceanPanel className="xl:col-span-7 p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-[14px] font-bold text-[var(--ocean-ink)]">آخرین تعاملات مشتریان</h3>
+            <h3 className="text-[14px] font-bold text-[var(--tadbir-text-primary)]">آخرین تعاملات مشتریان</h3>
             <OceanButton size="sm" variant="secondary" onClick={() => onNavigateSection('activities')}>
               ثبت تعامل جدید
             </OceanButton>
@@ -429,16 +443,16 @@ export const CrmOverviewSection: React.FC<{
             {crm.wsInteractions.slice(0, 5).map((item) => (
               <div
                 key={item.id}
-                className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 px-3 py-2 text-[12px]"
+                className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface)] px-3 py-2 text-[12px]"
               >
                 <div className="space-y-0.5 min-w-0">
-                  <p className="font-medium text-[var(--ocean-ink)]">{item.summary}</p>
-                  <p className="text-[11px] text-[var(--ocean-ink-muted)]">
+                  <p className="font-medium text-[var(--tadbir-text-primary)]">{item.summary}</p>
+                  <p className="text-[11px] text-[var(--tadbir-text-muted)]">
                     ثبت توسط {item.recordedByName} · تاریخ {item.occurredAt}
                   </p>
                 </div>
                 <OceanStatusBadge
-                  tone={item.communicationMode === 'recorded_manual' ? 'success' : 'info'}
+                  tone={item.communicationMode === 'recorded_manual' ? 'success' : 'neutral'}
                   label={
                     item.communicationMode === 'recorded_manual'
                       ? 'ثبت دستی'
@@ -456,28 +470,28 @@ export const CrmOverviewSection: React.FC<{
 
         <OceanPanel className="xl:col-span-5 p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-[14px] font-bold text-[var(--ocean-ink)] inline-flex items-center gap-1.5">
-              <LifeBuoy className="w-4 h-4 text-[#2563EB]" />
-              <span>پرونده‌های اخیر خدمات مشتری (CRM)</span>
+            <h3 className="text-[14px] font-bold text-[var(--tadbir-text-primary)] inline-flex items-center gap-1.5">
+              <LifeBuoy className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+              <span>پرونده‌های اخیر خدمات مشتری</span>
             </h3>
             <OceanButton size="sm" variant="secondary" onClick={() => onNavigateSection('service-cases')}>
               مدیریت پرونده‌ها
             </OceanButton>
           </div>
           {serviceCases.length === 0 ? (
-            <p className="text-[12px] text-[var(--ocean-ink-muted)]">پرونده خدماتی در این فضای کاری ثبت نشده است.</p>
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">پرونده خدماتی در این فضای کاری ثبت نشده است.</p>
           ) : (
             <div className="space-y-2">
               {serviceCases.slice(0, 4).map((sc) => (
                 <div
                   key={sc.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 px-3 py-2 text-[12px]"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface)] px-3 py-2 text-[12px]"
                 >
                   <div className="min-w-0">
-                    <p className="font-semibold text-[var(--ocean-ink)] truncate">
+                    <p className="font-semibold text-[var(--tadbir-text-primary)] truncate">
                       {sc.caseNumber} · {sc.subject}
                     </p>
-                    <p className="text-[11px] text-[var(--ocean-ink-muted)]">
+                    <p className="text-[11px] text-[var(--tadbir-text-muted)]">
                       مسئول: {sc.assignedUserName ?? 'تخصیص‌نیافته'} · بازشده: {sc.openedAt}
                     </p>
                   </div>
@@ -689,7 +703,7 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
               )}
               {prof?.ownerLocked && (
                 <span title="قفل مالک دستی فعال است">
-                  <Lock className="w-3 h-3 text-amber-600" />
+                  <Lock className="w-3 h-3 text-[var(--tadbir-warning-icon)]" />
                 </span>
               )}
               {c.status === 'archived' && <OceanStatusBadge tone="neutral" label="بایگانی" />}
@@ -835,9 +849,9 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
   return (
     <div className="space-y-4">
       {/* Strict Identity Boundary Callout */}
-      <div className="rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/20 px-4 py-3 text-[12px] text-[var(--ocean-ink-secondary)] flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-2xl border border-[var(--tadbir-info-border)] bg-[var(--tadbir-info-bg)] px-4 py-3 text-[12px] text-[var(--tadbir-text-secondary)] flex flex-wrap items-center justify-between gap-2">
         <span>
-          <strong>مرز هویتی فضای کاری:</strong> مخاطبان CRM کاربر تدبیر نیستند، شرکت‌های CRM سازمان تدبیر نیستند و شرکت‌کنندگان رویداد تنها با اتصال صریح به مخاطب پیوند می‌خورند.
+          <strong className="text-[var(--tadbir-text-primary)]">مرز هویتی فضای کاری:</strong> مخاطبان این بخش کاربر تدبیر نیستند، شرکت‌ها سازمان تدبیر نیستند و شرکت‌کنندگان رویداد تنها با اتصال صریح به مخاطب پیوند می‌خورند.
         </span>
         <div className="flex items-center gap-2">
           <OceanButton
@@ -867,9 +881,11 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
         </div>
       </div>
 
+      {/* Legitimate In-Page Sub-View Switcher inside /crm/customers (Preserved!) */}
       <OceanSegmentedTabs
         activeId={subTab}
         onChange={setSubTab}
+        ariaLabel="زیربخش‌های مخاطبان و شرکت‌ها"
         tabs={[
           { id: 'contacts', label: 'مخاطبان و پرونده ۳۶۰', count: crm.wsActiveContacts.length },
           { id: 'companies', label: 'شرکت‌ها و ساختار حساب‌ها', count: crm.wsActiveCompanies.length },
@@ -886,9 +902,9 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
       {subTab === 'contacts' && (
         <div className="space-y-4">
           {showCreateContact && (
-            <OceanPanel className="p-4 space-y-4 border-[#2563EB]/40 bg-blue-50/20 dark:bg-blue-950/10">
+            <OceanPanel className="p-4 space-y-4 !border-[var(--tadbir-primary-border)] !bg-[var(--tadbir-info-bg)]">
               <div className="flex items-center justify-between">
-                <h3 className="text-[14px] font-bold text-[var(--ocean-ink)]">فرم جامع ثبت مخاطب جدید در CRM</h3>
+                <h3 className="text-[14px] font-bold text-[var(--tadbir-text-primary)]">فرم ثبت مخاطب جدید</h3>
                 <OceanButton size="sm" variant="secondary" onClick={() => setShowCreateContact(false)}>
                   بستن
                 </OceanButton>
@@ -981,8 +997,8 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
 
           {/* Bulk Operations Bar */}
           {bulkSelectedIds.length > 0 && (
-            <OceanPanel className="p-3 bg-blue-50/60 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-[12.5px] font-bold text-[#2563EB] dark:text-blue-300">
+            <OceanPanel className="p-3 !bg-[var(--tadbir-info-bg)] !border-[var(--tadbir-info-border)] flex flex-wrap items-center justify-between gap-3">
+              <div className="text-[12.5px] font-bold text-[var(--tadbir-info-fg)]">
                 {toPersianDigits(bulkSelectedIds.length)} مخاطب برای عملیات گروهی انتخاب شده‌اند
               </div>
               <div className="flex flex-wrap items-center gap-2">

@@ -68,18 +68,18 @@ function renderPrimaryActionIcon(iconKey: WorkspaceHomeAction['iconKey']) {
 function AlertBanner({ alert }: { alert: WorkspaceHomeAlert }) {
   const styles =
     alert.severity === 'critical'
-      ? 'bg-rose-50/95 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-900 dark:text-rose-100'
+      ? 'bg-[var(--tadbir-error-bg)] border-[var(--tadbir-error-border)] text-[var(--tadbir-error-fg)]'
       : alert.severity === 'warning'
-        ? 'bg-amber-50/95 dark:bg-amber-950/35 border-amber-200 dark:border-amber-800/60 text-amber-950 dark:text-amber-100'
-        : 'bg-[#F8FAFD] dark:bg-slate-900/70 border-[#D9E3F5] dark:border-slate-700/80 text-[#334155] dark:text-slate-200';
+        ? 'bg-[var(--tadbir-warning-bg)] border-[var(--tadbir-warning-border)] text-[var(--tadbir-warning-fg)]'
+        : 'bg-[var(--tadbir-info-bg)] border-[var(--tadbir-info-border)] text-[var(--tadbir-info-fg)]';
 
   const icon =
     alert.severity === 'critical' ? (
-      <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+      <ShieldAlert className="w-4 h-4 text-[var(--tadbir-error-icon)] shrink-0 mt-0.5" />
     ) : alert.severity === 'warning' ? (
-      <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+      <AlertTriangle className="w-4 h-4 text-[var(--tadbir-warning-icon)] shrink-0 mt-0.5" />
     ) : (
-      <Info className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0 mt-0.5" />
+      <Info className="w-4 h-4 text-[var(--tadbir-info-icon)] shrink-0 mt-0.5" />
     );
 
   return (
@@ -91,13 +91,13 @@ function AlertBanner({ alert }: { alert: WorkspaceHomeAlert }) {
         {icon}
         <div className="min-w-0">
           <p className="text-[13px] font-semibold leading-snug">{alert.title}</p>
-          <p className="text-[12px] opacity-85 mt-0.5 leading-relaxed">{alert.description}</p>
+          <p className="text-[12px] opacity-90 mt-0.5 leading-relaxed">{alert.description}</p>
         </div>
       </div>
       {alert.actionLabel && alert.actionTo && (
         <Link
           to={alert.actionTo}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 rounded-xl text-[12.5px] font-semibold bg-white/90 dark:bg-slate-900 border border-current/20 hover:bg-white dark:hover:bg-slate-800 transition-colors motion-reduce:transition-none shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 rounded-xl text-[12.5px] font-semibold bg-[var(--tadbir-surface)] border border-current/20 hover:bg-[var(--tadbir-surface-hover)] transition-colors motion-reduce:transition-none shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
         >
           <span>{alert.actionLabel}</span>
           <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -249,17 +249,17 @@ export function WorkspaceHomePage() {
         {priorityAlerts.map((alert) => (
           <AlertBanner key={alert.id} alert={alert} />
         ))}
-        <div className="rounded-2xl bg-white dark:bg-[#111C33] border border-[#E2E8F0] dark:border-slate-800 p-6 text-center space-y-3">
-          <h1 className="text-[18px] font-bold text-[#0F172A] dark:text-slate-100">
+        <div className="rounded-2xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] p-6 text-center space-y-3">
+          <h1 className="text-[18px] font-bold text-[var(--tadbir-text-primary)]">
             فضای کاری معتبری انتخاب نشده است
           </h1>
-          <p className="text-[13px] text-[#475569] dark:text-slate-400 max-w-md mx-auto">
+          <p className="text-[13px] text-[var(--tadbir-text-secondary)] max-w-md mx-auto">
             برای جلوگیری از نمایش داده‌های اشتباه، فضای کاری پیش‌فرض به‌صورت خودکار جایگزین نشد. لطفاً یکی از فضاهای کاری مجاز خود را انتخاب کنید.
           </p>
           <div className="pt-2">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 min-h-[40px] px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold transition-colors"
+              className="inline-flex items-center gap-2 min-h-[40px] px-4 rounded-xl bg-[var(--tadbir-primary)] hover:bg-[var(--tadbir-primary-hover)] text-[var(--tadbir-text-on-primary)] text-[13px] font-semibold transition-colors"
             >
               <LayoutGrid className="w-4 h-4" />
               <span>بازگشت به مرکز حساب و فضاها</span>
@@ -296,9 +296,9 @@ export function WorkspaceHomePage() {
       )}
 
       {/* 2. Compact Workspace Identity & Single Dominant Daily Primary Action */}
-      <header className="order-2 rounded-2xl bg-white dark:bg-[#111C33] border border-[#E2E8F0] dark:border-slate-800/80 px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+      <header className="order-2 rounded-2xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
         <div className="min-w-0 space-y-1">
-          <p className="text-[12px] font-medium text-[#64748B] dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <p className="text-[12px] font-medium text-[var(--tadbir-text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>{profileFramingLabel}</span>
             <span aria-hidden="true">·</span>
             <span className="truncate">{model.ownerLabel}</span>
@@ -311,7 +311,7 @@ export function WorkspaceHomePage() {
               </>
             )}
           </p>
-          <h1 className="text-[20px] sm:text-[22px] font-bold tracking-tight text-[#0F172A] dark:text-slate-50 truncate">
+          <h1 className="text-[20px] sm:text-[22px] font-bold tracking-tight text-[var(--tadbir-text-primary)] truncate">
             {ws.name}
           </h1>
         </div>
@@ -320,7 +320,7 @@ export function WorkspaceHomePage() {
           {model.primaryAction && (
             <Link
               to={model.primaryAction.to}
-              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111C33]"
+              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-xl bg-[var(--tadbir-primary)] hover:bg-[var(--tadbir-primary-hover)] text-[var(--tadbir-text-on-primary)] text-[13px] font-semibold shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--tadbir-surface)]"
             >
               {renderPrimaryActionIcon(model.primaryAction.iconKey)}
               <span>{model.primaryAction.label}</span>
@@ -329,15 +329,15 @@ export function WorkspaceHomePage() {
           {model.canManageModules && (
             <Link
               to={`/workspaces/${ws.id}`}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3.5 rounded-xl bg-[#F8FAFD] dark:bg-slate-800/70 hover:bg-[#EEF4FC] dark:hover:bg-slate-800 border border-[#D9E3F5] dark:border-slate-700 text-[#1E293B] dark:text-slate-200 text-[12.5px] font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3.5 rounded-xl bg-[var(--tadbir-surface-subtle)] hover:bg-[var(--tadbir-surface-hover)] border border-[var(--tadbir-border)] text-[var(--tadbir-text-primary)] text-[12.5px] font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
             >
-              <Layers className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
+              <Layers className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
               <span>مدیریت ماژول‌ها</span>
             </Link>
           )}
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 rounded-xl text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#F1F5F9] dark:hover:bg-slate-800/60 text-[12.5px] font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 rounded-xl text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] text-[12.5px] font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
             <span>همه فضاها</span>
@@ -361,28 +361,28 @@ export function WorkspaceHomePage() {
             <Link
               key={ind.id}
               to={ind.to}
-              className="group rounded-2xl bg-white dark:bg-[#111C33] border border-[#E2E8F0] dark:border-slate-800/80 hover:border-[#93C5FD] dark:hover:border-blue-500/50 p-4 flex flex-col justify-between gap-2 transition-colors motion-reduce:transition-none shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="group rounded-2xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] hover:border-[var(--tadbir-primary-border)] p-4 flex flex-col justify-between gap-2 transition-colors motion-reduce:transition-none shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[12.5px] font-medium text-[#475569] dark:text-slate-400">
+                <span className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
                   {ind.label}
                 </span>
-                <ArrowUpLeft className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#2563EB] dark:group-hover:text-blue-400 transition-colors motion-reduce:transition-none shrink-0" />
+                <ArrowUpLeft className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)] group-hover:text-[var(--tadbir-primary-text)] transition-colors motion-reduce:transition-none shrink-0" />
               </div>
               <div className="flex items-baseline gap-2">
                 <span
                   className={`text-[24px] font-bold tabular-nums leading-none ${
                     ind.value === null
-                      ? 'text-[16px] text-[#64748B] dark:text-slate-400'
+                      ? 'text-[16px] text-[var(--tadbir-text-muted)]'
                       : ind.tone === 'attention'
-                        ? 'text-amber-700 dark:text-amber-400'
-                        : 'text-[#0F172A] dark:text-slate-50'
+                        ? 'text-[var(--tadbir-warning-fg)]'
+                        : 'text-[var(--tadbir-text-primary)]'
                   }`}
                 >
                   {toPersianDigits(ind.valueDisplay)}
                 </span>
               </div>
-              <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 truncate">
+              <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate">
                 {toPersianDigits(ind.helper)}
               </p>
             </Link>
@@ -395,23 +395,23 @@ export function WorkspaceHomePage() {
         {/* Pending Actions & Upcoming Work (8 cols on desktop, top priority on mobile) */}
         <section
           aria-labelledby="ws-home-pending-heading"
-          className="lg:col-span-8 rounded-2xl bg-white dark:bg-[#111C33] border border-[#E2E8F0] dark:border-slate-800/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden"
+          className="lg:col-span-8 rounded-2xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden"
         >
-          <div className="px-5 py-4 border-b border-[#F1F5F9] dark:border-slate-800/80 flex items-center justify-between gap-3">
+          <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-3">
             <div>
               <h2
                 id="ws-home-pending-heading"
-                className="text-[15px] font-bold text-[#0F172A] dark:text-slate-100"
+                className="text-[15px] font-bold text-[var(--tadbir-text-primary)]"
               >
                 اقدامات در انتظار و کارهای پیش‌رو
               </h2>
-              <p className="text-[12px] text-[#64748B] dark:text-slate-400 mt-0.5">
+              <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                 موارد فعال و نیازمند پیگیری در همین فضای کاری
               </p>
             </div>
             <Link
               to={model.primaryAction?.to ?? '/tasks'}
-              className="text-[12.5px] font-semibold text-[#2563EB] dark:text-blue-400 hover:underline shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded"
+              className="text-[12.5px] font-semibold text-[var(--tadbir-link)] hover:underline shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] rounded"
             >
               مشاهده کارتابل
             </Link>
@@ -419,20 +419,20 @@ export function WorkspaceHomePage() {
 
           {model.pendingItems.length === 0 ? (
             <div className="px-5 py-8 text-center space-y-2">
-              <p className="text-[13.5px] font-semibold text-[#334155] dark:text-slate-200">
+              <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-secondary)]">
                 صف پیگیری این فضای کاری خلوت است
               </p>
-              <p className="text-[12.5px] text-[#64748B] dark:text-slate-400 max-w-md mx-auto">
+              <p className="text-[12.5px] text-[var(--tadbir-text-muted)] max-w-md mx-auto">
                 در حال حاضر مورد باز یا دارای تأخیری در ماژول‌های فعال شما ثبت نشده است.
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-[#F1F5F9] dark:divide-slate-800/80">
+            <ul className="divide-y divide-[var(--tadbir-border-subtle)]">
               {model.pendingItems.map((item) => (
                 <li key={item.id}>
                   <Link
                     to={item.to}
-                    className="group px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F8FAFD] dark:hover:bg-slate-800/40 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:bg-[#F8FAFD] dark:focus-visible:bg-slate-800/50"
+                    className="group px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[var(--tadbir-surface-hover)] transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:bg-[var(--tadbir-surface-hover)]"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-2">
@@ -440,29 +440,29 @@ export function WorkspaceHomePage() {
                           aria-hidden="true"
                           className={`w-2 h-2 rounded-full shrink-0 ${
                             item.urgency === 'high'
-                              ? 'bg-amber-500'
-                              : 'bg-[#2563EB]/70 dark:bg-blue-400/70'
+                              ? 'bg-[var(--tadbir-warning-icon)]'
+                              : 'bg-[var(--tadbir-primary)]'
                           }`}
                         />
-                        <p className="text-[13.5px] font-semibold text-[#0F172A] dark:text-slate-100 group-hover:text-[#2563EB] dark:group-hover:text-blue-400 truncate transition-colors">
+                        <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)] group-hover:text-[var(--tadbir-primary-text)] truncate transition-colors">
                           {item.title}
                         </p>
                       </div>
-                      <div className="text-[12px] text-[#64748B] dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 pr-4">
-                        <span className="font-medium text-[#475569] dark:text-slate-300 shrink-0">
+                      <div className="text-[12px] text-[var(--tadbir-text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5 pr-4">
+                        <span className="font-medium text-[var(--tadbir-text-secondary)] shrink-0">
                           {item.sourceLabel}
                         </span>
                         <span aria-hidden="true" className="shrink-0">·</span>
                         <span className="truncate max-w-full sm:max-w-[360px]">{item.meta}</span>
                         {item.dueLabel && (
-                          <span className="inline-flex items-center gap-1 tabular-nums text-[#64748B] dark:text-slate-400 shrink-0">
+                          <span className="inline-flex items-center gap-1 tabular-nums text-[var(--tadbir-text-muted)] shrink-0">
                             <Clock className="w-3 h-3" />
                             {toPersianDigits(item.dueLabel)}
                           </span>
                         )}
                       </div>
                     </div>
-                    <span className="text-[12px] font-medium text-[#2563EB] dark:text-blue-400 inline-flex items-center gap-1 shrink-0">
+                    <span className="text-[12px] font-medium text-[var(--tadbir-link)] inline-flex items-center gap-1 shrink-0">
                       <span>بررسی</span>
                       <ArrowUpLeft className="w-3.5 h-3.5" />
                     </span>
@@ -476,17 +476,17 @@ export function WorkspaceHomePage() {
         {/* Authorized Quick Access Destinations (4 cols on desktop) */}
         <section
           aria-labelledby="ws-home-quick-heading"
-          className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#111C33] border border-[#E2E8F0] dark:border-slate-800/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden"
+          className="lg:col-span-4 rounded-2xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden"
         >
-          <div className="px-5 py-4 border-b border-[#F1F5F9] dark:border-slate-800/80 flex items-center justify-between gap-2">
+          <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2">
             <div>
               <h2
                 id="ws-home-quick-heading"
-                className="text-[15px] font-bold text-[#0F172A] dark:text-slate-100"
+                className="text-[15px] font-bold text-[var(--tadbir-text-primary)]"
               >
                 دسترسی سریع به ابزارها
               </h2>
-              <p className="text-[12px] text-[#64748B] dark:text-slate-400 mt-0.5">
+              <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                 {toPersianDigits(model.activeModuleCount)} ماژول فعال و مجاز در این فضا
               </p>
             </div>
@@ -494,13 +494,13 @@ export function WorkspaceHomePage() {
 
           {model.quickAccess.length === 0 ? (
             <div className="px-5 py-6 text-center space-y-2">
-              <p className="text-[13px] text-[#475569] dark:text-slate-400">
+              <p className="text-[13px] text-[var(--tadbir-text-secondary)]">
                 هنوز ماژول فعالی برای نمایش در دسترسی سریع وجود ندارد.
               </p>
               {model.canManageModules && (
                 <Link
                   to={`/workspaces/${ws.id}`}
-                  className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#2563EB] dark:text-blue-400 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--tadbir-link)] hover:underline"
                 >
                   <span>فعال‌سازی ماژول‌ها</span>
                   <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -513,38 +513,38 @@ export function WorkspaceHomePage() {
                 <Link
                   key={dest.id}
                   to={dest.to}
-                  className="group rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] dark:hover:bg-slate-800/50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="group rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[var(--tadbir-surface-hover)] transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[13px] font-semibold text-[#0F172A] dark:text-slate-100 group-hover:text-[#2563EB] dark:group-hover:text-blue-400 truncate">
+                      <span className="text-[13px] font-semibold text-[var(--tadbir-text-primary)] group-hover:text-[var(--tadbir-primary-text)] truncate">
                         {dest.label}
                       </span>
                       {dest.isPinned && (
                         <Pin
-                          className="w-3 h-3 text-[#2563EB] dark:text-blue-400 shrink-0"
+                          className="w-3 h-3 text-[var(--tadbir-primary-text)] shrink-0"
                           aria-label="سنجاق‌شده"
                         />
                       )}
                     </div>
-                    <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 truncate mt-0.5">
+                    <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate mt-0.5">
                       {dest.description}
                     </p>
                   </div>
-                  <ArrowUpLeft className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#2563EB] dark:group-hover:text-blue-400 shrink-0" />
+                  <ArrowUpLeft className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)] group-hover:text-[var(--tadbir-primary-text)] shrink-0" />
                 </Link>
               ))}
             </div>
           )}
 
           {model.canManageModules && model.inactiveEntitledCount > 0 && (
-            <div className="px-4 py-3 bg-[#F8FAFD] dark:bg-slate-900/50 border-t border-[#F1F5F9] dark:border-slate-800/80 flex items-center justify-between gap-2">
-              <span className="text-[12px] text-[#475569] dark:text-slate-400">
+            <div className="px-4 py-3 bg-[var(--tadbir-surface-subtle)] border-t border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2">
+              <span className="text-[12px] text-[var(--tadbir-text-secondary)]">
                 {toPersianDigits(model.inactiveEntitledCount)} ماژول مجاز دیگر آماده فعال‌سازی
               </span>
               <Link
                 to={`/workspaces/${ws.id}`}
-                className="text-[12px] font-semibold text-[#2563EB] dark:text-blue-400 hover:underline shrink-0"
+                className="text-[12px] font-semibold text-[var(--tadbir-link)] hover:underline shrink-0"
               >
                 کنسول فضا
               </Link>
@@ -559,43 +559,43 @@ export function WorkspaceHomePage() {
           aria-labelledby="ws-home-activity-heading"
           className={`${
             campaignsWidget?.eligible ? 'lg:col-span-5' : 'lg:col-span-12'
-          } rounded-2xl bg-white dark:bg-[#111C33] border border-[#E2E8F0] dark:border-slate-800/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden`}
+          } rounded-2xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden`}
         >
-          <div className="px-5 py-4 border-b border-[#F1F5F9] dark:border-slate-800/80 flex items-center justify-between gap-2">
+          <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2">
             <div>
               <h2
                 id="ws-home-activity-heading"
-                className="text-[15px] font-bold text-[#0F172A] dark:text-slate-100"
+                className="text-[15px] font-bold text-[var(--tadbir-text-primary)]"
               >
                 فعالیت‌های اخیر این فضا
               </h2>
-              <p className="text-[12px] text-[#64748B] dark:text-slate-400 mt-0.5">
+              <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                 گزارش رویدادهای ثبت‌شده در ماژول‌های فعال همین فضای کاری
               </p>
             </div>
           </div>
 
           {model.recentActivity.length === 0 ? (
-            <div className="px-5 py-6 text-center text-[12.5px] text-[#64748B] dark:text-slate-400">
+            <div className="px-5 py-6 text-center text-[12.5px] text-[var(--tadbir-text-muted)]">
               فعالیت تازه‌ای در ماژول‌های فعال این فضای کاری ثبت نشده است.
             </div>
           ) : (
-            <ul className="divide-y divide-[#F1F5F9] dark:divide-slate-800/80">
+            <ul className="divide-y divide-[var(--tadbir-border-subtle)]">
               {model.recentActivity.map((act) => (
                 <li key={act.id}>
                   <Link
                     to={act.to}
-                    className="px-5 py-3 flex items-start justify-between gap-3 hover:bg-[#F8FAFD] dark:hover:bg-slate-800/40 transition-colors motion-reduce:transition-none"
+                    className="px-5 py-3 flex items-start justify-between gap-3 hover:bg-[var(--tadbir-surface-hover)] transition-colors motion-reduce:transition-none"
                   >
                     <div className="min-w-0 space-y-0.5">
-                      <p className="text-[13px] font-medium text-[#0F172A] dark:text-slate-100 truncate">
+                      <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)] truncate">
                         {act.title}
                       </p>
-                      <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 line-clamp-1">
+                      <p className="text-[11.5px] text-[var(--tadbir-text-muted)] line-clamp-1">
                         {act.moduleLabel} · {act.detail}
                       </p>
                     </div>
-                    <span className="text-[11px] text-[#94A3B8] dark:text-slate-500 tabular-nums shrink-0 mt-0.5">
+                    <span className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums shrink-0 mt-0.5">
                       {toPersianDigits(act.timestamp.slice(0, 10))}
                     </span>
                   </Link>
@@ -609,19 +609,19 @@ export function WorkspaceHomePage() {
         {campaignsWidget && campaignsWidget.eligible && (
           <section
             aria-labelledby="ws-home-campaigns-heading"
-            className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#111C33] border border-[#E2E8F0] dark:border-slate-800/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden"
+            className="lg:col-span-7 rounded-2xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden"
           >
-            <div className="px-5 py-4 flex items-center justify-between gap-3 border-b border-[#F1F5F9] dark:border-slate-800/80">
+            <div className="px-5 py-4 flex items-center justify-between gap-3 border-b border-[var(--tadbir-border-subtle)]">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Megaphone className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0" />
+                <Megaphone className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0" />
                 <div className="min-w-0">
                   <h2
                     id="ws-home-campaigns-heading"
-                    className="text-[15px] font-bold text-[#0F172A] dark:text-slate-100 truncate"
+                    className="text-[15px] font-bold text-[var(--tadbir-text-primary)] truncate"
                   >
                     {campaignsWidget.title}
                   </h2>
-                  <p className="text-[12px] text-[#64748B] dark:text-slate-400 truncate mt-0.5">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] truncate mt-0.5">
                     {toPersianDigits(campaignsWidget.summary)}
                   </p>
                 </div>
@@ -635,7 +635,7 @@ export function WorkspaceHomePage() {
                     [campaignsWidget.id]: !isCampaignsExpanded,
                   }))
                 }
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[#F8FAFD] dark:bg-slate-800/70 hover:bg-[#EEF4FC] dark:hover:bg-slate-800 border border-[#D9E3F5] dark:border-slate-700 text-[12px] font-medium text-[#334155] dark:text-slate-200 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[var(--tadbir-surface-subtle)] hover:bg-[var(--tadbir-surface-hover)] border border-[var(--tadbir-border)] text-[12px] font-medium text-[var(--tadbir-text-secondary)] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
               >
                 <span>{isCampaignsExpanded ? 'بستن جزئیات' : 'نمایش جزئیات'}</span>
                 {isCampaignsExpanded ? (
@@ -651,11 +651,11 @@ export function WorkspaceHomePage() {
                 <CampaignsDashboardWidget />
               </div>
             ) : (
-              <div className="px-5 py-4 flex items-center justify-between gap-3 text-[12.5px] text-[#475569] dark:text-slate-400">
+              <div className="px-5 py-4 flex items-center justify-between gap-3 text-[12.5px] text-[var(--tadbir-text-secondary)]">
                 <span>جزئیات پایش کمپین‌ها برای حفظ تمرکز روزانه جمع شده است.</span>
                 <Link
                   to="/campaigns"
-                  className="font-semibold text-[#2563EB] dark:text-blue-400 hover:underline shrink-0"
+                  className="font-semibold text-[var(--tadbir-link)] hover:underline shrink-0"
                 >
                   ورود به ماژول کمپین‌ها
                 </Link>
@@ -667,10 +667,10 @@ export function WorkspaceHomePage() {
 
       {/* 6. Truthful Development Fixture Mode Footnote (only when backend is not connected) */}
       {devFixtureAlert && (
-        <footer className="order-6 rounded-xl bg-[#F8FAFD] dark:bg-slate-900/50 border border-[#E2E8F0] dark:border-slate-800/80 px-4 py-2.5 flex items-center gap-2.5 text-[12px] text-[#64748B] dark:text-slate-400">
-          <Sparkles className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 shrink-0" />
+        <footer className="order-6 rounded-xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)] px-4 py-2.5 flex items-center gap-2.5 text-[12px] text-[var(--tadbir-text-muted)]">
+          <Sparkles className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)] shrink-0" />
           <span>
-            <strong className="font-semibold text-[#334155] dark:text-slate-200">
+            <strong className="font-semibold text-[var(--tadbir-text-secondary)]">
               {devFixtureAlert.title}:
             </strong>{' '}
             {devFixtureAlert.description}

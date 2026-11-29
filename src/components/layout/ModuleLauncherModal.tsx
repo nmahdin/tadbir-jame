@@ -123,31 +123,31 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
   const renderStatusIndicator = (item: ModuleLauncherItem) => {
     if (item.lifecycle === 'active') {
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
-          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--tadbir-success-fg)]">
+          <CheckCircle2 className="w-3.5 h-3.5 text-[var(--tadbir-success-icon)] shrink-0" aria-hidden="true" />
           <span>{item.isActiveRoute ? 'ماژول فعلی' : item.statusLabelFa}</span>
         </span>
       );
     }
     if (item.lifecycle === 'inactive_entitled') {
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2563EB] dark:text-blue-300">
-          <Power className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--tadbir-info-fg)]">
+          <Power className="w-3.5 h-3.5 text-[var(--tadbir-info-icon)] shrink-0" aria-hidden="true" />
           <span>{item.statusLabelFa}</span>
         </span>
       );
     }
     if (item.lifecycle === 'locked_by_plan') {
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-          <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--tadbir-warning-fg)]">
+          <Lock className="w-3.5 h-3.5 text-[var(--tadbir-warning-icon)] shrink-0" aria-hidden="true" />
           <span>{item.statusLabelFa}</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B] dark:text-slate-400">
-        <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--tadbir-neutral-fg)]">
+        <ShieldAlert className="w-3.5 h-3.5 text-[var(--tadbir-neutral-icon)] shrink-0" aria-hidden="true" />
         <span>{item.statusLabelFa}</span>
       </span>
     );
@@ -166,7 +166,7 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
           <div className="relative flex-1 flex items-center">
             <Search
-              className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute right-3.5 pointer-events-none"
+              className="w-4 h-4 text-[var(--tadbir-text-muted)] absolute right-3.5 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -176,14 +176,14 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
               onChange={(e) => setQuery(e.target.value)}
               aria-label="جستجو در ماژول‌های فضای کاری"
               placeholder="جستجوی ماژول (مثلاً: مشتریان، پروژه‌ها، مالی، وظایف)..."
-              className="w-full h-10 bg-[#F4F7FE] dark:bg-[#0F172A] border border-[#D4DFF2] dark:border-slate-700/80 rounded-xl pr-10 pl-3.5 text-[13px] text-[#0F172A] dark:text-slate-100 placeholder:text-[#8A94A8] dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#111B31] focus:border-[#2563EB] focus:outline-none transition-colors"
+              className="w-full h-10 bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)] rounded-xl pr-10 pl-3.5 text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:bg-[var(--tadbir-surface)] focus:border-[var(--tadbir-primary)] focus:outline-none transition-colors"
             />
           </div>
 
           <div
             role="tablist"
             aria-label="فیلتر وضعیت ماژول‌ها"
-            className="flex items-center gap-1 p-1 rounded-xl bg-[#EFF3FA] dark:bg-[#0E1627] shrink-0 overflow-x-auto"
+            className="flex items-center gap-1 p-1 rounded-xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-subtle)] shrink-0 overflow-x-auto"
           >
             <button
               type="button"
@@ -192,8 +192,8 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
               onClick={() => setFilterMode('available')}
               className={`h-8 px-2.5 rounded-lg text-[11.5px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 filterMode === 'available'
-                  ? 'bg-white dark:bg-[#1B2740] text-[#0F172A] dark:text-white shadow-xs font-semibold'
-                  : 'text-[#5B657A] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200'
+                  ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] shadow-xs font-semibold'
+                  : 'text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)]'
               }`}
             >
               در دسترس ({toPersianDigits(model.counts.availableTotal)})
@@ -205,8 +205,8 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
               onClick={() => setFilterMode('active')}
               className={`h-8 px-2.5 rounded-lg text-[11.5px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 filterMode === 'active'
-                  ? 'bg-white dark:bg-[#1B2740] text-[#0F172A] dark:text-white shadow-xs font-semibold'
-                  : 'text-[#5B657A] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200'
+                  ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] shadow-xs font-semibold'
+                  : 'text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)]'
               }`}
             >
               فعال ({toPersianDigits(model.counts.active)})
@@ -219,8 +219,8 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
                 onClick={() => setFilterMode('unavailable')}
                 className={`h-8 px-2.5 rounded-lg text-[11.5px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   filterMode === 'unavailable'
-                    ? 'bg-white dark:bg-[#1B2740] text-[#0F172A] dark:text-white shadow-xs font-semibold'
-                    : 'text-[#5B657A] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200'
+                    ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] shadow-xs font-semibold'
+                    : 'text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)]'
                 }`}
               >
                 محدود یا خارج از طرح ({toPersianDigits(model.counts.unavailableTotal)})
@@ -234,10 +234,10 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
           {model.groups.map((group) => (
             <section key={group.category.id} aria-label={group.category.labelFa} className="space-y-2">
               <div className="flex items-baseline justify-between gap-2 px-0.5">
-                <h3 className="text-[12.5px] font-bold text-[#0F172A] dark:text-slate-100">
+                <h3 className="text-[12.5px] font-bold text-[var(--tadbir-text-primary)]">
                   {group.category.labelFa}
                 </h3>
-                <span className="text-[11px] text-[#64748B] dark:text-slate-400 tabular-nums">
+                <span className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums">
                   {toPersianDigits(group.items.length)} ماژول
                 </span>
               </div>
@@ -252,10 +252,10 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
                       data-testid={`launcher-item-${item.moduleKey}`}
                       className={`rounded-2xl border p-3 flex flex-col justify-between gap-2.5 transition-colors ${
                         isActiveCard
-                          ? 'border-[#2563EB] bg-[#EFF6FF]/65 dark:bg-blue-500/12 dark:border-blue-500/60'
+                          ? 'border-[var(--tadbir-primary)] bg-[var(--tadbir-surface-selected)]'
                           : item.canOpen
-                            ? 'border-[#E3E7F0] dark:border-slate-800 bg-white dark:bg-[#151F33] hover:border-[#BFDBFE] dark:hover:border-blue-500/40'
-                            : 'border-[#E6ECF8] dark:border-slate-800/80 bg-[#F8FAFD] dark:bg-[#11192B]/80'
+                            ? 'border-[var(--tadbir-border)] bg-[var(--tadbir-surface)] hover:border-[var(--tadbir-primary-border)]'
+                            : 'border-[var(--tadbir-disabled-border)] bg-[var(--tadbir-disabled-bg)]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -266,36 +266,36 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
                               onSelectModule(item);
                               handleClose();
                             }}
-                            className="flex-1 min-w-0 flex items-start gap-2.5 text-right cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-xl"
+                            className="flex-1 min-w-0 flex items-start gap-2.5 text-right cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] rounded-xl"
                           >
                             <span
                               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                                 isActiveCard
-                                  ? 'bg-[#2563EB] text-white'
-                                  : 'bg-[#EFF6FF] dark:bg-blue-500/18 text-[#2563EB] dark:text-blue-300 group-hover:bg-[#2563EB] group-hover:text-white'
+                                  ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)]'
+                                  : 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] group-hover:bg-[var(--tadbir-primary)] group-hover:text-[var(--tadbir-text-on-primary)]'
                               }`}
                             >
                               <Icon className="w-4 h-4" />
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="text-[13px] font-semibold text-[#0F172A] dark:text-slate-100 group-hover:text-[#2563EB] dark:group-hover:text-blue-300 transition-colors truncate">
+                              <p className="text-[13px] font-semibold text-[var(--tadbir-text-primary)] group-hover:text-[var(--tadbir-primary-text)] transition-colors truncate">
                                 {item.titleFa}
                               </p>
-                              <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 line-clamp-2 mt-0.5 leading-relaxed">
+                              <p className="text-[11.5px] text-[var(--tadbir-text-muted)] line-clamp-2 mt-0.5 leading-relaxed">
                                 {item.summary}
                               </p>
                             </div>
                           </button>
                         ) : (
-                          <div className="flex-1 min-w-0 flex items-start gap-2.5 text-right opacity-85">
-                            <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#64748B] dark:text-slate-400 flex items-center justify-center shrink-0">
+                          <div className="flex-1 min-w-0 flex items-start gap-2.5 text-right">
+                            <span className="w-9 h-9 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-disabled-border)] text-[var(--tadbir-disabled-icon)] flex items-center justify-center shrink-0">
                               <Icon className="w-4 h-4" />
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="text-[13px] font-semibold text-[#334155] dark:text-slate-200 truncate">
+                              <p className="text-[13px] font-semibold text-[var(--tadbir-text-secondary)] truncate">
                                 {item.titleFa}
                               </p>
-                              <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 line-clamp-2 mt-0.5 leading-relaxed">
+                              <p className="text-[11.5px] text-[var(--tadbir-text-muted)] line-clamp-2 mt-0.5 leading-relaxed">
                                 {item.summary}
                               </p>
                             </div>
@@ -317,10 +317,10 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
                                 ? 'برداشتن از نوار کناری'
                                 : 'سنجاق به نوار ماژول‌ها'
                             }
-                            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
                               item.isPinned
-                                ? 'bg-[#EFF6FF] dark:bg-blue-500/20 text-[#2563EB] dark:text-blue-300'
-                                : 'text-[#94A3B8] dark:text-slate-400 hover:bg-[#EFF4FD] dark:hover:bg-white/10 hover:text-[#2563EB] dark:hover:text-blue-300'
+                                ? 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)]'
+                                : 'text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)]'
                             }`}
                           >
                             <Pin className="w-3.5 h-3.5" />
@@ -328,7 +328,7 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#EDF1F8] dark:border-slate-800/80">
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--tadbir-border-subtle)]">
                         {renderStatusIndicator(item)}
 
                         {item.canOpen ? (
@@ -338,7 +338,7 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
                               onSelectModule(item);
                               handleClose();
                             }}
-                            className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#2563EB] dark:text-blue-400 hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--tadbir-link)] hover:underline cursor-pointer"
                           >
                             <span>{isActiveCard ? 'ادامه کار' : 'ورود'}</span>
                             <ArrowLeft className="w-3 h-3" aria-hidden="true" />
@@ -350,13 +350,13 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
                               onNavigateAction(item);
                               handleClose();
                             }}
-                            className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#2563EB] dark:text-blue-400 hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--tadbir-link)] hover:underline cursor-pointer"
                           >
                             <span>{item.actionLabelFa}</span>
                             <ArrowLeft className="w-3 h-3" aria-hidden="true" />
                           </button>
                         ) : (
-                          <span className="text-[11px] text-[#94A3B8] dark:text-slate-500">
+                          <span className="text-[11px] font-medium text-[var(--tadbir-disabled-fg)]">
                             غیرقابل ورود
                           </span>
                         )}
@@ -370,10 +370,10 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
 
           {model.totalMatched === 0 && (
             <div className="py-10 text-center space-y-1.5">
-              <p className="text-[13.5px] font-semibold text-[#334155] dark:text-slate-200">
+              <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-secondary)]">
                 ماژولی با عبارت «{query}» در این بخش یافت نشد.
               </p>
-              <p className="text-[12px] text-[#64748B] dark:text-slate-400">
+              <p className="text-[12px] text-[var(--tadbir-text-muted)]">
                 فهرست ماژول‌ها بر اساس اشتراک، وضعیت فعال‌سازی و مجوز نقش شما در «{activeWorkspace.name}» نمایش داده می‌شود.
               </p>
             </div>
@@ -381,7 +381,7 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
         </div>
 
         {/* Footer: Pin budget + Workspace Module Console Link */}
-        <div className="pt-3 border-t border-[#E6ECF8] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#64748B] dark:text-slate-400">
+        <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[var(--tadbir-text-muted)]">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="tabular-nums">
               سنجاق‌شده در نوار کناری: {toPersianDigits(pinnedActiveCount)} از{' '}
@@ -405,7 +405,7 @@ export const ModuleLauncherModal: React.FC<ModuleLauncherModalProps> = ({
                   handleClose();
                   onOpenManageConsole();
                 }}
-                className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#2563EB] dark:text-blue-400 hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--tadbir-link)] hover:underline cursor-pointer"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>کنسول مدیریت ماژول‌های فضا</span>

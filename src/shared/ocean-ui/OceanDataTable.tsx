@@ -264,7 +264,7 @@ export function OceanDataTable<T extends { id: string }>({
                 type="button"
                 onClick={() => deleteTableView(v.id)}
                 aria-label={`حذف نمای ${v.name}`}
-                className="text-[var(--ocean-ink-muted)] hover:text-[#C03546] cursor-pointer"
+                className="text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-error-fg)] cursor-pointer"
               >
                 <Trash2 className="w-3 h-3" />
               </button>
@@ -297,7 +297,7 @@ export function OceanDataTable<T extends { id: string }>({
                             type="checkbox"
                             checked={visible}
                             onChange={() => toggleColumnVisibility(col.id)}
-                            className="accent-[#2563EB]"
+                            className="accent-[var(--tadbir-primary)]"
                           />
                           <span className="text-[var(--ocean-ink)]">{col.label}</span>
                         </label>

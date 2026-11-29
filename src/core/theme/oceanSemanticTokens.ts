@@ -1,0 +1,363 @@
+/**
+ * Canonical Ocean Semantic Color Token Contract (TADBIR-UX-P03)
+ * -------------------------------------------------------------
+ * Single authoritative source of truth for TADBIR Comprehensive's Ocean
+ * semantic color system across Light and Dark modes, plus pure WCAG 2.2 AA
+ * relative-luminance and contrast-ratio verification utilities.
+ *
+ * Legacy `--app-*` and `--ocean-*` CSS variables remain mapped in `src/index.css`
+ * as 100% backward-compatible aliases to these canonical `--tadbir-*` tokens.
+ */
+
+export type ThemeMode = 'light' | 'dark';
+
+export type SemanticStateName =
+  | 'success'
+  | 'warning'
+  | 'error'
+  | 'info'
+  | 'neutral'
+  | 'pending'
+  | 'disabled';
+
+export interface SemanticStateColors {
+  fg: string;
+  bg: string;
+  border: string;
+  icon: string;
+}
+
+export interface OceanThemeTokenSet {
+  foundations: {
+    canvas: string;
+    surface: string;
+    surfaceSubtle: string;
+    surfaceElevated: string;
+    surfaceHover: string;
+    surfaceSelected: string;
+    border: string;
+    borderSubtle: string;
+    borderStrong: string;
+    textPrimary: string;
+    textSecondary: string;
+    textMuted: string;
+    textDisabled: string;
+    surfaceDisabled: string;
+  };
+  brand: {
+    primary: string;
+    primaryHover: string;
+    primaryPressed: string;
+    primaryFg: string;
+    primarySubtle: string;
+    primaryBorder: string;
+    primaryText: string;
+    secondaryBg: string;
+    secondaryHover: string;
+    secondaryBorder: string;
+    secondaryFg: string;
+    link: string;
+    linkHover: string;
+    focusRing: string;
+    selectionIndicator: string;
+  };
+  semantic: Record<SemanticStateName, SemanticStateColors>;
+}
+
+export const OCEAN_SEMANTIC_TOKENS: Record<ThemeMode, OceanThemeTokenSet> = {
+  light: {
+    foundations: {
+      canvas: '#F4F7FE',
+      surface: '#FFFFFF',
+      surfaceSubtle: '#F8FAFD',
+      surfaceElevated: '#FFFFFF',
+      surfaceHover: '#EEF4FC',
+      surfaceSelected: '#E8F0FE',
+      border: '#DCE5F5',
+      borderSubtle: '#E6ECF8',
+      borderStrong: '#7B8EAD',
+      textPrimary: '#0F172A',
+      textSecondary: '#334155',
+      textMuted: '#52607A',
+      textDisabled: '#5E6D86',
+      surfaceDisabled: '#F1F5F9',
+    },
+    brand: {
+      primary: '#2563EB',
+      primaryHover: '#1D4ED8',
+      primaryPressed: '#1E40AF',
+      primaryFg: '#FFFFFF',
+      primarySubtle: '#EFF5FF',
+      primaryBorder: '#BFDBFE',
+      primaryText: '#1D4ED8',
+      secondaryBg: '#F8FAFD',
+      secondaryHover: '#EEF4FC',
+      secondaryBorder: '#C7D6EE',
+      secondaryFg: '#1E293B',
+      link: '#1D4ED8',
+      linkHover: '#1E40AF',
+      focusRing: '#2563EB',
+      selectionIndicator: '#2563EB',
+    },
+    semantic: {
+      success: {
+        fg: '#15803D',
+        bg: '#ECFDF3',
+        border: '#BBF7D0',
+        icon: '#15803D',
+      },
+      warning: {
+        fg: '#B45309',
+        bg: '#FFFBEB',
+        border: '#FDE68A',
+        icon: '#B45309',
+      },
+      error: {
+        fg: '#B91C1C',
+        bg: '#FEF2F2',
+        border: '#FECACA',
+        icon: '#B91C1C',
+      },
+      info: {
+        fg: '#1D4ED8',
+        bg: '#EFF6FF',
+        border: '#BFDBFE',
+        icon: '#1D4ED8',
+      },
+      neutral: {
+        // Candidate #64748B measures 4.34:1 on #F1F5F9 and 4.43:1 on #F4F7FE (fails AA 4.5:1).
+        // Deepened to #475569 (6.91:1 on #F1F5F9, 7.58:1 on #FFFFFF).
+        fg: '#475569',
+        bg: '#F1F5F9',
+        border: '#CBD5E1',
+        icon: '#475569',
+      },
+      pending: {
+        fg: '#4338CA',
+        bg: '#EEF2FF',
+        border: '#C7D2FE',
+        icon: '#4338CA',
+      },
+      disabled: {
+        fg: '#5E6D86',
+        bg: '#F1F5F9',
+        border: '#E2E8F0',
+        icon: '#64748B',
+      },
+    },
+  },
+  dark: {
+    foundations: {
+      canvas: '#0B1120',
+      surface: '#131F3B',
+      surfaceSubtle: '#182647',
+      surfaceElevated: '#19294B',
+      surfaceHover: '#1D2F56',
+      surfaceSelected: '#19305C',
+      border: '#26385E',
+      borderSubtle: '#1E2E50',
+      borderStrong: '#637DB0',
+      textPrimary: '#F1F5F9',
+      textSecondary: '#CBD5E1',
+      textMuted: '#94A3B8',
+      textDisabled: '#8596B0',
+      surfaceDisabled: '#16223D',
+    },
+    brand: {
+      primary: '#2563EB',
+      primaryHover: '#1D4ED8',
+      primaryPressed: '#1E40AF',
+      primaryFg: '#FFFFFF',
+      primarySubtle: '#172B54',
+      primaryBorder: '#2B4F91',
+      primaryText: '#7AB8FF',
+      secondaryBg: '#182647',
+      secondaryHover: '#22355F',
+      secondaryBorder: '#324873',
+      secondaryFg: '#E2E8F0',
+      link: '#7AB8FF',
+      linkHover: '#93C5FD',
+      focusRing: '#60A5FA',
+      selectionIndicator: '#60A5FA',
+    },
+    semantic: {
+      success: {
+        fg: '#6EE7B7',
+        bg: '#112D27',
+        border: '#1E5647',
+        icon: '#6EE7B7',
+      },
+      warning: {
+        fg: '#FCD34D',
+        bg: '#312512',
+        border: '#6B4A16',
+        icon: '#FBBF24',
+      },
+      error: {
+        fg: '#FCA5A5',
+        bg: '#381822',
+        border: '#7A293C',
+        icon: '#F87171',
+      },
+      info: {
+        fg: '#93C5FD',
+        bg: '#162B52',
+        border: '#284C8C',
+        icon: '#60A5FA',
+      },
+      neutral: {
+        fg: '#CBD5E1',
+        bg: '#1C2A47',
+        border: '#334870',
+        icon: '#94A3B8',
+      },
+      pending: {
+        fg: '#C4B5FD',
+        bg: '#221F4A',
+        border: '#433B82',
+        icon: '#A78BFA',
+      },
+      disabled: {
+        fg: '#8596B0',
+        bg: '#16223D',
+        border: '#253454',
+        icon: '#7C8DA6',
+      },
+    },
+  },
+};
+
+export interface LegacyTokenMappingEntry {
+  legacyToken: string;
+  canonicalToken: string;
+  scope: 'app' | 'ocean';
+}
+
+export const LEGACY_TOKEN_COMPATIBILITY_MAP: readonly LegacyTokenMappingEntry[] = [
+  // --app-* legacy family (src/index.css)
+  { legacyToken: '--app-canvas', canonicalToken: '--tadbir-canvas', scope: 'app' },
+  { legacyToken: '--app-surface', canonicalToken: '--tadbir-surface', scope: 'app' },
+  { legacyToken: '--app-surface-subtle', canonicalToken: '--tadbir-surface-subtle', scope: 'app' },
+  { legacyToken: '--app-border', canonicalToken: '--tadbir-border', scope: 'app' },
+  { legacyToken: '--app-border-subtle', canonicalToken: '--tadbir-border-subtle', scope: 'app' },
+  { legacyToken: '--app-ink', canonicalToken: '--tadbir-text-primary', scope: 'app' },
+  { legacyToken: '--app-ink-secondary', canonicalToken: '--tadbir-text-secondary', scope: 'app' },
+  { legacyToken: '--app-ink-muted', canonicalToken: '--tadbir-text-muted', scope: 'app' },
+  { legacyToken: '--app-primary', canonicalToken: '--tadbir-primary', scope: 'app' },
+  { legacyToken: '--app-primary-hover', canonicalToken: '--tadbir-primary-hover', scope: 'app' },
+  { legacyToken: '--app-primary-soft', canonicalToken: '--tadbir-primary-subtle', scope: 'app' },
+  // --ocean-* legacy family (src/index.css + existing module usages)
+  { legacyToken: '--ocean-canvas', canonicalToken: '--tadbir-canvas', scope: 'ocean' },
+  { legacyToken: '--ocean-surface', canonicalToken: '--tadbir-surface', scope: 'ocean' },
+  { legacyToken: '--ocean-surface-2', canonicalToken: '--tadbir-surface-subtle', scope: 'ocean' },
+  { legacyToken: '--ocean-surface-alt', canonicalToken: '--tadbir-surface-subtle', scope: 'ocean' },
+  { legacyToken: '--ocean-surface-muted', canonicalToken: '--tadbir-surface-subtle', scope: 'ocean' },
+  { legacyToken: '--ocean-surface-elevated', canonicalToken: '--tadbir-surface-elevated', scope: 'ocean' },
+  { legacyToken: '--ocean-surface-hover', canonicalToken: '--tadbir-surface-hover', scope: 'ocean' },
+  { legacyToken: '--ocean-panel', canonicalToken: '--tadbir-surface-subtle', scope: 'ocean' },
+  { legacyToken: '--ocean-hover', canonicalToken: '--tadbir-surface-hover', scope: 'ocean' },
+  { legacyToken: '--ocean-border', canonicalToken: '--tadbir-border', scope: 'ocean' },
+  { legacyToken: '--ocean-border-subtle', canonicalToken: '--tadbir-border-subtle', scope: 'ocean' },
+  { legacyToken: '--ocean-border-strong', canonicalToken: '--tadbir-border-strong', scope: 'ocean' },
+  { legacyToken: '--ocean-ink', canonicalToken: '--tadbir-text-primary', scope: 'ocean' },
+  { legacyToken: '--ocean-ink-secondary', canonicalToken: '--tadbir-text-secondary', scope: 'ocean' },
+  { legacyToken: '--ocean-ink-muted', canonicalToken: '--tadbir-text-muted', scope: 'ocean' },
+  { legacyToken: '--ocean-primary', canonicalToken: '--tadbir-primary-text', scope: 'ocean' },
+  { legacyToken: '--ocean-primary-hover', canonicalToken: '--tadbir-primary-hover', scope: 'ocean' },
+  { legacyToken: '--ocean-primary-soft', canonicalToken: '--tadbir-primary-subtle', scope: 'ocean' },
+];
+
+/* ==================== WCAG 2.2 AA Contrast Utilities ==================== */
+
+export function parseHexColor(hex: string): { r: number; g: number; b: number } {
+  const clean = hex.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) {
+    throw new Error(`Invalid 6-digit hex color: "${hex}"`);
+  }
+  return {
+    r: parseInt(clean.slice(0, 2), 16),
+    g: parseInt(clean.slice(2, 4), 16),
+    b: parseInt(clean.slice(4, 6), 16),
+  };
+}
+
+export function relativeLuminance(hex: string): number {
+  const { r, g, b } = parseHexColor(hex);
+  const linearize = (channel: number): number => {
+    const c = channel / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
+}
+
+export function contrastRatio(foregroundHex: string, backgroundHex: string): number {
+  const l1 = relativeLuminance(foregroundHex);
+  const l2 = relativeLuminance(backgroundHex);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
+}
+
+export interface ContrastAuditPair {
+  id: string;
+  mode: ThemeMode;
+  label: string;
+  fg: string;
+  bg: string;
+  minRatio: number;
+  kind: 'normal-text' | 'large-text-or-ui' | 'disabled-legibility';
+  ratio: number;
+  passes: boolean;
+}
+
+export function auditOceanContrast(mode: ThemeMode): ContrastAuditPair[] {
+  const t = OCEAN_SEMANTIC_TOKENS[mode];
+  const f = t.foundations;
+  const b = t.brand;
+  const s = t.semantic;
+
+  const checks: Array<Omit<ContrastAuditPair, 'ratio' | 'passes'>> = [
+    // Foundations on Surface & Canvas
+    { id: `${mode}-text-primary-surface`, mode, label: 'Primary text on surface', fg: f.textPrimary, bg: f.surface, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-text-primary-canvas`, mode, label: 'Primary text on canvas', fg: f.textPrimary, bg: f.canvas, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-text-secondary-surface`, mode, label: 'Secondary text on surface', fg: f.textSecondary, bg: f.surface, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-text-muted-surface`, mode, label: 'Muted text on surface', fg: f.textMuted, bg: f.surface, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-text-muted-canvas`, mode, label: 'Muted text on canvas', fg: f.textMuted, bg: f.canvas, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-text-muted-subtle`, mode, label: 'Muted text on subtle surface', fg: f.textMuted, bg: f.surfaceSubtle, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-border-strong-surface`, mode, label: 'Strong UI border on surface', fg: f.borderStrong, bg: f.surface, minRatio: 3.0, kind: 'large-text-or-ui' },
+
+    // Brand & Interaction
+    { id: `${mode}-primary-button`, mode, label: 'Primary button text on primary fill', fg: b.primaryFg, bg: b.primary, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-primary-button-hover`, mode, label: 'Primary button text on hover fill', fg: b.primaryFg, bg: b.primaryHover, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-primary-button-pressed`, mode, label: 'Primary button text on pressed fill', fg: b.primaryFg, bg: b.primaryPressed, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-secondary-button`, mode, label: 'Secondary button text on secondary surface', fg: b.secondaryFg, bg: b.secondaryBg, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-link-surface`, mode, label: 'Interactive link on surface', fg: b.link, bg: f.surface, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-link-selected`, mode, label: 'Interactive/selected label on selected surface', fg: b.primaryText, bg: f.surfaceSelected, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-link-subtle`, mode, label: 'Primary text on primary subtle tint', fg: b.primaryText, bg: b.primarySubtle, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-focus-ring-surface`, mode, label: 'Focus ring on surface', fg: b.focusRing, bg: f.surface, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-focus-ring-canvas`, mode, label: 'Focus ring on canvas', fg: b.focusRing, bg: f.canvas, minRatio: 3.0, kind: 'large-text-or-ui' },
+
+    // Semantic States (fg on state bg + fg on neutral surface + icon on state bg)
+    { id: `${mode}-success-badge`, mode, label: 'Success text on success surface', fg: s.success.fg, bg: s.success.bg, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-success-surface`, mode, label: 'Success text on card surface', fg: s.success.fg, bg: f.surface, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-warning-badge`, mode, label: 'Warning text on warning surface', fg: s.warning.fg, bg: s.warning.bg, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-warning-surface`, mode, label: 'Warning text on card surface', fg: s.warning.fg, bg: f.surface, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-error-badge`, mode, label: 'Error text on error surface', fg: s.error.fg, bg: s.error.bg, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-error-surface`, mode, label: 'Error text on card surface', fg: s.error.fg, bg: f.surface, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-info-badge`, mode, label: 'Info text on info surface', fg: s.info.fg, bg: s.info.bg, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-info-surface`, mode, label: 'Info text on card surface', fg: s.info.fg, bg: f.surface, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-neutral-badge`, mode, label: 'Neutral text on neutral surface', fg: s.neutral.fg, bg: s.neutral.bg, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-pending-badge`, mode, label: 'Pending text on pending surface', fg: s.pending.fg, bg: s.pending.bg, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-pending-surface`, mode, label: 'Pending text on card surface', fg: s.pending.fg, bg: f.surface, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-disabled-badge`, mode, label: 'Disabled text on disabled surface (WCAG exempt, kept legible)', fg: s.disabled.fg, bg: s.disabled.bg, minRatio: 3.0, kind: 'disabled-legibility' },
+  ];
+
+  return checks.map((c) => {
+    const ratio = contrastRatio(c.fg, c.bg);
+    return {
+      ...c,
+      ratio,
+      passes: ratio >= c.minRatio,
+    };
+  });
+}

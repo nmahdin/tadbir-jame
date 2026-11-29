@@ -136,51 +136,51 @@ export const OrganizationOverviewPage: React.FC = () => {
       {/* Key Organizational Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <OceanWidget className="space-y-1.5">
-          <div className="flex items-center justify-between text-[12px] text-[var(--ocean-ink-muted)]">
+          <div className="flex items-center justify-between text-[12px] text-[var(--tadbir-text-muted)]">
             <span>اعضای سازمان</span>
-            <Users className="w-4 h-4 text-[var(--ocean-primary)]" />
+            <Users className="w-4 h-4 text-[var(--tadbir-text-muted)]" />
           </div>
-          <p className="text-[22px] font-bold text-[var(--ocean-ink)] tabular-nums">
+          <p className="text-[22px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
             {toPersianDigits(activeMembers.length)} فعال
           </p>
-          <p className="text-[12px] text-[var(--ocean-ink-muted)] tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] tabular-nums">
             {toPersianDigits(pendingInvites.length)} دعوت‌نامه در انتظار پاسخ
           </p>
         </OceanWidget>
 
         <OceanWidget className="space-y-1.5">
-          <div className="flex items-center justify-between text-[12px] text-[var(--ocean-ink-muted)]">
+          <div className="flex items-center justify-between text-[12px] text-[var(--tadbir-text-muted)]">
             <span>فضاهای کاری</span>
-            <Layers className="w-4 h-4 text-[var(--ocean-primary)]" />
+            <Layers className="w-4 h-4 text-[var(--tadbir-text-muted)]" />
           </div>
-          <p className="text-[22px] font-bold text-[var(--ocean-ink)] tabular-nums">
+          <p className="text-[22px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
             {toPersianDigits(orgWorkspaces.length)} فضای کاری
           </p>
-          <p className="text-[12px] text-[var(--ocean-ink-muted)]">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">
             سقف طرح فعلی: {toPersianDigits(limits.workspaces)} فضا
           </p>
         </OceanWidget>
 
         <OceanWidget className="space-y-1.5">
-          <div className="flex items-center justify-between text-[12px] text-[var(--ocean-ink-muted)]">
+          <div className="flex items-center justify-between text-[12px] text-[var(--tadbir-text-muted)]">
             <span>اشتراک سازمان</span>
-            <CreditCard className="w-4 h-4 text-[var(--ocean-primary)]" />
+            <CreditCard className="w-4 h-4 text-[var(--tadbir-text-muted)]" />
           </div>
-          <p className="text-[18px] font-bold text-[var(--ocean-ink)]">
+          <p className="text-[18px] font-bold text-[var(--tadbir-text-primary)]">
             {orgSub?.planName ?? org.subscriptionPlanName}
           </p>
-          <p className="text-[12px] text-[var(--ocean-ink-muted)]">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">
             {orgSub?.endsAtJalali ? `اعتبار تا ${orgSub.endsAtJalali}` : 'طرح رایگان بدون تاریخ انقضا'}
           </p>
         </OceanWidget>
 
         <OceanWidget className="space-y-1.5">
-          <div className="flex items-center justify-between text-[12px] text-[var(--ocean-ink-muted)]">
+          <div className="flex items-center justify-between text-[12px] text-[var(--tadbir-text-muted)]">
             <span>نقش تاییدشده من</span>
-            <Building2 className="w-4 h-4 text-[var(--ocean-primary)]" />
+            <Building2 className="w-4 h-4 text-[var(--tadbir-text-muted)]" />
           </div>
-          <p className="text-[18px] font-bold text-[var(--ocean-ink)]">{org.myRoleTitle}</p>
-          <p className="text-[12px] text-[var(--ocean-ink-muted)] tabular-nums">
+          <p className="text-[18px] font-bold text-[var(--tadbir-text-primary)]">{org.myRoleTitle}</p>
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] tabular-nums">
             {toPersianDigits(org.myPermissions.length)} مجوز سازمانی تأییدشده
           </p>
         </OceanWidget>
@@ -191,8 +191,8 @@ export const OrganizationOverviewPage: React.FC = () => {
         <OceanWidget className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-[15px] font-bold text-[var(--ocean-ink)]">فضاهای کاری سازمان</h2>
-              <p className="text-[12px] text-[var(--ocean-ink-muted)]">
+              <h2 className="text-[15px] font-bold text-[var(--tadbir-text-primary)]">فضاهای کاری سازمان</h2>
+              <p className="text-[12px] text-[var(--tadbir-text-muted)]">
                 عملیات روزانه تیم‌ها در محیط فضای کاری انجام می‌شود.
               </p>
             </div>
@@ -213,12 +213,12 @@ export const OrganizationOverviewPage: React.FC = () => {
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-[13.5px] font-semibold text-[var(--ocean-ink)]">{ws.name}</p>
+                    <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)]">{ws.name}</p>
                     {ws.status === 'read_only_over_quota' && (
-                      <OceanStatusBadge tone="danger" label="عبور از سهمیه" />
+                      <OceanStatusBadge tone="error" label="عبور از سهمیه" />
                     )}
                   </div>
-                  <p className="text-[12px] text-[var(--ocean-ink-muted)]">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">
                     {toPersianDigits(ws.activatedModuleKeys.length)} ماژول فعال ·{' '}
                     {toPersianDigits(ws.memberCount)} عضو دارای دسترسی · آخرین فعالیت: {ws.lastActivityJalali}
                   </p>
@@ -246,11 +246,11 @@ export const OrganizationOverviewPage: React.FC = () => {
         <div className="lg:col-span-5 space-y-5">
           <OceanWidget className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-bold text-[var(--ocean-ink)]">سهمیه منابع سازمان</h2>
+              <h2 className="text-[15px] font-bold text-[var(--tadbir-text-primary)]">سهمیه منابع سازمان</h2>
               {canViewBilling && (
                 <Link
                   to={`/organizations/${org.id}/billing`}
-                  className="text-[12px] font-medium text-[var(--ocean-primary)] hover:underline"
+                  className="text-[12px] font-medium text-[var(--tadbir-link)] hover:underline"
                 >
                   مدیریت اشتراک
                 </Link>
@@ -264,7 +264,7 @@ export const OrganizationOverviewPage: React.FC = () => {
           </OceanWidget>
 
           <OceanWidget className="space-y-3">
-            <h2 className="text-[14.5px] font-bold text-[var(--ocean-ink)]">دسترسی سریع مدیریت سازمان</h2>
+            <h2 className="text-[14.5px] font-bold text-[var(--tadbir-text-primary)]">دسترسی سریع مدیریت سازمان</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {canManageMembers && (
                 <OceanButton

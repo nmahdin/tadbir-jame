@@ -34,7 +34,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
     <aside
       aria-label="نوار ماژول‌های فضای کاری"
       data-testid="workspace-module-rail"
-      className="no-print hidden md:flex flex-col shrink-0 sticky top-3 h-[calc(100vh-24px)] w-[66px] mr-2.5 my-3 z-20"
+      className="no-print hidden md:flex flex-col shrink-0 sticky top-3 h-[calc(100vh-24px)] w-[70px] mr-2.5 my-3 z-20"
     >
       <div className="floating-sidebar-rich flex flex-col items-center justify-between h-full rounded-[22px] py-2.5 px-1.5 overflow-hidden">
         {/* Top: Workspace Home Anchor */}
@@ -44,19 +44,19 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
             aria-label={model.homeItem.label}
             aria-current={model.homeItem.isActive ? 'page' : undefined}
             title={model.homeItem.label}
-            className={`group w-full min-h-[50px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+            className={`group w-full min-h-[50px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
               model.homeItem.isActive
-                ? 'bg-[#2563EB] text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,0.6)]'
-                : 'text-[#475569] dark:text-slate-300 hover:bg-[#EFF4FD] dark:hover:bg-white/10 hover:text-[#1D4ED8] dark:hover:text-blue-300'
+                ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] shadow-[0_8px_18px_-8px_rgba(37,99,235,0.55)]'
+                : 'text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)]'
             }`}
           >
             <HomeIcon className="w-[18px] h-[18px] shrink-0" />
-            <span className="text-[10px] font-semibold leading-none truncate max-w-full">
+            <span className="text-[10px] font-semibold leading-tight truncate max-w-full">
               خانه
             </span>
           </Link>
 
-          <div className="w-8 border-t border-[#E6ECF8] dark:border-white/10 my-0.5" />
+          <div className="w-8 border-t border-[var(--tadbir-border-subtle)] my-0.5" />
         </div>
 
         {/* Middle: Pinned & Active Authorized Modules */}
@@ -74,14 +74,14 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
                 aria-current={item.isActive ? 'page' : undefined}
                 title={item.titleFa}
                 data-testid={`rail-module-${item.moduleKey}`}
-                className={`relative w-full min-h-[50px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                className={`relative w-full min-h-[50px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
                   item.isActive
-                    ? 'bg-[#2563EB] text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,0.6)]'
-                    : 'text-[#475569] dark:text-slate-300 hover:bg-[#EFF4FD] dark:hover:bg-white/10 hover:text-[#1D4ED8] dark:hover:text-blue-300'
+                    ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] shadow-[0_8px_18px_-8px_rgba(37,99,235,0.55)]'
+                    : 'text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)]'
                 }`}
               >
                 <Icon className="w-[17px] h-[17px] shrink-0" />
-                <span className="text-[9.5px] font-medium leading-tight truncate max-w-full">
+                <span className="text-[10px] font-medium leading-tight truncate max-w-full">
                   {item.shortLabelFa}
                 </span>
               </Link>
@@ -93,17 +93,17 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
             const Icon = getNavIcon(item.iconKey);
             return (
               <>
-                <div className="w-7 border-t border-[#E6ECF8] dark:border-white/10 my-0.5" />
+                <div className="w-7 border-t border-[var(--tadbir-border-subtle)] my-0.5" />
                 <Link
                   to={item.targetPath}
                   aria-label={`${item.titleFa} (ماژول فعال)`}
                   aria-current="page"
                   title={`${item.titleFa} (فعال فعلی)`}
                   data-testid={`rail-module-${item.moduleKey}`}
-                  className="relative w-full min-h-[50px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 bg-[#2563EB] text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,0.6)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="relative w-full min-h-[50px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] shadow-[0_8px_18px_-8px_rgba(37,99,235,0.55)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                 >
                   <Icon className="w-[17px] h-[17px] shrink-0" />
-                  <span className="text-[9.5px] font-medium leading-tight truncate max-w-full">
+                  <span className="text-[10px] font-medium leading-tight truncate max-w-full">
                     {item.shortLabelFa}
                   </span>
                 </Link>
@@ -113,7 +113,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
         </nav>
 
         {/* Bottom: Shared Action Inbox + Unified All Modules Launcher Trigger */}
-        <div className="w-full flex flex-col items-center gap-1.5 pt-1.5 border-t border-[#E6ECF8] dark:border-white/10 shrink-0">
+        <div className="w-full flex flex-col items-center gap-1.5 pt-1.5 border-t border-[var(--tadbir-border-subtle)] shrink-0">
           <Link
             to="/inbox"
             aria-label={
@@ -123,14 +123,14 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
             }
             aria-current={isInboxActive ? 'page' : undefined}
             title="صندوق اقدامات و دعوت‌ها"
-            className={`relative w-full min-h-[46px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+            className={`relative w-full min-h-[46px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
               isInboxActive
-                ? 'bg-[#2563EB] text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,0.55)]'
-                : 'text-[#475569] dark:text-slate-300 hover:bg-[#EFF4FD] dark:hover:bg-white/10 hover:text-[#1D4ED8] dark:hover:text-blue-300'
+                ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] shadow-[0_8px_18px_-8px_rgba(37,99,235,0.5)]'
+                : 'text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)]'
             }`}
           >
             <Inbox className="w-[16px] h-[16px] shrink-0" />
-            <span className="text-[9.5px] font-medium leading-none truncate max-w-full">
+            <span className="text-[10px] font-medium leading-tight truncate max-w-full">
               اقدامات
             </span>
             {pendingInboxCount > 0 && (
@@ -138,8 +138,8 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
                 aria-hidden="true"
                 className={`absolute top-0.5 left-0.5 min-w-[16px] h-[16px] px-1 rounded-full text-[9.5px] font-bold tabular-nums flex items-center justify-center ring-2 ${
                   isInboxActive
-                    ? 'bg-white text-[#2563EB] ring-[#2563EB]'
-                    : 'bg-[#2563EB] text-white ring-white dark:ring-[#131F3B]'
+                    ? 'bg-white text-[var(--tadbir-primary)] ring-[var(--tadbir-primary)]'
+                    : 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] ring-[var(--tadbir-surface)]'
                 }`}
               >
                 {toPersianDigits(pendingInboxCount)}
@@ -156,14 +156,14 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
             aria-expanded={launcherOpen}
             title={`همه ماژول‌ها (${toPersianDigits(model.totalActiveModules)} فعال)`}
             data-testid="open-module-launcher-btn"
-            className={`w-full min-h-[50px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+            className={`w-full min-h-[50px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
               launcherOpen
-                ? 'bg-[#EFF6FF] dark:bg-blue-500/25 text-[#2563EB] dark:text-blue-200 ring-1 ring-[#BFDBFE] dark:ring-blue-400/40'
-                : 'bg-[#F4F7FE] dark:bg-white/8 text-[#334155] dark:text-slate-200 hover:bg-[#EBF2FF] dark:hover:bg-white/14 hover:text-[#1D4ED8] dark:hover:text-blue-300'
+                ? 'bg-[var(--tadbir-surface-selected)] text-[var(--tadbir-primary-text)] ring-1 ring-[var(--tadbir-primary-border)]'
+                : 'bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)]'
             }`}
           >
             <LayoutGrid className="w-[17px] h-[17px] shrink-0" />
-            <span className="text-[9.5px] font-semibold leading-none truncate max-w-full">
+            <span className="text-[10px] font-semibold leading-tight truncate max-w-full">
               ماژول‌ها
             </span>
           </button>

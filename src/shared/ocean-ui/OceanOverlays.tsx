@@ -44,27 +44,27 @@ export const OceanDialog: React.FC<{
             aria-modal="true"
             aria-label={title}
             {...MODAL_PANEL_TRANSITION}
-            className={`w-full ${maxWidthClass} rounded-2xl sm:rounded-3xl bg-white dark:bg-[#151F33] border border-[#DCE2EE] dark:border-slate-700/80 shadow-[0_24px_60px_-12px_rgba(23,31,46,0.24)] dark:shadow-[0_28px_70px_-12px_rgba(0,0,0,0.65)] overflow-hidden`}
+            className={`w-full ${maxWidthClass} rounded-2xl sm:rounded-3xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] shadow-[0_24px_60px_-12px_rgba(23,31,46,0.24)] dark:shadow-[0_28px_70px_-12px_rgba(0,0,0,0.65)] overflow-hidden`}
           >
-            <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[#EDF0F6] dark:border-slate-800">
+            <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--tadbir-border-subtle)]">
               <div className="min-w-0">
-                <h2 className="text-[16px] font-bold text-[var(--ocean-ink)]">{title}</h2>
+                <h2 className="text-[16px] font-bold text-[var(--tadbir-text-primary)]">{title}</h2>
                 {description && (
-                  <p className="text-[12.5px] text-[var(--ocean-ink-muted)] mt-0.5">{description}</p>
+                  <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">{description}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="بستن پنجره"
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--ocean-ink-muted)] hover:bg-[#EFF4FD] dark:hover:bg-slate-800 hover:text-[var(--ocean-ink)] transition-colors active:scale-95 cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-5 max-h-[72vh] overflow-y-auto">{children}</div>
             {footer && (
-              <div className="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-[#EDF0F6] dark:border-slate-800 bg-[#FAFBFD] dark:bg-[#111A2B]">
+              <div className="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface-subtle)]">
                 {footer}
               </div>
             )}
@@ -154,27 +154,27 @@ export const OceanDrawer: React.FC<{
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -24 }}
             transition={{ duration: 0.23, ease: SILK_EASE }}
-            className="w-full max-w-lg h-full bg-white dark:bg-[#151F33] border-r border-[#DCE2EE] dark:border-slate-700/80 flex flex-col shadow-[0_24px_60px_-12px_rgba(23,31,46,0.28)] dark:shadow-[0_28px_70px_-12px_rgba(0,0,0,0.72)]"
+            className="w-full max-w-lg h-full bg-[var(--tadbir-surface)] border-r border-[var(--tadbir-border)] flex flex-col shadow-[0_24px_60px_-12px_rgba(23,31,46,0.28)] dark:shadow-[0_28px_70px_-12px_rgba(0,0,0,0.72)]"
           >
-            <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[#EDF0F6] dark:border-slate-800 shrink-0">
+            <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--tadbir-border-subtle)] shrink-0">
               <div className="min-w-0">
-                <h2 className="text-[16px] font-bold text-[var(--ocean-ink)] truncate">{title}</h2>
+                <h2 className="text-[16px] font-bold text-[var(--tadbir-text-primary)] truncate">{title}</h2>
                 {subtitle && (
-                  <p className="text-[12px] text-[var(--ocean-ink-muted)] mt-0.5 truncate">{subtitle}</p>
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5 truncate">{subtitle}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="بستن پنل جزئیات"
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--ocean-ink-muted)] hover:bg-[#EFF4FD] dark:hover:bg-slate-800 transition-colors active:scale-95 cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-4">{children}</div>
             {footer && (
-              <div className="px-5 py-3.5 border-t border-[#EDF0F6] dark:border-slate-800 bg-[#FAFBFD] dark:bg-[#111A2B] flex items-center justify-end gap-2 shrink-0">
+              <div className="px-5 py-3.5 border-t border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface-subtle)] flex items-center justify-end gap-2 shrink-0">
                 {footer}
               </div>
             )}
@@ -237,14 +237,14 @@ export const OceanForbiddenState: React.FC<{
   description = 'مجوز مورد نیاز توسط سرور بک‌اند برای حساب کاربری شما در این محدوده تأیید نشده است.',
   action,
 }) => (
-  <div className="rounded-[22px] border border-[#FECDD3] dark:border-rose-900/50 bg-[#FFF1F2]/75 dark:bg-rose-950/20 px-6 py-10 text-center space-y-2.5">
-    <div className="w-10 h-10 rounded-xl bg-[#FFE4E6] dark:bg-rose-950/60 text-[#BE123C] dark:text-rose-300 flex items-center justify-center mx-auto">
+  <div className="rounded-[22px] border border-[var(--tadbir-error-border)] bg-[var(--tadbir-error-bg)] px-6 py-10 text-center space-y-2.5">
+    <div className="w-10 h-10 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-error-border)] text-[var(--tadbir-error-icon)] flex items-center justify-center mx-auto">
       <Lock className="w-5 h-5" />
     </div>
-    <h2 className="text-[15px] font-bold text-[var(--ocean-ink)]">{title}</h2>
-    <p className="text-[12.5px] text-[var(--ocean-ink-secondary)] max-w-md mx-auto">{description}</p>
+    <h2 className="text-[15px] font-bold text-[var(--tadbir-text-primary)]">{title}</h2>
+    <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] max-w-md mx-auto">{description}</p>
     {permissionKey && (
-      <p dir="ltr" className="text-[11.5px] font-mono text-[var(--ocean-ink-muted)]">
+      <p dir="ltr" className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)]">
         Required scope permission: {permissionKey}
       </p>
     )}
@@ -280,12 +280,12 @@ export const OceanToastViewport: React.FC<{
               : Info;
         const iconColor =
           t.tone === 'success'
-            ? 'text-[#15803D] dark:text-emerald-400'
+            ? 'text-[var(--tadbir-success-icon)]'
             : t.tone === 'warning'
-              ? 'text-[#B45309] dark:text-amber-400'
+              ? 'text-[var(--tadbir-warning-icon)]'
               : t.tone === 'danger'
-                ? 'text-[#BE123C] dark:text-rose-400'
-                : 'text-[var(--ocean-primary)]';
+                ? 'text-[var(--tadbir-error-icon)]'
+                : 'text-[var(--tadbir-info-icon)]';
         return (
           <motion.div
             key={t.id}
@@ -294,13 +294,13 @@ export const OceanToastViewport: React.FC<{
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.96 }}
             transition={{ duration: 0.2, ease: SILK_EASE }}
-            className="pointer-events-auto rounded-2xl bg-white/96 dark:bg-[#131F3B]/96 backdrop-blur-xl border border-[#DCE5F5] dark:border-slate-700/80 shadow-[0_14px_34px_-12px_rgba(30,58,138,0.2)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.65)] p-3.5 flex items-start gap-2.5"
+            className="pointer-events-auto rounded-2xl bg-[var(--tadbir-surface)] backdrop-blur-xl border border-[var(--tadbir-border)] shadow-[0_14px_34px_-12px_rgba(30,58,138,0.2)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.65)] p-3.5 flex items-start gap-2.5"
           >
             <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${iconColor}`} />
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold text-[var(--ocean-ink)]">{t.title}</p>
+              <p className="text-[13px] font-semibold text-[var(--tadbir-text-primary)]">{t.title}</p>
               {t.description && (
-                <p className="text-[12px] text-[var(--ocean-ink-muted)] mt-0.5 leading-relaxed">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5 leading-relaxed">
                   {t.description}
                 </p>
               )}
@@ -309,7 +309,7 @@ export const OceanToastViewport: React.FC<{
               type="button"
               onClick={() => onDismiss(t.id)}
               aria-label="بستن اعلان"
-              className="text-[var(--ocean-ink-muted)] hover:text-[var(--ocean-ink)] p-0.5 cursor-pointer"
+              className="text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] p-0.5 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>

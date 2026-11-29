@@ -3,95 +3,216 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
-   Woodsy Toys Admin Panel + Integrated Core Platform Visual Tokens
-   Preserves 100% of the exact previous UI while seamlessly unifying new pages
+   TADBIR Comprehensive — Canonical Ocean Semantic Color System (TADBIR-UX-P03)
+   Single authoritative `--tadbir-*` token contract for Light & Dark modes.
+   Legacy `--app-*` and `--ocean-*` tokens remain mapped as aliases for 100%
+   backward compatibility across all 22 modules.
    ============================================================================ */
 
 :root {
   color-scheme: light;
 
-  /* Core UI Palette */
-  --app-canvas: #F4F7FE;
-  --app-surface: #FFFFFF;
-  --app-surface-subtle: #F8FAFD;
-  --app-border: #DCE5F5;
-  --app-border-subtle: #E6ECF8;
-  --app-ink: #0F172A;
-  --app-ink-secondary: #475569;
-  --app-ink-muted: #64748B;
-  --app-primary: #2563EB;
-  --app-primary-hover: #1D4ED8;
-  --app-primary-soft: #EFF6FF;
+  /* 1. Foundations */
+  --tadbir-canvas: #F4F7FE;
+  --tadbir-surface: #FFFFFF;
+  --tadbir-surface-subtle: #F8FAFD;
+  --tadbir-surface-elevated: #FFFFFF;
+  --tadbir-surface-hover: #EEF4FC;
+  --tadbir-surface-selected: #E8F0FE;
+  --tadbir-border: #DCE5F5;
+  --tadbir-border-subtle: #E6ECF8;
+  --tadbir-border-strong: #7B8EAD;
+  --tadbir-text-primary: #0F172A;
+  --tadbir-text-secondary: #334155;
+  --tadbir-text-muted: #52607A;
+  --tadbir-text-disabled: #5E6D86;
+  --tadbir-surface-disabled: #F1F5F9;
 
-  /* Seamless Bridge for Integrated Platform/Org/Workspace/Billing Modules */
-  --ocean-canvas: #F4F7FE;
-  --ocean-surface: #FFFFFF;
-  --ocean-panel: #F8FAFD;
-  --ocean-hover: #EFF4FD;
-  --ocean-border: #DCE5F5;
-  --ocean-border-subtle: #E6ECF8;
-  --ocean-border-strong: #C5D4EE;
-  --ocean-ink: #0F172A;
-  --ocean-ink-secondary: #475569;
-  --ocean-ink-muted: #64748B;
-  --ocean-primary: #2563EB;
-  --ocean-primary-hover: #1D4ED8;
-  --ocean-primary-soft: #EFF6FF;
+  /* 2. Brand & Interaction (Preserved Ocean Identity) */
+  --tadbir-primary: #2563EB;
+  --tadbir-primary-hover: #1D4ED8;
+  --tadbir-primary-pressed: #1E40AF;
+  --tadbir-primary-fg: #FFFFFF;
+  --tadbir-text-on-primary: var(--tadbir-primary-fg);
+  --tadbir-primary-subtle: #EFF5FF;
+  --tadbir-primary-border: #BFDBFE;
+  --tadbir-primary-text: #1D4ED8;
+  --tadbir-secondary-bg: #F8FAFD;
+  --tadbir-secondary-hover: #EEF4FC;
+  --tadbir-secondary-border: #C7D6EE;
+  --tadbir-secondary-fg: #1E293B;
+  --tadbir-link: #1D4ED8;
+  --tadbir-link-hover: #1E40AF;
+  --tadbir-focus-ring: #2563EB;
+  --tadbir-selection-indicator: #2563EB;
+
+  /* 3. Semantic States (fg, bg, border, icon — WCAG 2.2 AA verified) */
+  --tadbir-success-fg: #15803D;
+  --tadbir-success-bg: #ECFDF3;
+  --tadbir-success-border: #BBF7D0;
+  --tadbir-success-icon: #15803D;
+
+  --tadbir-warning-fg: #B45309;
+  --tadbir-warning-bg: #FFFBEB;
+  --tadbir-warning-border: #FDE68A;
+  --tadbir-warning-icon: #B45309;
+
+  --tadbir-error-fg: #B91C1C;
+  --tadbir-error-bg: #FEF2F2;
+  --tadbir-error-border: #FECACA;
+  --tadbir-error-icon: #B91C1C;
+
+  --tadbir-info-fg: #1D4ED8;
+  --tadbir-info-bg: #EFF6FF;
+  --tadbir-info-border: #BFDBFE;
+  --tadbir-info-icon: #1D4ED8;
+
+  --tadbir-neutral-fg: #475569;
+  --tadbir-neutral-bg: #F1F5F9;
+  --tadbir-neutral-border: #CBD5E1;
+  --tadbir-neutral-icon: #475569;
+
+  --tadbir-pending-fg: #4338CA;
+  --tadbir-pending-bg: #EEF2FF;
+  --tadbir-pending-border: #C7D2FE;
+  --tadbir-pending-icon: #4338CA;
+
+  --tadbir-disabled-fg: #5E6D86;
+  --tadbir-disabled-bg: #F1F5F9;
+  --tadbir-disabled-border: #E2E8F0;
+  --tadbir-disabled-icon: #64748B;
+
+  /* Legacy Compatibility Aliases (--app-*) */
+  --app-canvas: var(--tadbir-canvas);
+  --app-surface: var(--tadbir-surface);
+  --app-surface-subtle: var(--tadbir-surface-subtle);
+  --app-border: var(--tadbir-border);
+  --app-border-subtle: var(--tadbir-border-subtle);
+  --app-ink: var(--tadbir-text-primary);
+  --app-ink-secondary: var(--tadbir-text-secondary);
+  --app-ink-muted: var(--tadbir-text-muted);
+  --app-primary: var(--tadbir-primary);
+  --app-primary-hover: var(--tadbir-primary-hover);
+  --app-primary-soft: var(--tadbir-primary-subtle);
+
+  /* Legacy Compatibility Aliases (--ocean-*) */
+  --ocean-canvas: var(--tadbir-canvas);
+  --ocean-surface: var(--tadbir-surface);
+  --ocean-surface-2: var(--tadbir-surface-subtle);
+  --ocean-surface-alt: var(--tadbir-surface-subtle);
+  --ocean-surface-muted: var(--tadbir-surface-subtle);
+  --ocean-surface-elevated: var(--tadbir-surface-elevated);
+  --ocean-surface-hover: var(--tadbir-surface-hover);
+  --ocean-panel: var(--tadbir-surface-subtle);
+  --ocean-hover: var(--tadbir-surface-hover);
+  --ocean-border: var(--tadbir-border);
+  --ocean-border-subtle: var(--tadbir-border-subtle);
+  --ocean-border-strong: var(--tadbir-border-strong);
+  --ocean-ink: var(--tadbir-text-primary);
+  --ocean-ink-secondary: var(--tadbir-text-secondary);
+  --ocean-ink-muted: var(--tadbir-text-muted);
+  --ocean-primary: var(--tadbir-primary-text);
+  --ocean-primary-hover: var(--tadbir-primary-hover);
+  --ocean-primary-soft: var(--tadbir-primary-subtle);
+  --ocean-radius-md: 12px;
 }
 
 .dark {
   color-scheme: dark;
 
-  --app-canvas: #0B1120;
-  --app-surface: #131F3B;
-  --app-surface-subtle: #111A2E;
-  --app-border: rgba(51, 65, 85, 0.72);
-  --app-border-subtle: rgba(30, 41, 59, 0.85);
-  --app-ink: #F1F5F9;
-  --app-ink-secondary: #CBD5E1;
-  --app-ink-muted: #94A3B8;
-  --app-primary: #3B82F6;
-  --app-primary-hover: #2563EB;
-  --app-primary-soft: rgba(59, 130, 246, 0.16);
+  /* 1. Foundations (Deep Ocean Navy) */
+  --tadbir-canvas: #0B1120;
+  --tadbir-surface: #131F3B;
+  --tadbir-surface-subtle: #182647;
+  --tadbir-surface-elevated: #19294B;
+  --tadbir-surface-hover: #1D2F56;
+  --tadbir-surface-selected: #19305C;
+  --tadbir-border: #26385E;
+  --tadbir-border-subtle: #1E2E50;
+  --tadbir-border-strong: #637DB0;
+  --tadbir-text-primary: #F1F5F9;
+  --tadbir-text-secondary: #CBD5E1;
+  --tadbir-text-muted: #94A3B8;
+  --tadbir-text-disabled: #8596B0;
+  --tadbir-surface-disabled: #16223D;
 
-  /* Dark Mode Seamless Bridge */
-  --ocean-canvas: #0B1120;
-  --ocean-surface: #131F3B;
-  --ocean-panel: #111A2E;
-  --ocean-hover: rgba(59, 130, 246, 0.14);
-  --ocean-border: rgba(51, 65, 85, 0.72);
-  --ocean-border-subtle: rgba(30, 41, 59, 0.85);
-  --ocean-border-strong: rgba(71, 85, 105, 0.85);
-  --ocean-ink: #F1F5F9;
-  --ocean-ink-secondary: #CBD5E1;
-  --ocean-ink-muted: #94A3B8;
-  --ocean-primary: #3B82F6;
-  --ocean-primary-hover: #2563EB;
-  --ocean-primary-soft: rgba(59, 130, 246, 0.16);
+  /* 2. Brand & Interaction */
+  --tadbir-primary: #2563EB;
+  --tadbir-primary-hover: #1D4ED8;
+  --tadbir-primary-pressed: #1E40AF;
+  --tadbir-primary-fg: #FFFFFF;
+  --tadbir-text-on-primary: var(--tadbir-primary-fg);
+  --tadbir-primary-subtle: #172B54;
+  --tadbir-primary-border: #2B4F91;
+  --tadbir-primary-text: #7AB8FF;
+  --tadbir-secondary-bg: #182647;
+  --tadbir-secondary-hover: #22355F;
+  --tadbir-secondary-border: #324873;
+  --tadbir-secondary-fg: #E2E8F0;
+  --tadbir-link: #7AB8FF;
+  --tadbir-link-hover: #93C5FD;
+  --tadbir-focus-ring: #60A5FA;
+  --tadbir-selection-indicator: #60A5FA;
+
+  /* 3. Semantic States (Dark — calm, high-contrast, glare-free) */
+  --tadbir-success-fg: #6EE7B7;
+  --tadbir-success-bg: #112D27;
+  --tadbir-success-border: #1E5647;
+  --tadbir-success-icon: #6EE7B7;
+
+  --tadbir-warning-fg: #FCD34D;
+  --tadbir-warning-bg: #312512;
+  --tadbir-warning-border: #6B4A16;
+  --tadbir-warning-icon: #FBBF24;
+
+  --tadbir-error-fg: #FCA5A5;
+  --tadbir-error-bg: #381822;
+  --tadbir-error-border: #7A293C;
+  --tadbir-error-icon: #F87171;
+
+  --tadbir-info-fg: #93C5FD;
+  --tadbir-info-bg: #162B52;
+  --tadbir-info-border: #284C8C;
+  --tadbir-info-icon: #60A5FA;
+
+  --tadbir-neutral-fg: #CBD5E1;
+  --tadbir-neutral-bg: #1C2A47;
+  --tadbir-neutral-border: #334870;
+  --tadbir-neutral-icon: #94A3B8;
+
+  --tadbir-pending-fg: #C4B5FD;
+  --tadbir-pending-bg: #221F4A;
+  --tadbir-pending-border: #433B82;
+  --tadbir-pending-icon: #A78BFA;
+
+  --tadbir-disabled-fg: #8596B0;
+  --tadbir-disabled-bg: #16223D;
+  --tadbir-disabled-border: #253454;
+  --tadbir-disabled-icon: #7C8DA6;
 }
 
 @layer base {
   html,
   body {
     font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background-color: var(--app-canvas);
-    color: var(--app-ink);
+    background-color: var(--tadbir-canvas);
+    color: var(--tadbir-text-primary);
     min-height: 100%;
     overflow-x: clip;
   }
 
   body {
     background-image:
-      radial-gradient(circle at 88% 4%, rgba(37, 99, 235, 0.065), transparent 38%),
-      radial-gradient(circle at 12% 90%, rgba(99, 102, 241, 0.05), transparent 42%);
+      radial-gradient(circle at 88% 4%, rgba(37, 99, 235, 0.055), transparent 38%),
+      radial-gradient(circle at 12% 90%, rgba(99, 102, 241, 0.04), transparent 42%);
     background-attachment: fixed;
   }
 
   .dark body {
-    background-color: #0B1120;
+    background-color: var(--tadbir-canvas);
     background-image:
-      radial-gradient(circle at 88% 4%, rgba(37, 99, 235, 0.14), transparent 40%),
-      radial-gradient(circle at 12% 90%, rgba(79, 70, 229, 0.11), transparent 45%);
+      radial-gradient(circle at 88% 4%, rgba(37, 99, 235, 0.13), transparent 40%),
+      radial-gradient(circle at 12% 90%, rgba(79, 70, 229, 0.09), transparent 45%);
   }
 
   code,
@@ -102,50 +223,46 @@
   }
 
   :focus-visible {
-    outline: 2px solid #2563EB;
+    outline: 2px solid var(--tadbir-focus-ring);
     outline-offset: 2px;
-  }
-
-  .dark :focus-visible {
-    outline-color: #60A5FA;
   }
 }
 
 /* ============================================================================
-   Core Shell Surfaces (Floating White Sidebar & Frosted Glass Header)
+   Core Shell Surfaces (Floating Sidebar & Frosted Glass Header)
    ============================================================================ */
 
 .floating-sidebar-rich {
-  background: rgba(255, 255, 255, 0.96);
+  background: color-mix(in srgb, var(--tadbir-surface) 96%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(220, 229, 245, 0.95);
+  border: 1px solid var(--tadbir-border);
   box-shadow:
-    0 12px 32px -16px rgba(30, 58, 138, 0.14),
+    0 12px 32px -16px rgba(30, 58, 138, 0.12),
     0 2px 6px -2px rgba(15, 23, 42, 0.04);
 }
 
 .dark .floating-sidebar-rich {
-  background: linear-gradient(180deg, rgba(17, 27, 49, 0.97) 0%, rgba(13, 21, 40, 0.98) 100%);
-  border-color: rgba(51, 65, 85, 0.62);
+  background: color-mix(in srgb, var(--tadbir-surface) 96%, #0B1120);
+  border-color: var(--tadbir-border);
   box-shadow:
     0 20px 44px -18px rgba(0, 0, 0, 0.62),
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .floating-glass-header {
-  background: rgba(255, 255, 255, 0.88);
+  background: color-mix(in srgb, var(--tadbir-surface) 90%, transparent);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--tadbir-border);
   box-shadow:
-    0 10px 28px -14px rgba(30, 58, 138, 0.13),
+    0 10px 28px -14px rgba(30, 58, 138, 0.11),
     0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 .dark .floating-glass-header {
-  background: rgba(17, 27, 49, 0.86);
-  border-color: rgba(51, 65, 85, 0.65);
+  background: color-mix(in srgb, var(--tadbir-surface) 90%, transparent);
+  border-color: var(--tadbir-border);
   box-shadow:
     0 14px 34px -16px rgba(0, 0, 0, 0.62),
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
@@ -157,36 +274,36 @@
 
 .woodsy-card,
 .ocean-widget {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(220, 229, 245, 0.92);
+  background-color: var(--tadbir-surface);
+  border: 1px solid var(--tadbir-border);
   border-radius: 22px;
   box-shadow:
-    0 8px 24px -14px rgba(30, 58, 138, 0.09),
+    0 8px 24px -14px rgba(30, 58, 138, 0.08),
     0 1px 3px rgba(15, 23, 42, 0.03);
 }
 
 .dark .woodsy-card,
 .dark .ocean-widget {
-  background-color: rgba(19, 31, 59, 0.92);
-  border-color: rgba(51, 65, 85, 0.65);
+  background-color: var(--tadbir-surface);
+  border-color: var(--tadbir-border);
   box-shadow:
     0 14px 32px -16px rgba(0, 0, 0, 0.52),
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
-/* Top-level panels on canvas match woodsy-card elevation; nested panels become crisp subtle inset boxes */
+/* Top-level panels on canvas match card elevation; nested panels become calm subtle inset boxes */
 .ocean-panel {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(220, 229, 245, 0.92);
+  background-color: var(--tadbir-surface);
+  border: 1px solid var(--tadbir-border);
   border-radius: 20px;
   box-shadow:
-    0 6px 20px -14px rgba(30, 58, 138, 0.08),
+    0 6px 20px -14px rgba(30, 58, 138, 0.07),
     0 1px 2px rgba(15, 23, 42, 0.025);
 }
 
 .dark .ocean-panel {
-  background-color: rgba(19, 31, 59, 0.88);
-  border-color: rgba(51, 65, 85, 0.62);
+  background-color: var(--tadbir-surface);
+  border-color: var(--tadbir-border);
   box-shadow:
     0 12px 26px -16px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
@@ -196,8 +313,8 @@
 .ocean-widget .ocean-panel,
 .ocean-panel .ocean-panel,
 [role="dialog"] .ocean-panel {
-  background-color: #F8FAFD;
-  border-color: #E6ECF8;
+  background-color: var(--tadbir-surface-subtle);
+  border-color: var(--tadbir-border-subtle);
   border-radius: 16px;
   box-shadow: none;
 }
@@ -206,8 +323,8 @@
 .dark .ocean-widget .ocean-panel,
 .dark .ocean-panel .ocean-panel,
 .dark [role="dialog"] .ocean-panel {
-  background-color: rgba(15, 23, 42, 0.58);
-  border-color: rgba(51, 65, 85, 0.58);
+  background-color: var(--tadbir-surface-subtle);
+  border-color: var(--tadbir-border-subtle);
   box-shadow: none;
 }
 
@@ -232,125 +349,125 @@
 }
 
 .bento-hero-card {
-  background: linear-gradient(135deg, #2563EB 0%, #3B82F6 52%, #4F46E5 100%);
+  background: linear-gradient(135deg, var(--tadbir-primary) 0%, var(--tadbir-primary-hover) 100%);
   border: 1px solid rgba(96, 165, 250, 0.35);
   border-radius: 22px;
-  color: #FFFFFF;
+  color: var(--tadbir-primary-fg);
   box-shadow:
-    0 12px 28px -12px rgba(37, 99, 235, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    0 12px 28px -12px rgba(37, 99, 235, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .dark .bento-hero-card {
-  background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 52%, #4338CA 100%);
-  border-color: rgba(96, 165, 250, 0.32);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--tadbir-primary-hover) 0%, var(--tadbir-primary-pressed) 100%);
+  border-color: rgba(96, 165, 250, 0.3);
+  color: var(--tadbir-primary-fg);
   box-shadow:
-    0 16px 34px -14px rgba(37, 99, 235, 0.48),
+    0 16px 34px -14px rgba(37, 99, 235, 0.44),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .app-banner-showcase {
-  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 55%, #4F46E5 100%);
+  background: linear-gradient(135deg, var(--tadbir-primary-pressed) 0%, var(--tadbir-primary) 100%);
   border: 1px solid rgba(96, 165, 250, 0.32);
-  color: #FFFFFF;
-  box-shadow: 0 14px 32px -14px rgba(30, 58, 138, 0.45);
+  color: var(--tadbir-primary-fg);
+  box-shadow: 0 14px 32px -14px rgba(30, 58, 138, 0.42);
 }
 
 .dark .app-banner-showcase {
-  background: linear-gradient(135deg, #172554 0%, #1D4ED8 55%, #3730A3 100%);
+  background: linear-gradient(135deg, #172554 0%, var(--tadbir-primary-hover) 100%);
   border-color: rgba(96, 165, 250, 0.3);
-  color: #FFFFFF;
+  color: var(--tadbir-primary-fg);
 }
 
 /* ============================================================================
-   Brand Emblem, Navigation Pills & Unified Buttons (Exact Hover & Shadow Parity)
+   Brand Emblem, Navigation Pills & Unified Buttons (Canonical Semantic Tokens)
    ============================================================================ */
 
 .app-brand-emblem {
-  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
-  box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.38);
+  background: linear-gradient(135deg, var(--tadbir-primary) 0%, var(--tadbir-primary-hover) 100%);
+  box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.35);
 }
 
 .btn-brand-primary,
 .ocean-btn-primary {
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-  color: #FFFFFF;
-  border: 1px solid rgba(37, 99, 235, 0.22);
-  box-shadow: 0 2px 6px -2px rgba(37, 99, 235, 0.24);
+  background-color: var(--tadbir-primary);
+  color: var(--tadbir-primary-fg);
+  border: 1px solid transparent;
+  box-shadow: 0 2px 6px -2px rgba(37, 99, 235, 0.28);
   transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-brand-primary:hover,
 .ocean-btn-primary:hover {
-  background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
-  box-shadow: 0 3px 9px -3px rgba(37, 99, 235, 0.3);
+  background-color: var(--tadbir-primary-hover);
+  box-shadow: 0 3px 9px -3px rgba(37, 99, 235, 0.34);
 }
 
 .btn-brand-primary:active,
 .ocean-btn-primary:active {
-  background: linear-gradient(135deg, #1E40AF 0%, #1E3A8A 100%);
-  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.2);
+  background-color: var(--tadbir-primary-pressed);
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.22);
 }
 
 .dark .btn-brand-primary,
 .dark .ocean-btn-primary {
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  background-color: var(--tadbir-primary);
   border-color: rgba(96, 165, 250, 0.25);
   box-shadow: 0 2px 7px -2px rgba(37, 99, 235, 0.3);
 }
 
 .dark .btn-brand-primary:hover,
 .dark .ocean-btn-primary:hover {
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  background-color: var(--tadbir-primary-hover);
   box-shadow: 0 3px 10px -3px rgba(37, 99, 235, 0.38);
 }
 
-/* White secondary buttons keep original border color on hover (background tint only) */
+/* Secondary buttons use canonical surface, border & hover tokens */
 .ocean-btn-secondary {
-  background-color: rgba(255, 255, 255, 0.95);
-  color: #0F172A;
-  border: 1px solid #D4DFF2;
+  background-color: var(--tadbir-surface);
+  color: var(--tadbir-secondary-fg);
+  border: 1px solid var(--tadbir-secondary-border);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ocean-btn-secondary:hover {
-  background-color: #EBF2FF;
-  color: #1D4ED8;
+  background-color: var(--tadbir-secondary-hover);
+  color: var(--tadbir-primary-text);
 }
 
 .ocean-btn-secondary:active {
-  background-color: #DBEAFE;
+  background-color: var(--tadbir-surface-selected);
 }
 
 .dark .ocean-btn-secondary {
-  background-color: rgba(23, 35, 61, 0.88);
-  color: #F1F5F9;
-  border-color: rgba(51, 65, 85, 0.75);
+  background-color: var(--tadbir-secondary-bg);
+  color: var(--tadbir-secondary-fg);
+  border-color: var(--tadbir-secondary-border);
 }
 
 .dark .ocean-btn-secondary:hover {
-  background-color: rgba(59, 130, 246, 0.2);
-  color: #BFDBFE;
+  background-color: var(--tadbir-secondary-hover);
+  color: var(--tadbir-primary-text);
 }
 
 .sidebar-nav-active,
 .app-active-nav {
-  background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
-  color: #FFFFFF;
+  background-color: var(--tadbir-primary);
+  color: var(--tadbir-primary-fg);
   font-weight: 600;
   box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.36);
 }
 
 .sidebar-nav-hover:hover {
-  background-color: #EFF4FD;
-  color: #0F172A;
+  background-color: var(--tadbir-surface-hover);
+  color: var(--tadbir-text-primary);
 }
 
 .dark .sidebar-nav-hover:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
+  background-color: var(--tadbir-surface-hover);
+  color: var(--tadbir-text-primary);
 }
 
 /* ============================================================================

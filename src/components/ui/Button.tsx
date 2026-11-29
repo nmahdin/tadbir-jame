@@ -13,14 +13,13 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'btn-brand-primary',
-  secondary:
-    'bg-white/95 text-[#0F172A] hover:bg-[#EBF2FF] hover:text-[#1D4ED8] active:bg-[#DBEAFE] border border-[#D4DFF2] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:bg-[#17233D]/88 dark:text-slate-100 dark:border-slate-700/75 dark:hover:bg-blue-500/20 dark:hover:text-blue-200',
+  secondary: 'ocean-btn-secondary',
   subtle:
-    'bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE] active:bg-[#BFDBFE] border border-[#BFDBFE]/80 dark:bg-blue-500/18 dark:text-blue-300 dark:border-blue-400/28 dark:hover:bg-blue-500/28',
+    'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-surface-selected)] border border-[var(--tadbir-info-border)]',
   ghost:
-    'bg-transparent text-[#475569] hover:bg-[#EBF2FF] hover:text-[#1D4ED8] border border-transparent dark:text-slate-300 dark:hover:bg-blue-500/15 dark:hover:text-blue-300',
+    'bg-transparent text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] border border-transparent',
   danger:
-    'bg-white/95 text-[#E11D48] hover:bg-[#FFE4E6] active:bg-[#FECDD3] border border-[#FECDD3] dark:bg-rose-950/35 dark:text-rose-300 dark:border-rose-800/60 dark:hover:bg-rose-900/55',
+    'bg-[var(--tadbir-surface)] text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)]',
 };
 
 export const ButtonSizeScopeContext = React.createContext<ButtonSize | null>(null);
