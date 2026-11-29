@@ -59,11 +59,14 @@ import {
 } from '../../shared/ocean-ui/OceanPrimitives';
 import { OceanBackendNotice, OceanEmptyState, OceanForbiddenState } from '../../shared/ocean-ui/OceanOverlays';
 import { resolveWorkspaceById } from '../../core/navigation/navigationRegistry';
+import { canAccessOwnerBilling } from '../../core/dashboard/workspaceHomeModel';
 
 export const WorkspaceDetailPage: React.FC = () => {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const navigate = useNavigate();
   const {
+    user,
+    organizations,
     isBackendConnected,
     workspaces,
     workspaceMembers,
@@ -77,7 +80,6 @@ export const WorkspaceDetailPage: React.FC = () => {
     switchEnvironment,
     toggleWorkspaceModule,
     updateWorkspaceDetails,
-    changeOwnerSubscriptionPlan,
     runBackendAction,
   } = useTadbir();
 
@@ -146,6 +148,19 @@ export const WorkspaceDetailPage: React.FC = () => {
         ? computeWorkspaceModuleBreakdown(workspace, registeredModules, canManageModules)
         : null,
     [registeredModules, workspace, canManageModules]
+  );
+
+  const ownerBilling = useMemo(
+    () =>
+      workspace
+        ? canAccessOwnerBilling({
+            ownerType: workspace.ownerType,
+            ownerId: workspace.ownerId,
+            user,
+            organizations,
+          })
+        : null,
+    [workspace, user, organizations]
   );
 
   if (!workspace || !ownerUsage || !breakdown) {
@@ -348,27 +363,18 @@ export const WorkspaceDetailPage: React.FC = () => {
                           {lifecycle.state === 'activated' ? 'غیرفعال‌سازی' : 'فعال‌سازی'}
                         </OceanButton>
                       ) : lifecycle.state === 'not_entitled' ? (
-                        minPlan ? (
-                          <OceanButton
-                            size="sm"
-                            variant="secondary"
-                            onClick={() =>
-                              changeOwnerSubscriptionPlan({
-                                ownerType: workspace.ownerType,
-                                ownerId: workspace.ownerId,
-                                planCode: minPlan.planCode,
-                              })
-                            }
-                          >
-                            ارتقا به {minPlan.planName}
-                          </OceanButton>
-                        ) : (
+                        ownerBilling?.plansPath ? (
                           <Link
-                            to={billingPlansPath}
-                            className="text-[12px] font-medium text-[var(--ocean-primary)] hover:underline whitespace-nowrap"
+                            to={ownerBilling.plansPath}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F8FAFD] dark:bg-slate-800/80 border border-[#D9E3F5] dark:border-slate-700 text-[12px] font-semibold text-[#2563EB] dark:text-blue-400 hover:bg-[#EEF4FC] transition-colors whitespace-nowrap"
                           >
-                            ارتقای اشتراک
+                            <span>{minPlan ? `بررسی ارتقا (${minPlan.planName})` : 'مشاهده طرح‌ها'}</span>
                           </Link>
+                        ) : (
+                          <span className="text-[11.5px] text-[var(--ocean-ink-muted)] inline-flex items-center gap-1 whitespace-nowrap">
+                            <Lock className="w-3 h-3" />
+                            نیازمند ارتقای طرح توسط مدیر مالی
+                          </span>
                         )
                       ) : (
                         <span className="text-[11.5px] text-[var(--ocean-ink-muted)] inline-flex items-center gap-1 whitespace-nowrap">

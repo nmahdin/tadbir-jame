@@ -8,6 +8,8 @@ import {
   Bell,
   ChevronDown,
   ChevronLeft,
+  HelpCircle,
+  LayoutGrid,
   LogOut,
   Menu,
   Moon,
@@ -15,7 +17,6 @@ import {
   PanelRightOpen,
   Pin,
   PinOff,
-  PlusCircle,
   Search,
   Sun,
   User,
@@ -30,9 +31,22 @@ import {
   type RegistryNavGroup,
   type RegistryNavItem,
 } from '../../core/navigation/navigationRegistry';
+import {
+  buildModuleRailModel,
+  MODULE_LAST_ROUTE_STORAGE_KEY,
+  PINNED_MODULES_STORAGE_KEY,
+  recordValidModuleRoute,
+  resolveActiveModuleShell,
+  resolveModularBreadcrumbs,
+  togglePinnedModuleKey,
+  type ModuleLauncherItem,
+} from '../../core/navigation/moduleShellRegistry';
 import { getNavIcon, SIDEBAR_GROUP_ICON_TONES } from './navIcons';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { GlobalSearchModal } from './GlobalSearchModal';
+import { ModuleRail } from './ModuleRail';
+import { ModuleLauncherModal } from './ModuleLauncherModal';
+import { ModuleLocalSidebar } from './ModuleLocalSidebar';
 import { FloatingBugReporter } from './FloatingBugReporter';
 import { useAdminStore } from '../../services/store';
 import { useTadbir } from '../../core/context/TadbirContext';
@@ -56,6 +70,7 @@ type NotifTabId = 'inbox' | 'quotas' | 'messages';
 interface FlyoutState {
   group: RegistryNavGroup;
   top: number;
+  right: number;
 }
 
 const DENSITY_OPTIONS: Array<{ id: DensityMode; label: string }> = [
@@ -117,10 +132,90 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     [location.pathname, navModel.groups]
   );
 
+  // Level 2 & Level 3 Modular Workspace State (Persisted cleanly without touching existing keys)
+  const [pinnedModuleKeys, setPinnedModuleKeys] = useState<string[] | null>(() => {
+    try {
+      const raw = window.localStorage.getItem(PINNED_MODULES_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter((k): k is string => typeof k === 'string');
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return null;
+  });
+
+  const [lastVisitedModuleRoutes, setLastVisitedModuleRoutes] = useState<Record<string, string>>(
+    () => {
+      try {
+        const raw = window.localStorage.getItem(MODULE_LAST_ROUTE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            return parsed as Record<string, string>;
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+      return {};
+    }
+  );
+
+  const activeModuleShell = useMemo(
+    () =>
+      resolveActiveModuleShell({
+        pathname: location.pathname,
+        activeWorkspace,
+        registeredModules,
+      }),
+    [location.pathname, activeWorkspace, registeredModules]
+  );
+
+  const moduleRailModel = useMemo(
+    () =>
+      buildModuleRailModel({
+        pathname: location.pathname,
+        activeWorkspace,
+        registeredModules,
+        pinnedModuleKeys,
+        lastVisitedMap: lastVisitedModuleRoutes,
+      }),
+    [
+      location.pathname,
+      activeWorkspace,
+      registeredModules,
+      pinnedModuleKeys,
+      lastVisitedModuleRoutes,
+    ]
+  );
+
+  const activeModuleGroupId = useMemo(
+    () =>
+      activeModuleShell
+        ? findContextualGroupForPath(activeModuleShell.activeItemPath, activeModuleShell.groups)
+        : null,
+    [activeModuleShell]
+  );
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileDrawerLevel, setMobileDrawerLevel] = useState<'module' | 'workspace'>('module');
+  const [launcherOpen, setLauncherOpen] = useState(false);
+
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const initial = findContextualGroupForPath(location.pathname, navModel.groups);
     return initial ? { [initial]: true } : {};
+  });
+
+  const [moduleOpenGroups, setModuleOpenGroups] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    if (activeModuleShell) {
+      for (const g of activeModuleShell.groups) {
+        initial[g.id] = true;
+      }
+    }
+    return initial;
   });
 
   const [searchOpen, setSearchOpen] = useState(false);
@@ -151,8 +246,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const quickActionMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const desktopSearchTriggerRef = useRef<HTMLButtonElement>(null);
+  const launcherTriggerRef = useRef<HTMLButtonElement>(null);
   const flyoutTriggerElRef = useRef<HTMLElement | null>(null);
+  const flyoutMenuRef = useRef<HTMLDivElement | null>(null);
   const flyoutTimerRef = useRef<number | null>(null);
+  const flyoutPinnedRef = useRef(false);
 
   // Sync persisted theme into documentElement on initial mount if needed
   useEffect(() => {
@@ -163,6 +261,99 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       root.classList.remove('dark');
     }
   }, [theme]);
+
+  // Remember last visited valid route per (workspaceId, moduleKey) — strictly revalidated
+  useEffect(() => {
+    setLastVisitedModuleRoutes((prev) => {
+      const next = recordValidModuleRoute({
+        pathname: location.pathname,
+        workspace: activeWorkspace,
+        registeredModules,
+        currentMap: prev,
+      });
+      if (next === prev) return prev;
+      try {
+        window.localStorage.setItem(MODULE_LAST_ROUTE_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, [location.pathname, activeWorkspace, registeredModules]);
+
+  // Keep active pilot module's task groups open by default when entering a module
+  useEffect(() => {
+    if (!activeModuleShell) return;
+    setModuleOpenGroups((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      for (const g of activeModuleShell.groups) {
+        if (next[g.id] === undefined) {
+          next[g.id] = true;
+          changed = true;
+        }
+      }
+      if (activeModuleGroupId && !next[activeModuleGroupId]) {
+        next[activeModuleGroupId] = true;
+        changed = true;
+      }
+      return changed ? next : prev;
+    });
+  }, [activeModuleShell?.moduleKey, activeModuleGroupId]);
+
+  const handleTogglePinModule = useCallback(
+    (moduleKey: string) => {
+      const result = togglePinnedModuleKey({
+        moduleKey,
+        currentPinnedKeys: pinnedModuleKeys,
+        activeWorkspace,
+        registeredModules,
+      });
+      if (!result.changed) {
+        if (result.reason) {
+          pushTadbirToast({
+            tone: 'info',
+            title: 'محدودیت سنجاق ماژول‌ها',
+            description: result.reason,
+          });
+        }
+        return;
+      }
+      setPinnedModuleKeys(result.nextPinnedKeys);
+      try {
+        window.localStorage.setItem(
+          PINNED_MODULES_STORAGE_KEY,
+          JSON.stringify(result.nextPinnedKeys)
+        );
+      } catch {
+        // ignore storage errors
+      }
+    },
+    [pinnedModuleKeys, activeWorkspace, registeredModules, pushTadbirToast]
+  );
+
+  const handleSelectLauncherModule = useCallback(
+    (item: ModuleLauncherItem) => {
+      if (!item.canOpen || !item.targetPath) return;
+      navigate(item.targetPath);
+    },
+    [navigate]
+  );
+
+  const handleLauncherSecondaryAction = useCallback(
+    (item: ModuleLauncherItem) => {
+      if (!item.actionPath) return;
+      if (item.actionTargetShell === 'organization' && item.actionTargetOrganizationId) {
+        const res = switchEnvironment({
+          targetShell: 'organization',
+          targetOrganizationId: item.actionTargetOrganizationId,
+        });
+        if (!res.allowed) return;
+      }
+      navigate(item.actionPath);
+    },
+    [navigate, switchEnvironment]
+  );
 
   const togglePinPath = (to: string) => {
     setPinnedPaths((prev) => {
@@ -185,23 +376,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const scheduleFlyoutClose = useCallback(() => {
+    if (flyoutPinnedRef.current) return;
     cancelFlyoutClose();
     flyoutTimerRef.current = window.setTimeout(() => {
-      setFlyout(null);
+      if (!flyoutPinnedRef.current) {
+        setFlyout(null);
+      }
     }, 150);
   }, [cancelFlyoutClose]);
 
   const openGroupFlyout = useCallback(
-    (group: RegistryNavGroup, el: HTMLElement) => {
+    (group: RegistryNavGroup, el: HTMLElement, pinned = false) => {
       cancelFlyoutClose();
       flyoutTriggerElRef.current = el;
+      flyoutPinnedRef.current = pinned;
       const rect = el.getBoundingClientRect();
       const estimatedHeight = Math.min(440, 62 + group.items.length * 38);
       const clampedTop = Math.min(
         Math.max(14, rect.top - 6),
         Math.max(14, window.innerHeight - estimatedHeight - 16)
       );
-      setFlyout({ group, top: clampedTop });
+      const dynamicRight = Math.max(16, window.innerWidth - rect.left + 10);
+      setFlyout({ group, top: clampedTop, right: dynamicRight });
     },
     [cancelFlyoutClose]
   );
@@ -214,7 +410,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         const isMini = sidebarCollapsed && !mobileMenuOpen;
         setQuickActionPos({
           top: isMini ? Math.max(14, rect.top) : rect.bottom + 8,
-          right: isMini ? 82 : Math.max(12, window.innerWidth - rect.right),
+          right: isMini
+            ? Math.max(16, window.innerWidth - rect.left + 10)
+            : Math.max(12, window.innerWidth - rect.right),
         });
       }
       return true;
@@ -264,7 +462,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     });
     setMobileMenuOpen(false);
     setQuickActionOpen(false);
+    flyoutPinnedRef.current = false;
     setFlyout(null);
+    setLauncherOpen(false);
 
     setRouteLoading(true);
     const timer = window.setTimeout(() => setRouteLoading(false), 200);
@@ -272,7 +472,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [location.pathname, navModel.environment, activeWorkspace.id]);
 
   useEffect(() => {
-    if (!sidebarCollapsed) setFlyout(null);
+    if (!sidebarCollapsed) {
+      flyoutPinnedRef.current = false;
+      setFlyout(null);
+    }
     setQuickActionOpen(false);
   }, [sidebarCollapsed]);
 
@@ -287,6 +490,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           window.setTimeout(() => mobileMenuTriggerRef.current?.focus(), 0);
         }
         if (flyout) {
+          flyoutPinnedRef.current = false;
           setFlyout(null);
           window.setTimeout(() => flyoutTriggerElRef.current?.focus(), 0);
         }
@@ -316,16 +520,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ) {
         setQuickActionOpen(false);
       }
+      if (
+        flyout &&
+        (!flyoutMenuRef.current || !flyoutMenuRef.current.contains(target)) &&
+        (!flyoutTriggerElRef.current || !flyoutTriggerElRef.current.contains(target))
+      ) {
+        flyoutPinnedRef.current = false;
+        setFlyout(null);
+      }
     };
     document.addEventListener('mousedown', onClickOutside);
     return () => document.removeEventListener('mousedown', onClickOutside);
-  }, [quickActionOpen]);
+  }, [quickActionOpen, flyout]);
 
   useEffect(() => {
     return () => cancelFlyoutClose();
   }, [cancelFlyoutClose]);
 
-  const breadcrumbs = useMemo(
+  const fallbackBreadcrumbs = useMemo(
     () =>
       resolveContextualBreadcrumbs({
         pathname: location.pathname,
@@ -335,6 +547,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         registeredModules,
       }),
     [location.pathname, activeWorkspace, navModel.activeOrganization, workspaces, registeredModules]
+  );
+
+  const breadcrumbs = useMemo(
+    () =>
+      resolveModularBreadcrumbs({
+        pathname: location.pathname,
+        activeWorkspace,
+        activeModuleShell,
+        fallbackBreadcrumbs,
+        registeredModules,
+      }),
+    [location.pathname, activeWorkspace, activeModuleShell, fallbackBreadcrumbs, registeredModules]
   );
 
   const resolvedPins = useMemo(
@@ -374,10 +598,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const toggleGroup = (group: RegistryNavGroup, el?: HTMLElement | null) => {
     if (sidebarCollapsed && !mobileMenuOpen) {
-      if (flyout?.group.id === group.id) {
+      if (flyout?.group.id === group.id && flyoutPinnedRef.current) {
+        flyoutPinnedRef.current = false;
         setFlyout(null);
       } else if (el) {
-        openGroupFlyout(group, el);
+        openGroupFlyout(group, el, true);
       }
       return;
     }
@@ -411,6 +636,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setUserMenuOpen(false);
     setQuickActionOpen(false);
   };
+
+  const toggleModuleGroup = (group: RegistryNavGroup, el?: HTMLElement | null) => {
+    if (sidebarCollapsed && !mobileMenuOpen) {
+      if (flyout?.group.id === group.id && flyoutPinnedRef.current) {
+        flyoutPinnedRef.current = false;
+        setFlyout(null);
+      } else if (el) {
+        openGroupFlyout(group, el, true);
+      }
+      return;
+    }
+    setModuleOpenGroups((prev) => ({
+      ...prev,
+      [group.id]: !prev[group.id],
+    }));
+  };
+
+  const effectivePrimaryCta = activeModuleShell ? activeModuleShell.primaryCta : navModel.primaryCta;
+  const effectiveQuickActions = activeModuleShell
+    ? activeModuleShell.quickActions
+    : navModel.quickActions;
 
   const contextualRoleTitle =
     navModel.environment === 'platform'
@@ -545,6 +791,60 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="sidebar-scroll flex-1 overflow-y-auto px-2.5 py-2"
           style={{ display: 'flex', flexDirection: 'column', gap: 'var(--shell-section-gap)' }}
         >
+          {/* Mobile Unified Multi-Level Switcher Banner (Level 2 inside mobile drawer) */}
+          {isMobile && navModel.environment === 'workspace' && moduleRailModel && (
+            <div className="space-y-2 pb-3 border-b border-[#E6ECF8] dark:border-white/10">
+              {activeModuleShell && (
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerLevel('module')}
+                  className="w-full min-h-[40px] px-3 rounded-xl bg-[#EFF6FF] dark:bg-blue-500/20 text-[#2563EB] dark:text-blue-200 text-[12px] font-semibold flex items-center justify-between gap-2 cursor-pointer"
+                >
+                  <span className="truncate">ادامه در {activeModuleShell.titleFa}</span>
+                  <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </button>
+              )}
+
+              <div className="flex items-center justify-between px-1">
+                <span className="text-[10.5px] font-semibold text-[#64748B] dark:text-slate-400">
+                  ماژول‌های سریع این فضا
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setLauncherOpen(true);
+                  }}
+                  className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-300 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <LayoutGrid className="w-3 h-3" aria-hidden="true" />
+                  <span>همه ماژول‌ها</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                {moduleRailModel.pinnedModules.map((mod) => {
+                  const ModIcon = getNavIcon(mod.iconKey);
+                  return (
+                    <Link
+                      key={`mob-rail-${mod.moduleKey}`}
+                      to={mod.targetPath}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`min-h-[38px] px-2.5 rounded-xl text-[12px] font-medium flex items-center gap-2 transition-colors ${
+                        mod.isActive
+                          ? 'bg-[#2563EB] text-white font-semibold'
+                          : 'bg-[#F4F7FE] dark:bg-white/8 text-[#334155] dark:text-slate-200 hover:bg-[#EBF2FF]'
+                      }`}
+                    >
+                      <ModIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{mod.shortLabelFa}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Contextually Filtered Pinned Shortcuts */}
           {!isCollapsed && resolvedPins.visible.length > 0 && (
             <div className="space-y-1 pb-3 border-b border-[#E6ECF8] dark:border-white/10">
@@ -841,34 +1141,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ))}
 
-          {/* Workspace Module Discoverability Entry */}
-          {!isCollapsed &&
-            navModel.environment === 'workspace' &&
-            (navModel.inactiveEntitledCount > 0 || navModel.lockedByPlanCount > 0) && (
-              <div className="pt-2 border-t border-[#E6ECF8] dark:border-white/10">
-                <Link
-                  to={`/workspaces/${activeWorkspace.id}`}
-                  onClick={() => {
-                    if (isMobile) setMobileMenuOpen(false);
-                  }}
-                  className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-[#F4F7FE] dark:bg-white/6 hover:bg-[#EBF2FF] dark:hover:bg-white/10 text-[#334155] dark:text-slate-200 transition-colors"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <PlusCircle className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0" />
-                    <span className="text-[12px] font-medium truncate">
-                      {navModel.canManageWorkspaceModules
-                        ? 'افزودن یا مدیریت ماژول‌ها'
-                        : 'مرور وضعیت ماژول‌های فضا'}
-                    </span>
+          {/* Unified All Modules Launcher Trigger (Single Module Discovery System) */}
+          {!isCollapsed && navModel.environment === 'workspace' && (
+            <div className="pt-2 border-t border-[#E6ECF8] dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => {
+                  if (isMobile) setMobileMenuOpen(false);
+                  setLauncherOpen(true);
+                }}
+                className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-[#F4F7FE] dark:bg-white/6 hover:bg-[#EBF2FF] dark:hover:bg-white/10 text-[#334155] dark:text-slate-200 transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <LayoutGrid className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0" />
+                  <span className="text-[12px] font-medium truncate">
+                    همه ماژول‌های این فضای کاری
                   </span>
-                  {navModel.inactiveEntitledCount > 0 && (
-                    <span className="text-[10.5px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 text-[#2563EB] dark:text-blue-300 shrink-0">
-                      +{toPersianDigits(navModel.inactiveEntitledCount)}
-                    </span>
-                  )}
-                </Link>
-              </div>
-            )}
+                </span>
+                <span className="text-[10.5px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 text-[#2563EB] dark:text-blue-300 shrink-0">
+                  {toPersianDigits(navModel.activeModuleCount)}
+                </span>
+              </button>
+            </div>
+          )}
         </nav>
       </div>
     );
@@ -881,6 +1176,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <AnimatePresence>
             {sidebarCollapsed && !mobileMenuOpen && flyout && (
               <motion.div
+                ref={flyoutMenuRef}
                 key={flyout.group.id}
                 dir="rtl"
                 initial={{ opacity: 0, x: 10, scale: 0.97 }}
@@ -892,7 +1188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 style={{
                   position: 'fixed',
                   top: flyout.top,
-                  right: 98,
+                  right: flyout.right,
                   zIndex: 80,
                 }}
                 role="menu"
@@ -911,6 +1207,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => {
+                      flyoutPinnedRef.current = false;
                       setFlyout(null);
                       window.setTimeout(() => flyoutTriggerElRef.current?.focus(), 0);
                     }}
@@ -931,6 +1228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         role="menuitem"
                         onClick={() => {
                           handleNavItemClick(item, false);
+                          flyoutPinnedRef.current = false;
                           setFlyout(null);
                         }}
                         className={({ isActive }) =>
@@ -975,19 +1273,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   zIndex: 90,
                 }}
                 role="menu"
-                aria-label={navModel.primaryCta.menuTitle}
+                aria-label={effectivePrimaryCta.menuTitle}
                 className="w-76 max-w-[calc(100vw-24px)] bg-white/95 dark:bg-[#131F3B]/95 backdrop-blur-xl border border-white/90 dark:border-slate-700/80 rounded-[20px] shadow-[0_22px_48px_-12px_rgba(30,58,138,0.24)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.68)] overflow-hidden"
               >
                 <div className="px-3.5 py-2.5 bg-[#F4F7FE]/90 dark:bg-[#0E172C]/90 border-b border-[#DCE4F5] dark:border-slate-800 flex items-center justify-between gap-2">
                   <span className="text-[12.5px] font-semibold text-[#0F172A] dark:text-slate-100 truncate">
-                    {navModel.primaryCta.menuTitle}
+                    {effectivePrimaryCta.menuTitle}
                   </span>
                   <span className="text-[11px] text-[#64748B] dark:text-slate-400 shrink-0">
-                    {navModel.primaryCta.menuSubtitle}
+                    {effectivePrimaryCta.menuSubtitle}
                   </span>
                 </div>
                 <div className="p-1.5 space-y-0.5">
-                  {navModel.quickActions.map((qa) => {
+                  {effectiveQuickActions.map((qa) => {
                     const Icon = getNavIcon(qa.iconKey);
                     return (
                       <button
@@ -1030,17 +1328,71 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex bg-transparent text-[#0F172A] dark:text-slate-100 transition-colors duration-200">
-        {/* Desktop Floating Rounded White Sidebar */}
+        {/* Level 2: Compact Right-Side Module Navigation Rail (Workspace Environment Only, md+) */}
+        {moduleRailModel && (
+          <ModuleRail
+            model={moduleRailModel}
+            launcherOpen={launcherOpen}
+            onOpenLauncher={() => setLauncherOpen(true)}
+            launcherTriggerRef={launcherTriggerRef}
+            pendingInboxCount={categorizedNotifications.inbox.length}
+            isInboxActive={location.pathname === '/inbox'}
+          />
+        )}
+
+        {/* Level 3: Desktop Contextual Sidebar (Active Module Local Shell OR Existing Workspace/Org/Platform Sidebar) */}
         <aside
-          aria-label="نوار ناوبری اصلی"
-          className={`no-print hidden lg:block shrink-0 sticky top-3 h-[calc(100vh-24px)] mr-3 my-3 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            sidebarCollapsed ? 'w-[80px]' : 'w-[272px]'
+          aria-label={
+            activeModuleShell
+              ? `ناوبری ماژول ${activeModuleShell.titleFa}`
+              : 'نوار ناوبری اصلی'
+          }
+          className={`no-print hidden lg:block shrink-0 sticky top-3 h-[calc(100vh-24px)] ${
+            moduleRailModel ? 'mr-2.5' : 'mr-3'
+          } my-3 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            sidebarCollapsed
+              ? activeModuleShell
+                ? 'w-[74px]'
+                : 'w-[80px]'
+              : activeModuleShell
+                ? 'w-[252px]'
+                : 'w-[272px]'
           }`}
         >
-          {renderSidebarContent(false)}
+          {activeModuleShell ? (
+            <ModuleLocalSidebar
+              shell={activeModuleShell}
+              activeWorkspace={activeWorkspace}
+              isCollapsed={sidebarCollapsed}
+              isMobile={false}
+              activeGroupId={activeModuleGroupId}
+              openGroups={moduleOpenGroups}
+              flyoutGroupId={flyout?.group.id ?? null}
+              quickActionOpen={quickActionOpen}
+              quickActionTriggerRef={quickActionTriggerRef}
+              onToggleGroup={toggleModuleGroup}
+              onOpenGroupFlyout={openGroupFlyout}
+              onScheduleFlyoutClose={scheduleFlyoutClose}
+              onClearFlyout={() => setFlyout(null)}
+              onOpenQuickActionMenu={openQuickActionMenu}
+              onPrimaryCtaClick={() => {
+                if (activeModuleShell.primaryCta.targetShell) {
+                  switchEnvironment({
+                    targetShell: activeModuleShell.primaryCta.targetShell,
+                    targetOrganizationId: activeModuleShell.primaryCta.targetOrganizationId,
+                    targetWorkspaceId: activeModuleShell.primaryCta.targetWorkspaceId,
+                  });
+                }
+                setQuickActionOpen(false);
+              }}
+              onNavItemClick={(item) => handleNavItemClick(item, false)}
+            />
+          ) : (
+            renderSidebarContent(false)
+          )}
         </aside>
 
-        {/* Mobile / Tablet RTL Drawer */}
+        {/* Unified Mobile / Tablet RTL Drawer (Supports Level 3 Module Nav & Level 2 Workspace Switcher) */}
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
@@ -1050,7 +1402,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               transition={{ duration: 0.18 }}
               role="dialog"
               aria-modal="true"
-              aria-label="منوی ناوبری اصلی"
+              aria-label={
+                activeModuleShell && mobileDrawerLevel === 'module'
+                  ? `منوی ناوبری ${activeModuleShell.titleFa}`
+                  : 'منوی ناوبری اصلی'
+              }
               className="fixed inset-0 z-50 lg:hidden flex bg-[#0F172A]/45 dark:bg-black/65 backdrop-blur-xs"
               onMouseDown={(e) => {
                 if (e.target === e.currentTarget) {
@@ -1066,7 +1422,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 className="w-[292px] max-w-[86vw] h-full shadow-2xl"
               >
-                {renderSidebarContent(true)}
+                {activeModuleShell && mobileDrawerLevel === 'module' ? (
+                  <ModuleLocalSidebar
+                    shell={activeModuleShell}
+                    activeWorkspace={activeWorkspace}
+                    isCollapsed={false}
+                    isMobile={true}
+                    activeGroupId={activeModuleGroupId}
+                    openGroups={moduleOpenGroups}
+                    flyoutGroupId={null}
+                    quickActionOpen={quickActionOpen}
+                    onToggleGroup={toggleModuleGroup}
+                    onOpenGroupFlyout={openGroupFlyout}
+                    onScheduleFlyoutClose={scheduleFlyoutClose}
+                    onClearFlyout={() => setFlyout(null)}
+                    onOpenQuickActionMenu={openQuickActionMenu}
+                    onPrimaryCtaClick={() => {
+                      if (activeModuleShell.primaryCta.targetShell) {
+                        switchEnvironment({
+                          targetShell: activeModuleShell.primaryCta.targetShell,
+                          targetOrganizationId: activeModuleShell.primaryCta.targetOrganizationId,
+                          targetWorkspaceId: activeModuleShell.primaryCta.targetWorkspaceId,
+                        });
+                      }
+                      setQuickActionOpen(false);
+                      setMobileMenuOpen(false);
+                    }}
+                    onNavItemClick={(item) => handleNavItemClick(item, true)}
+                    onMobileClose={() => {
+                      setMobileMenuOpen(false);
+                      window.setTimeout(() => mobileMenuTriggerRef.current?.focus(), 0);
+                    }}
+                    onMobileSwitchToModules={() => setMobileDrawerLevel('workspace')}
+                  />
+                ) : (
+                  renderSidebarContent(true)
+                )}
               </motion.aside>
             </motion.div>
           )}
@@ -1075,19 +1466,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Main Content Column */}
         <div className="flex-1 min-w-0 flex flex-col">
           {/* Floating Frosted Glass Capsule Header */}
-          <header className="no-print floating-glass-header sticky top-2 sm:top-3 z-30 mx-2.5 sm:mx-5 lg:mx-6 mt-2 sm:mt-3 rounded-[18px] sm:rounded-[22px]">
-            <div className="h-[54px] sm:h-[60px] px-2.5 sm:px-5 flex items-center justify-between lg:grid lg:grid-cols-[1fr_minmax(240px,390px)_1fr] gap-2 sm:gap-3 lg:gap-4">
+          <header className="no-print floating-glass-header sticky top-2 sm:top-3 z-30 mx-2.5 sm:mx-4 lg:mx-5 mt-2 sm:mt-3 rounded-[18px] sm:rounded-[22px]">
+            <div className="h-[54px] sm:h-[60px] px-2.5 sm:px-4 lg:px-5 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
               {/* Right Zone (RTL Start): Mobile Drawer + Desktop Sidebar Toggle + Contextual Breadcrumbs */}
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 lg:flex-none">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
                 <button
                   ref={mobileMenuTriggerRef}
                   type="button"
-                  onClick={() => setMobileMenuOpen(true)}
-                  aria-label="باز کردن منوی ناوبری"
+                  onClick={() => {
+                    setMobileDrawerLevel(activeModuleShell ? 'module' : 'workspace');
+                    setMobileMenuOpen(true);
+                  }}
+                  aria-label={
+                    activeModuleShell
+                      ? `باز کردن منوی ${activeModuleShell.titleFa}`
+                      : 'باز کردن منوی ناوبری'
+                  }
                   aria-expanded={mobileMenuOpen}
-                  className="lg:hidden w-9 h-9 rounded-xl bg-transparent hover:bg-[#EFF4FD] dark:hover:bg-white/10 active:scale-95 flex items-center justify-center text-[#42506B] dark:text-slate-300 transition-all cursor-pointer shrink-0"
+                  className="lg:hidden min-w-[38px] h-9 px-2.5 rounded-xl bg-[#EFF4FD]/75 dark:bg-white/8 hover:bg-[#E4EDFC] dark:hover:bg-white/14 active:scale-95 flex items-center justify-center gap-1.5 text-[#42506B] dark:text-slate-200 transition-all cursor-pointer shrink-0"
                 >
                   <Menu className="w-[18px] h-[18px]" />
+                  {activeModuleShell && (
+                    <span className="hidden sm:inline text-[12px] font-semibold text-[#2563EB] dark:text-blue-300 whitespace-nowrap">
+                      منوی {activeModuleShell.shortLabelFa}
+                    </span>
+                  )}
                 </button>
 
                 <button
@@ -1104,21 +1507,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   )}
                 </button>
 
-                <nav aria-label="مسیر صفحه" className="flex items-center gap-1.5 text-[12.5px] sm:text-[13px] min-w-0">
+                <nav
+                  aria-label="مسیر صفحه"
+                  className={`${
+                    activeModuleShell ? 'hidden lg:flex' : 'flex'
+                  } items-center gap-1.5 text-[12.5px] sm:text-[13px] min-w-0`}
+                >
                   {breadcrumbs.map((seg, idx) => {
                     const isLast = idx === breadcrumbs.length - 1;
                     return (
                       <React.Fragment key={`${seg.label}-${idx}`}>
                         {idx > 0 && (
                           <ChevronLeft
-                            className="hidden sm:inline w-3.5 h-3.5 text-[#94A3B8] dark:text-slate-600 shrink-0"
+                            className="hidden lg:inline w-3.5 h-3.5 text-[#94A3B8] dark:text-slate-600 shrink-0"
                             aria-hidden="true"
                           />
                         )}
                         {seg.to && !isLast ? (
                           <Link
                             to={seg.to}
-                            className="hidden sm:inline text-[#64748B] dark:text-slate-400 hover:text-[#2563EB] dark:hover:text-blue-400 transition-colors whitespace-nowrap truncate"
+                            className="hidden lg:inline text-[#64748B] dark:text-slate-400 hover:text-[#2563EB] dark:hover:text-blue-400 transition-colors whitespace-nowrap truncate max-w-[190px]"
                           >
                             {seg.label}
                           </Link>
@@ -1126,8 +1534,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           <span
                             className={`whitespace-nowrap truncate ${
                               isLast
-                                ? 'font-semibold text-[#0F172A] dark:text-slate-100'
-                                : 'hidden sm:inline text-[#64748B] dark:text-slate-400'
+                                ? 'font-semibold text-[#0F172A] dark:text-slate-100 max-w-[240px]'
+                                : 'hidden lg:inline text-[#64748B] dark:text-slate-400 max-w-[180px]'
                             }`}
                           >
                             {seg.label}
@@ -1140,21 +1548,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
 
               {/* Center Zone: Contextual Global Search Trigger */}
-              <div className="hidden md:flex justify-center w-[210px] lg:w-full shrink-0 lg:shrink">
+              <div className="hidden md:flex justify-center w-[230px] lg:w-[250px] xl:w-[290px] shrink-0">
                 <button
                   ref={desktopSearchTriggerRef}
                   type="button"
                   onClick={() => setSearchOpen(true)}
                   aria-label="جستجوی سریع در محیط فعال، فضاها و سازمان‌ها"
-                  className="w-full h-9.5 px-3.5 rounded-2xl bg-[#EFF4FD]/85 dark:bg-white/8 hover:bg-[#E4EDFC] dark:hover:bg-white/14 text-[#475569] dark:text-slate-300 flex items-center justify-between gap-2.5 text-[13px] transition-all duration-150 cursor-pointer"
+                  className="w-full h-9.5 px-3 rounded-2xl bg-[#EFF4FD]/85 dark:bg-white/8 hover:bg-[#E4EDFC] dark:hover:bg-white/14 text-[#475569] dark:text-slate-300 flex items-center justify-between gap-2 text-[12.5px] transition-all duration-150 cursor-pointer"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <Search className="w-4 h-4 shrink-0 text-[#2563EB] dark:text-blue-400" />
                     <span className="truncate text-[#64748B] dark:text-slate-400">
-                      جستجو در {navModel.environmentLabelFa} و فضاها...
+                      {activeModuleShell
+                        ? `جستجو در ${activeModuleShell.titleFa}...`
+                        : `جستجو در ${navModel.environmentLabelFa}...`}
                     </span>
                   </span>
-                  <kbd className="hidden lg:inline text-[11px] font-mono text-[#64748B] dark:text-slate-300 bg-white/80 dark:bg-white/10 rounded-lg px-1.5 py-0.5 shrink-0">
+                  <kbd className="hidden xl:inline text-[11px] font-mono text-[#64748B] dark:text-slate-300 bg-white/80 dark:bg-white/10 rounded-lg px-1.5 py-0.5 shrink-0">
                     Ctrl K
                   </kbd>
                 </button>
@@ -1510,6 +1920,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             <span className="flex-1 truncate">پروفایل و امنیت حساب</span>
                           </button>
 
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setUserMenuOpen(false);
+                              navigate('/support');
+                            }}
+                            className="w-full text-right px-3 py-2 rounded-xl text-[12.5px] font-medium text-[#334155] dark:text-slate-200 hover:bg-[#EFF4FD] dark:hover:bg-white/8 hover:text-[#1D4ED8] dark:hover:text-blue-300 transition-colors flex items-center gap-2.5 cursor-pointer"
+                          >
+                            <HelpCircle className="w-4 h-4 text-[#64748B] dark:text-slate-400 shrink-0" />
+                            <span className="flex-1 truncate">راهنما و پشتیبانی</span>
+                          </button>
+
                           <div className="my-1 border-t border-[#EDF1F8] dark:border-slate-800" />
 
                           <button
@@ -1567,6 +1989,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           activeWorkspace={activeWorkspace}
           onSelectItem={handleSelectSearchItem}
         />
+
+        {/* Level 2: Unified All Modules Launcher Modal (Workspace Environment Only) */}
+        {navModel.environment === 'workspace' && (
+          <ModuleLauncherModal
+            open={launcherOpen}
+            onClose={() => {
+              setLauncherOpen(false);
+              window.setTimeout(() => {
+                if (launcherTriggerRef.current && launcherTriggerRef.current.offsetParent !== null) {
+                  launcherTriggerRef.current.focus();
+                } else {
+                  mobileMenuTriggerRef.current?.focus();
+                }
+              }, 0);
+            }}
+            pathname={location.pathname}
+            activeWorkspace={activeWorkspace}
+            organizations={organizations}
+            registeredModules={registeredModules}
+            pinnedModuleKeys={pinnedModuleKeys}
+            lastVisitedMap={lastVisitedModuleRoutes}
+            onSelectModule={handleSelectLauncherModule}
+            onTogglePin={handleTogglePinModule}
+            onOpenManageConsole={() => navigate(`/workspaces/${activeWorkspace.id}`)}
+            onNavigateAction={handleLauncherSecondaryAction}
+          />
+        )}
 
         <TopProgressBar active={routeLoading} />
         <FloatingBugReporter themeMode={theme} />

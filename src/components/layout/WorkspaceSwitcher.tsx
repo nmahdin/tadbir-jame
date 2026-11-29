@@ -129,7 +129,7 @@ export function WorkspaceSwitcher({
           top: collapsed && !isMobile ? Math.max(12, rect.top) : rect.bottom + 8,
           right:
             collapsed && !isMobile
-              ? 96
+              ? Math.max(16, window.innerWidth - rect.left + 10)
               : Math.max(12, window.innerWidth - rect.right),
         });
       }

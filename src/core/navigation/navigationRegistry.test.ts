@@ -324,7 +324,37 @@ test('Workspace switching redirects safely when target workspace lacks the curre
     currentPathname: '/platform/users',
     targetWorkspace: salesWs,
   });
-  assert.equal(fromPlatformToSales.targetPath, '/');
+  assert.equal(fromPlatformToSales.targetPath, '/dashboard');
+
+  const fromDashboardToOps = resolveTargetPathAfterWorkspaceSwitch({
+    currentPathname: '/dashboard',
+    targetWorkspace: opsWs,
+  });
+  assert.equal(fromDashboardToOps.targetPath, '/dashboard');
+  assert.equal(fromDashboardToOps.fallbackNotice, undefined);
+});
+
+test('Phase 02 exposes /dashboard as primary daily-work destination while preserving /', () => {
+  assert.equal(resolveOperationalEnvironment('/dashboard'), 'workspace');
+  const model = buildContextualNavigation({
+    pathname: '/dashboard',
+    user: DEV_FIXTURE_USER,
+    workspaces: DEV_FIXTURE_WORKSPACES,
+    organizations: DEV_FIXTURE_ORGANIZATIONS,
+    activeWorkspace: personalWs,
+    activeOrganizationId: 'org-ava-pars',
+    registeredModules: REGISTERED_MODULES_CATALOG,
+  });
+  const homeSection = model.sections.find((s) => s.id === 'ws_home');
+  assert.ok(homeSection);
+  assert.equal(homeSection.groups[0]?.defaultPath, '/dashboard');
+  assert.equal(homeSection.groups[1]?.defaultPath, '/');
+
+  const dashCrumbs = resolveContextualBreadcrumbs({
+    pathname: '/dashboard',
+    activeWorkspace: personalWs,
+  });
+  assert.equal(dashCrumbs[dashCrumbs.length - 1]?.label, 'خانه فضای کاری');
 });
 
 test('Visible navigation labels contain zero noisy English parenthetical acronyms', () => {

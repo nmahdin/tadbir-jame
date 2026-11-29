@@ -237,30 +237,11 @@ export const PlanCatalogPage: React.FC<{ ownerScope: BillingOwnerType }> = ({ ow
 
               <div className="pt-2 border-t border-[var(--ocean-border-subtle)] space-y-2">
                 {plan.tier === 'free' ? (
-                  <OceanButton
-                    variant="secondary"
-                    className="w-full"
-                    disabled={isCurrent || !canManage}
-                    onClick={() =>
-                      changeOwnerSubscriptionPlan({
-                        ownerType: ownerScope,
-                        ownerId,
-                        planCode: plan.code,
-                      })
-                    }
-                  >
-                    {isCurrent ? 'طرح رایگان فعال است' : 'تغییر به طرح رایگان'}
-                  </OceanButton>
-                ) : !plan.availableForPurchase || !periodPrice ? (
-                  <OceanButton variant="secondary" className="w-full" disabled>
-                    غیرقابل خرید آنلاین
-                  </OceanButton>
-                ) : (
-                  <>
+                  !isBackendConnected ? (
                     <OceanButton
-                      variant={isCurrent ? 'secondary' : 'primary'}
+                      variant="secondary"
                       className="w-full"
-                      disabled={!canManage || isCurrent}
+                      disabled={isCurrent || !canManage}
                       onClick={() =>
                         changeOwnerSubscriptionPlan({
                           ownerType: ownerScope,
@@ -269,11 +250,21 @@ export const PlanCatalogPage: React.FC<{ ownerScope: BillingOwnerType }> = ({ ow
                         })
                       }
                     >
-                      {isCurrent ? 'طرح فعال کنونی' : `تغییر فوری به «${plan.name}»`}
+                      {isCurrent ? 'طرح رایگان فعال است' : 'شبیه‌سازی توسعه: تغییر به رایگان'}
                     </OceanButton>
+                  ) : (
+                    <OceanButton variant="secondary" className="w-full" disabled>
+                      {isCurrent ? 'طرح رایگان فعال است' : 'کاهش به رایگان از طریق درخواست پشتیبانی'}
+                    </OceanButton>
+                  )
+                ) : !plan.availableForPurchase || !periodPrice ? (
+                  <OceanButton variant="secondary" className="w-full" disabled>
+                    غیرقابل خرید آنلاین
+                  </OceanButton>
+                ) : (
+                  <>
                     <OceanButton
-                      variant="secondary"
-                      size="sm"
+                      variant="primary"
                       className="w-full"
                       disabled={!canManage}
                       icon={<ShoppingCart className="w-3.5 h-3.5" />}
@@ -281,6 +272,23 @@ export const PlanCatalogPage: React.FC<{ ownerScope: BillingOwnerType }> = ({ ow
                     >
                       {isCurrent ? 'دریافت پیش‌فاکتور تمدید' : 'صدور پیش‌فاکتور و پرداخت'}
                     </OceanButton>
+                    {!isBackendConnected && !isCurrent && (
+                      <OceanButton
+                        variant="ghost"
+                        size="sm"
+                        className="w-full"
+                        disabled={!canManage}
+                        onClick={() =>
+                          changeOwnerSubscriptionPlan({
+                            ownerType: ownerScope,
+                            ownerId,
+                            planCode: plan.code,
+                          })
+                        }
+                      >
+                        شبیه‌سازی توسعه: اعمال «{plan.name}» (بدون پرداخت)
+                      </OceanButton>
+                    )}
                   </>
                 )}
               </div>

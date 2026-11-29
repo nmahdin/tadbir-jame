@@ -70,6 +70,11 @@ import {
   resolveModuleLifecycleState,
   toPersianDigits,
 } from '../logic/platformRules';
+import {
+  applyDevFixturePlanSimulation,
+  resolveStrictOwnerSubscription,
+  resolveStrictWorkspace,
+} from '../dashboard/workspaceHomeModel';
 
 export interface ToastItem {
   id: string;
@@ -126,6 +131,7 @@ interface TadbirContextValue {
   activeOrganizationId: string | null;
   activeWorkspaceId: string;
   activeWorkspace: Workspace;
+  strictActiveWorkspace: Workspace | null;
   activeOwnerSubscription: SubscriptionRecord | undefined;
   scopeEpoch: number;
   setActiveOrganizationId: (orgId: string | null) => void;
@@ -311,19 +317,26 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return () => observer.disconnect();
   }, []);
 
-  const activeWorkspace = useMemo(
-    () => workspaces.find((w) => w.id === activeWorkspaceId) ?? workspaces[0],
+  const strictActiveWorkspace = useMemo(
+    () => resolveStrictWorkspace(workspaces, activeWorkspaceId),
     [workspaces, activeWorkspaceId]
   );
 
-  const activeOwnerSubscription = useMemo(
-    () =>
-      subscriptions.find(
-        (s) =>
-          s.ownerType === activeWorkspace.ownerType && s.ownerId === activeWorkspace.ownerId
-      ),
-    [subscriptions, activeWorkspace]
+  const activeWorkspace = useMemo(
+    () => strictActiveWorkspace ?? workspaces[0],
+    [strictActiveWorkspace, workspaces]
   );
+
+  const activeOwnerSubscription = useMemo(() => {
+    if (!strictActiveWorkspace) return undefined;
+    return (
+      resolveStrictOwnerSubscription(
+        subscriptions,
+        strictActiveWorkspace.ownerType,
+        strictActiveWorkspace.ownerId
+      ) ?? undefined
+    );
+  }, [subscriptions, strictActiveWorkspace]);
 
   const setDensity = useCallback((mode: DensityMode) => {
     setDensityState(mode);
@@ -779,122 +792,49 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ownerId: string;
       planCode: string;
     }): InteractiveMutationResult => {
-      const targetPlan = DEV_FIXTURE_PLANS.find(
-        (p) => p.code === params.planCode && p.targetOwner === params.ownerType
-      );
-      if (!targetPlan) {
-        return { ok: false, message: 'طرح انتخاب‌شده برای این نوع مالکیت معتبر نیست.' };
-      }
-
-      const nextSubBase: SubscriptionRecord = {
-        id: `sub-${params.ownerId}`,
-        ownerType: params.ownerType,
-        ownerId: params.ownerId,
-        ownerName:
-          params.ownerType === 'personal'
-            ? `حساب شخصی (${DEV_FIXTURE_USER.fullName})`
-            : organizations.find((o) => o.id === params.ownerId)?.name ?? 'سازمان',
-        planCode: targetPlan.code,
-        planName: targetPlan.name,
-        planTier: targetPlan.tier,
-        period: targetPlan.tier === 'free' ? 'none' : 'quarterly',
-        status: targetPlan.tier === 'free' ? 'free' : 'active',
-        startsAtJalali: '۱۴۰۴/۰۹/۰۵',
-        endsAtJalali: targetPlan.tier === 'free' ? null : '۱۴۰۴/۱۲/۰۵',
-        graceEndsAtJalali: null,
-        graceDaysRemaining: null,
-        manualRenewalEligible: targetPlan.tier !== 'free',
-        earlyRenewalAvailable: targetPlan.tier !== 'free',
-        scheduledDowngradePlanName: null,
-        scheduledDowngradeEffectiveJalali: null,
-        isOverQuota: false,
-        overQuotaMetrics: [],
-      };
-
-      const usageAfterChange = computeOwnerUsageSummary({
-        ownerType: params.ownerType,
-        ownerId: params.ownerId,
+      const sim = applyDevFixturePlanSimulation({
         workspaces,
-        orgMembers,
-        subscription: nextSubBase,
+        subscriptions,
+        organizations,
         plans: DEV_FIXTURE_PLANS,
+        ownerType: params.ownerType,
+        ownerId: params.ownerId,
+        planCode: params.planCode,
+        isBackendConnected,
       });
 
-      const finalSub: SubscriptionRecord = {
-        ...nextSubBase,
-        isOverQuota: usageAfterChange.isAnyOverQuota,
-        overQuotaMetrics: usageAfterChange.metrics
-          .filter((m) => evaluateQuotaMetric(m).isOverQuota)
-          .map((m) => m.label),
-      };
-
-      setSubscriptions((prev) => {
-        const exists = prev.some(
-          (s) => s.ownerType === params.ownerType && s.ownerId === params.ownerId
-        );
-        if (!exists) return [...prev, finalSub];
-        return prev.map((s) =>
-          s.ownerType === params.ownerType && s.ownerId === params.ownerId
-            ? { ...s, ...finalSub, id: s.id }
-            : s
-        );
-      });
-
-      if (params.ownerType === 'organization') {
-        setOrganizations((prev) =>
-          prev.map((o) =>
-            o.id === params.ownerId
-              ? {
-                  ...o,
-                  subscriptionPlanName: targetPlan.name,
-                  subscriptionStatus: finalSub.status,
-                }
-              : o
-          )
-        );
+      if (!sim.ok || !sim.workspaces || !sim.subscriptions || !sim.organizations) {
+        pushToast({
+          tone: 'warning',
+          title: 'تغییر آزمایشی طرح انجام نشد',
+          description: sim.message,
+        });
+        return { ok: false, message: sim.message };
       }
 
-      // Propagate new plan entitlements & over-quota status to all workspaces owned by this owner
-      setWorkspaces((prev) =>
-        prev.map((w) => {
-          if (w.ownerType !== params.ownerType || w.ownerId !== params.ownerId) return w;
-          const entitled = [...targetPlan.entitledModuleKeys];
-          const keptActive = w.activatedModuleKeys.filter((k) => entitled.includes(k));
-          const allPermissions = Array.from(
-            new Set([
-              ...w.myWorkspacePermissions,
-              ...REGISTERED_MODULES_CATALOG.filter((m) => entitled.includes(m.key)).map(
-                (m) => m.requiredPermission
-              ),
-            ])
-          );
-          return {
-            ...w,
-            entitledModuleKeys: entitled,
-            activatedModuleKeys: keptActive,
-            myWorkspacePermissions: allPermissions,
-            status: usageAfterChange.isAnyOverQuota ? 'read_only_over_quota' : 'active',
-          };
-        })
-      );
-
+      setSubscriptions(sim.subscriptions);
+      setOrganizations(sim.organizations);
+      setWorkspaces(sim.workspaces);
       setScopeEpoch((e) => e + 1);
 
-      const message = usageAfterChange.isAnyOverQuota
-        ? `طرح به «${targetPlan.name}» تغییر کرد. مصرف فعلی بیش از سقف طرح جدید است (داده‌ها محفوظ، ایجاد مورد جدید محدود).`
-        : `طرح اشتراک به «${targetPlan.name}» بروزرسانی شد (${toPersianDigits(
-            targetPlan.limits.workspaces
-          )} فضا، ${toPersianDigits(targetPlan.entitledModuleKeys.length)} ماژول مجاز).`;
+      const updatedSub = resolveStrictOwnerSubscription(
+        sim.subscriptions,
+        params.ownerType,
+        params.ownerId
+      );
+      const isOver = updatedSub?.isOverQuota ?? false;
 
       pushToast({
-        tone: usageAfterChange.isAnyOverQuota ? 'warning' : 'success',
-        title: `طرح فعال: ${targetPlan.name}`,
-        description: message,
+        tone: isOver ? 'warning' : 'info',
+        title: `شبیه‌سازی توسعه: ${updatedSub?.planName ?? params.planCode}`,
+        description: isOver
+          ? 'طرح آزمایشی تغییر کرد؛ مصرف فعلی از سقف طرح بیشتر است و فضاهای مالک فقط‌خواندنی شدند (بدون تغییر در مجوزهای RBAC).'
+          : sim.message,
       });
 
-      return { ok: true, message };
+      return { ok: true, message: sim.message };
     },
-    [organizations, workspaces, orgMembers, pushToast]
+    [organizations, workspaces, subscriptions, isBackendConnected, pushToast]
   );
 
   const saveTableView = useCallback(
@@ -996,6 +936,7 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       activeOrganizationId,
       activeWorkspaceId,
       activeWorkspace,
+      strictActiveWorkspace,
       activeOwnerSubscription,
       scopeEpoch,
       setActiveOrganizationId,
@@ -1030,6 +971,7 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       activeOrganizationId,
       activeWorkspaceId,
       activeWorkspace,
+      strictActiveWorkspace,
       activeOwnerSubscription,
       scopeEpoch,
       setActiveOrganizationId,

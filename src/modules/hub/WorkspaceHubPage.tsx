@@ -1,56 +1,36 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
-  ArrowLeft,
-  Boxes,
-  Briefcase,
+  ArrowUpLeft,
   Building2,
-  CheckCircle2,
+  Check,
+  ChevronDown,
+  ChevronUp,
   CreditCard,
-  Crown,
-  HardDrive,
+  FlaskConical,
   Layers,
-  Lock,
+  LayoutDashboard,
+  LayoutGrid,
+  List,
   Plus,
-  Settings,
+  Search,
   ShieldAlert,
-  Sparkles,
   User,
   Users,
 } from 'lucide-react';
-import { PageHeader } from '../../components/layout/PageHeader';
-import { AnimatedTabs } from '../../components/ui/AnimatedTabs';
-import { Button } from '../../components/ui/Button';
-import { Modal } from '../../components/ui/Modal';
 import { useTadbir } from '../../core/context/TadbirContext';
-import {
-  computeOwnerUsageSummary,
-  computeWorkspaceModuleBreakdown,
-  formatToman,
-  getMinimumPlanForModule,
-  hasVerifiedPermission,
-  resolveModuleLifecycleState,
-  toPersianDigits,
-} from '../../core/logic/platformRules';
 import type { BillingOwnerType, Workspace } from '../../core/types';
-import { OceanQuotaBar, OceanStatusBadge } from '../../shared/ocean-ui/OceanPrimitives';
-import { CampaignsDashboardWidget } from '../engagement/components/CampaignsDashboardWidget';
-
-type ModuleFilterTab = 'all' | 'activated' | 'entitled' | 'locked' | 'unavailable';
-
-function WorkspaceBadgeIcon({
-  iconKey,
-  className = 'w-4 h-4',
-}: {
-  iconKey: Workspace['iconKey'];
-  className?: string;
-}) {
-  if (iconKey === 'user') return <User className={className} />;
-  if (iconKey === 'briefcase') return <Briefcase className={className} />;
-  if (iconKey === 'building') return <Building2 className={className} />;
-  return <Layers className={className} />;
-}
+import { toPersianDigits } from '../../core/logic/platformRules';
+import {
+  buildOwnerFilterOptions,
+  canAccessOwnerBilling,
+  computeStrictOwnerUsage,
+  filterAndSearchWorkspaces,
+  filterOwnerOptions,
+} from '../../core/dashboard/workspaceHomeModel';
+import { Modal } from '../../components/ui/Modal';
+import { Button } from '../../components/ui/Button';
 
 export function WorkspaceHubPage() {
   const navigate = useNavigate();
@@ -58,191 +38,254 @@ export function WorkspaceHubPage() {
     user,
     organizations,
     workspaces,
-    orgMembers,
     subscriptions,
     plans,
-    registeredModules,
-    activeWorkspace,
-    activeOwnerSubscription,
-    switchEnvironment,
-    toggleWorkspaceModule,
+    strictActiveWorkspace,
+    isBackendConnected,
+    setActiveWorkspaceId,
     createWorkspace,
     createOrganization,
     changeOwnerSubscriptionPlan,
   } = useTadbir();
 
-  // Filter accounts tab: 'all' | 'personal' | `org:${orgId}`
+  // Directory & Owner Filter State
   const [ownerFilter, setOwnerFilter] = useState<string>('all');
-  const [moduleFilter, setModuleFilter] = useState<ModuleFilterTab>('all');
+  const [ownerDropdownOpen, setOwnerDropdownOpen] = useState(false);
+  const [ownerSearchQuery, setOwnerSearchQuery] = useState('');
+  const [wsSearchQuery, setWsSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'read_only_over_quota'>('all');
+  const [viewMode, setViewMode] = useState<'cards' | 'list'>('cards');
+  const [devSimulatorOpen, setDevSimulatorOpen] = useState(false);
 
-  // Create Workspace Modal
+  const ownerDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!ownerDropdownOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (ownerDropdownRef.current && !ownerDropdownRef.current.contains(e.target as Node)) {
+        setOwnerDropdownOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOwnerDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [ownerDropdownOpen]);
+
+  // Create Workspace Modal State
   const [createWsOpen, setCreateWsOpen] = useState(false);
   const [wsName, setWsName] = useState('');
   const [wsDesc, setWsDesc] = useState('');
   const [wsOwnerChoice, setWsOwnerChoice] = useState<string>('personal');
   const [wsFormError, setWsFormError] = useState<string | null>(null);
 
-  // Create Organization Modal
+  // Create Organization Modal State
   const [createOrgOpen, setCreateOrgOpen] = useState(false);
   const [orgName, setOrgName] = useState('');
   const [orgSlug, setOrgSlug] = useState('');
   const [orgDesc, setOrgDesc] = useState('');
   const [orgFormError, setOrgFormError] = useState<string | null>(null);
 
-  // Active workspace owner usage & breakdown
-  const activeOwnerUsage = useMemo(
+  // Scalable Owner Selector Options
+  const ownerOptions = useMemo(
     () =>
-      computeOwnerUsageSummary({
-        ownerType: activeWorkspace.ownerType,
-        ownerId: activeWorkspace.ownerId,
+      buildOwnerFilterOptions({
+        user,
+        organizations,
         workspaces,
-        orgMembers,
-        subscription: activeOwnerSubscription,
-        plans,
+        subscriptions,
       }),
-    [activeWorkspace, workspaces, orgMembers, activeOwnerSubscription, plans]
+    [user, organizations, workspaces, subscriptions]
   );
 
-  const canManageActiveWsModules = hasVerifiedPermission(
-    activeWorkspace.myWorkspacePermissions,
-    'workspace',
-    'workspace.modules.manage'
+  const filteredOwnerOptions = useMemo(
+    () => filterOwnerOptions(ownerOptions, ownerSearchQuery),
+    [ownerOptions, ownerSearchQuery]
   );
 
-  const activeModuleBreakdown = useMemo(
+  const selectedOwnerOption =
+    ownerOptions.find((o) => o.value === ownerFilter) ?? ownerOptions[0];
+
+  // Filtered Workspaces
+  const visibleWorkspaces = useMemo(
     () =>
-      computeWorkspaceModuleBreakdown(
-        activeWorkspace,
-        registeredModules,
-        canManageActiveWsModules
-      ),
-    [activeWorkspace, registeredModules, canManageActiveWsModules]
+      filterAndSearchWorkspaces({
+        workspaces,
+        ownerFilter,
+        searchQuery: wsSearchQuery,
+        statusFilter,
+      }),
+    [workspaces, ownerFilter, wsSearchQuery, statusFilter]
   );
 
-  // Owner selected in Explorer Strip (defaults to active workspace's owner when 'all' is selected)
-  const inspectedOwner = useMemo(() => {
-    if (ownerFilter === 'personal') {
-      return {
-        ownerType: 'personal' as BillingOwnerType,
-        ownerId: user.id,
-        ownerName: `حساب شخصی (${user.fullName})`,
-      };
-    }
-    if (ownerFilter.startsWith('org:')) {
-      const orgId = ownerFilter.replace('org:', '');
-      const org = organizations.find((o) => o.id === orgId);
-      if (org) {
+  // Current inspected owner context (selected owner or active workspace's owner)
+  const inspectedOwner: { ownerType: BillingOwnerType; ownerId: string; ownerLabel: string } =
+    useMemo(() => {
+      if (ownerFilter === 'personal') {
         return {
-          ownerType: 'organization' as BillingOwnerType,
-          ownerId: org.id,
-          ownerName: org.name,
+          ownerType: 'personal',
+          ownerId: user.id,
+          ownerLabel: `حساب شخصی (${user.fullName})`,
         };
       }
-    }
-    return {
-      ownerType: activeWorkspace.ownerType,
-      ownerId: activeWorkspace.ownerId,
-      ownerName: activeWorkspace.ownerName,
-    };
-  }, [ownerFilter, user.id, user.fullName, organizations, activeWorkspace]);
+      if (ownerFilter.startsWith('org:')) {
+        const orgId = ownerFilter.slice(4);
+        const matchedOrg = organizations.find((o) => o.id === orgId);
+        return {
+          ownerType: 'organization',
+          ownerId: orgId,
+          ownerLabel: matchedOrg?.name ?? 'سازمان انتخاب‌شده',
+        };
+      }
+      if (strictActiveWorkspace) {
+        return {
+          ownerType: strictActiveWorkspace.ownerType,
+          ownerId: strictActiveWorkspace.ownerId,
+          ownerLabel:
+            strictActiveWorkspace.ownerType === 'personal'
+              ? `حساب شخصی (${user.fullName})`
+              : strictActiveWorkspace.ownerName,
+        };
+      }
+      return {
+        ownerType: 'personal',
+        ownerId: user.id,
+        ownerLabel: `حساب شخصی (${user.fullName})`,
+      };
+    }, [ownerFilter, user, organizations, strictActiveWorkspace]);
 
-  const inspectedSub = useMemo(
+  const ownerUsage = useMemo(
     () =>
-      subscriptions.find(
-        (s) => s.ownerType === inspectedOwner.ownerType && s.ownerId === inspectedOwner.ownerId
-      ),
-    [subscriptions, inspectedOwner]
-  );
-
-  const inspectedUsage = useMemo(
-    () =>
-      computeOwnerUsageSummary({
+      computeStrictOwnerUsage({
         ownerType: inspectedOwner.ownerType,
         ownerId: inspectedOwner.ownerId,
         workspaces,
-        orgMembers,
-        subscription: inspectedSub,
+        subscriptions,
         plans,
       }),
-    [inspectedOwner, workspaces, orgMembers, inspectedSub, plans]
+    [inspectedOwner, workspaces, subscriptions, plans]
   );
 
-  const inspectedPublishedPlans = useMemo(
+  const ownerBilling = useMemo(
     () =>
-      plans.filter(
-        (p) => p.targetOwner === inspectedOwner.ownerType && p.versionStatus === 'published'
-      ),
-    [plans, inspectedOwner.ownerType]
+      canAccessOwnerBilling({
+        ownerType: inspectedOwner.ownerType,
+        ownerId: inspectedOwner.ownerId,
+        user,
+        organizations,
+      }),
+    [inspectedOwner, user, organizations]
   );
 
-  const filteredWorkspaces = useMemo(() => {
-    if (ownerFilter === 'all') return workspaces;
-    if (ownerFilter === 'personal') return workspaces.filter((w) => w.ownerType === 'personal');
-    const orgId = ownerFilter.replace('org:', '');
-    return workspaces.filter((w) => w.ownerType === 'organization' && w.ownerId === orgId);
-  }, [ownerFilter, workspaces]);
-
-  const visibleModules = useMemo(() => {
-    if (moduleFilter === 'activated') return activeModuleBreakdown.activated;
-    if (moduleFilter === 'entitled') return activeModuleBreakdown.entitledInactive;
-    if (moduleFilter === 'locked') return activeModuleBreakdown.lockedByPlan;
-    if (moduleFilter === 'unavailable') {
-      return [...activeModuleBreakdown.unavailable, ...activeModuleBreakdown.permissionDenied];
+  // Modal quota & billing
+  const modalOwnerTarget = useMemo(() => {
+    if (wsOwnerChoice === 'personal') {
+      return { ownerType: 'personal' as const, ownerId: user.id };
     }
-    return registeredModules;
-  }, [moduleFilter, activeModuleBreakdown, registeredModules]);
+    return {
+      ownerType: 'organization' as const,
+      ownerId: wsOwnerChoice.replace('org:', ''),
+    };
+  }, [wsOwnerChoice, user.id]);
 
-  const modalOwnerQuota = useMemo(() => {
-    const ownerType: BillingOwnerType = wsOwnerChoice === 'personal' ? 'personal' : 'organization';
-    const ownerId = wsOwnerChoice === 'personal' ? user.id : wsOwnerChoice.replace('org:', '');
-    const sub = subscriptions.find((s) => s.ownerType === ownerType && s.ownerId === ownerId);
-    return computeOwnerUsageSummary({
-      ownerType,
-      ownerId,
-      workspaces,
-      orgMembers,
-      subscription: sub,
-      plans,
-    });
-  }, [wsOwnerChoice, user.id, subscriptions, workspaces, orgMembers, plans]);
+  const modalOwnerUsage = useMemo(
+    () =>
+      computeStrictOwnerUsage({
+        ownerType: modalOwnerTarget.ownerType,
+        ownerId: modalOwnerTarget.ownerId,
+        workspaces,
+        subscriptions,
+        plans,
+      }),
+    [modalOwnerTarget, workspaces, subscriptions, plans]
+  );
 
-  const openCreateWsModal = (defaultOwner?: string) => {
-    setWsOwnerChoice(
-      defaultOwner ??
-        (inspectedOwner.ownerType === 'organization'
-          ? `org:${inspectedOwner.ownerId}`
-          : 'personal')
-    );
+  const modalOwnerBilling = useMemo(
+    () =>
+      canAccessOwnerBilling({
+        ownerType: modalOwnerTarget.ownerType,
+        ownerId: modalOwnerTarget.ownerId,
+        user,
+        organizations,
+      }),
+    [modalOwnerTarget, user, organizations]
+  );
+
+  const handleEnterWorkspace = (ws: Workspace) => {
+    setActiveWorkspaceId(ws.id);
+    navigate('/dashboard');
+  };
+
+  const handleOpenConsole = (ws: Workspace) => {
+    setActiveWorkspaceId(ws.id);
+    navigate(`/workspaces/${ws.id}`);
+  };
+
+  const openCreateWsModal = () => {
+    if (ownerFilter.startsWith('org:')) {
+      setWsOwnerChoice(ownerFilter);
+    } else if (strictActiveWorkspace?.ownerType === 'organization') {
+      setWsOwnerChoice(`org:${strictActiveWorkspace.ownerId}`);
+    } else {
+      setWsOwnerChoice('personal');
+    }
+    setWsName('');
+    setWsDesc('');
     setWsFormError(null);
     setCreateWsOpen(true);
   };
 
   const handleCreateWs = (e: React.FormEvent) => {
     e.preventDefault();
-    const ownerType: BillingOwnerType = wsOwnerChoice === 'personal' ? 'personal' : 'organization';
-    const ownerId = wsOwnerChoice === 'personal' ? user.id : wsOwnerChoice.replace('org:', '');
+    setWsFormError(null);
+    const trimmed = wsName.trim();
+    if (!trimmed) {
+      setWsFormError('لطفاً نام فضای کاری را وارد کنید.');
+      return;
+    }
+    if (!modalOwnerUsage.canCreateWorkspace) {
+      setWsFormError(
+        modalOwnerUsage.unavailableReasonFa ??
+          'سقف فضاهای کاری این مالک تکمیل شده یا وضعیت اشتراک در عبور از سهمیه است.'
+      );
+      return;
+    }
+
     const res = createWorkspace({
-      name: wsName,
-      description: wsDesc,
-      ownerType,
-      ownerId,
+      name: trimmed,
+      description: wsDesc.trim() || 'فضای کاری ایجادشده از مرکز حساب و فضاها',
+      ownerType: modalOwnerTarget.ownerType,
+      ownerId: modalOwnerTarget.ownerId,
     });
     if (!res.ok) {
       setWsFormError(res.message);
       return;
     }
     setCreateWsOpen(false);
-    setWsName('');
-    setWsDesc('');
-    setWsFormError(null);
+    if (res.createdId) {
+      setActiveWorkspaceId(res.createdId);
+      navigate('/dashboard');
+    }
   };
 
   const handleCreateOrg = (e: React.FormEvent) => {
     e.preventDefault();
+    setOrgFormError(null);
+    const trimmedName = orgName.trim();
+    const trimmedSlug = orgSlug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
+    if (!trimmedName || !trimmedSlug) {
+      setOrgFormError('نام سازمان و شناسه یکتا (Slug) هر دو الزامی هستند.');
+      return;
+    }
     const res = createOrganization({
-      name: orgName,
-      slug: orgSlug,
-      description: orgDesc,
+      name: trimmedName,
+      slug: trimmedSlug,
+      description: orgDesc.trim() || 'سازمان ثبت‌شده در تدبیر جامع',
     });
     if (!res.ok) {
       setOrgFormError(res.message);
@@ -252,702 +295,592 @@ export function WorkspaceHubPage() {
     setOrgName('');
     setOrgSlug('');
     setOrgDesc('');
-    setOrgFormError(null);
     if (res.createdId) {
       setOwnerFilter(`org:${res.createdId}`);
     }
   };
 
-  const ownerTabs = useMemo(
-    () => [
-      { id: 'all', label: 'همه فضاها', count: workspaces.length },
-      {
-        id: 'personal',
-        label: 'حساب شخصی',
-        count: workspaces.filter((w) => w.ownerType === 'personal').length,
-      },
-      ...organizations.map((org) => ({
-        id: `org:${org.id}`,
-        label: org.name,
-        count: workspaces.filter((w) => w.ownerType === 'organization' && w.ownerId === org.id)
-          .length,
-      })),
-    ],
-    [workspaces, organizations]
+  const devPlansForOwner = useMemo(
+    () =>
+      plans.filter(
+        (p) => p.targetOwner === inspectedOwner.ownerType && p.versionStatus === 'published'
+      ),
+    [plans, inspectedOwner.ownerType]
   );
 
   return (
-    <div className="space-y-5">
-      <PageHeader
-        eyebrow="معماری چندحسابی و فضاهای کاری"
-        title="مرکز حساب‌ها، فضاهای کاری و اشتراک‌ها"
-        subtitle="هر کاربر می‌تواند هم‌زمان دارای حساب شخصی و عضو چندین سازمان باشد. هر حساب اشتراک، سهمیه و ماژول‌های مجاز مستقل دارد و در هر فضای کاری می‌توان ماژول‌های مجاز را به‌دلخواه فعال یا غیرفعال کرد."
-        actions={
-          <>
-            <Button
-              variant="secondary"
-              icon={<Building2 className="w-4 h-4" />}
-              onClick={() => {
-                setOrgFormError(null);
-                setCreateOrgOpen(true);
-              }}
-            >
-              سازمان جدید
-            </Button>
-            <Button
-              variant="primary"
-              icon={<Plus className="w-4 h-4" />}
-              onClick={() => openCreateWsModal()}
-            >
-              فضای کاری جدید
-            </Button>
-          </>
-        }
-      />
+    <div className="space-y-5 pb-10">
+      {/* 1. Compact Header — Account & Workspace Center */}
+      <header className="rounded-2xl bg-white dark:bg-[#111C33] border border-[#E2E8F0] dark:border-slate-800/80 px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div className="min-w-0 space-y-1">
+          <p className="text-[12px] font-medium text-[#64748B] dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span>مدیریت حساب و فضاهای کاری</span>
+            <span aria-hidden="true">·</span>
+            <span>{user.fullName}</span>
+            <span aria-hidden="true">·</span>
+            <span>{toPersianDigits(workspaces.filter((w) => w.status !== 'archived').length)} فضای در دسترس</span>
+          </p>
+          <h1 className="text-[20px] sm:text-[22px] font-bold tracking-tight text-[#0F172A] dark:text-slate-50">
+            مرکز حساب و فضاها
+          </h1>
+        </div>
 
-      {/* Row 1: 4 Bento KPI Cards matching exact previous Dashboard grid */}
-      <section aria-label="خلاصه فضای کاری و سهمیه فعال" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {/* Card 1: Royal-Blue Bento Hero Card — Active Workspace */}
-        <div className="bento-hero-card p-5 flex flex-col justify-between gap-4">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[12px] text-white/80 font-medium">فضای کاری فعال فعلی</p>
-              <h2 className="text-[17px] font-bold text-white mt-1 truncate">
-                {activeWorkspace.name}
-              </h2>
-              <p className="text-[11.5px] text-white/80 mt-0.5 truncate">
-                {activeWorkspace.ownerType === 'personal' ? 'مالکیت: حساب شخصی' : `سازمان: ${activeWorkspace.ownerName}`}
-              </p>
-            </div>
-            <span className="w-10 h-10 rounded-2xl bg-white/18 text-white flex items-center justify-center shrink-0">
-              <WorkspaceBadgeIcon iconKey={activeWorkspace.iconKey} className="w-5 h-5" />
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/15">
-            <span className="text-[11.5px] font-medium text-white/90 truncate">
-              {activeWorkspace.myWorkspaceRoleTitle}
-            </span>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {strictActiveWorkspace && (
             <Link
-              to={`/workspaces/${activeWorkspace.id}`}
-              className="inline-flex items-center gap-1 text-[12px] font-semibold text-white bg-white/18 hover:bg-white/28 px-2.5 py-1 rounded-xl transition-colors shrink-0"
+              to="/dashboard"
+              className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
-              <span>کنسول فضا</span>
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <LayoutDashboard className="w-4 h-4" />
+              <span>ورود به خانه «{strictActiveWorkspace.name}»</span>
             </Link>
-          </div>
+          )}
+          <Button
+            variant="secondary"
+            icon={<Plus className="w-4 h-4" />}
+            onClick={openCreateWsModal}
+          >
+            فضای کاری جدید
+          </Button>
+          <Button
+            variant="ghost"
+            icon={<Building2 className="w-4 h-4" />}
+            onClick={() => {
+              setOrgFormError(null);
+              setCreateOrgOpen(true);
+            }}
+          >
+            سازمان جدید
+          </Button>
         </div>
+      </header>
 
-        {/* Card 2: Active vs Available vs Locked Modules */}
-        <div className="woodsy-card p-5 flex flex-col justify-between gap-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-[12px] text-[#64748B] dark:text-slate-400 font-medium">
-                ماژول‌های این فضای کاری
+      {/* 2. Owner Context & Subscription Summary Strip (Truthful, No Hard-Coded Limits) */}
+      <section
+        aria-label="خلاصه مالک انتخاب‌شده و وضعیت اشتراک"
+        className="rounded-2xl bg-white dark:bg-[#111C33] border border-[#E2E8F0] dark:border-slate-800/80 p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#64748B] dark:text-slate-400">
+              <span className="font-semibold text-[#0F172A] dark:text-slate-100 text-[14px]">
+                {inspectedOwner.ownerLabel}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {ownerUsage.subscriptionStatus === 'matched' && ownerUsage.subscription
+                  ? `طرح ${ownerUsage.subscription.planName}`
+                  : 'وضعیت اشتراک نامشخص'}
+              </span>
+              {ownerUsage.isOverQuota && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-rose-700 dark:text-rose-400">
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    عبور از سهمیه (فقط‌خواندنی)
+                  </span>
+                </>
+              )}
+            </div>
+
+            {ownerUsage.subscriptionStatus !== 'matched' || !ownerUsage.limits ? (
+              <p className="text-[12.5px] text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span>{ownerUsage.unavailableReasonFa}</span>
               </p>
-              <p className="text-[22px] font-bold text-[#0F172A] dark:text-white mt-1 tabular-nums">
-                {toPersianDigits(activeModuleBreakdown.activated.length)}{' '}
-                <span className="text-[13px] font-medium text-[#64748B] dark:text-slate-400">
-                  فعال از {toPersianDigits(activeWorkspace.entitledModuleKeys.length)} مجاز
+            ) : (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12.5px] text-[#475569] dark:text-slate-300 tabular-nums">
+                <span>
+                  فضاها:{' '}
+                  <strong className="text-[#0F172A] dark:text-slate-100">
+                    {toPersianDigits(ownerUsage.workspacesUsed)}
+                  </strong>{' '}
+                  از {toPersianDigits(ownerUsage.limits.workspaces)}
                 </span>
-              </p>
-            </div>
-            <span className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-500/18 text-[#2563EB] dark:text-blue-300 flex items-center justify-center shrink-0">
-              <Boxes className="w-5 h-5" />
-            </span>
-          </div>
-          <div className="flex items-center justify-between text-[11.5px] pt-2 border-t border-[#E6ECF8] dark:border-slate-800">
-            <span className="text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">
-              {toPersianDigits(activeModuleBreakdown.entitledInactive.length)} قابل فعال‌سازی
-            </span>
-            <span className="text-amber-600 dark:text-amber-400 font-medium tabular-nums">
-              {toPersianDigits(activeModuleBreakdown.lockedByPlan.length)} قفل در طرح
-            </span>
-          </div>
-        </div>
-
-        {/* Card 3: Owner Workspaces & Members Quota */}
-        <div className="woodsy-card p-5 flex flex-col justify-between gap-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-[12px] text-[#64748B] dark:text-slate-400 font-medium">
-                سهمیه فضاها و اعضای مالک
-              </p>
-              <p className="text-[22px] font-bold text-[#0F172A] dark:text-white mt-1 tabular-nums">
-                {toPersianDigits(activeOwnerUsage.workspacesUsed)} از{' '}
-                {toPersianDigits(activeOwnerUsage.limits.workspaces)}{' '}
-                <span className="text-[13px] font-medium text-[#64748B] dark:text-slate-400">
-                  فضا
+                <span>
+                  اعضا:{' '}
+                  <strong className="text-[#0F172A] dark:text-slate-100">
+                    {toPersianDigits(ownerUsage.membersUsed)}
+                  </strong>{' '}
+                  از {toPersianDigits(ownerUsage.limits.members)}
                 </span>
-              </p>
-            </div>
-            <span className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-500/18 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
-              <Users className="w-5 h-5" />
-            </span>
+                <span>
+                  پروژه‌های فعال:{' '}
+                  <strong className="text-[#0F172A] dark:text-slate-100">
+                    {ownerUsage.activeProjectsUsed === null
+                      ? 'نامشخص'
+                      : toPersianDigits(ownerUsage.activeProjectsUsed)}
+                  </strong>{' '}
+                  از {toPersianDigits(ownerUsage.limits.activeProjects)}
+                </span>
+                <span>
+                  ذخیره‌سازی:{' '}
+                  <strong className="text-[#0F172A] dark:text-slate-100">
+                    {ownerUsage.storageUsedMb === null
+                      ? 'نامشخص'
+                      : `${toPersianDigits(ownerUsage.storageUsedMb)} مگابایت`}
+                  </strong>{' '}
+                  از {toPersianDigits(ownerUsage.limits.storageMb)} مگابایت
+                </span>
+              </div>
+            )}
           </div>
-          <div className="flex items-center justify-between text-[11.5px] pt-2 border-t border-[#E6ECF8] dark:border-slate-800">
-            <span className="text-[#475569] dark:text-slate-300 tabular-nums">
-              اعضا: {toPersianDigits(activeOwnerUsage.membersUsed)} از{' '}
-              {toPersianDigits(activeOwnerUsage.limits.members)} نفر
-            </span>
-            <span
-              className={`font-semibold ${
-                activeOwnerUsage.canCreateWorkspace
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-amber-600 dark:text-amber-400'
-              }`}
-            >
-              {activeOwnerUsage.canCreateWorkspace ? 'ظرفیت باز' : 'در سقف سهمیه'}
-            </span>
-          </div>
-        </div>
 
-        {/* Card 4: Active Owner Subscription & Storage */}
-        <div className="woodsy-card p-5 flex flex-col justify-between gap-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[12px] text-[#64748B] dark:text-slate-400 font-medium">
-                اشتراک مالک فعال
-              </p>
-              <p className="text-[18px] font-bold text-[#0F172A] dark:text-white mt-1 truncate">
-                {activeOwnerSubscription?.planName ?? 'طرح رایگان'}
-              </p>
-            </div>
-            <span
-              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                activeOwnerUsage.isAnyOverQuota
-                  ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300'
-                  : 'bg-emerald-50 dark:bg-emerald-500/18 text-emerald-600 dark:text-emerald-300'
-              }`}
-            >
-              <CreditCard className="w-5 h-5" />
-            </span>
-          </div>
-          <div className="flex items-center justify-between text-[11.5px] pt-2 border-t border-[#E6ECF8] dark:border-slate-800">
-            <span className="text-[#475569] dark:text-slate-300 tabular-nums flex items-center gap-1">
-              <HardDrive className="w-3.5 h-3.5 text-[#64748B]" />
-              {toPersianDigits(activeOwnerUsage.storageUsedMb)} /{' '}
-              {toPersianDigits(activeOwnerUsage.limits.storageMb)} MB
-            </span>
-            <Link
-              to={
-                activeWorkspace.ownerType === 'organization'
-                  ? `/organizations/${activeWorkspace.ownerId}/billing/plans`
-                  : '/billing/plans'
-              }
-              className="text-[#2563EB] dark:text-blue-400 font-semibold hover:underline"
-            >
-              مدیریت طرح
-            </Link>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {ownerBilling.canViewBilling && ownerBilling.billingPath ? (
+              <>
+                <Link
+                  to={ownerBilling.billingPath}
+                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[#F8FAFD] dark:bg-slate-800/70 hover:bg-[#EEF4FC] dark:hover:bg-slate-800 border border-[#D9E3F5] dark:border-slate-700 text-[#1E293B] dark:text-slate-200 text-[12.5px] font-medium transition-colors"
+                >
+                  <CreditCard className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
+                  <span>اشتراک و سهمیه</span>
+                </Link>
+                {ownerBilling.plansPath && (
+                  <Link
+                    to={ownerBilling.plansPath}
+                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-[#F8FAFD] dark:hover:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 text-[#2563EB] dark:text-blue-400 text-[12.5px] font-semibold transition-colors"
+                  >
+                    <span>مقایسه و تغییر طرح</span>
+                    <ArrowUpLeft className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </>
+            ) : (
+              <span className="text-[12px] text-[#64748B] dark:text-slate-400">
+                {ownerBilling.deniedReasonFa}
+              </span>
+            )}
+            {inspectedOwner.ownerType === 'organization' && (
+              <Link
+                to={`/organizations/${inspectedOwner.ownerId}`}
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl text-[12.5px] font-medium text-[#475569] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-slate-800/60 transition-colors"
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span>مدیریت سازمان</span>
+              </Link>
+            )}
+            {inspectedOwner.ownerType === 'personal' && (
+              <Link
+                to="/personal"
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl text-[12.5px] font-medium text-[#475569] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-slate-800/60 transition-colors"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>حساب شخصی</span>
+              </Link>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Campaigns Dashboard Widget: Active Campaigns, Live Goal Progress & Recent Activities */}
-      <CampaignsDashboardWidget />
-
-      {/* Row 2: Accounts, Subscriptions & Workspaces Explorer */}
-      <section aria-label="مدیریت حساب‌ها و فضاهای کاری" className="woodsy-card p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-          <div>
-            <h2 className="text-[16.5px] font-bold text-[#0F172A] dark:text-white">
-              حساب‌ها، سازمان‌ها و فضاهای کاری من
+      {/* 3. Scalable Workspace Directory Controls (Searchable Owner Selector + Search + View Toggle) */}
+      <section aria-labelledby="hub-directory-heading" className="space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 flex-1">
+            <h2 id="hub-directory-heading" className="sr-only">
+              فهرست فضاهای کاری
             </h2>
-            <p className="text-[12.5px] text-[#64748B] dark:text-slate-400 mt-0.5">
-              بین حساب شخصی و سازمان‌ها فیلتر کنید، روی هر فضا کلیک کنید تا فوراً محیط فعال و منوی سایدبار تغییر کند.
-            </p>
+
+            {/* Searchable Owner Selector (scales to 30+ organizations cleanly) */}
+            <div ref={ownerDropdownRef} className="relative w-full sm:w-64">
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={ownerDropdownOpen}
+                aria-label="انتخاب مالک یا سازمان"
+                onClick={() => setOwnerDropdownOpen((v) => !v)}
+                className="w-full h-10 px-3.5 rounded-xl bg-white dark:bg-[#111C33] border border-[#D9E3F5] dark:border-slate-700 text-[13px] text-[#0F172A] dark:text-slate-100 flex items-center justify-between gap-2 hover:border-[#93C5FD] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              >
+                <span className="truncate font-medium">{selectedOwnerOption.label}</span>
+                <span className="flex items-center gap-1.5 shrink-0 text-[11.5px] text-[#64748B] dark:text-slate-400">
+                  <span className="tabular-nums">
+                    {toPersianDigits(selectedOwnerOption.workspaceCount)}
+                  </span>
+                  <ChevronDown className="w-4 h-4" />
+                </span>
+              </button>
+
+              {ownerDropdownOpen && (
+                <div className="absolute right-0 mt-1.5 w-full sm:w-80 rounded-2xl bg-white dark:bg-[#111C33] border border-[#D9E3F5] dark:border-slate-700 shadow-lg z-30 overflow-hidden">
+                  <div className="p-2.5 border-b border-[#F1F5F9] dark:border-slate-800">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="search"
+                        value={ownerSearchQuery}
+                        onChange={(e) => setOwnerSearchQuery(e.target.value)}
+                        placeholder="جستجوی حساب یا سازمان..."
+                        autoFocus
+                        className="w-full h-9 pr-8 pl-3 rounded-lg bg-[#F8FAFD] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 text-[12.5px] text-[#0F172A] dark:text-slate-100 focus:border-[#2563EB] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                  <ul
+                    role="listbox"
+                    className="max-h-64 overflow-y-auto p-1.5 divide-y divide-[#F8FAFC] dark:divide-slate-800/50"
+                  >
+                    {filteredOwnerOptions.length === 0 ? (
+                      <li className="px-3 py-4 text-center text-[12px] text-[#64748B]">
+                        مالک یا سازمانی با این عبارت یافت نشد.
+                      </li>
+                    ) : (
+                      filteredOwnerOptions.map((opt) => {
+                        const isSelected = opt.value === ownerFilter;
+                        return (
+                          <li key={opt.value} role="option" aria-selected={isSelected}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOwnerFilter(opt.value);
+                                setOwnerDropdownOpen(false);
+                                setOwnerSearchQuery('');
+                              }}
+                              className={`w-full text-right px-3 py-2 rounded-xl flex items-center justify-between gap-2 transition-colors ${
+                                isSelected
+                                  ? 'bg-[#EEF4FF] dark:bg-blue-950/40 text-[#1D4ED8] dark:text-blue-300'
+                                  : 'hover:bg-[#F8FAFD] dark:hover:bg-slate-800/50 text-[#0F172A] dark:text-slate-100'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <p className="text-[12.5px] font-semibold truncate">{opt.label}</p>
+                                <p className="text-[11px] text-[#64748B] dark:text-slate-400 truncate">
+                                  {opt.subtitle}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <span className="text-[11.5px] text-[#64748B] dark:text-slate-400 tabular-nums">
+                                  {toPersianDigits(opt.workspaceCount)} فضا
+                                </span>
+                                {isSelected && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
+                              </div>
+                            </button>
+                          </li>
+                        );
+                      })
+                    )}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* Workspace Search Input */}
+            <div className="relative flex-1 min-w-[200px]">
+              <Search className="w-4 h-4 text-[#94A3B8] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={wsSearchQuery}
+                onChange={(e) => setWsSearchQuery(e.target.value)}
+                placeholder="جستجوی فضای کاری بر اساس نام، مالک یا نقش..."
+                aria-label="جستجوی فضاهای کاری"
+                className="w-full h-10 pr-9 pl-3 rounded-xl bg-white dark:bg-[#111C33] border border-[#D9E3F5] dark:border-slate-700 text-[13px] text-[#0F172A] dark:text-slate-100 focus:border-[#2563EB] focus:outline-none"
+              />
+            </div>
+
+            {/* Status Filter */}
+            <select
+              aria-label="فیلتر وضعیت فضای کاری"
+              value={statusFilter}
+              onChange={(e) =>
+                setStatusFilter(e.target.value as 'all' | 'active' | 'read_only_over_quota')
+              }
+              className="h-10 px-3 rounded-xl bg-white dark:bg-[#111C33] border border-[#D9E3F5] dark:border-slate-700 text-[12.5px] text-[#334155] dark:text-slate-200 focus:border-[#2563EB] focus:outline-none"
+            >
+              <option value="all">همه وضعیت‌ها</option>
+              <option value="active">فقط فضاهای فعال</option>
+              <option value="read_only_over_quota">فقط عبور از سهمیه</option>
+            </select>
           </div>
-          <AnimatedTabs
-            layoutId="hub-owner-filter-tabs"
-            size="sm"
-            ariaLabel="فیلتر بر اساس مالک حساب"
-            activeId={ownerFilter}
-            onChange={setOwnerFilter}
-            tabs={ownerTabs}
-          />
+
+          {/* Cards vs List View Toggle */}
+          <div
+            role="group"
+            aria-label="نحوه نمایش فضاهای کاری"
+            className="inline-flex items-center rounded-xl bg-white dark:bg-[#111C33] border border-[#D9E3F5] dark:border-slate-700 p-1 shrink-0 self-start"
+          >
+            <button
+              type="button"
+              aria-pressed={viewMode === 'cards'}
+              onClick={() => setViewMode('cards')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors ${
+                viewMode === 'cards'
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-[#475569] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-slate-800'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>کارت</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'list'}
+              onClick={() => setViewMode('list')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-[#475569] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-slate-800'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>فهرست</span>
+            </button>
+          </div>
         </div>
 
-        {/* Selected Owner Subscription, Live Quotas & Instant Plan Switcher */}
-        <div className="rounded-2xl bg-[#F8FAFD] dark:bg-[#0F172A]/80 border border-[#E6ECF8] dark:border-slate-800 p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <span
-                className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                  inspectedOwner.ownerType === 'personal'
-                    ? 'bg-blue-100/80 dark:bg-blue-500/20 text-[#2563EB] dark:text-blue-300'
-                    : 'bg-indigo-100/80 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300'
-                }`}
+        {/* Workspace Results */}
+        {visibleWorkspaces.length === 0 ? (
+          <div className="rounded-2xl bg-white dark:bg-[#111C33] border border-[#E2E8F0] dark:border-slate-800/80 p-8 text-center space-y-2">
+            <p className="text-[14px] font-semibold text-[#0F172A] dark:text-slate-100">
+              فضای کاری مطابق جستجو یا فیلتر فعلی یافت نشد
+            </p>
+            <p className="text-[12.5px] text-[#64748B] dark:text-slate-400">
+              عبارت جستجو را تغییر دهید یا فیلتر مالک و وضعیت را به «همه» برگردانید.
+            </p>
+            <div className="pt-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setOwnerFilter('all');
+                  setWsSearchQuery('');
+                  setStatusFilter('all');
+                }}
               >
-                {inspectedOwner.ownerType === 'personal' ? (
-                  <User className="w-5 h-5" />
-                ) : (
-                  <Building2 className="w-5 h-5" />
-                )}
-              </span>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-[14.5px] font-bold text-[#0F172A] dark:text-white">
-                    {inspectedOwner.ownerName}
-                  </h3>
-                  <OceanStatusBadge
-                    tone={
-                      inspectedUsage.isAnyOverQuota
-                        ? 'warning'
-                        : inspectedSub?.planTier === 'free'
-                          ? 'neutral'
-                          : 'success'
-                    }
-                    label={
-                      inspectedUsage.isAnyOverQuota
-                        ? `${inspectedSub?.planName ?? 'رایگان'} · عبور از سهمیه`
-                        : inspectedSub?.planName ?? 'طرح رایگان'
-                    }
-                  />
-                </div>
-                <p className="text-[12px] text-[#64748B] dark:text-slate-400 mt-1">
-                  {inspectedOwner.ownerType === 'personal'
-                    ? 'حساب شخصی تک‌کاربره است و سهمیه فضا، پروژه و ماژول‌های آن مستقل از سازمان‌ها محاسبه می‌شود.'
-                    : 'سازمان یک مالک تیمی مستقل با اعضا، نقش‌ها، اشتراک و فضاهای کاری مجزا است.'}
+                بازنشانی فیلترها
+              </Button>
+            </div>
+          </div>
+        ) : viewMode === 'cards' ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {visibleWorkspaces.map((ws) => {
+              const isCurrent = strictActiveWorkspace?.id === ws.id;
+              const isOver = ws.status === 'read_only_over_quota';
+              return (
+                <article
+                  key={ws.id}
+                  className={`rounded-2xl bg-white dark:bg-[#111C33] border p-5 flex flex-col justify-between gap-4 transition-colors shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${
+                    isCurrent
+                      ? 'border-[#2563EB] dark:border-blue-500 ring-1 ring-[#2563EB]/15'
+                      : 'border-[#E2E8F0] dark:border-slate-800/80 hover:border-[#93C5FD] dark:hover:border-slate-700'
+                  }`}
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-[11.5px] font-medium text-[#64748B] dark:text-slate-400 truncate">
+                          {ws.ownerType === 'personal' ? 'حساب شخصی' : ws.ownerName}
+                        </p>
+                        <h3 className="text-[15.5px] font-bold text-[#0F172A] dark:text-slate-100 truncate mt-0.5">
+                          {ws.name}
+                        </h3>
+                      </div>
+                      {isCurrent ? (
+                        <span className="text-[11.5px] font-semibold text-[#2563EB] dark:text-blue-400 shrink-0">
+                          فضای فعال
+                        </span>
+                      ) : isOver ? (
+                        <span className="text-[11.5px] font-semibold text-rose-700 dark:text-rose-400 shrink-0">
+                          فقط‌خواندنی
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <p className="text-[12.5px] text-[#475569] dark:text-slate-400 line-clamp-2 leading-relaxed">
+                      {ws.description}
+                    </p>
+
+                    <div className="pt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#64748B] dark:text-slate-400 tabular-nums">
+                      <span>{ws.myWorkspaceRoleTitle}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Layers className="w-3.5 h-3.5" />
+                        {toPersianDigits(ws.activatedModuleKeys.length)} از{' '}
+                        {toPersianDigits(ws.entitledModuleKeys.length)} ماژول
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="w-3.5 h-3.5" />
+                        {toPersianDigits(ws.memberCount)} عضو
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-[#F1F5F9] dark:border-slate-800/80 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleEnterWorkspace(ws)}
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[#EFF6FF] dark:bg-blue-950/45 border border-[#BFDBFE] dark:border-blue-800/60 text-[#1D4ED8] dark:text-blue-300 hover:bg-[#2563EB] hover:border-[#2563EB] hover:text-white dark:hover:bg-[#2563EB] dark:hover:text-white text-[12.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    >
+                      <LayoutDashboard className="w-3.5 h-3.5" />
+                      <span>{isCurrent ? 'ادامه در خانه فضا' : 'ورود به خانه فضا'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenConsole(ws)}
+                      className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-xl text-[12.5px] font-medium text-[#334155] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    >
+                      <span>ماژول‌ها و کنسول</span>
+                      <ArrowUpLeft className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-white dark:bg-[#111C33] border border-[#E2E8F0] dark:border-slate-800/80 overflow-x-auto shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <table className="w-full text-right text-[13px] min-w-[680px]">
+              <thead>
+                <tr className="border-b border-[#F1F5F9] dark:border-slate-800 bg-[#F8FAFD] dark:bg-slate-900/50 text-[12px] font-semibold text-[#475569] dark:text-slate-400">
+                  <th className="py-3 px-4">نام فضای کاری</th>
+                  <th className="py-3 px-4">مالک</th>
+                  <th className="py-3 px-4">نقش شما</th>
+                  <th className="py-3 px-4">ماژول‌های فعال</th>
+                  <th className="py-3 px-4">وضعیت</th>
+                  <th className="py-3 px-4 text-left">اقدام</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1F5F9] dark:divide-slate-800/80">
+                {visibleWorkspaces.map((ws) => {
+                  const isCurrent = strictActiveWorkspace?.id === ws.id;
+                  const isOver = ws.status === 'read_only_over_quota';
+                  return (
+                    <tr
+                      key={ws.id}
+                      className="hover:bg-[#F8FAFD] dark:hover:bg-slate-800/40 transition-colors"
+                    >
+                      <td className="py-3.5 px-4">
+                        <div className="font-semibold text-[#0F172A] dark:text-slate-100">
+                          {ws.name}
+                          {isCurrent && (
+                            <span className="mr-2 text-[11px] font-semibold text-[#2563EB] dark:text-blue-400">
+                              (فعال)
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 truncate max-w-xs">
+                          {ws.description}
+                        </p>
+                      </td>
+                      <td className="py-3.5 px-4 text-[#334155] dark:text-slate-300">
+                        {ws.ownerType === 'personal' ? 'حساب شخصی' : ws.ownerName}
+                      </td>
+                      <td className="py-3.5 px-4 text-[#475569] dark:text-slate-400">
+                        {ws.myWorkspaceRoleTitle}
+                      </td>
+                      <td className="py-3.5 px-4 tabular-nums text-[#334155] dark:text-slate-300">
+                        {toPersianDigits(ws.activatedModuleKeys.length)} از{' '}
+                        {toPersianDigits(ws.entitledModuleKeys.length)}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        {isOver ? (
+                          <span className="text-[12px] font-semibold text-rose-700 dark:text-rose-400">
+                            عبور از سهمیه
+                          </span>
+                        ) : (
+                          <span className="text-[12px] font-medium text-emerald-700 dark:text-emerald-400">
+                            فعال
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleEnterWorkspace(ws)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[12px] font-semibold transition-colors"
+                          >
+                            <span>خانه فضا</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenConsole(ws)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 text-[#334155] dark:text-slate-200 hover:bg-[#F1F5F9] dark:hover:bg-slate-800 text-[12px] font-medium transition-colors"
+                          >
+                            <span>ماژول‌ها</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* 4. Isolated Development-Only Fixture Plan Simulator (Collapsed by default, NEVER shown when backend is connected) */}
+      {!isBackendConnected && (
+        <section
+          aria-label="ابزار آزمایشی محیط توسعه"
+          className="rounded-2xl bg-[#F8FAFD] dark:bg-slate-900/60 border border-dashed border-[#CBD5E1] dark:border-slate-700 overflow-hidden"
+        >
+          <button
+            type="button"
+            aria-expanded={devSimulatorOpen}
+            onClick={() => setDevSimulatorOpen((v) => !v)}
+            className="w-full px-4 py-3 flex items-center justify-between gap-3 text-right hover:bg-[#EEF4FC]/60 dark:hover:bg-slate-800/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <FlaskConical className="w-4 h-4 text-[#475569] dark:text-slate-400 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-semibold text-[#334155] dark:text-slate-200">
+                  شبیه‌ساز محیط توسعه (داده آزمایشی — غیرتجاری)
+                </p>
+                <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 truncate">
+                  فقط برای بررسی وضعیت سهمیه و دسترسی ماژول‌ها در حالت آفلاین؛ بدون پرداخت واقعی و بدون تغییر نقش‌های RBAC.
                 </p>
               </div>
             </div>
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#475569] dark:text-slate-300 shrink-0">
+              <span>{devSimulatorOpen ? 'بستن' : 'باز کردن'}</span>
+              {devSimulatorOpen ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </span>
+          </button>
 
-            {/* Interactive Plan Simulator / Switcher */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11.5px] text-[#64748B] dark:text-slate-400 ml-1">
-                تست تغییر اشتراک:
-              </span>
-              {inspectedPublishedPlans.map((plan) => {
-                const isCurrent = inspectedSub?.planCode === plan.code;
-                return (
-                  <button
-                    key={plan.code}
-                    type="button"
-                    disabled={isCurrent}
-                    onClick={() =>
-                      changeOwnerSubscriptionPlan({
-                        ownerType: inspectedOwner.ownerType,
-                        ownerId: inspectedOwner.ownerId,
-                        planCode: plan.code,
-                      })
-                    }
-                    className={`h-8 px-3 rounded-xl text-[12px] font-medium transition-colors cursor-pointer disabled:cursor-default ${
-                      isCurrent
-                        ? 'bg-[#2563EB] text-white font-semibold'
-                        : 'bg-white dark:bg-[#17233D] border border-[#D4DFF2] dark:border-slate-700 text-[#334155] dark:text-slate-200 hover:bg-[#EBF2FF] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20'
-                    }`}
-                  >
-                    {plan.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 4 Live Quota Bars for the Inspected Owner */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-3 border-t border-[#E6ECF8] dark:border-slate-800">
-            {inspectedUsage.metrics.map((metric) => (
-              <OceanQuotaBar key={metric.key} metric={metric} />
-            ))}
-          </div>
-
-          {inspectedUsage.isAnyOverQuota && (
-            <div className="rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/90 dark:border-amber-800/60 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-amber-900 dark:text-amber-200">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                <span>
-                  مصرف فعلی «{inspectedOwner.ownerName}» بالاتر از سقف طرح فعلی است. داده‌های موجود شما کاملاً حفظ می‌شوند، اما ساخت فضای کاری یا پروژه جدید تا زمان ارتقای طرح مسدود است.
-                </span>
+          {devSimulatorOpen && (
+            <div className="px-4 pb-4 pt-2 border-t border-[#E2E8F0] dark:border-slate-800 space-y-3">
+              <p className="text-[12px] text-[#475569] dark:text-slate-300 leading-relaxed">
+                مالک انتخاب‌شده جهت شبیه‌سازی:{' '}
+                <strong className="text-[#0F172A] dark:text-slate-100">
+                  {inspectedOwner.ownerLabel}
+                </strong>
+                . تغییر آزمایشی طرح فقط فهرست ماژول‌های مجاز طرح و سهمیه را به‌روزرسانی می‌کند و هیچ‌گاه مجوزهای نقش (RBAC) کاربران را افزایش نمی‌دهد.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                {devPlansForOwner.map((plan) => {
+                  const isActivePlan = ownerUsage.subscription?.planCode === plan.code;
+                  return (
+                    <button
+                      key={plan.code}
+                      type="button"
+                      disabled={isActivePlan}
+                      onClick={() =>
+                        changeOwnerSubscriptionPlan({
+                          ownerType: inspectedOwner.ownerType,
+                          ownerId: inspectedOwner.ownerId,
+                          planCode: plan.code,
+                        })
+                      }
+                      className={`px-3 py-1.5 rounded-xl text-[12px] font-medium border transition-colors ${
+                        isActivePlan
+                          ? 'bg-[#2563EB]/10 border-[#2563EB]/40 text-[#1D4ED8] dark:text-blue-300 cursor-default'
+                          : 'bg-white dark:bg-slate-900 border-[#CBD5E1] dark:border-slate-700 text-[#334155] dark:text-slate-200 hover:border-[#2563EB]'
+                      }`}
+                    >
+                      {plan.name} {isActivePlan ? '(فعال)' : ''}
+                    </button>
+                  );
+                })}
               </div>
-              <Button
-                variant="subtle"
-                size="sm"
-                onClick={() => {
-                  const nextPaid = inspectedPublishedPlans.find((p) => p.tier !== 'free');
-                  if (nextPaid) {
-                    changeOwnerSubscriptionPlan({
-                      ownerType: inspectedOwner.ownerType,
-                      ownerId: inspectedOwner.ownerId,
-                      planCode: nextPaid.code,
-                    });
-                  }
-                }}
-              >
-                ارتقای سریع طرح
-              </Button>
             </div>
           )}
-        </div>
-
-        {/* Workspace Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filteredWorkspaces.map((ws) => {
-            const isActive = ws.id === activeWorkspace.id;
-            const wsSub = subscriptions.find(
-              (s) => s.ownerType === ws.ownerType && s.ownerId === ws.ownerId
-            );
-            const wsOver = ws.status === 'read_only_over_quota';
-            const activeMods = registeredModules.filter((m) =>
-              ws.activatedModuleKeys.includes(m.key)
-            );
-            const inactiveEntitledCount = ws.entitledModuleKeys.filter(
-              (k) => !ws.activatedModuleKeys.includes(k)
-            ).length;
-
-            return (
-              <article
-                key={ws.id}
-                className={`rounded-[20px] p-4.5 border transition-all duration-200 flex flex-col justify-between gap-4 ${
-                  isActive
-                    ? 'bg-[#F6F9FF] dark:bg-blue-950/25 border-[#2563EB] dark:border-blue-500/70 ring-1 ring-[#2563EB]/20'
-                    : 'bg-white dark:bg-[#131F3B]/85 border-[#DCE5F5] dark:border-slate-700/70 hover:border-[#93C5FD] dark:hover:border-blue-500/45'
-                }`}
-              >
-                <div className="space-y-3">
-                  {/* Top Row: Icon, Name, Owner, Status */}
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex items-start gap-2.5 min-w-0">
-                      <span
-                        className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                          isActive
-                            ? 'bg-[#2563EB] text-white'
-                            : ws.ownerType === 'personal'
-                              ? 'bg-blue-50 dark:bg-blue-500/18 text-[#2563EB] dark:text-blue-300'
-                              : 'bg-indigo-50 dark:bg-indigo-500/18 text-indigo-600 dark:text-indigo-300'
-                        }`}
-                      >
-                        <WorkspaceBadgeIcon iconKey={ws.iconKey} className="w-5 h-5" />
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="text-[14.5px] font-bold text-[#0F172A] dark:text-white truncate">
-                          {ws.name}
-                        </h3>
-                        <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 truncate mt-0.5">
-                          {ws.ownerType === 'personal' ? 'حساب شخصی' : ws.ownerName} ·{' '}
-                          <span className="text-[#2563EB] dark:text-blue-300 font-medium">
-                            {wsSub?.planName ?? 'رایگان'}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-
-                    {isActive ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#2563EB] text-white text-[11px] font-semibold shrink-0">
-                        <CheckCircle2 className="w-3 h-3" />
-                        فعال فعلی
-                      </span>
-                    ) : wsOver ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-medium shrink-0">
-                        <AlertTriangle className="w-3 h-3" />
-                        عبور سهمیه
-                      </span>
-                    ) : (
-                      <span className="text-[11px] text-[#64748B] dark:text-slate-400 bg-[#F4F7FE] dark:bg-slate-800 px-2 py-0.5 rounded-lg shrink-0">
-                        {ws.ownerType === 'personal' ? 'شخصی' : 'سازمانی'}
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-[12px] text-[#475569] dark:text-slate-300 leading-relaxed line-clamp-2">
-                    {ws.description}
-                  </p>
-
-                  {/* Metrics Row */}
-                  <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#F8FAFD] dark:bg-[#0F172A]/70 border border-[#E6ECF8] dark:border-slate-800 p-2.5 text-center">
-                    <div>
-                      <p className="text-[10.5px] text-[#64748B] dark:text-slate-400">اعضا</p>
-                      <p className="text-[12.5px] font-bold text-[#0F172A] dark:text-white tabular-nums mt-0.5">
-                        {toPersianDigits(ws.memberCount)} نفر
-                      </p>
-                    </div>
-                    <div className="border-x border-[#E6ECF8] dark:border-slate-800">
-                      <p className="text-[10.5px] text-[#64748B] dark:text-slate-400">پروژه‌ها</p>
-                      <p className="text-[12.5px] font-bold text-[#0F172A] dark:text-white tabular-nums mt-0.5">
-                        {toPersianDigits(ws.activeProjectsCount ?? 0)}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10.5px] text-[#64748B] dark:text-slate-400">حافظه</p>
-                      <p className="text-[12.5px] font-bold text-[#0F172A] dark:text-white tabular-nums mt-0.5">
-                        {toPersianDigits(ws.storageUsedMb ?? 0)} MB
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Active Modules Preview */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-semibold text-[#475569] dark:text-slate-300">
-                        ماژول‌های فعال ({toPersianDigits(activeMods.length)})
-                      </span>
-                      <span className="text-[#64748B] dark:text-slate-400 tabular-nums">
-                        +{toPersianDigits(inactiveEntitledCount)} قابل فعال‌سازی
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {activeMods.slice(0, 5).map((m) => (
-                        <span
-                          key={m.key}
-                          className="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-[#EFF6FF] dark:bg-blue-500/18 text-[#1D4ED8] dark:text-blue-200 border border-[#BFDBFE]/70 dark:border-blue-400/25"
-                        >
-                          {m.titleFa}
-                        </span>
-                      ))}
-                      {activeMods.length > 5 && (
-                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-[#F1F5F9] dark:bg-slate-800 text-[#475569] dark:text-slate-300 tabular-nums">
-                          +{toPersianDigits(activeMods.length - 5)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card Actions */}
-                <div className="pt-3 border-t border-[#E6ECF8] dark:border-slate-800 flex items-center justify-between gap-2">
-                  {isActive ? (
-                    <Button
-                      variant="subtle"
-                      size="sm"
-                      className="flex-1"
-                      icon={<Settings className="w-3.5 h-3.5" />}
-                      onClick={() => navigate(`/workspaces/${ws.id}`)}
-                    >
-                      تنظیمات و ۲۲ ماژول
-                    </Button>
-                  ) : (
-                    <>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        className="flex-1"
-                        onClick={() => {
-                          switchEnvironment({ targetShell: 'workspace', targetWorkspaceId: ws.id });
-                        }}
-                      >
-                        جابه‌جایی به این فضا
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        aria-label={`تنظیمات ${ws.name}`}
-                        icon={<Settings className="w-3.5 h-3.5" />}
-                        onClick={() => {
-                          switchEnvironment({ targetShell: 'workspace', targetWorkspaceId: ws.id });
-                          navigate(`/workspaces/${ws.id}`);
-                        }}
-                      >
-                        جزئیات
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-
-          {/* Create Workspace Action Card */}
-          <button
-            type="button"
-            onClick={() => openCreateWsModal()}
-            className="rounded-[20px] p-5 border border-dashed border-[#BFD1EE] dark:border-slate-700 bg-[#F8FAFD]/70 dark:bg-[#0F172A]/45 hover:bg-[#EFF6FF]/75 dark:hover:bg-blue-950/25 hover:border-[#2563EB] transition-all flex flex-col items-center justify-center text-center gap-2.5 min-h-[220px] cursor-pointer group"
-          >
-            <span className="w-11 h-11 rounded-2xl bg-[#EFF6FF] dark:bg-blue-500/20 text-[#2563EB] dark:text-blue-300 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Plus className="w-5 h-5" />
-            </span>
-            <div>
-              <p className="text-[14px] font-bold text-[#0F172A] dark:text-white">
-                ایجاد فضای کاری جدید
-              </p>
-              <p className="text-[12px] text-[#64748B] dark:text-slate-400 mt-1 max-w-[240px]">
-                {inspectedUsage.canCreateWorkspace
-                  ? `ظرفیت مجاز برای «${inspectedOwner.ownerName}»: ${toPersianDigits(
-                      inspectedUsage.workspacesUsed
-                    )} از ${toPersianDigits(inspectedUsage.limits.workspaces)} فضا`
-                  : `سقف فضاهای کاری «${inspectedOwner.ownerName}» پر است (${toPersianDigits(
-                      inspectedUsage.workspacesUsed
-                    )}/${toPersianDigits(inspectedUsage.limits.workspaces)})`}
-              </p>
-            </div>
-          </button>
-        </div>
-      </section>
-
-      {/* Row 3: Live Active Workspace Module Availability & Access Matrix */}
-      <section aria-label="مدیریت زنده ماژول‌های فضای کاری فعال" className="woodsy-card p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[16.5px] font-bold text-[#0F172A] dark:text-white">
-                دسترسی و فعال‌سازی ماژول‌ها در «{activeWorkspace.name}»
-              </h2>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[#EFF6FF] dark:bg-blue-500/20 text-[#2563EB] dark:text-blue-300">
-                {activeOwnerSubscription?.planName ?? 'طرح رایگان'}
-              </span>
-            </div>
-            <p className="text-[12.5px] text-[#64748B] dark:text-slate-400 mt-0.5">
-              با فعال یا غیرفعال کردن هر ماژول مجاز، منوی «ماژول‌های فعال این فضا» در سایدبار به‌صورت آنی بروزرسانی می‌شود.
-            </p>
-          </div>
-
-          <AnimatedTabs
-            layoutId="hub-module-filter-tabs"
-            size="sm"
-            ariaLabel="فیلتر وضعیت ماژول‌ها"
-            activeId={moduleFilter}
-            onChange={(id) => setModuleFilter(id as ModuleFilterTab)}
-            tabs={[
-              { id: 'all', label: 'همه', count: registeredModules.length },
-              { id: 'activated', label: 'فعال', count: activeModuleBreakdown.activated.length },
-              {
-                id: 'entitled',
-                label: 'قابل فعال‌سازی',
-                count: activeModuleBreakdown.entitledInactive.length,
-              },
-              {
-                id: 'locked',
-                label: 'قفل در طرح',
-                count: activeModuleBreakdown.lockedByPlan.length,
-              },
-              {
-                id: 'unavailable',
-                label: 'غیرقابل دسترس',
-                count:
-                  activeModuleBreakdown.unavailable.length +
-                  activeModuleBreakdown.permissionDenied.length,
-              },
-            ]}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-          {visibleModules.map((mod) => {
-            const lifecycle = resolveModuleLifecycleState({
-              module: mod,
-              workspace: activeWorkspace,
-              canManageModules: canManageActiveWsModules,
-            });
-            const minPlan =
-              lifecycle.state === 'not_entitled'
-                ? getMinimumPlanForModule(mod.key, activeWorkspace.ownerType, plans)
-                : null;
-
-            const badgeTone =
-              lifecycle.state === 'activated'
-                ? 'success'
-                : lifecycle.state === 'entitled'
-                  ? 'info'
-                  : lifecycle.state === 'not_entitled'
-                    ? 'warning'
-                    : lifecycle.state === 'permission_denied'
-                      ? 'danger'
-                      : 'neutral';
-
-            return (
-              <div
-                key={mod.key}
-                className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
-                  lifecycle.state === 'activated'
-                    ? 'bg-[#F8FBFF] dark:bg-blue-950/20 border-[#BFDBFE] dark:border-blue-500/40'
-                    : lifecycle.state === 'not_entitled'
-                      ? 'bg-[#FFFCF5] dark:bg-amber-950/12 border-[#FDE68A]/80 dark:border-amber-800/45'
-                      : 'bg-white dark:bg-[#131F3B]/80 border-[#E6ECF8] dark:border-slate-800'
-                }`}
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-[13.5px] font-bold text-[#0F172A] dark:text-white truncate">
-                        {mod.titleFa}
-                      </p>
-                      <p
-                        dir="ltr"
-                        className="text-[10.5px] font-mono text-[#64748B] dark:text-slate-400 text-right"
-                      >
-                        {mod.titleEn} · {mod.category === 'shared' ? 'اشتراکی' : 'تخصصی'}
-                      </p>
-                    </div>
-                    <OceanStatusBadge tone={badgeTone} label={lifecycle.statusLabelFa} />
-                  </div>
-                  <p className="text-[12px] text-[#475569] dark:text-slate-300 leading-relaxed">
-                    {mod.summary}
-                  </p>
-                </div>
-
-                <div className="pt-2.5 border-t border-[#E6ECF8] dark:border-slate-800/80 flex items-center justify-between gap-2">
-                  {lifecycle.state === 'activated' ? (
-                    <>
-                      <Link
-                        to={`/workspaces/${activeWorkspace.id}/modules/${mod.routeSlug}`}
-                        className="text-[12px] font-semibold text-[#2563EB] dark:text-blue-400 hover:underline inline-flex items-center gap-1"
-                      >
-                        <span>ورود به ماژول</span>
-                        <ArrowLeft className="w-3.5 h-3.5" />
-                      </Link>
-                      {lifecycle.canToggleActivation && (
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => toggleWorkspaceModule(activeWorkspace.id, mod.key)}
-                        >
-                          غیرفعال‌سازی
-                        </Button>
-                      )}
-                    </>
-                  ) : lifecycle.state === 'entitled' && lifecycle.canToggleActivation ? (
-                    <>
-                      <span className="text-[11.5px] text-emerald-600 dark:text-emerald-400 font-medium inline-flex items-center gap-1">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        مجاز در اشتراک فعلی
-                      </span>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => toggleWorkspaceModule(activeWorkspace.id, mod.key)}
-                      >
-                        فعال‌سازی
-                      </Button>
-                    </>
-                  ) : lifecycle.state === 'not_entitled' ? (
-                    <>
-                      <span className="text-[11px] text-amber-700 dark:text-amber-300 font-medium inline-flex items-center gap-1 truncate">
-                        <Crown className="w-3.5 h-3.5 shrink-0" />
-                        {minPlan
-                          ? `در طرح ${minPlan.planName} (${formatToman(minPlan.monthlyPriceToman)}/ماه)`
-                          : 'خارج از طرح‌های این نوع مالک'}
-                      </span>
-                      {minPlan && (
-                        <Button
-                          variant="subtle"
-                          size="sm"
-                          onClick={() =>
-                            changeOwnerSubscriptionPlan({
-                              ownerType: activeWorkspace.ownerType,
-                              ownerId: activeWorkspace.ownerId,
-                              planCode: minPlan.planCode,
-                            })
-                          }
-                        >
-                          ارتقا
-                        </Button>
-                      )}
-                    </>
-                  ) : lifecycle.state === 'permission_denied' ? (
-                    <span className="text-[11.5px] text-rose-600 dark:text-rose-300 inline-flex items-center gap-1">
-                      <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-                      نقش «{activeWorkspace.myWorkspaceRoleTitle}» مجوز ندارد
-                    </span>
-                  ) : (
-                    <span className="text-[11.5px] text-[#64748B] dark:text-slate-400 inline-flex items-center gap-1">
-                      <Lock className="w-3.5 h-3.5 shrink-0" />
-                      ماژول تخصصی — در نسخه آینده فعال می‌شود
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Create Workspace Modal */}
       <Modal
@@ -959,7 +892,10 @@ export function WorkspaceHubPage() {
       >
         <form onSubmit={handleCreateWs} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="hub-ws-owner" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
+            <label
+              htmlFor="hub-ws-owner"
+              className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200"
+            >
               بستر مالکیت فضای کاری
             </label>
             <select
@@ -981,57 +917,48 @@ export function WorkspaceHubPage() {
           </div>
 
           <div
-            className={`rounded-xl p-3 text-[12px] border flex items-center justify-between gap-3 ${
-              !modalOwnerQuota.canCreateWorkspace
+            className={`rounded-xl p-3 text-[12px] border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              !modalOwnerUsage.canCreateWorkspace
                 ? 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200'
                 : 'bg-[#F8FAFD] dark:bg-[#0F172A] border-[#E6ECF8] dark:border-slate-800 text-[#475569] dark:text-slate-300'
             }`}
           >
             <div>
-              <p className="font-semibold">
-                سهمیه فضاهای کاری:{' '}
-                <span className="tabular-nums">
-                  {toPersianDigits(modalOwnerQuota.workspacesUsed)} از{' '}
-                  {toPersianDigits(modalOwnerQuota.limits.workspaces)}
-                </span>
-              </p>
-              {!modalOwnerQuota.canCreateWorkspace && (
+              {modalOwnerUsage.limits ? (
+                <p className="font-semibold">
+                  سهمیه فضاهای کاری:{' '}
+                  <span className="tabular-nums">
+                    {toPersianDigits(modalOwnerUsage.workspacesUsed)} از{' '}
+                    {toPersianDigits(modalOwnerUsage.limits.workspaces)}
+                  </span>
+                </p>
+              ) : (
+                <p className="font-semibold">اطلاعات سهمیه این مالک در دسترس نیست</p>
+              )}
+              {!modalOwnerUsage.canCreateWorkspace && (
                 <p className="mt-1 text-[11.5px]">
-                  سقف فضاهای کاری پر شده یا حساب در وضعیت عبور از سهمیه است.
+                  {modalOwnerUsage.unavailableReasonFa ??
+                    'سقف فضاهای کاری پر شده یا حساب در وضعیت عبور از سهمیه است.'}
                 </p>
               )}
             </div>
-            {!modalOwnerQuota.canCreateWorkspace && (
-              <Button
-                variant="subtle"
-                size="sm"
-                onClick={() => {
-                  const targetOwnerType: BillingOwnerType =
-                    wsOwnerChoice === 'personal' ? 'personal' : 'organization';
-                  const targetOwnerId =
-                    wsOwnerChoice === 'personal' ? user.id : wsOwnerChoice.replace('org:', '');
-                  const paidPlan = plans.find(
-                    (p) =>
-                      p.targetOwner === targetOwnerType &&
-                      p.versionStatus === 'published' &&
-                      p.tier !== 'free'
-                  );
-                  if (paidPlan) {
-                    changeOwnerSubscriptionPlan({
-                      ownerType: targetOwnerType,
-                      ownerId: targetOwnerId,
-                      planCode: paidPlan.code,
-                    });
-                  }
-                }}
+            {!modalOwnerUsage.canCreateWorkspace && modalOwnerBilling.plansPath && (
+              <Link
+                to={modalOwnerBilling.plansPath}
+                onClick={() => setCreateWsOpen(false)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-current/25 text-[12px] font-semibold shrink-0 hover:opacity-90"
               >
-                ارتقای سریع
-              </Button>
+                <span>مشاهده طرح‌ها</span>
+                <ArrowUpLeft className="w-3.5 h-3.5" />
+              </Link>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="hub-ws-name" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
+            <label
+              htmlFor="hub-ws-name"
+              className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200"
+            >
               نام فضای کاری <span className="text-rose-500">*</span>
             </label>
             <input
@@ -1045,7 +972,10 @@ export function WorkspaceHubPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="hub-ws-desc" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
+            <label
+              htmlFor="hub-ws-desc"
+              className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200"
+            >
               توضیحات کوتاه
             </label>
             <textarea
@@ -1071,10 +1001,10 @@ export function WorkspaceHubPage() {
             <Button
               variant="primary"
               type="submit"
-              disabled={!modalOwnerQuota.canCreateWorkspace}
+              disabled={!modalOwnerUsage.canCreateWorkspace}
               icon={<Plus className="w-4 h-4" />}
             >
-              ساخت و فعال‌سازی فضا
+              ساخت و ورود به فضا
             </Button>
           </div>
         </form>
@@ -1085,12 +1015,15 @@ export function WorkspaceHubPage() {
         open={createOrgOpen}
         onClose={() => setCreateOrgOpen(false)}
         title="ساخت سازمان جدید"
-        subtitle="سازمان جدید با طرح پایه رایگان سازمانی (۱ فضا، ۳ عضو، ۵ پروژه و ۱۰۰ مگابایت فضا) ایجاد می‌شود."
+        subtitle="سازمان جدید با طرح پایه رایگان سازمانی ایجاد می‌شود و مدیریت اعضا، نقش‌ها و اشتراک جداگانه خواهد داشت."
         size="md"
       >
         <form onSubmit={handleCreateOrg} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="hub-org-name" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
+            <label
+              htmlFor="hub-org-name"
+              className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200"
+            >
               نام سازمان <span className="text-rose-500">*</span>
             </label>
             <input
@@ -1104,7 +1037,10 @@ export function WorkspaceHubPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="hub-org-slug" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
+            <label
+              htmlFor="hub-org-slug"
+              className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200"
+            >
               شناسه یکتا (Slug) <span className="text-rose-500">*</span>
             </label>
             <input
@@ -1119,7 +1055,10 @@ export function WorkspaceHubPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="hub-org-desc" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
+            <label
+              htmlFor="hub-org-desc"
+              className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200"
+            >
               توضیحات کوتاه
             </label>
             <textarea
@@ -1151,3 +1090,5 @@ export function WorkspaceHubPage() {
     </div>
   );
 }
+
+export default WorkspaceHubPage;

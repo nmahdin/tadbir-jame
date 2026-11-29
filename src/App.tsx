@@ -55,7 +55,8 @@ import { RolesPermissionsPage } from './features/settings/RolesPermissionsPage';
 import { BugReportsPage } from './features/settings/BugReportsPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 
-// Integrated Core Platform Features (Workspace Hub, Personal Account, Organizations, Workspaces, Billing, Core Services, Platform Admin)
+// Integrated Core Platform Features (Workspace Home, Account & Workspace Center, Personal Account, Organizations, Workspaces, Billing, Core Services, Platform Admin)
+import { WorkspaceHomePage } from './modules/hub/WorkspaceHomePage';
 import { WorkspaceHubPage } from './modules/hub/WorkspaceHubPage';
 import { PersonalDashboardPage } from './modules/personal/PersonalDashboardPage';
 import { AccountSettingsPage } from './modules/personal/AccountSettingsPage';
@@ -214,8 +215,9 @@ export default function App() {
           <BrowserRouter>
             <AppShell>
               <Routes>
-              {/* Flagship Multi-Account, Workspace, Subscription & Module Hub */}
+              {/* Account & Workspace Center (/) + Daily-Work Workspace Home (/dashboard) */}
               <Route path="/" element={<WorkspaceHubPage />} />
+              <Route path="/dashboard" element={<WorkspaceHomePage />} />
               <Route path="/store-overview" element={<DashboardPage />} />
 
               {/* Sales & B2B Wholesale */}

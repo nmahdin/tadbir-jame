@@ -350,7 +350,11 @@ export function resolveTargetPathAfterWorkspaceSwitch(params: {
   const currentEnv = resolveOperationalEnvironment(currentPathname);
 
   if (currentEnv === 'platform' || currentEnv === 'organization') {
-    return { targetPath: '/' };
+    return { targetPath: '/dashboard' };
+  }
+
+  if (currentPathname === '/dashboard') {
+    return { targetPath: '/dashboard' };
   }
 
   const wsModuleMatch = /^\/workspaces\/[^/]+\/modules\/([^/]+)/.exec(currentPathname);
@@ -886,6 +890,23 @@ function buildWorkspaceSections(params: {
     label: 'فضای کاری فعال',
     groups: [
       {
+        id: 'workspace_home',
+        label: 'خانه فضای کاری',
+        environment: 'workspace',
+        sectionId: 'ws_home',
+        sectionLabel: 'فضای کاری فعال',
+        iconKey: 'layoutDashboard',
+        defaultPath: '/dashboard',
+        items: [
+          {
+            label: 'خانه فضای کاری',
+            to: '/dashboard',
+            end: true,
+            keywords: ['home', 'dashboard', 'خانه', 'داشبورد', 'میز کار روزانه'],
+          },
+        ],
+      },
+      {
         id: 'workspace_hub',
         label: 'مرکز حساب و فضاها',
         environment: 'workspace',
@@ -898,7 +919,7 @@ function buildWorkspaceSections(params: {
             label: 'مرکز حساب و فضاها',
             to: '/',
             end: true,
-            keywords: ['home', 'hub', 'داشبورد', 'مرکز فضاها'],
+            keywords: ['hub', 'accounts', 'workspaces', 'مرکز فضاها', 'مدیریت حساب'],
           },
         ],
       },
@@ -2199,10 +2220,10 @@ export function searchContextualDestinations(params: {
       crossEnv.push({
         id: `cross:ws-return:${activeWorkspace.id}`,
         category: 'cross_env',
-        label: `ورود به «${activeWorkspace.name}»`,
-        subtitle: 'بازگشت به محیط فضای کاری فعال',
-        to: '/',
-        iconKey: 'layoutGrid',
+        label: `ورود به خانه «${activeWorkspace.name}»`,
+        subtitle: 'بازگشت به میز کار روزانه فضای کاری فعال',
+        to: '/dashboard',
+        iconKey: 'layoutDashboard',
         badge: 'محیط فضای کاری',
         badgeTone: 'primary',
         targetShell: 'workspace',
@@ -2241,10 +2262,17 @@ export function resolveContextualBreadcrumbs(params: {
     registeredModules = REGISTERED_MODULES_CATALOG,
   } = params;
 
+  if (pathname === '/dashboard') {
+    return [
+      { label: activeWorkspace?.name ?? 'فضای کاری فعال', to: '/dashboard' },
+      { label: 'خانه فضای کاری' },
+    ];
+  }
+
   if (pathname === '/') {
     return [
-      { label: activeWorkspace?.name ?? 'مرکز فضاهای کاری' },
-      { label: 'نمای یکپارچه' },
+      { label: 'مرکز حساب و فضاها', to: '/' },
+      { label: 'حساب‌ها و فضاها' },
     ];
   }
 
