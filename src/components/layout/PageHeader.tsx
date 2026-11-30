@@ -484,7 +484,7 @@ export function PageHeader({
                 {subtitle && (
                   <div
                     ref={tooltipWrapRef}
-                    className="relative inline-flex items-center shrink-0"
+                    className="sm:relative inline-flex items-center shrink-0"
                     onMouseEnter={() => setTooltipHovered(true)}
                     onMouseLeave={() => setTooltipHovered(false)}
                   >
@@ -511,7 +511,7 @@ export function PageHeader({
                           id={tooltipId}
                           role="tooltip"
                           {...POPOVER_TRANSITION}
-                          className="absolute top-full right-0 mt-2 z-50 w-68 max-w-[calc(100vw-3rem)] sm:w-80 rounded-2xl bg-[#0F172A] dark:bg-[#1E293B] text-white/95 border border-white/15 dark:border-slate-600/80 px-3.5 py-2.5 text-[12px] leading-relaxed shadow-[0_16px_38px_-8px_rgba(15,23,42,0.5)]"
+                          className="absolute top-full inset-x-0 sm:inset-x-auto sm:right-0 mt-2 z-50 sm:w-80 max-w-full rounded-2xl bg-[#0F172A] dark:bg-[#1E293B] text-white/95 border border-white/15 dark:border-slate-600/80 px-3.5 py-2.5 text-[12px] leading-relaxed shadow-[0_16px_38px_-8px_rgba(15,23,42,0.5)]"
                         >
                           {subtitle}
                         </motion.div>

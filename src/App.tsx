@@ -8,6 +8,10 @@ import {
   InventoryWorkspaceShell,
 } from './components/layout/ModuleWorkspaceShells';
 
+const OceanComponentReferencePage = import.meta.env.DEV
+  ? React.lazy(() => import('./dev/OceanComponentReferencePage'))
+  : null;
+
 // Original Woodsy Toys Pages
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { InvoiceCreatePage } from './features/invoices/InvoiceCreatePage';
@@ -794,6 +798,23 @@ export default function App() {
                   </WorkspaceModuleGuard>
                 }
               />
+
+              {import.meta.env.DEV && OceanComponentReferencePage && (
+                <Route
+                  path="/dev/ocean-reference"
+                  element={
+                    <React.Suspense
+                      fallback={
+                        <div className="p-6 text-[13px] text-[var(--tadbir-text-muted)]">
+                          در حال بارگذاری مرجع اجزا...
+                        </div>
+                      }
+                    >
+                      <OceanComponentReferencePage />
+                    </React.Suspense>
+                  }
+                />
+              )}
 
               {/* Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />

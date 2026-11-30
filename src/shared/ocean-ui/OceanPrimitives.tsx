@@ -1,25 +1,36 @@
 import React, { useId, useMemo } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, Ban, CheckCircle2, Clock, Hourglass, Info, ShieldAlert } from 'lucide-react';
+import { AlertCircle, Ban, CheckCircle2, Clock, Hourglass, Info, ShieldAlert, X } from 'lucide-react';
 import { evaluateQuotaMetric, toPersianDigits } from '../../core/logic/platformRules';
 import type { ResourceQuotaMetric } from '../../core/types';
 import { PageHeader as UnifiedPageHeader } from '../../components/layout/PageHeader';
 import { SOFT_SPRING } from '../../components/ui/motionPresets';
 import { Button, type ButtonSize, type ButtonVariant } from '../../components/ui/Button';
-import { CustomSelect, type CustomSelectOption } from '../../components/ui/CustomSelect';
+import {
+  CustomSelect,
+  type CustomSelectOption,
+  type CustomSelectSize,
+} from '../../components/ui/CustomSelect';
 import {
   CustomDateTimePicker,
   CustomIsoDatePicker,
   CustomTimePicker,
 } from '../../components/ui/DateTimePickers';
+import { Checkbox, RadioGroup } from '../../components/ui/Checkbox';
+import { ToggleSwitch } from '../../components/ui/ToggleSwitch';
+import type { ControlSize } from '../../components/ui/Input';
 
 /* ==================== Unified Floating Bento Surfaces ==================== */
 
-export const PageSurface: React.FC<{
-  children: React.ReactNode;
-  className?: string;
-}> = ({ children, className = '' }) => (
-  <section className={`ocean-page-surface space-y-5 ${className}`}>{children}</section>
+export const PageSurface: React.FC<
+  React.HTMLAttributes<HTMLElement> & {
+    children: React.ReactNode;
+    className?: string;
+  }
+> = ({ children, className = '', ...rest }) => (
+  <section className={`ocean-page-surface space-y-5 ${className}`} {...rest}>
+    {children}
+  </section>
 );
 
 export const OceanWidget: React.FC<{
@@ -38,15 +49,15 @@ export const OceanPanel: React.FC<{
 }> = ({ children, className = '', title, subtitle, actions }) => (
   <div className={`ocean-panel p-4 sm:p-5 ${className}`}>
     {(title || subtitle || actions) && (
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-3 mb-3 border-b border-[var(--ocean-border-subtle)]">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-3 mb-3 border-b border-[var(--tadbir-border-subtle)]">
         <div className="space-y-0.5 min-w-0">
           {title && (
-            <h2 className="text-[14px] font-bold text-[var(--ocean-ink)] leading-snug">
+            <h2 className="text-[14px] font-bold text-[var(--tadbir-text-primary)] leading-snug">
               {title}
             </h2>
           )}
           {subtitle && (
-            <p className="text-[12px] text-[var(--ocean-ink-muted)] leading-relaxed">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] leading-relaxed">
               {subtitle}
             </p>
           )}
@@ -74,13 +85,16 @@ export const PageHeader: React.FC<{
   />
 );
 
-/* ==================== Controls (Unified Custom Button & CustomSelect) ==================== */
+/* ==================== Controls (Unified Custom Button, Input, Select, Choice Controls) ==================== */
 
 export interface OceanButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
   icon?: React.ReactNode;
+  trailingIcon?: React.ReactNode;
+  iconOnly?: boolean;
+  fullWidthMobile?: boolean;
 }
 
 export const OceanButton: React.FC<OceanButtonProps> = ({
@@ -88,6 +102,9 @@ export const OceanButton: React.FC<OceanButtonProps> = ({
   size = 'md',
   loading = false,
   icon,
+  trailingIcon,
+  iconOnly = false,
+  fullWidthMobile = false,
   children,
   className = '',
   type = 'button',
@@ -98,6 +115,9 @@ export const OceanButton: React.FC<OceanButtonProps> = ({
     size={size}
     loading={loading}
     icon={icon}
+    trailingIcon={trailingIcon}
+    iconOnly={iconOnly}
+    fullWidthMobile={fullWidthMobile}
     type={type}
     className={className}
     {...rest}
@@ -111,109 +131,280 @@ export const OceanField: React.FC<{
   htmlFor?: string;
   hint?: string;
   error?: string;
+  errorId?: string;
+  hintId?: string;
   required?: boolean;
+  optional?: boolean;
   children: React.ReactNode;
-}> = ({ label, htmlFor, hint, error, required, children }) => (
-  <div className="space-y-1.5">
-    <label
-      htmlFor={htmlFor}
-      className="block text-[12.5px] font-medium text-[var(--ocean-ink-secondary)]"
-    >
-      {label}
-      {required && <span className="text-[var(--tadbir-error-fg)] mr-1">*</span>}
-    </label>
-    {children}
-    {error ? (
-      <p className="text-[12px] text-[var(--tadbir-error-fg)] flex items-center gap-1">
-        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-        <span>{error}</span>
-      </p>
-    ) : hint ? (
-      <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">{hint}</p>
-    ) : null}
-  </div>
-);
-
-export const OceanInput = React.forwardRef<
-  HTMLInputElement,
-  React.InputHTMLAttributes<HTMLInputElement>
->(({ className = '', type, value, defaultValue, onChange, disabled, id, name, placeholder, 'aria-label': ariaLabel, ...props }, ref) => {
-  const stringVal =
-    value !== undefined && value !== null
-      ? String(value)
-      : defaultValue !== undefined && defaultValue !== null
-        ? String(defaultValue)
-        : '';
-
-  const emitSynthetic = (nextValue: string) => {
-    if (!onChange) return;
-    const syntheticEvent = {
-      target: { value: nextValue, name: name ?? '', id: id ?? '' },
-      currentTarget: { value: nextValue, name: name ?? '', id: id ?? '' },
-    } as unknown as React.ChangeEvent<HTMLInputElement>;
-    onChange(syntheticEvent);
-  };
-
-  if (type === 'date') {
-    return (
-      <CustomIsoDatePicker
-        id={id}
-        name={name}
-        value={stringVal}
-        onChange={emitSynthetic}
-        disabled={disabled}
-        placeholder={placeholder ?? 'انتخاب تاریخ...'}
-        ariaLabel={ariaLabel ?? 'انتخاب تاریخ'}
-        className={className}
-      />
-    );
-  }
-
-  if (type === 'time') {
-    return (
-      <CustomTimePicker
-        id={id}
-        name={name}
-        value={stringVal}
-        onChange={emitSynthetic}
-        disabled={disabled}
-        placeholder={placeholder ?? 'انتخاب ساعت...'}
-        ariaLabel={ariaLabel ?? 'انتخاب ساعت'}
-        className={className}
-      />
-    );
-  }
-
-  if (type === 'datetime-local') {
-    return (
-      <CustomDateTimePicker
-        id={id}
-        value={stringVal}
-        onChange={emitSynthetic}
-        disabled={disabled}
-        ariaLabel={ariaLabel ?? 'انتخاب تاریخ و زمان'}
-        className={className}
-      />
-    );
-  }
+  className?: string;
+}> = ({
+  label,
+  htmlFor,
+  hint,
+  error,
+  errorId,
+  hintId,
+  required,
+  optional,
+  children,
+  className = '',
+}) => {
+  const autoId = useId();
+  const resolvedErrorId = errorId ?? (error ? `${htmlFor ?? autoId}-error` : undefined);
+  const resolvedHintId = hintId ?? (hint ? `${htmlFor ?? autoId}-hint` : undefined);
 
   return (
-    <input
-      ref={ref}
-      id={id}
-      name={name}
-      type={type}
-      value={value}
-      defaultValue={defaultValue}
-      onChange={onChange}
-      disabled={disabled}
-      placeholder={placeholder}
-      aria-label={ariaLabel}
-      className={`w-full h-10 px-3 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-secondary-border)] text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[#2563EB]/15 focus:outline-none transition-[border-color,box-shadow] duration-200 disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] ${className}`}
-      {...props}
-    />
+    <div className={`space-y-1.5 ${className}`}>
+      <label
+        htmlFor={htmlFor}
+        className="flex items-center gap-1 text-[13px] font-medium text-[var(--tadbir-text-primary)]"
+      >
+        <span>{label}</span>
+        {required && (
+          <span className="text-[var(--tadbir-error-fg)]" aria-hidden="true">
+            *
+          </span>
+        )}
+        {!required && optional && (
+          <span className="text-[11.5px] font-normal text-[var(--tadbir-text-muted)]">
+            (اختیاری)
+          </span>
+        )}
+      </label>
+      {children}
+      {error ? (
+        <p
+          id={resolvedErrorId}
+          role="alert"
+          className="text-[12px] text-[var(--tadbir-error-fg)] flex items-center gap-1"
+        >
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p id={resolvedHintId} className="text-[12px] text-[var(--tadbir-text-muted)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
   );
-});
+};
+
+const OCEAN_INPUT_SIZE_CLASS: Record<ControlSize, string> = {
+  xs: 'h-8 px-2.5 text-[12px] rounded-[10px]',
+  sm: 'h-9 px-3 text-[13px] rounded-[10px]',
+  md: 'h-10 px-3.5 text-[14px] rounded-[12px]',
+  lg: 'h-11 px-4 text-[14px] rounded-[12px]',
+};
+
+export interface OceanInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  controlSize?: ControlSize;
+  hasError?: boolean;
+  leadingIcon?: React.ReactNode;
+  trailingIcon?: React.ReactNode;
+  prefix?: string;
+  suffix?: string;
+  clearable?: boolean;
+  onClear?: () => void;
+}
+
+export const OceanInput = React.forwardRef<HTMLInputElement, OceanInputProps>(
+  (
+    {
+      className = '',
+      controlSize = 'md',
+      hasError = false,
+      leadingIcon,
+      trailingIcon,
+      prefix,
+      suffix,
+      clearable = false,
+      onClear,
+      type,
+      value,
+      defaultValue,
+      onChange,
+      disabled,
+      readOnly,
+      dir,
+      id,
+      name,
+      placeholder,
+      'aria-label': ariaLabel,
+      'aria-invalid': ariaInvalid,
+      'aria-describedby': ariaDescribedBy,
+      ...props
+    },
+    ref
+  ) => {
+    const stringVal =
+      value !== undefined && value !== null
+        ? String(value)
+        : defaultValue !== undefined && defaultValue !== null
+          ? String(defaultValue)
+          : '';
+
+    const emitSynthetic = (nextValue: string) => {
+      if (!onChange) return;
+      const syntheticEvent = {
+        target: { value: nextValue, name: name ?? '', id: id ?? '' },
+        currentTarget: { value: nextValue, name: name ?? '', id: id ?? '' },
+      } as unknown as React.ChangeEvent<HTMLInputElement>;
+      onChange(syntheticEvent);
+    };
+
+    if (type === 'date') {
+      return (
+        <CustomIsoDatePicker
+          id={id}
+          name={name}
+          value={stringVal}
+          onChange={emitSynthetic}
+          disabled={disabled}
+          hasError={hasError}
+          size={controlSize}
+          clearable={clearable}
+          placeholder={placeholder ?? 'انتخاب تاریخ...'}
+          ariaLabel={ariaLabel ?? 'انتخاب تاریخ'}
+          ariaDescribedBy={ariaDescribedBy}
+          className={className}
+        />
+      );
+    }
+
+    if (type === 'time') {
+      return (
+        <CustomTimePicker
+          id={id}
+          name={name}
+          value={stringVal}
+          onChange={emitSynthetic}
+          disabled={disabled}
+          hasError={hasError}
+          size={controlSize}
+          clearable={clearable}
+          placeholder={placeholder ?? 'انتخاب ساعت...'}
+          ariaLabel={ariaLabel ?? 'انتخاب ساعت'}
+          ariaDescribedBy={ariaDescribedBy}
+          className={className}
+        />
+      );
+    }
+
+    if (type === 'datetime-local') {
+      return (
+        <CustomDateTimePicker
+          id={id}
+          value={stringVal}
+          onChange={emitSynthetic}
+          disabled={disabled}
+          hasError={hasError}
+          size={controlSize}
+          ariaLabel={ariaLabel ?? 'انتخاب تاریخ و زمان'}
+          className={className}
+        />
+      );
+    }
+
+    const effectiveDir =
+      dir !== undefined
+        ? dir
+        : type === 'email' || type === 'url' || type === 'tel'
+          ? 'ltr'
+          : undefined;
+    const showClear = clearable && Boolean(stringVal) && !disabled && !readOnly;
+    const hasStartAdornment = Boolean(leadingIcon || prefix);
+    const hasEndAdornment = Boolean(trailingIcon || suffix || showClear);
+
+    const startPad = leadingIcon ? 'ps-10' : prefix ? 'ps-14' : '';
+    const endPad =
+      showClear && (trailingIcon || suffix)
+        ? 'pe-16'
+        : suffix
+          ? 'pe-14'
+          : trailingIcon || showClear
+            ? 'pe-10'
+            : '';
+
+    const inputEl = (
+      <input
+        ref={ref}
+        id={id}
+        name={name}
+        type={type}
+        dir={effectiveDir}
+        value={value}
+        defaultValue={defaultValue}
+        onChange={onChange}
+        disabled={disabled}
+        readOnly={readOnly}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        aria-invalid={ariaInvalid ?? (hasError || undefined)}
+        aria-describedby={ariaDescribedBy}
+        className={`w-full ${OCEAN_INPUT_SIZE_CLASS[controlSize]} ${startPad} ${endPad} ${
+          effectiveDir === 'ltr' ? 'text-left' : ''
+        } bg-[var(--tadbir-surface)] border text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:outline-none transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:cursor-not-allowed ${
+          hasError
+            ? 'border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-2 focus:ring-[var(--tadbir-control-border-error)]/20'
+            : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[var(--tadbir-focus-ring)]/20'
+        } ${className}`}
+        {...props}
+      />
+    );
+
+    if (!hasStartAdornment && !hasEndAdornment) {
+      return inputEl;
+    }
+
+    return (
+      <div className="relative flex items-center w-full">
+        {leadingIcon && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute start-3 text-[var(--tadbir-text-muted)] flex items-center"
+          >
+            {leadingIcon}
+          </span>
+        )}
+        {!leadingIcon && prefix && (
+          <span className="pointer-events-none absolute start-3 text-[12px] font-medium text-[var(--tadbir-text-muted)] select-none">
+            {prefix}
+          </span>
+        )}
+        {inputEl}
+        <div className="absolute end-2.5 flex items-center gap-1">
+          {showClear && (
+            <button
+              type="button"
+              aria-label="پاک کردن مقدار"
+              onClick={() => {
+                if (onClear) onClear();
+                else emitSynthetic('');
+              }}
+              className="p-1 rounded-[8px] text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] cursor-pointer transition-colors motion-reduce:transition-none"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+          {trailingIcon && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none text-[var(--tadbir-text-muted)] flex items-center pe-0.5"
+            >
+              {trailingIcon}
+            </span>
+          )}
+          {!trailingIcon && suffix && (
+            <span className="pointer-events-none text-[12px] font-medium text-[var(--tadbir-text-muted)] select-none pe-0.5">
+              {suffix}
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  }
+);
 OceanInput.displayName = 'OceanInput';
 
 function extractNodeText(node: React.ReactNode): string {
@@ -256,8 +447,13 @@ export interface OceanSelectProps
   fullWidth?: boolean;
   searchable?: boolean;
   placeholder?: string;
-  size?: 'sm' | 'md';
+  size?: CustomSelectSize;
   hasError?: boolean;
+  clearable?: boolean;
+  loading?: boolean;
+  errorMessage?: string;
+  emptyMessage?: string;
+  noResultsMessage?: string;
   onValueChange?: (value: string) => void;
 }
 
@@ -268,6 +464,11 @@ export const OceanSelect: React.FC<OceanSelectProps> = ({
   placeholder = 'انتخاب کنید...',
   size = 'md',
   hasError = false,
+  clearable = false,
+  loading = false,
+  errorMessage,
+  emptyMessage,
+  noResultsMessage,
   className = '',
   children,
   value,
@@ -275,21 +476,20 @@ export const OceanSelect: React.FC<OceanSelectProps> = ({
   onChange,
   onValueChange,
   disabled,
+  required,
   id,
   name,
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
 }) => {
   const resolvedOptions = useMemo<CustomSelectOption[]>(
     () => (options ? options : extractOptionsFromChildren(children)),
     [options, children]
   );
 
-  const normalizedValue =
-    value !== undefined && value !== null
-      ? String(value)
-      : defaultValue !== undefined && defaultValue !== null
-        ? String(defaultValue)
-        : (resolvedOptions[0]?.value ?? '');
+  const controlledValue = value !== undefined && value !== null ? String(value) : undefined;
+  const uncontrolledDefault =
+    defaultValue !== undefined && defaultValue !== null ? String(defaultValue) : '';
 
   const handleSelectChange = (nextVal: string) => {
     onValueChange?.(nextVal);
@@ -305,13 +505,22 @@ export const OceanSelect: React.FC<OceanSelectProps> = ({
   return (
     <CustomSelect
       id={id}
-      value={normalizedValue}
+      name={name}
+      value={controlledValue}
+      defaultValue={uncontrolledDefault}
       onChange={handleSelectChange}
       options={resolvedOptions}
       placeholder={placeholder}
       ariaLabel={ariaLabel}
+      ariaDescribedBy={ariaDescribedBy}
       disabled={disabled}
+      required={required}
       hasError={hasError}
+      clearable={clearable}
+      loading={loading}
+      errorMessage={errorMessage}
+      emptyMessage={emptyMessage}
+      noResultsMessage={noResultsMessage}
       searchable={searchable}
       size={size}
       className={`${fullWidth ? 'w-full' : 'w-auto min-w-[155px]'} ${className}`}
@@ -319,15 +528,30 @@ export const OceanSelect: React.FC<OceanSelectProps> = ({
   );
 };
 
-export const OceanTextarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = ({
-  className = '',
-  ...props
-}) => (
-  <textarea
-    className={`w-full p-3 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-secondary-border)] text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[#2563EB]/15 focus:outline-none transition-[border-color,box-shadow] duration-200 resize-y ${className}`}
-    {...props}
-  />
+export interface OceanTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  hasError?: boolean;
+}
+
+export const OceanTextarea = React.forwardRef<HTMLTextAreaElement, OceanTextareaProps>(
+  ({ className = '', hasError = false, 'aria-invalid': ariaInvalid, ...props }, ref) => (
+    <textarea
+      ref={ref}
+      aria-invalid={ariaInvalid ?? (hasError || undefined)}
+      className={`w-full px-3.5 py-2.5 min-h-[88px] rounded-[12px] bg-[var(--tadbir-surface)] border text-[14px] leading-relaxed text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:outline-none transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none resize-y read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:cursor-not-allowed ${
+        hasError
+          ? 'border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-2 focus:ring-[var(--tadbir-control-border-error)]/20'
+          : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[var(--tadbir-focus-ring)]/20'
+      } ${className}`}
+      {...props}
+    />
+  )
 );
+OceanTextarea.displayName = 'OceanTextarea';
+
+/* Re-export canonical choice controls cleanly without creating a competing family */
+export const OceanCheckbox = Checkbox;
+export const OceanRadioGroup = RadioGroup;
+export const OceanSwitch = ToggleSwitch;
 
 /* ==================== Spring-Animated Segmented Tabs ==================== */
 
@@ -337,7 +561,8 @@ export const OceanSegmentedTabs: React.FC<{
   onChange: (id: string) => void;
   ariaLabel?: string;
   wrap?: boolean;
-}> = ({ tabs, activeId, onChange, ariaLabel = 'تب‌های بخش', wrap = false }) => {
+  size?: 'sm' | 'md';
+}> = ({ tabs, activeId, onChange, ariaLabel = 'تب‌های بخش', wrap = false, size = 'sm' }) => {
   const autoId = useId();
   const indicatorId = `ocean-seg-tab-${autoId}`;
 
@@ -347,7 +572,7 @@ export const OceanSegmentedTabs: React.FC<{
       aria-label={ariaLabel}
       className={`${
         wrap ? 'flex flex-wrap w-full' : 'inline-flex overflow-x-auto max-w-full no-scrollbar'
-      } items-center gap-1 p-1 rounded-2xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)]`}
+      } items-center gap-1 p-1 rounded-[14px] bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)]`}
     >
       {tabs.map((tab) => {
         const active = tab.id === activeId;
@@ -358,7 +583,9 @@ export const OceanSegmentedTabs: React.FC<{
             type="button"
             aria-selected={active}
             onClick={() => onChange(tab.id)}
-            className={`relative h-8 px-3 rounded-xl text-[12.5px] whitespace-nowrap shrink-0 transition-[color,transform] duration-150 active:scale-[0.98] cursor-pointer inline-flex items-center gap-1.5 ${
+            className={`relative ${
+              size === 'md' ? 'h-9 px-3.5 text-[13px]' : 'h-8 px-3 text-[12.5px]'
+            } rounded-[10px] whitespace-nowrap shrink-0 transition-[color,transform] duration-150 motion-reduce:transition-none active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] cursor-pointer inline-flex items-center gap-1.5 ${
               active
                 ? 'text-[var(--tadbir-primary-text)] dark:text-white font-semibold'
                 : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] font-medium'
@@ -369,7 +596,7 @@ export const OceanSegmentedTabs: React.FC<{
                 layoutId={indicatorId}
                 transition={SOFT_SPRING}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-xl bg-[var(--tadbir-surface)] dark:bg-[var(--tadbir-primary)] border border-[var(--tadbir-border-subtle)] dark:border-transparent shadow-[0_2px_8px_rgba(37,99,235,0.12)] dark:shadow-[0_4px_14px_rgba(37,99,235,0.35)]"
+                className="absolute inset-0 rounded-[10px] bg-[var(--tadbir-surface)] dark:bg-[var(--tadbir-primary)] border border-[var(--tadbir-border-subtle)] dark:border-transparent shadow-xs"
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -512,7 +739,7 @@ export const OceanQuotaBar: React.FC<{
               </strong>{' '}
               از {toPersianDigits(metric.limit)} {metric.unit}
               {evalResult.remaining !== null && !evalResult.isOverQuota && (
-                <span className="text-[var(--tadbir-text-muted)] mr-1.5">
+                <span className="text-[var(--tadbir-text-muted)] ms-1.5">
                   (باقیمانده: {toPersianDigits(evalResult.remaining)})
                 </span>
               )}
@@ -526,7 +753,7 @@ export const OceanQuotaBar: React.FC<{
       </div>
       <div className="h-2 rounded-full bg-[var(--tadbir-border-subtle)] overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${barColor}`}
+          className={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ease-[cubic-bezier(0.22,1,0.36,1)] ${barColor}`}
           style={{ width: `${evalResult.known ? evalResult.percentUsed : 0}%` }}
         />
       </div>

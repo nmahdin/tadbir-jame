@@ -34,7 +34,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
     <aside
       aria-label="نوار ماژول‌های فضای کاری"
       data-testid="workspace-module-rail"
-      className="no-print hidden md:flex flex-col shrink-0 sticky top-3 h-[calc(100vh-24px)] w-[82px] mr-2.5 my-3 z-20"
+      className="no-print hidden md:flex flex-col shrink-0 sticky top-3 h-[calc(100vh-24px)] w-[82px] xl:w-[92px] mr-2.5 my-3 z-20"
     >
       <div className="floating-sidebar-rich flex flex-col items-center justify-between h-full rounded-[22px] py-2.5 px-1.5 overflow-hidden">
         {/* Top: Workspace Home Anchor */}
@@ -51,7 +51,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
             }`}
           >
             <HomeIcon className="w-[18px] h-[18px] shrink-0" />
-            <span className="text-[11px] font-semibold leading-[1.3] text-center line-clamp-2 break-words w-full">
+            <span className="text-[11px] xl:text-[12px] font-semibold leading-[1.3] text-center line-clamp-2 break-words w-full">
               خانه
             </span>
           </Link>
@@ -81,7 +81,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
                 }`}
               >
                 <Icon className="w-[17px] h-[17px] shrink-0" />
-                <span className="text-[11px] font-medium leading-[1.3] text-center line-clamp-2 break-words w-full">
+                <span className="text-[11px] xl:text-[12px] font-medium leading-[1.3] text-center line-clamp-2 break-words w-full">
                   {item.shortLabelFa}
                 </span>
               </Link>
@@ -103,7 +103,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
                   className="relative w-full min-h-[56px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] border border-transparent dark:border-[var(--tadbir-primary-control-border)] shadow-[0_8px_18px_-8px_rgba(37,99,235,0.55)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                 >
                   <Icon className="w-[17px] h-[17px] shrink-0" />
-                  <span className="text-[11px] font-medium leading-[1.3] text-center line-clamp-2 break-words w-full">
+                  <span className="text-[11px] xl:text-[12px] font-medium leading-[1.3] text-center line-clamp-2 break-words w-full">
                     {item.shortLabelFa}
                   </span>
                 </Link>
@@ -130,7 +130,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
             }`}
           >
             <Inbox className="w-[16px] h-[16px] shrink-0" />
-            <span className="text-[11px] font-medium leading-[1.3] text-center line-clamp-2 break-words w-full">
+            <span className="text-[11px] xl:text-[12px] font-medium leading-[1.3] text-center line-clamp-2 break-words w-full">
               اقدامات
             </span>
             {pendingInboxCount > 0 && (
@@ -163,7 +163,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
             }`}
           >
             <LayoutGrid className="w-[17px] h-[17px] shrink-0" />
-            <span className="text-[11px] font-semibold leading-[1.3] text-center line-clamp-2 break-words w-full">
+            <span className="text-[11px] xl:text-[12px] font-semibold leading-[1.3] text-center line-clamp-2 break-words w-full">
               ماژول‌ها
             </span>
           </button>

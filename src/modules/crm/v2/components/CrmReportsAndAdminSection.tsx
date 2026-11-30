@@ -15,6 +15,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { formatToman, toPersianDigits } from '../../../../core/logic/platformRules';
+import { formatCrmStageDisplayName } from '../../displayFormatters';
 import {
   OceanButton,
   OceanField,
@@ -139,8 +140,8 @@ export const CrmReportsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
             </p>
           </OceanWidget>
           <OceanWidget className="p-3">
-            <p className="text-[11px] text-[var(--ocean-ink-muted)]">ارزش معاملات Won (CRM)</p>
-            <p className="text-[14.5px] font-bold tabular-nums text-emerald-600 mt-1">
+            <p className="text-[11px] text-[var(--ocean-ink-muted)]">ارزش معاملات برنده‌شده</p>
+            <p className="text-[14.5px] font-bold tabular-nums text-[var(--tadbir-success-fg)] mt-1">
               {formatToman(rep.wonDealValueToman)}
             </p>
           </OceanWidget>
@@ -301,7 +302,9 @@ export const CrmReportsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
               <tbody className="divide-y divide-[var(--ocean-border-subtle)]">
                 {rep.opportunitiesByStage.map((st) => (
                   <tr key={st.stageId} className="bg-white dark:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-[var(--ocean-ink)]">{st.stageName}</td>
+                    <td className="px-3 py-2 font-semibold text-[var(--ocean-ink)]">
+                      {formatCrmStageDisplayName(st.stageName)}
+                    </td>
                     <td className="px-3 py-2 tabular-nums">{toPersianDigits(st.count)}</td>
                     <td className="px-3 py-2 tabular-nums">{formatToman(st.valueToman)}</td>
                     <td className="px-3 py-2 tabular-nums font-bold text-[#2563EB]">{formatToman(st.weightedValueToman)}</td>
@@ -370,7 +373,7 @@ export const CrmReportsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
                 <th className="px-3 py-2 font-semibold">سرنخ‌ها</th>
                 <th className="px-3 py-2 font-semibold">فرصت‌های باز</th>
                 <th className="px-3 py-2 font-semibold">پایپ‌لاین وزنی</th>
-                <th className="px-3 py-2 font-semibold">ارزش Won</th>
+                <th className="px-3 py-2 font-semibold">ارزش برنده‌شده</th>
                 <th className="px-3 py-2 font-semibold">فعالیت تکمیل‌شده</th>
                 <th className="px-3 py-2 font-semibold">معوق</th>
               </tr>
@@ -476,7 +479,7 @@ export const CrmAdminSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
               <div className="flex items-center justify-between rounded-xl bg-[var(--ocean-surface-muted)] px-3 py-2.5">
-                <span className="text-[12px]">الزام ثبت دلیل شکست (Lost)</span>
+                <span className="text-[12px]">الزام ثبت دلیل شکست</span>
                 <ToggleSwitch
                   checked={settings.requireLossReasonOnLost}
                   onChange={(next) => v2.updateCrmSettings({ requireLossReasonOnLost: next })}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import type { RefObject } from 'react';
+import { clampFloatingPanelWidth } from './selectHelpers';
 
 export interface FloatingCoords {
   top?: number;
@@ -39,9 +40,10 @@ export function useFloatingPosition({
     const vh = window.innerHeight;
     const margin = 10;
 
-    const width = matchTriggerWidth
+    const rawWidth = matchTriggerWidth
       ? Math.max(rect.width, panelWidth ?? 180)
       : panelWidth ?? rect.width;
+    const width = clampFloatingPanelWidth(rawWidth, vw, margin);
 
     // Horizontal alignment (RTL default aligns right edge with trigger right edge)
     let left = align === 'left' ? rect.left : rect.right - width;
@@ -60,16 +62,16 @@ export function useFloatingPosition({
       setCoords({
         bottom: vh - rect.top + gap,
         left,
-        width: matchTriggerWidth ? width : panelWidth,
-        maxHeight: Math.max(160, Math.min(360, spaceAbove)),
+        width: matchTriggerWidth || panelWidth !== undefined ? width : undefined,
+        maxHeight: Math.max(150, Math.min(360, spaceAbove)),
         placement: 'top',
       });
     } else {
       setCoords({
         top: rect.bottom + gap,
         left,
-        width: matchTriggerWidth ? width : panelWidth,
-        maxHeight: Math.max(160, Math.min(360, spaceBelow)),
+        width: matchTriggerWidth || panelWidth !== undefined ? width : undefined,
+        maxHeight: Math.max(150, Math.min(360, spaceBelow)),
         placement: 'bottom',
       });
     }

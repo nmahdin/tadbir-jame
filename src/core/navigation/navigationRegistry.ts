@@ -1153,16 +1153,16 @@ function buildWorkspaceSections(params: {
       defaultPath: '/crm',
       moduleKey: 'crm',
       items: [
-        { label: 'نمای کلی و کارتابل فروش', to: '/crm', end: true, moduleKey: 'crm', keywords: ['crm', 'مشتریان', 'فروش', 'کارتابل فروش'] },
+        { label: 'نمای کلی', to: '/crm', end: true, moduleKey: 'crm', keywords: ['crm', 'مشتریان', 'فروش', 'کارتابل فروش', 'نمای کلی'] },
         { label: 'مخاطبان و شرکت‌ها', to: '/crm/customers', end: true, moduleKey: 'crm', keywords: ['contacts', 'accounts', 'customer', 'مشتری', 'مشتریان', 'مخاطبان', 'شرکت‌ها', 'ادغام'] },
-        { label: 'سرنخ‌ها و صلاحیت‌سنجی', to: '/crm/leads', end: true, moduleKey: 'crm', keywords: ['leads', 'qualification', 'سرنخ‌ها', 'صلاحیت‌سنجی'] },
-        { label: 'فرصت‌ها و جریان فروش', to: '/crm/opportunities', end: true, moduleKey: 'crm', keywords: ['pipeline', 'opportunities', 'deals', 'پایپ‌لاین', 'فرصت‌های فروش', 'جریان فروش'] },
+        { label: 'سرنخ‌ها', to: '/crm/leads', end: true, moduleKey: 'crm', keywords: ['leads', 'qualification', 'سرنخ‌ها', 'صلاحیت‌سنجی'] },
+        { label: 'فرصت‌های فروش', to: '/crm/opportunities', end: true, moduleKey: 'crm', keywords: ['pipeline', 'opportunities', 'deals', 'پایپ‌لاین', 'فرصت‌های فروش', 'جریان فروش'] },
         { label: 'پیشنهادهای فروش', to: '/crm/proposals', end: true, moduleKey: 'crm', keywords: ['proposals', 'quotes', 'پیشنهاد فروش', 'پیش‌فاکتور', 'بازنگری'] },
         { label: 'فعالیت‌ها و پیگیری‌ها', to: '/crm/activities', end: true, moduleKey: 'crm', keywords: ['activities', 'follow-up', 'فعالیت‌ها', 'پیگیری', 'ارتباطات', 'تماس'] },
-        { label: 'بازاریابی و دسته‌بندی مخاطبان', to: '/crm/marketing', end: true, moduleKey: 'crm', keywords: ['marketing', 'segments', 'بازاریابی', 'دسته‌بندی مخاطبان'] },
-        { label: 'پرونده‌های خدمات مشتری', to: '/crm/service-cases', end: true, moduleKey: 'crm', keywords: ['cases', 'service', 'خدمات مشتری', 'پرونده'] },
-        { label: 'گزارش‌ها و اهداف فروش', to: '/crm/reports', end: true, moduleKey: 'crm', keywords: ['crm reports', 'targets', 'گزارش فروش', 'اهداف فروش'] },
-        { label: 'تنظیمات و قواعد ارتباط با مشتریان', to: '/crm/admin', end: true, moduleKey: 'crm', keywords: ['crm admin', 'تنظیمات crm', 'قواعد', 'ممیزی'] },
+        { label: 'بازاریابی', to: '/crm/marketing', end: true, moduleKey: 'crm', keywords: ['marketing', 'segments', 'بازاریابی', 'دسته‌بندی مخاطبان'] },
+        { label: 'خدمات مشتری', to: '/crm/service-cases', end: true, moduleKey: 'crm', keywords: ['cases', 'service', 'خدمات مشتری', 'پرونده'] },
+        { label: 'گزارش‌ها و اهداف', to: '/crm/reports', end: true, moduleKey: 'crm', keywords: ['crm reports', 'targets', 'گزارش فروش', 'اهداف فروش'] },
+        { label: 'تنظیمات CRM', to: '/crm/admin', end: true, moduleKey: 'crm', keywords: ['crm admin', 'تنظیمات crm', 'قواعد', 'ممیزی'] },
       ],
     });
   }
@@ -2465,16 +2465,16 @@ export function resolveContextualBreadcrumbs(params: {
   }
   if (pathname.startsWith('/crm')) {
     const map: Record<string, string> = {
-      '/crm': 'نمای کلی و کارتابل فروش',
+      '/crm': 'نمای کلی',
       '/crm/customers': 'مخاطبان و شرکت‌ها',
-      '/crm/leads': 'سرنخ‌ها و صلاحیت‌سنجی',
-      '/crm/opportunities': 'فرصت‌ها و جریان فروش',
+      '/crm/leads': 'سرنخ‌ها',
+      '/crm/opportunities': 'فرصت‌های فروش',
       '/crm/proposals': 'پیشنهادهای فروش',
       '/crm/activities': 'فعالیت‌ها و پیگیری‌ها',
-      '/crm/marketing': 'بازاریابی و دسته‌بندی مخاطبان',
-      '/crm/service-cases': 'پرونده‌های خدمات مشتری',
-      '/crm/reports': 'گزارش‌ها و اهداف فروش',
-      '/crm/admin': 'تنظیمات و قواعد ارتباط با مشتریان',
+      '/crm/marketing': 'بازاریابی',
+      '/crm/service-cases': 'خدمات مشتری',
+      '/crm/reports': 'گزارش‌ها و اهداف',
+      '/crm/admin': 'تنظیمات CRM',
     };
     return [{ label: 'ارتباط با مشتریان', to: '/crm' }, { label: map[pathname] ?? 'ارتباط با مشتریان' }];
   }

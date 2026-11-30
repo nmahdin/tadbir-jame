@@ -22,6 +22,14 @@ import { useFloatingPosition } from './useFloatingPosition';
 
 type CalendarSystem = 'jalali' | 'gregorian';
 type PickerViewMode = 'days' | 'months' | 'years';
+export type PickerControlSize = 'xs' | 'sm' | 'md' | 'lg';
+
+const PICKER_SIZE_CLASS: Record<PickerControlSize, string> = {
+  xs: 'h-8 text-[12px] rounded-[10px]',
+  sm: 'h-9 text-[13px] rounded-[10px]',
+  md: 'h-10 text-[14px] rounded-[12px]',
+  lg: 'h-11 text-[14px] rounded-[12px]',
+};
 
 function getTodayIso(): string {
   const now = new Date();
@@ -52,9 +60,12 @@ export interface CustomIsoDatePickerProps {
   onChange: (nextIsoDate: string) => void;
   placeholder?: string;
   ariaLabel?: string;
+  ariaDescribedBy?: string;
   disabled?: boolean;
+  hasError?: boolean;
+  required?: boolean;
   clearable?: boolean;
-  size?: 'sm' | 'md';
+  size?: PickerControlSize;
   align?: 'right' | 'left';
   defaultCalendar?: CalendarSystem;
   className?: string;
@@ -62,11 +73,15 @@ export interface CustomIsoDatePickerProps {
 
 export function CustomIsoDatePicker({
   id,
+  name,
   value,
   onChange,
   placeholder = 'انتخاب تاریخ...',
   ariaLabel = 'انتخاب تاریخ',
+  ariaDescribedBy,
   disabled = false,
+  hasError = false,
+  required = false,
   clearable = false,
   size = 'md',
   align = 'right',
@@ -75,6 +90,7 @@ export function CustomIsoDatePicker({
 }: CustomIsoDatePickerProps) {
   const autoId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const todayIso = useMemo(() => getTodayIso(), []);
@@ -95,7 +111,9 @@ export function CustomIsoDatePicker({
   const [jViewMonth, setJViewMonth] = useState(selectedJalali?.month ?? todayJalali.month);
   const [gViewYear, setGViewYear] = useState(selectedGreg?.year ?? todayGreg.year);
   const [gViewMonth, setGViewMonth] = useState(selectedGreg?.month ?? todayGreg.month);
-  const [yearRangeStart, setYearRangeStart] = useState((selectedJalali?.year ?? todayJalali.year) - 5);
+  const [yearRangeStart, setYearRangeStart] = useState(
+    (selectedJalali?.year ?? todayJalali.year) - 5
+  );
 
   const coords = useFloatingPosition({
     open: open && !disabled,
@@ -139,13 +157,18 @@ export function CustomIsoDatePicker({
       }
     };
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEsc);
+    document.addEventListener('keydown', handleEsc, true);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEsc);
+      document.removeEventListener('keydown', handleEsc, true);
     };
   }, [open]);
 
@@ -232,6 +255,7 @@ export function CustomIsoDatePicker({
         : formatIsoDate(gViewYear, gViewMonth, day);
     onChange(nextIso);
     setOpen(false);
+    triggerRef.current?.focus();
   };
 
   const handleSelectToday = () => {
@@ -242,6 +266,7 @@ export function CustomIsoDatePicker({
     setViewMode('days');
     onChange(todayIso);
     setOpen(false);
+    triggerRef.current?.focus();
   };
 
   const displayLabel = useMemo(() => {
@@ -251,8 +276,6 @@ export function CustomIsoDatePicker({
     }
     return value;
   }, [value, calendarMode, selectedJalali]);
-
-  const heightCls = size === 'sm' ? 'h-9 text-[12.5px] px-3' : 'h-10 text-[13px] px-3';
 
   const portalPanel =
     typeof document !== 'undefined'
@@ -274,24 +297,24 @@ export function CustomIsoDatePicker({
                   top: coords.top,
                   bottom: coords.bottom,
                   left: coords.left,
-                  width: 312,
+                  width: coords.width,
                   zIndex: 9999,
                 }}
-                className="bg-white dark:bg-[#131F3B] border border-[#D4DFF2] dark:border-slate-700/80 rounded-2xl shadow-[0_24px_52px_-12px_rgba(30,58,138,0.24)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
+                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] rounded-[16px] shadow-[0_24px_52px_-12px_rgba(15,23,42,0.24)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
               >
                 {/* Calendar System Switcher (Shamsi / Gregorian) */}
                 <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <div className="inline-flex items-center p-0.5 rounded-lg bg-[#F1F5FA] dark:bg-slate-800/90 border border-[#E2E8F0] dark:border-slate-700/70">
+                  <div className="inline-flex items-center p-0.5 rounded-[10px] bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)]">
                     <button
                       type="button"
                       onClick={() => {
                         setCalendarMode('jalali');
                         setViewMode('days');
                       }}
-                      className={`px-2.5 py-1 text-[11.5px] font-medium rounded-md transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1 text-[11.5px] font-medium rounded-[8px] transition-colors motion-reduce:transition-none cursor-pointer ${
                         calendarMode === 'jalali'
-                          ? 'bg-white dark:bg-slate-900 text-[#0F172A] dark:text-white shadow-xs'
-                          : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
+                          ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] shadow-xs'
+                          : 'text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)]'
                       }`}
                     >
                       شمسی
@@ -302,31 +325,40 @@ export function CustomIsoDatePicker({
                         setCalendarMode('gregorian');
                         setViewMode('days');
                       }}
-                      className={`px-2.5 py-1 text-[11.5px] font-medium rounded-md transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1 text-[11.5px] font-medium rounded-[8px] transition-colors motion-reduce:transition-none cursor-pointer ${
                         calendarMode === 'gregorian'
-                          ? 'bg-white dark:bg-slate-900 text-[#0F172A] dark:text-white shadow-xs'
-                          : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
+                          ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] shadow-xs'
+                          : 'text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)]'
                       }`}
                     >
                       میلادی
                     </button>
                   </div>
                   {value && (
-                    <span dir="ltr" className="text-[11px] font-mono tabular-nums text-[#64748B] dark:text-slate-400">
+                    <span
+                      dir="ltr"
+                      className="text-[11px] font-mono tabular-nums text-[var(--tadbir-text-muted)]"
+                    >
                       {value}
                     </span>
                   )}
                 </div>
 
                 {/* Month & Year Navigation Header */}
-                <div className="flex items-center justify-between gap-1.5 pb-2.5 border-b border-[#EDF0F6] dark:border-slate-800">
+                <div className="flex items-center justify-between gap-1.5 pb-2.5 border-b border-[var(--tadbir-border-subtle)]">
                   <button
                     type="button"
-                    aria-label={viewMode === 'years' ? 'بازه سال قبل' : viewMode === 'months' ? 'سال قبل' : 'ماه قبل'}
+                    aria-label={
+                      viewMode === 'years'
+                        ? 'بازه سال قبل'
+                        : viewMode === 'months'
+                          ? 'سال قبل'
+                          : 'ماه قبل'
+                    }
                     onClick={handlePrevStep}
-                    className="w-8 h-8 rounded-xl flex items-center justify-center text-[#4B566B] dark:text-slate-300 hover:bg-[#EFF4FD] dark:hover:bg-slate-800 hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                    className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-colors motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </button>
 
                   <div className="flex items-center justify-center gap-1.5 flex-1 min-w-0">
@@ -334,14 +366,14 @@ export function CustomIsoDatePicker({
                       type="button"
                       onClick={() => setViewMode((m) => (m === 'months' ? 'days' : 'months'))}
                       aria-label="انتخاب مستقیم ماه"
-                      className={`h-8 px-2.5 rounded-xl text-[13px] font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
+                      className={`h-8 px-2.5 rounded-[10px] text-[13px] font-semibold flex items-center gap-1 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
                         viewMode === 'months'
-                          ? 'bg-[#2563EB] text-white'
-                          : 'text-[#0F172A] dark:text-slate-100 hover:bg-[#EFF4FD] dark:hover:bg-slate-800'
+                          ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-primary-fg)]'
+                          : 'text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]'
                       }`}
                     >
                       <span>{monthNames[activeMonth - 1]}</span>
-                      <ChevronDown className="w-3.5 h-3.5 opacity-75" />
+                      <ChevronDown className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
                     </button>
 
                     <button
@@ -351,24 +383,32 @@ export function CustomIsoDatePicker({
                         setViewMode((m) => (m === 'years' ? 'days' : 'years'));
                       }}
                       aria-label="انتخاب مستقیم سال"
-                      className={`h-8 px-2.5 rounded-xl text-[13px] font-semibold tabular-nums flex items-center gap-1 transition-colors cursor-pointer ${
+                      className={`h-8 px-2.5 rounded-[10px] text-[13px] font-semibold tabular-nums flex items-center gap-1 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
                         viewMode === 'years'
-                          ? 'bg-[#2563EB] text-white'
-                          : 'text-[#0F172A] dark:text-slate-100 hover:bg-[#EFF4FD] dark:hover:bg-slate-800'
+                          ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-primary-fg)]'
+                          : 'text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]'
                       }`}
                     >
-                      <span>{calendarMode === 'jalali' ? toPersianDigits(String(activeYear)) : activeYear}</span>
-                      <ChevronDown className="w-3.5 h-3.5 opacity-75" />
+                      <span>
+                        {calendarMode === 'jalali' ? toPersianDigits(String(activeYear)) : activeYear}
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
                     </button>
                   </div>
 
                   <button
                     type="button"
-                    aria-label={viewMode === 'years' ? 'بازه سال بعد' : viewMode === 'months' ? 'سال بعد' : 'ماه بعد'}
+                    aria-label={
+                      viewMode === 'years'
+                        ? 'بازه سال بعد'
+                        : viewMode === 'months'
+                          ? 'سال بعد'
+                          : 'ماه بعد'
+                    }
                     onClick={handleNextStep}
-                    className="w-8 h-8 rounded-xl flex items-center justify-center text-[#4B566B] dark:text-slate-300 hover:bg-[#EFF4FD] dark:hover:bg-slate-800 hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                    className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-colors motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -386,10 +426,10 @@ export function CustomIsoDatePicker({
                             else setGViewYear(yr);
                             setViewMode('months');
                           }}
-                          className={`h-9 rounded-xl text-[13px] tabular-nums transition-all cursor-pointer ${
+                          className={`h-9 rounded-[10px] text-[13px] tabular-nums transition-colors motion-reduce:transition-none cursor-pointer ${
                             isCurrent
-                              ? 'bg-[#2563EB] text-white font-semibold'
-                              : 'text-[#1F293B] dark:text-slate-200 hover:bg-[#F3F6FB] dark:hover:bg-slate-800'
+                              ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-primary-fg)] font-semibold'
+                              : 'text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]'
                           }`}
                         >
                           {calendarMode === 'jalali' ? toPersianDigits(String(yr)) : yr}
@@ -414,10 +454,10 @@ export function CustomIsoDatePicker({
                             else setGViewMonth(mNum);
                             setViewMode('days');
                           }}
-                          className={`h-9 rounded-xl text-[12.5px] transition-all cursor-pointer ${
+                          className={`h-9 rounded-[10px] text-[12.5px] transition-colors motion-reduce:transition-none cursor-pointer ${
                             isCurrent
-                              ? 'bg-[#2563EB] text-white font-semibold'
-                              : 'text-[#1F293B] dark:text-slate-200 hover:bg-[#F3F6FB] dark:hover:bg-slate-800'
+                              ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-primary-fg)] font-semibold'
+                              : 'text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]'
                           }`}
                         >
                           {mName}
@@ -434,7 +474,7 @@ export function CustomIsoDatePicker({
                       {JALALI_WEEKDAYS_SHORT.map((wd) => (
                         <div
                           key={wd}
-                          className="h-7 flex items-center justify-center text-[11.5px] font-medium text-[#7A8499] dark:text-slate-400"
+                          className="h-7 flex items-center justify-center text-[11.5px] font-medium text-[var(--tadbir-text-muted)]"
                         >
                           {wd}
                         </div>
@@ -464,12 +504,12 @@ export function CustomIsoDatePicker({
                             key={day}
                             type="button"
                             onClick={() => handleSelectDay(day)}
-                            className={`h-8 rounded-xl text-[12.5px] tabular-nums transition-all duration-100 cursor-pointer flex items-center justify-center ${
+                            className={`h-8 rounded-[10px] text-[12.5px] tabular-nums transition-colors duration-100 motion-reduce:transition-none cursor-pointer flex items-center justify-center ${
                               isSelected
-                                ? 'bg-[#2563EB] text-white font-semibold'
+                                ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-primary-fg)] font-semibold'
                                 : isToday
-                                  ? 'bg-[#EFF6FF] dark:bg-blue-500/20 text-[#1D4ED8] dark:text-blue-200 font-semibold border border-[#BFDBFE] dark:border-blue-500/40'
-                                  : 'text-[#1F293B] dark:text-slate-200 hover:bg-[#F3F6FB] dark:hover:bg-slate-800'
+                                  ? 'bg-[var(--tadbir-surface-selected)] text-[var(--tadbir-primary-text)] font-semibold border border-[var(--tadbir-info-border)]'
+                                  : 'text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]'
                             }`}
                           >
                             {calendarMode === 'jalali' ? toPersianDigits(String(day)) : day}
@@ -481,11 +521,11 @@ export function CustomIsoDatePicker({
                 )}
 
                 {/* Footer */}
-                <div className="flex items-center justify-between pt-3 mt-3 border-t border-[#EDF0F6] dark:border-slate-800">
+                <div className="flex items-center justify-between pt-3 mt-3 border-t border-[var(--tadbir-border-subtle)]">
                   <button
                     type="button"
                     onClick={handleSelectToday}
-                    className="text-[12px] font-medium text-[#2563EB] dark:text-blue-400 hover:underline cursor-pointer"
+                    className="text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
                   >
                     امروز
                   </button>
@@ -496,16 +536,20 @@ export function CustomIsoDatePicker({
                         onClick={() => {
                           onChange('');
                           setOpen(false);
+                          triggerRef.current?.focus();
                         }}
-                        className="text-[12px] text-[#64748B] dark:text-slate-400 hover:text-rose-600 cursor-pointer"
+                        className="text-[12px] text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-error-fg)] cursor-pointer"
                       >
                         پاک کردن
                       </button>
                     )}
                     <button
                       type="button"
-                      onClick={() => setOpen(false)}
-                      className="text-[12px] text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200 cursor-pointer"
+                      onClick={() => {
+                        setOpen(false);
+                        triggerRef.current?.focus();
+                      }}
+                      className="text-[12px] text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] cursor-pointer"
                     >
                       بستن
                     </button>
@@ -520,35 +564,43 @@ export function CustomIsoDatePicker({
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
+      {name && <input type="hidden" name={name} value={value} />}
       <div className="relative flex items-center">
         <button
+          ref={triggerRef}
           id={id ?? autoId}
           type="button"
           disabled={disabled}
           aria-label={ariaLabel}
           aria-expanded={open}
+          aria-haspopup="dialog"
+          aria-invalid={hasError || undefined}
+          aria-required={required || undefined}
+          aria-describedby={ariaDescribedBy}
           data-picker="custom-date"
           onClick={() => !disabled && setOpen((o) => !o)}
-          className={`w-full ${heightCls} bg-[var(--ocean-surface,#ffffff)] dark:bg-[#111B31] border rounded-xl pr-9 ${
-            clearable && value ? 'pl-8' : 'pl-3'
-          } flex items-center justify-between gap-2 transition-all duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${
-            open
-              ? 'border-[#2563EB] dark:border-[#3B82F6] ring-2 ring-[#2563EB]/15'
-              : 'border-[#D4DFF2] hover:border-[#A8BCE2] dark:border-slate-700/80 dark:hover:border-slate-600'
+          className={`w-full ${PICKER_SIZE_CLASS[size]} bg-[var(--tadbir-surface)] border ps-9 ${
+            clearable && value ? 'pe-8' : 'pe-3'
+          } flex items-center justify-between gap-2 transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:cursor-not-allowed ${
+            hasError
+              ? 'border-[var(--tadbir-control-border-error)] ring-2 ring-[var(--tadbir-control-border-error)]/15'
+              : open
+                ? 'border-[var(--tadbir-focus-ring)] ring-2 ring-[var(--tadbir-focus-ring)]/20'
+                : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)]'
           }`}
         >
           <Calendar
             aria-hidden="true"
-            className={`w-4 h-4 absolute right-3 transition-colors ${
-              open ? 'text-[#2563EB] dark:text-blue-400' : 'text-[#7B869B] dark:text-slate-400'
+            className={`w-4 h-4 absolute start-3 transition-colors ${
+              open ? 'text-[var(--tadbir-primary-text)]' : 'text-[var(--tadbir-text-muted)]'
             }`}
           />
           <span
             dir="ltr"
-            className={`tabular-nums truncate text-[13px] ${
+            className={`tabular-nums truncate ${
               value
-                ? 'text-[var(--ocean-ink,#0F172A)] dark:text-slate-100 font-medium'
-                : 'text-[var(--ocean-ink-muted,#8D97AB)] dark:text-slate-500 font-normal'
+                ? 'text-[var(--tadbir-text-primary)] font-medium'
+                : 'text-[var(--tadbir-text-muted)] font-normal'
             }`}
           >
             {displayLabel || placeholder}
@@ -562,10 +614,11 @@ export function CustomIsoDatePicker({
             onClick={(e) => {
               e.stopPropagation();
               onChange('');
+              triggerRef.current?.focus();
             }}
-            className="absolute left-2 p-1 rounded-lg text-[#8A94A8] hover:text-[#0F172A] dark:hover:text-slate-200 hover:bg-[#EFF4FD] dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="absolute end-2 p-1 rounded-[8px] text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors motion-reduce:transition-none cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -588,20 +641,27 @@ export interface CustomTimePickerProps {
   onChange: (nextTimeHm: string) => void;
   placeholder?: string;
   ariaLabel?: string;
+  ariaDescribedBy?: string;
   disabled?: boolean;
+  hasError?: boolean;
+  required?: boolean;
   clearable?: boolean;
-  size?: 'sm' | 'md';
+  size?: PickerControlSize;
   align?: 'right' | 'left';
   className?: string;
 }
 
 export function CustomTimePicker({
   id,
+  name,
   value,
   onChange,
   placeholder = 'انتخاب ساعت...',
   ariaLabel = 'انتخاب ساعت',
+  ariaDescribedBy,
   disabled = false,
+  hasError = false,
+  required = false,
   clearable = false,
   size = 'md',
   align = 'right',
@@ -609,6 +669,7 @@ export function CustomTimePicker({
 }: CustomTimePickerProps) {
   const autoId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const parsed = useMemo(() => parseTimeHm(value), [value]);
@@ -645,13 +706,18 @@ export function CustomTimePicker({
       }
     };
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEsc);
+    document.addEventListener('keydown', handleEsc, true);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEsc);
+      document.removeEventListener('keydown', handleEsc, true);
     };
   }, [open]);
 
@@ -661,15 +727,16 @@ export function CustomTimePicker({
     setSelHour(safeH);
     setSelMinute(safeM);
     onChange(formatTimeHm(safeH, safeM));
-    if (closeAfter) setOpen(false);
+    if (closeAfter) {
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
   };
 
   const selectNow = () => {
     const now = new Date();
     applyTime(now.getHours(), now.getMinutes(), true);
   };
-
-  const heightCls = size === 'sm' ? 'h-9 text-[12.5px] px-3' : 'h-10 text-[13px] px-3';
 
   const portalPanel =
     typeof document !== 'undefined'
@@ -691,25 +758,25 @@ export function CustomTimePicker({
                   top: coords.top,
                   bottom: coords.bottom,
                   left: coords.left,
-                  width: 288,
+                  width: coords.width,
                   zIndex: 9999,
                 }}
-                className="bg-white dark:bg-[#131F3B] border border-[#D4DFF2] dark:border-slate-700/80 rounded-2xl shadow-[0_24px_52px_-12px_rgba(30,58,138,0.24)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
+                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] rounded-[16px] shadow-[0_24px_52px_-12px_rgba(15,23,42,0.24)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
               >
                 {/* Live Readout + 1-min Fine Stepper */}
-                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#EDF0F6] dark:border-slate-800">
-                  <span className="text-[12px] font-semibold text-[#475569] dark:text-slate-300">
+                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[var(--tadbir-border-subtle)]">
+                  <span className="text-[12px] font-semibold text-[var(--tadbir-text-secondary)]">
                     ساعت و دقیقه
                   </span>
                   <div dir="ltr" className="flex items-center gap-1.5">
-                    <span className="text-[16px] font-bold font-mono tabular-nums text-[#2563EB] dark:text-blue-400">
+                    <span className="text-[16px] font-bold font-mono tabular-nums text-[var(--tadbir-primary-text)]">
                       {toPersianDigits(formatTimeHm(selHour, selMinute))}
                     </span>
                     <button
                       type="button"
                       aria-label="کاهش ۱ دقیقه"
                       onClick={() => applyTime(selHour, selMinute - 1)}
-                      className="w-6 h-6 rounded-lg border border-[#D4DFF2] dark:border-slate-700 text-[12px] text-[#475569] dark:text-slate-300 hover:bg-[#EFF4FD] dark:hover:bg-slate-800 cursor-pointer"
+                      className="w-6 h-6 rounded-[8px] border border-[var(--tadbir-control-border)] text-[12px] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] cursor-pointer"
                     >
                       −
                     </button>
@@ -717,7 +784,7 @@ export function CustomTimePicker({
                       type="button"
                       aria-label="افزایش ۱ دقیقه"
                       onClick={() => applyTime(selHour, selMinute + 1)}
-                      className="w-6 h-6 rounded-lg border border-[#D4DFF2] dark:border-slate-700 text-[12px] text-[#475569] dark:text-slate-300 hover:bg-[#EFF4FD] dark:hover:bg-slate-800 cursor-pointer"
+                      className="w-6 h-6 rounded-[8px] border border-[var(--tadbir-control-border)] text-[12px] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] cursor-pointer"
                     >
                       +
                     </button>
@@ -734,10 +801,10 @@ export function CustomTimePicker({
                         key={preset}
                         type="button"
                         onClick={() => applyTime(p.hour, p.minute, true)}
-                        className={`h-7 rounded-lg text-[11.5px] font-mono tabular-nums transition-colors cursor-pointer ${
+                        className={`h-7 rounded-[8px] text-[11.5px] font-mono tabular-nums transition-colors motion-reduce:transition-none cursor-pointer ${
                           active
-                            ? 'bg-[#2563EB] text-white font-semibold'
-                            : 'bg-[#F8FAFC] dark:bg-slate-800/80 text-[#334155] dark:text-slate-200 hover:bg-[#EFF6FF] dark:hover:bg-slate-700'
+                            ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-primary-fg)] font-semibold'
+                            : 'bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-selected)]'
                         }`}
                       >
                         {toPersianDigits(preset)}
@@ -749,19 +816,19 @@ export function CustomTimePicker({
                 {/* Hour & Minute Columns */}
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <p className="text-[11px] font-medium text-[#64748B] dark:text-slate-400 text-center mb-1">
+                    <p className="text-[11px] font-medium text-[var(--tadbir-text-muted)] text-center mb-1">
                       ساعت
                     </p>
-                    <div className="max-h-40 overflow-y-auto grid grid-cols-3 gap-1 pr-0.5">
+                    <div className="max-h-40 overflow-y-auto grid grid-cols-3 gap-1 pe-0.5">
                       {HOURS_24.map((h) => (
                         <button
                           key={h}
                           type="button"
                           onClick={() => applyTime(h, selMinute)}
-                          className={`h-7 rounded-lg text-[12px] tabular-nums transition-colors cursor-pointer ${
+                          className={`h-7 rounded-[8px] text-[12px] tabular-nums transition-colors motion-reduce:transition-none cursor-pointer ${
                             selHour === h
-                              ? 'bg-[#2563EB] text-white font-semibold'
-                              : 'text-[#1E293B] dark:text-slate-200 hover:bg-[#F1F5F9] dark:hover:bg-slate-800'
+                              ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-primary-fg)] font-semibold'
+                              : 'text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]'
                           }`}
                         >
                           {toPersianDigits(String(h).padStart(2, '0'))}
@@ -771,19 +838,19 @@ export function CustomTimePicker({
                   </div>
 
                   <div>
-                    <p className="text-[11px] font-medium text-[#64748B] dark:text-slate-400 text-center mb-1">
+                    <p className="text-[11px] font-medium text-[var(--tadbir-text-muted)] text-center mb-1">
                       دقیقه
                     </p>
-                    <div className="max-h-40 overflow-y-auto grid grid-cols-2 gap-1 pr-0.5">
+                    <div className="max-h-40 overflow-y-auto grid grid-cols-2 gap-1 pe-0.5">
                       {MINUTES_STEP_5.map((m) => (
                         <button
                           key={m}
                           type="button"
                           onClick={() => applyTime(selHour, m, true)}
-                          className={`h-7 rounded-lg text-[12px] tabular-nums transition-colors cursor-pointer ${
+                          className={`h-7 rounded-[8px] text-[12px] tabular-nums transition-colors motion-reduce:transition-none cursor-pointer ${
                             selMinute === m
-                              ? 'bg-[#2563EB] text-white font-semibold'
-                              : 'text-[#1E293B] dark:text-slate-200 hover:bg-[#F1F5F9] dark:hover:bg-slate-800'
+                              ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-primary-fg)] font-semibold'
+                              : 'text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]'
                           }`}
                         >
                           {toPersianDigits(String(m).padStart(2, '0'))}
@@ -794,18 +861,21 @@ export function CustomTimePicker({
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-[#EDF0F6] dark:border-slate-800">
+                <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-[var(--tadbir-border-subtle)]">
                   <button
                     type="button"
                     onClick={selectNow}
-                    className="text-[12px] font-medium text-[#2563EB] dark:text-blue-400 hover:underline cursor-pointer"
+                    className="text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
                   >
                     ساعت اکنون
                   </button>
                   <button
                     type="button"
-                    onClick={() => setOpen(false)}
-                    className="text-[12px] font-medium text-[#0F172A] dark:text-slate-200 hover:text-[#2563EB] cursor-pointer"
+                    onClick={() => {
+                      setOpen(false);
+                      triggerRef.current?.focus();
+                    }}
+                    className="text-[12px] font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] cursor-pointer"
                   >
                     تأیید و بستن
                   </button>
@@ -819,35 +889,43 @@ export function CustomTimePicker({
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
+      {name && <input type="hidden" name={name} value={value} />}
       <div className="relative flex items-center">
         <button
+          ref={triggerRef}
           id={id ?? autoId}
           type="button"
           disabled={disabled}
           aria-label={ariaLabel}
           aria-expanded={open}
+          aria-haspopup="dialog"
+          aria-invalid={hasError || undefined}
+          aria-required={required || undefined}
+          aria-describedby={ariaDescribedBy}
           data-picker="custom-time"
           onClick={() => !disabled && setOpen((o) => !o)}
-          className={`w-full ${heightCls} bg-[var(--ocean-surface,#ffffff)] dark:bg-[#111B31] border rounded-xl pr-9 ${
-            clearable && value ? 'pl-8' : 'pl-3'
-          } flex items-center justify-between gap-2 transition-all duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${
-            open
-              ? 'border-[#2563EB] dark:border-[#3B82F6] ring-2 ring-[#2563EB]/15'
-              : 'border-[#D4DFF2] hover:border-[#A8BCE2] dark:border-slate-700/80 dark:hover:border-slate-600'
+          className={`w-full ${PICKER_SIZE_CLASS[size]} bg-[var(--tadbir-surface)] border ps-9 ${
+            clearable && value ? 'pe-8' : 'pe-3'
+          } flex items-center justify-between gap-2 transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:cursor-not-allowed ${
+            hasError
+              ? 'border-[var(--tadbir-control-border-error)] ring-2 ring-[var(--tadbir-control-border-error)]/15'
+              : open
+                ? 'border-[var(--tadbir-focus-ring)] ring-2 ring-[var(--tadbir-focus-ring)]/20'
+                : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)]'
           }`}
         >
           <Clock
             aria-hidden="true"
-            className={`w-4 h-4 absolute right-3 transition-colors ${
-              open ? 'text-[#2563EB] dark:text-blue-400' : 'text-[#7B869B] dark:text-slate-400'
+            className={`w-4 h-4 absolute start-3 transition-colors ${
+              open ? 'text-[var(--tadbir-primary-text)]' : 'text-[var(--tadbir-text-muted)]'
             }`}
           />
           <span
             dir="ltr"
-            className={`tabular-nums truncate font-mono text-[13px] ${
+            className={`tabular-nums truncate font-mono ${
               value
-                ? 'text-[var(--ocean-ink,#0F172A)] dark:text-slate-100 font-medium'
-                : 'text-[var(--ocean-ink-muted,#8D97AB)] dark:text-slate-500 font-normal'
+                ? 'text-[var(--tadbir-text-primary)] font-medium'
+                : 'text-[var(--tadbir-text-muted)] font-normal'
             }`}
           >
             {value ? toPersianDigits(value) : placeholder}
@@ -861,10 +939,11 @@ export function CustomTimePicker({
             onClick={(e) => {
               e.stopPropagation();
               onChange('');
+              triggerRef.current?.focus();
             }}
-            className="absolute left-2 p-1 rounded-lg text-[#8A94A8] hover:text-[#0F172A] dark:hover:text-slate-200 hover:bg-[#EFF4FD] dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="absolute end-2 p-1 rounded-[8px] text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors motion-reduce:transition-none cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -881,6 +960,8 @@ export interface CustomDateTimePickerProps {
   value: string;
   onChange: (nextIsoDateTime: string) => void;
   disabled?: boolean;
+  hasError?: boolean;
+  size?: PickerControlSize;
   ariaLabel?: string;
   className?: string;
 }
@@ -890,6 +971,8 @@ export function CustomDateTimePicker({
   value,
   onChange,
   disabled = false,
+  hasError = false,
+  size = 'md',
   ariaLabel = 'انتخاب تاریخ و زمان',
   className = '',
 }: CustomDateTimePickerProps) {
@@ -906,6 +989,8 @@ export function CustomDateTimePicker({
         id={id}
         value={datePart}
         disabled={disabled}
+        hasError={hasError}
+        size={size}
         ariaLabel={`${ariaLabel} - تاریخ`}
         onChange={(nextDate) => {
           if (!nextDate) onChange('');
@@ -915,6 +1000,8 @@ export function CustomDateTimePicker({
       <CustomTimePicker
         value={timePart}
         disabled={disabled}
+        hasError={hasError}
+        size={size}
         ariaLabel={`${ariaLabel} - زمان`}
         onChange={(nextTime) => {
           const baseDate = datePart || getTodayIso();

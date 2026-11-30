@@ -44,8 +44,8 @@ const SECTION_META: Record<
 > = {
   overview: {
     path: '/crm',
-    label: 'نمای کلی و کارتابل فروش',
-    title: 'نمای کلی و کارتابل فروش',
+    label: 'نمای کلی',
+    title: 'نمای کلی',
     subtitle:
       'کارتابل روزانه، پیگیری‌های امروز، خلاصه جریان فروش، اهداف و موارد نیازمند توجه فضای کاری.',
   },
@@ -58,15 +58,15 @@ const SECTION_META: Record<
   },
   leads: {
     path: '/crm/leads',
-    label: 'سرنخ‌ها و صلاحیت‌سنجی',
-    title: 'سرنخ‌ها و صلاحیت‌سنجی',
+    label: 'سرنخ‌ها',
+    title: 'سرنخ‌ها',
     subtitle:
       'مدیریت صف سرنخ‌ها، تخصیص مسئول، ارزیابی صلاحیت‌سنجی، تبدیل به فرصت و مدیریت منابع جذب.',
   },
   opportunities: {
     path: '/crm/opportunities',
-    label: 'فرصت‌ها و جریان فروش',
-    title: 'فرصت‌ها و جریان فروش',
+    label: 'فرصت‌های فروش',
+    title: 'فرصت‌های فروش',
     subtitle:
       'مدیریت جریان‌های فروش و مراحل معامله، نمای ستونی فرصت‌ها، ذی‌نفعان معامله و پیگیری نتیجه معاملات.',
   },
@@ -86,29 +86,29 @@ const SECTION_META: Record<
   },
   marketing: {
     path: '/crm/marketing',
-    label: 'بازاریابی و دسته‌بندی مخاطبان',
-    title: 'بازاریابی و دسته‌بندی مخاطبان',
+    label: 'بازاریابی',
+    title: 'بازاریابی',
     subtitle:
       'همگام‌سازی مخاطبان با کمپین‌ها، فرم‌ها، ثبت‌نام‌ها، رویدادها و دسته‌بندی پویا و ایستا.',
   },
   'service-cases': {
     path: '/crm/service-cases',
-    label: 'پرونده‌های خدمات مشتری',
-    title: 'پرونده‌های خدمات مشتری',
+    label: 'خدمات مشتری',
+    title: 'خدمات مشتری',
     subtitle:
       'ثبت و پیگیری درخواست‌ها، شکایات و خدمات پس از فروش مشتریان در بستر فضای کاری.',
   },
   reports: {
     path: '/crm/reports',
-    label: 'گزارش‌ها و اهداف فروش',
-    title: 'گزارش‌ها و اهداف فروش',
+    label: 'گزارش‌ها و اهداف',
+    title: 'گزارش‌ها و اهداف',
     subtitle:
       'تحلیل قیف تبدیل، چرخه فروش، عملکرد تیم، تحقق اهداف و مقایسه با درآمد وصول‌شده مالی.',
   },
   admin: {
     path: '/crm/admin',
-    label: 'تنظیمات و قواعد ارتباط با مشتریان',
-    title: 'تنظیمات و قواعد ارتباط با مشتریان',
+    label: 'تنظیمات CRM',
+    title: 'تنظیمات CRM',
     subtitle:
       'پیکربندی قواعد تخصیص، معیارهای صلاحیت‌سنجی، فیلدهای سفارشی، مجوزهای محلی، ورود و برون‌ریزی و گزارش انتقال داده.',
   },
@@ -153,7 +153,7 @@ export const CrmModulePage: React.FC<{ section?: CrmSectionId }> = ({ section = 
     ) : !isLocalShellActive && section !== 'opportunities' ? (
       <OceanButton size="sm" variant="primary" onClick={() => navigate('/crm/opportunities')}>
         <Kanban className="w-3.5 h-3.5" />
-        <span>فرصت‌ها و جریان فروش</span>
+        <span>فرصت‌های فروش</span>
       </OceanButton>
     ) : undefined;
 
@@ -175,16 +175,16 @@ export const CrmModulePage: React.FC<{ section?: CrmSectionId }> = ({ section = 
           onChange={handleNavigateSection}
           ariaLabel="بخش‌های ارتباط با مشتریان"
           tabs={[
-            { id: 'overview', label: 'نمای کلی و کارتابل فروش' },
+            { id: 'overview', label: 'نمای کلی' },
             { id: 'customers', label: 'مخاطبان و شرکت‌ها', count: v2.crm.wsActiveContacts.length },
-            { id: 'leads', label: 'سرنخ‌ها و صلاحیت‌سنجی', count: v2.crm.wsLeads.length },
-            { id: 'opportunities', label: 'فرصت‌ها و جریان فروش', count: v2.crm.wsOpportunities.length },
+            { id: 'leads', label: 'سرنخ‌ها', count: v2.crm.wsLeads.length },
+            { id: 'opportunities', label: 'فرصت‌های فروش', count: v2.crm.wsOpportunities.length },
             { id: 'proposals', label: 'پیشنهادهای فروش', count: v2.proposals.length },
             { id: 'activities', label: 'فعالیت‌ها و پیگیری‌ها', count: v2.crm.wsCrmActivities.length },
-            { id: 'marketing', label: 'بازاریابی و دسته‌بندی مخاطبان' },
-            { id: 'service-cases', label: 'پرونده‌های خدمات مشتری', count: v2.serviceCases.length },
-            { id: 'reports', label: 'گزارش‌ها و اهداف فروش' },
-            { id: 'admin', label: 'تنظیمات و قواعد ارتباط با مشتریان' },
+            { id: 'marketing', label: 'بازاریابی' },
+            { id: 'service-cases', label: 'خدمات مشتری', count: v2.serviceCases.length },
+            { id: 'reports', label: 'گزارش‌ها و اهداف' },
+            { id: 'admin', label: 'تنظیمات CRM' },
           ]}
         />
       )}

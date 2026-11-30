@@ -23,7 +23,7 @@ interface AnimatedTabsProps<T extends string> {
 }
 
 /**
- * Reusable RTL-native animated tab bar with Framer Motion spring indicator (layoutId).
+ * Reusable RTL-native animated tab bar aligned with Ocean semantic tokens.
  * Compositor-only transform/opacity transitions; respects prefers-reduced-motion.
  */
 export function AnimatedTabs<T extends string>({
@@ -37,14 +37,14 @@ export function AnimatedTabs<T extends string>({
   className = '',
 }: AnimatedTabsProps<T>) {
   const autoId = useId();
-  const indicatorId = layoutId ?? `woodsy-tab-indicator-${autoId}`;
+  const indicatorId = layoutId ?? `tadbir-tab-indicator-${autoId}`;
 
   if (variant === 'underline') {
     return (
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className={`flex items-center gap-1 border-b border-[#DCE4F5] dark:border-slate-800 overflow-x-auto no-scrollbar ${className}`}
+        className={`flex items-center gap-1 border-b border-[var(--tadbir-border)] overflow-x-auto no-scrollbar ${className}`}
       >
         {tabs.map((tab) => {
           const active = tab.id === activeId;
@@ -55,20 +55,21 @@ export function AnimatedTabs<T extends string>({
               role="tab"
               aria-selected={active}
               onClick={() => onChange(tab.id)}
-              className={`relative inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-[color,transform] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/25 rounded-t-lg ${
-                size === 'sm' ? 'px-3.5 py-2.5 text-[12.5px]' : 'px-4 py-3 text-[13.5px]'
+              className={`relative inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-[color,transform] duration-150 motion-reduce:transition-none active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] rounded-t-[10px] ${
+                size === 'sm' ? 'px-3.5 py-2.5 text-[13px]' : 'px-4 py-3 text-[14px]'
               } ${
                 active
-                  ? 'font-semibold text-[#0F172A] dark:text-slate-100'
-                  : 'font-medium text-[#55627A] hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-slate-200'
+                  ? 'font-semibold text-[var(--tadbir-text-primary)]'
+                  : 'font-medium text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)]'
               }`}
             >
               {tab.icon && (
                 <span
+                  aria-hidden="true"
                   className={
                     active
-                      ? 'text-[#2563EB] dark:text-blue-400'
-                      : 'text-[#7A87A0] dark:text-slate-500'
+                      ? 'text-[var(--tadbir-primary-text)]'
+                      : 'text-[var(--tadbir-text-muted)]'
                   }
                 >
                   {tab.icon}
@@ -79,8 +80,8 @@ export function AnimatedTabs<T extends string>({
                 <span
                   className={`text-[11.5px] tabular-nums ${
                     active
-                      ? 'text-[#2563EB] dark:text-blue-400'
-                      : 'text-[#8693AA] dark:text-slate-500'
+                      ? 'text-[var(--tadbir-primary-text)]'
+                      : 'text-[var(--tadbir-text-muted)]'
                   }`}
                 >
                   ({tab.badge !== undefined ? tab.badge : formatPersianNumber(tab.count!)})
@@ -90,7 +91,7 @@ export function AnimatedTabs<T extends string>({
                 <motion.span
                   layoutId={indicatorId}
                   transition={SOFT_SPRING}
-                  className="absolute bottom-0 right-0 left-0 h-[2.5px] rounded-full bg-[#2563EB] dark:bg-blue-400"
+                  className="absolute bottom-0 right-0 left-0 h-[2.5px] rounded-full bg-[var(--tadbir-primary)]"
                   aria-hidden="true"
                 />
               )}
@@ -105,7 +106,7 @@ export function AnimatedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex flex-wrap items-center gap-1 p-1 bg-[#E8EEF9]/80 backdrop-blur-sm border border-[#D7E2F6]/80 dark:bg-[#0E172C]/90 dark:border-slate-800 rounded-2xl max-w-full ${className}`}
+      className={`inline-flex flex-wrap items-center gap-1 p-1 bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)] rounded-[14px] max-w-full ${className}`}
     >
       {tabs.map((tab) => {
         const active = tab.id === activeId;
@@ -116,29 +117,30 @@ export function AnimatedTabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(tab.id)}
-            className={`relative inline-flex items-center gap-1.5 rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-[color,transform] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/25 ${
+            className={`relative inline-flex items-center gap-1.5 rounded-[10px] whitespace-nowrap shrink-0 cursor-pointer transition-[color,transform] duration-150 motion-reduce:transition-none active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
               size === 'sm' ? 'h-8 px-3 text-[12.5px]' : 'h-9 px-3.5 text-[13px]'
             } ${
               active
-                ? 'font-semibold text-[#1D4ED8] dark:text-white'
-                : 'font-medium text-[#55627A] hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'font-semibold text-[var(--tadbir-primary-text)] dark:text-white'
+                : 'font-medium text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)]'
             }`}
           >
             {active && (
               <motion.span
                 layoutId={indicatorId}
                 transition={SOFT_SPRING}
-                className="absolute inset-0 rounded-xl bg-white dark:bg-[#2563EB] shadow-[0_2px_8px_rgba(37,99,235,0.14)] dark:shadow-[0_4px_14px_rgba(37,99,235,0.4)]"
+                className="absolute inset-0 rounded-[10px] bg-[var(--tadbir-surface)] dark:bg-[var(--tadbir-primary)] border border-[var(--tadbir-border-subtle)] dark:border-transparent shadow-xs"
                 aria-hidden="true"
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-1.5">
               {tab.icon && (
                 <span
+                  aria-hidden="true"
                   className={
                     active
-                      ? 'text-[#2563EB] dark:text-white'
-                      : 'text-[#7A87A0] dark:text-slate-500'
+                      ? 'text-[var(--tadbir-primary-text)] dark:text-white'
+                      : 'text-[var(--tadbir-text-muted)]'
                   }
                 >
                   {tab.icon}
@@ -149,8 +151,8 @@ export function AnimatedTabs<T extends string>({
                 <span
                   className={`text-[11.5px] tabular-nums ${
                     active
-                      ? 'text-[#2563EB] dark:text-blue-100'
-                      : 'text-[#8693AA] dark:text-slate-500'
+                      ? 'text-[var(--tadbir-primary-text)] dark:text-blue-100'
+                      : 'text-[var(--tadbir-text-muted)]'
                   }`}
                 >
                   ({tab.badge !== undefined ? tab.badge : formatPersianNumber(tab.count!)})

@@ -26,6 +26,7 @@ import {
   Users,
 } from 'lucide-react';
 import { formatToman, toPersianDigits } from '../../../../core/logic/platformRules';
+import { formatCrmStageDisplayName } from '../../displayFormatters';
 import {
   OceanButton,
   OceanField,
@@ -374,7 +375,9 @@ export const CrmOverviewSection: React.FC<{
                   className="flex items-center justify-between gap-2 rounded-xl bg-[var(--tadbir-surface-subtle)] px-3 py-2 text-[12px]"
                 >
                   <div className="min-w-0">
-                    <span className="font-semibold text-[var(--tadbir-text-primary)]">{st.stageName}</span>
+                    <span className="font-semibold text-[var(--tadbir-text-primary)]">
+                      {formatCrmStageDisplayName(st.stageName)}
+                    </span>
                     <span className="mr-2 text-[11px] text-[var(--tadbir-text-muted)]">
                       ({toPersianDigits(st.count)} فرصت)
                     </span>

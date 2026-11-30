@@ -23,7 +23,7 @@ export const OceanDialog: React.FC<{
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !e.defaultPrevented) onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -44,7 +44,7 @@ export const OceanDialog: React.FC<{
             aria-modal="true"
             aria-label={title}
             {...MODAL_PANEL_TRANSITION}
-            className={`w-full ${maxWidthClass} rounded-2xl sm:rounded-3xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] shadow-[0_24px_60px_-12px_rgba(23,31,46,0.24)] dark:shadow-[0_28px_70px_-12px_rgba(0,0,0,0.65)] overflow-hidden`}
+            className={`w-full ${maxWidthClass} rounded-[20px] sm:rounded-[24px] bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] shadow-[0_24px_60px_-12px_rgba(23,31,46,0.24)] dark:shadow-[0_28px_70px_-12px_rgba(0,0,0,0.65)] overflow-hidden`}
           >
             <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--tadbir-border-subtle)]">
               <div className="min-w-0">
@@ -57,7 +57,7 @@ export const OceanDialog: React.FC<{
                 type="button"
                 onClick={onClose}
                 aria-label="بستن پنجره"
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-colors active:scale-95 motion-reduce:active:scale-100 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -132,7 +132,7 @@ export const OceanDrawer: React.FC<{
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !e.defaultPrevented) onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -167,7 +167,7 @@ export const OceanDrawer: React.FC<{
                 type="button"
                 onClick={onClose}
                 aria-label="بستن پنل جزئیات"
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-colors active:scale-95 motion-reduce:active:scale-100 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
               >
                 <X className="w-4 h-4" />
               </button>

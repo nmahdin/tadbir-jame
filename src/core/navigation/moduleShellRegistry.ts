@@ -248,7 +248,7 @@ export const CRM_VERIFIED_ROUTES: readonly string[] = [
 export const MODULE_SHELL_CATALOG: Record<string, ModuleShellDescriptor> = {
   crm: {
     moduleKey: 'crm',
-    shortLabelFa: 'مشتریان و فروش',
+    shortLabelFa: 'ارتباط با مشتریان',
     iconKey: 'handshake',
     rootPath: '/crm',
     capabilityCategory: 'customers_growth',
@@ -744,7 +744,7 @@ function buildCrmPilotGroups(): RegistryNavGroup[] {
   return [
     {
       id: 'crm_overview_group',
-      label: 'نمای کلی و کارتابل',
+      label: 'نمای کلی',
       environment: 'workspace',
       sectionId: 'crm_local',
       sectionLabel: 'ارتباط با مشتریان',
@@ -753,7 +753,7 @@ function buildCrmPilotGroups(): RegistryNavGroup[] {
       moduleKey: 'crm',
       items: [
         {
-          label: 'نمای کلی و کارتابل فروش',
+          label: 'نمای کلی',
           to: '/crm',
           end: true,
           moduleKey: 'crm',
@@ -786,7 +786,7 @@ function buildCrmPilotGroups(): RegistryNavGroup[] {
           keywords: ['activities', 'follow-up', 'فعالیت‌ها', 'پیگیری', 'تماس'],
         },
         {
-          label: 'پرونده‌های خدمات مشتری',
+          label: 'خدمات مشتری',
           to: '/crm/service-cases',
           end: true,
           moduleKey: 'crm',
@@ -805,14 +805,14 @@ function buildCrmPilotGroups(): RegistryNavGroup[] {
       moduleKey: 'crm',
       items: [
         {
-          label: 'سرنخ‌ها و صلاحیت‌سنجی',
+          label: 'سرنخ‌ها',
           to: '/crm/leads',
           end: true,
           moduleKey: 'crm',
           keywords: ['leads', 'qualification', 'سرنخ‌ها', 'صلاحیت‌سنجی'],
         },
         {
-          label: 'فرصت‌ها و جریان فروش',
+          label: 'فرصت‌های فروش',
           to: '/crm/opportunities',
           end: true,
           moduleKey: 'crm',
@@ -829,7 +829,7 @@ function buildCrmPilotGroups(): RegistryNavGroup[] {
     },
     {
       id: 'crm_marketing_group',
-      label: 'بازاریابی و جذب',
+      label: 'بازاریابی',
       environment: 'workspace',
       sectionId: 'crm_local',
       sectionLabel: 'ارتباط با مشتریان',
@@ -838,7 +838,7 @@ function buildCrmPilotGroups(): RegistryNavGroup[] {
       moduleKey: 'crm',
       items: [
         {
-          label: 'بازاریابی و دسته‌بندی مخاطبان',
+          label: 'بازاریابی',
           to: '/crm/marketing',
           end: true,
           moduleKey: 'crm',
@@ -857,18 +857,18 @@ function buildCrmPilotGroups(): RegistryNavGroup[] {
       moduleKey: 'crm',
       items: [
         {
-          label: 'گزارش‌ها و اهداف فروش',
+          label: 'گزارش‌ها و اهداف',
           to: '/crm/reports',
           end: true,
           moduleKey: 'crm',
           keywords: ['reports', 'targets', 'forecast', 'گزارش فروش', 'اهداف فروش'],
         },
         {
-          label: 'تنظیمات و قواعد ارتباط با مشتریان',
+          label: 'تنظیمات CRM',
           to: '/crm/admin',
           end: true,
           moduleKey: 'crm',
-          keywords: ['settings', 'rules', 'audit', 'تنظیمات', 'قواعد', 'ممیزی'],
+          keywords: ['settings', 'rules', 'audit', 'تنظیمات', 'قواعد', 'ممیزی', 'تنظیمات crm'],
         },
       ],
     },
@@ -936,7 +936,7 @@ function buildCrmPrimaryCtaAndActions(params: {
     },
     {
       id: 'crm-qa-leads',
-      label: 'سرنخ‌ها و صلاحیت‌سنجی',
+      label: 'سرنخ‌ها',
       description: 'بررسی سرنخ‌های جدید و تبدیل به فرصت فروش',
       to: '/crm/leads',
       iconKey: 'target',
@@ -950,14 +950,14 @@ function buildCrmPrimaryCtaAndActions(params: {
     },
     {
       id: 'crm-qa-activities',
-      label: 'فعالیت‌ها و پیگیری‌های معوق',
+      label: 'فعالیت‌ها و پیگیری‌ها',
       description: 'ثبت تماس، جلسه و پیگیری‌های امروز',
       to: '/crm/activities',
       iconKey: 'activity',
     },
     {
       id: 'crm-qa-cases',
-      label: 'پرونده‌های خدمات مشتری',
+      label: 'خدمات مشتری',
       description: 'پیگیری درخواست‌ها و شکایات مشتریان',
       to: '/crm/service-cases',
       iconKey: 'inbox',
@@ -989,7 +989,7 @@ function buildCrmPrimaryCtaAndActions(params: {
           workspace.ownerType === 'organization' ? workspace.ownerId : undefined,
       }
     : {
-        label: 'فرصت‌ها و جریان فروش',
+        label: 'فرصت‌های فروش',
         to: '/crm/opportunities',
         iconKey: 'handshake',
         menuTitle: 'اقدامات سریع ارتباط با مشتریان',
@@ -1063,7 +1063,7 @@ export function resolveActiveModuleShell(params: {
     return {
       moduleKey: 'crm',
       titleFa: 'ارتباط با مشتریان',
-      shortLabelFa: 'مشتریان و فروش',
+      shortLabelFa: 'ارتباط با مشتریان',
       subtitleFa: 'فروش، مخاطبان و خدمات',
       iconKey: 'handshake',
       rootPath: '/crm',

@@ -38,6 +38,9 @@ export interface OceanThemeTokenSet {
     border: string;
     borderSubtle: string;
     borderStrong: string;
+    controlBorder: string;
+    controlBorderHover: string;
+    controlBorderError: string;
     textPrimary: string;
     textSecondary: string;
     textMuted: string;
@@ -77,6 +80,9 @@ export const OCEAN_SEMANTIC_TOKENS: Record<ThemeMode, OceanThemeTokenSet> = {
       border: '#DCE5F5',
       borderSubtle: '#E6ECF8',
       borderStrong: '#7B8EAD',
+      controlBorder: '#7B8EAD',
+      controlBorderHover: '#526D96',
+      controlBorderError: '#B91C1C',
       textPrimary: '#0F172A',
       textSecondary: '#334155',
       textMuted: '#52607A',
@@ -94,7 +100,7 @@ export const OCEAN_SEMANTIC_TOKENS: Record<ThemeMode, OceanThemeTokenSet> = {
       primaryText: '#1D4ED8',
       secondaryBg: '#F8FAFD',
       secondaryHover: '#EEF4FC',
-      secondaryBorder: '#C7D6EE',
+      secondaryBorder: '#7B8EAD',
       secondaryFg: '#1E293B',
       link: '#1D4ED8',
       linkHover: '#1E40AF',
@@ -159,6 +165,9 @@ export const OCEAN_SEMANTIC_TOKENS: Record<ThemeMode, OceanThemeTokenSet> = {
       border: '#26385E',
       borderSubtle: '#1E2E50',
       borderStrong: '#637DB0',
+      controlBorder: '#637DB0',
+      controlBorderHover: '#849FD4',
+      controlBorderError: '#F87171',
       textPrimary: '#F1F5F9',
       textSecondary: '#CBD5E1',
       textMuted: '#94A3B8',
@@ -176,7 +185,7 @@ export const OCEAN_SEMANTIC_TOKENS: Record<ThemeMode, OceanThemeTokenSet> = {
       primaryText: '#7AB8FF',
       secondaryBg: '#182647',
       secondaryHover: '#22355F',
-      secondaryBorder: '#324873',
+      secondaryBorder: '#637DB0',
       secondaryFg: '#E2E8F0',
       link: '#7AB8FF',
       linkHover: '#93C5FD',
@@ -287,6 +296,9 @@ export function flattenOceanSemanticTokensToCssVars(mode: ThemeMode): Record<str
     '--tadbir-border': f.border,
     '--tadbir-border-subtle': f.borderSubtle,
     '--tadbir-border-strong': f.borderStrong,
+    '--tadbir-control-border': f.controlBorder,
+    '--tadbir-control-border-hover': f.controlBorderHover,
+    '--tadbir-control-border-error': f.controlBorderError,
     '--tadbir-text-primary': f.textPrimary,
     '--tadbir-text-secondary': f.textSecondary,
     '--tadbir-text-muted': f.textMuted,
@@ -326,6 +338,87 @@ export function flattenOceanSemanticTokensToCssVars(mode: ThemeMode): Record<str
     vars[`--tadbir-${state}-icon`] = s[state].icon;
   }
   return vars;
+}
+
+/* ==================== Canonical P04 Geometry & Spacing Tokens ==================== */
+
+export type OceanControlSize = 'xs' | 'sm' | 'md' | 'lg';
+
+export interface OceanControlSizeSpec {
+  heightPx: number;
+  paddingXPx: number;
+  fontSizePx: number;
+  iconSizePx: number;
+  radiusPx: number;
+}
+
+export const OCEAN_CONTROL_SIZE_SPECS: Record<OceanControlSize, OceanControlSizeSpec> = {
+  xs: { heightPx: 32, paddingXPx: 10, fontSizePx: 12, iconSizePx: 14, radiusPx: 10 },
+  sm: { heightPx: 36, paddingXPx: 12, fontSizePx: 13, iconSizePx: 16, radiusPx: 10 },
+  md: { heightPx: 40, paddingXPx: 14, fontSizePx: 14, iconSizePx: 16, radiusPx: 12 },
+  lg: { heightPx: 44, paddingXPx: 16, fontSizePx: 14, iconSizePx: 18, radiusPx: 12 },
+};
+
+export const OCEAN_SURFACE_RADII = {
+  controlCompact: 10,
+  control: 12,
+  panelNested: 16,
+  panel: 20,
+  card: 22,
+  modal: 24,
+  popover: 16,
+} as const;
+
+export const OCEAN_SPACING_SCALE = {
+  1: 4,
+  2: 8,
+  3: 12,
+  4: 16,
+  5: 20,
+  6: 24,
+  8: 32,
+  10: 40,
+  12: 48,
+} as const;
+
+export const OCEAN_TOUCH_TARGET_MIN_PX = 44;
+
+export function flattenOceanGeometryAndSpacingTokensToCssVars(): Record<string, string> {
+  return {
+    '--tadbir-control-h-xs': `${OCEAN_CONTROL_SIZE_SPECS.xs.heightPx}px`,
+    '--tadbir-control-px-xs': `${OCEAN_CONTROL_SIZE_SPECS.xs.paddingXPx}px`,
+    '--tadbir-control-text-xs': `${OCEAN_CONTROL_SIZE_SPECS.xs.fontSizePx}px`,
+    '--tadbir-control-icon-xs': `${OCEAN_CONTROL_SIZE_SPECS.xs.iconSizePx}px`,
+    '--tadbir-control-h-sm': `${OCEAN_CONTROL_SIZE_SPECS.sm.heightPx}px`,
+    '--tadbir-control-px-sm': `${OCEAN_CONTROL_SIZE_SPECS.sm.paddingXPx}px`,
+    '--tadbir-control-text-sm': `${OCEAN_CONTROL_SIZE_SPECS.sm.fontSizePx}px`,
+    '--tadbir-control-icon-sm': `${OCEAN_CONTROL_SIZE_SPECS.sm.iconSizePx}px`,
+    '--tadbir-control-h-md': `${OCEAN_CONTROL_SIZE_SPECS.md.heightPx}px`,
+    '--tadbir-control-px-md': `${OCEAN_CONTROL_SIZE_SPECS.md.paddingXPx}px`,
+    '--tadbir-control-text-md': `${OCEAN_CONTROL_SIZE_SPECS.md.fontSizePx}px`,
+    '--tadbir-control-icon-md': `${OCEAN_CONTROL_SIZE_SPECS.md.iconSizePx}px`,
+    '--tadbir-control-h-lg': `${OCEAN_CONTROL_SIZE_SPECS.lg.heightPx}px`,
+    '--tadbir-control-px-lg': `${OCEAN_CONTROL_SIZE_SPECS.lg.paddingXPx}px`,
+    '--tadbir-control-text-lg': `${OCEAN_CONTROL_SIZE_SPECS.lg.fontSizePx}px`,
+    '--tadbir-control-icon-lg': `${OCEAN_CONTROL_SIZE_SPECS.lg.iconSizePx}px`,
+    '--tadbir-touch-target-min': `${OCEAN_TOUCH_TARGET_MIN_PX}px`,
+    '--tadbir-radius-control-compact': `${OCEAN_SURFACE_RADII.controlCompact}px`,
+    '--tadbir-radius-control': `${OCEAN_SURFACE_RADII.control}px`,
+    '--tadbir-radius-panel-nested': `${OCEAN_SURFACE_RADII.panelNested}px`,
+    '--tadbir-radius-panel': `${OCEAN_SURFACE_RADII.panel}px`,
+    '--tadbir-radius-card': `${OCEAN_SURFACE_RADII.card}px`,
+    '--tadbir-radius-modal': `${OCEAN_SURFACE_RADII.modal}px`,
+    '--tadbir-radius-popover': `${OCEAN_SURFACE_RADII.popover}px`,
+    '--tadbir-space-1': `${OCEAN_SPACING_SCALE[1]}px`,
+    '--tadbir-space-2': `${OCEAN_SPACING_SCALE[2]}px`,
+    '--tadbir-space-3': `${OCEAN_SPACING_SCALE[3]}px`,
+    '--tadbir-space-4': `${OCEAN_SPACING_SCALE[4]}px`,
+    '--tadbir-space-5': `${OCEAN_SPACING_SCALE[5]}px`,
+    '--tadbir-space-6': `${OCEAN_SPACING_SCALE[6]}px`,
+    '--tadbir-space-8': `${OCEAN_SPACING_SCALE[8]}px`,
+    '--tadbir-space-10': `${OCEAN_SPACING_SCALE[10]}px`,
+    '--tadbir-space-12': `${OCEAN_SPACING_SCALE[12]}px`,
+  };
 }
 
 /* ==================== WCAG 2.2 AA Contrast Utilities ==================== */
@@ -388,6 +481,12 @@ export function auditOceanContrast(mode: ThemeMode): ContrastAuditPair[] {
     { id: `${mode}-border-strong-surface`, mode, label: 'Strong UI border on surface', fg: f.borderStrong, bg: f.surface, minRatio: 3.0, kind: 'large-text-or-ui' },
     { id: `${mode}-border-strong-subtle`, mode, label: 'Strong UI border on subtle surface', fg: f.borderStrong, bg: f.surfaceSubtle, minRatio: 3.0, kind: 'large-text-or-ui' },
     { id: `${mode}-border-strong-elevated`, mode, label: 'Strong UI border on elevated surface', fg: f.borderStrong, bg: f.surfaceElevated, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-control-border-surface`, mode, label: 'Interactive control border on surface', fg: f.controlBorder, bg: f.surface, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-control-border-subtle`, mode, label: 'Interactive control border on subtle surface', fg: f.controlBorder, bg: f.surfaceSubtle, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-control-border-elevated`, mode, label: 'Interactive control border on elevated surface', fg: f.controlBorder, bg: f.surfaceElevated, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-control-border-hover-surface`, mode, label: 'Interactive control hover border on surface', fg: f.controlBorderHover, bg: f.surface, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-control-border-error-surface`, mode, label: 'Interactive control error border on surface', fg: f.controlBorderError, bg: f.surface, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-secondary-border-surface`, mode, label: 'Secondary button border on surface', fg: b.secondaryBorder, bg: f.surface, minRatio: 3.0, kind: 'large-text-or-ui' },
 
     // Brand & Interaction
     { id: `${mode}-primary-button`, mode, label: 'Primary button text on primary fill', fg: b.primaryFg, bg: b.primary, minRatio: 4.5, kind: 'normal-text' },

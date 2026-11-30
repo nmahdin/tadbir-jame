@@ -33,6 +33,7 @@ import {
   OceanStatusBadge,
 } from '../../../../shared/ocean-ui/OceanPrimitives';
 import { OceanDialog } from '../../../../shared/ocean-ui/OceanOverlays';
+import { formatCrmStageDisplayName } from '../../displayFormatters';
 import { OceanDataTable, type OceanColumn } from '../../../../shared/ocean-ui/OceanDataTable';
 import { Checkbox } from '../../../../components/ui/Checkbox';
 import { ToggleSwitch } from '../../../../components/ui/ToggleSwitch';
@@ -599,7 +600,10 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
                           onValueChange={setConvStageId}
                           options={crm.wsStages
                             .filter((s) => s.pipelineId === convPipeId && !s.isTerminal)
-                            .map((s) => ({ value: s.id, label: `${s.name} (${toPersianDigits(s.defaultProbabilityPercent)}٪)` }))}
+                            .map((s) => ({
+                              value: s.id,
+                              label: `${formatCrmStageDisplayName(s.name)} (${toPersianDigits(s.defaultProbabilityPercent)}٪)`,
+                            }))}
                         />
                       </OceanField>
                       <OceanField label="تاریخ بسته‌شدن مورد انتظار">
@@ -923,7 +927,9 @@ export const CrmOpportunitiesSection: React.FC<{
                     onValueChange={setRemoveStageId}
                     options={[
                       { value: '', label: 'مرحله قابل حذف...' },
-                      ...pipeStages.filter((s) => !s.isTerminal).map((s) => ({ value: s.id, label: s.name })),
+                      ...pipeStages
+                        .filter((s) => !s.isTerminal)
+                        .map((s) => ({ value: s.id, label: formatCrmStageDisplayName(s.name) })),
                     ]}
                   />
                   <OceanSelect
@@ -933,7 +939,7 @@ export const CrmOpportunitiesSection: React.FC<{
                       { value: '', label: 'مرحله مقصد انتقال...' },
                       ...pipeStages
                         .filter((s) => !s.isTerminal && s.id !== removeStageId)
-                        .map((s) => ({ value: s.id, label: s.name })),
+                        .map((s) => ({ value: s.id, label: formatCrmStageDisplayName(s.name) })),
                     ]}
                   />
                   <OceanButton
@@ -1074,7 +1080,9 @@ export const CrmOpportunitiesSection: React.FC<{
             >
               <div className="pb-2 border-b border-[var(--ocean-border-subtle)]">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[12.5px] font-bold text-[var(--ocean-ink)] truncate">{stage.name}</span>
+                  <span className="text-[12.5px] font-bold text-[var(--tadbir-text-primary)] truncate">
+                    {formatCrmStageDisplayName(stage.name)}
+                  </span>
                   <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 tabular-nums">
                     {toPersianDigits(stageOpps.length)}
                   </span>
@@ -1153,7 +1161,7 @@ export const CrmOpportunitiesSection: React.FC<{
                       { value: '', label: 'انتخاب مرحله مقصد...' },
                       ...crm.wsStages
                         .filter((s) => s.pipelineId === selectedOpp.pipelineId && s.id !== selectedOpp.stageId)
-                        .map((s) => ({ value: s.id, label: s.name })),
+                        .map((s) => ({ value: s.id, label: formatCrmStageDisplayName(s.name) })),
                     ]}
                   />
                   <OceanSelect
@@ -1212,7 +1220,7 @@ export const CrmOpportunitiesSection: React.FC<{
                       { value: '', label: 'مرحله کاری مقصد...' },
                       ...crm.wsStages
                         .filter((s) => s.pipelineId === selectedOpp.pipelineId && !s.isTerminal)
-                        .map((s) => ({ value: s.id, label: s.name })),
+                        .map((s) => ({ value: s.id, label: formatCrmStageDisplayName(s.name) })),
                     ]}
                   />
                   <OceanInput

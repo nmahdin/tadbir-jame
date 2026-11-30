@@ -22,6 +22,9 @@
   --tadbir-border: #DCE5F5;
   --tadbir-border-subtle: #E6ECF8;
   --tadbir-border-strong: #7B8EAD;
+  --tadbir-control-border: #7B8EAD;
+  --tadbir-control-border-hover: #526D96;
+  --tadbir-control-border-error: #B91C1C;
   --tadbir-text-primary: #0F172A;
   --tadbir-text-secondary: #334155;
   --tadbir-text-muted: #52607A;
@@ -40,7 +43,7 @@
   --tadbir-primary-text: #1D4ED8;
   --tadbir-secondary-bg: #F8FAFD;
   --tadbir-secondary-hover: #EEF4FC;
-  --tadbir-secondary-border: #C7D6EE;
+  --tadbir-secondary-border: #7B8EAD;
   --tadbir-secondary-fg: #1E293B;
   --tadbir-link: #1D4ED8;
   --tadbir-link-hover: #1E40AF;
@@ -83,6 +86,47 @@
   --tadbir-disabled-border: #E2E8F0;
   --tadbir-disabled-icon: #64748B;
 
+  /* 4. Canonical Control Geometry, Surface Radii & 4px Spacing Scale (TADBIR-UX-P04) */
+  --tadbir-control-h-xs: 32px;
+  --tadbir-control-px-xs: 10px;
+  --tadbir-control-text-xs: 12px;
+  --tadbir-control-icon-xs: 14px;
+
+  --tadbir-control-h-sm: 36px;
+  --tadbir-control-px-sm: 12px;
+  --tadbir-control-text-sm: 13px;
+  --tadbir-control-icon-sm: 16px;
+
+  --tadbir-control-h-md: 40px;
+  --tadbir-control-px-md: 14px;
+  --tadbir-control-text-md: 14px;
+  --tadbir-control-icon-md: 16px;
+
+  --tadbir-control-h-lg: 44px;
+  --tadbir-control-px-lg: 16px;
+  --tadbir-control-text-lg: 14px;
+  --tadbir-control-icon-lg: 18px;
+
+  --tadbir-touch-target-min: 44px;
+
+  --tadbir-radius-control-compact: 10px;
+  --tadbir-radius-control: 12px;
+  --tadbir-radius-panel-nested: 16px;
+  --tadbir-radius-panel: 20px;
+  --tadbir-radius-card: 22px;
+  --tadbir-radius-modal: 24px;
+  --tadbir-radius-popover: 16px;
+
+  --tadbir-space-1: 4px;
+  --tadbir-space-2: 8px;
+  --tadbir-space-3: 12px;
+  --tadbir-space-4: 16px;
+  --tadbir-space-5: 20px;
+  --tadbir-space-6: 24px;
+  --tadbir-space-8: 32px;
+  --tadbir-space-10: 40px;
+  --tadbir-space-12: 48px;
+
   /* Legacy Compatibility Aliases (--app-*) */
   --app-canvas: var(--tadbir-canvas);
   --app-surface: var(--tadbir-surface);
@@ -115,7 +159,7 @@
   --ocean-primary: var(--tadbir-primary-text);
   --ocean-primary-hover: var(--tadbir-primary-hover);
   --ocean-primary-soft: var(--tadbir-primary-subtle);
-  --ocean-radius-md: 12px;
+  --ocean-radius-md: var(--tadbir-radius-control);
 }
 
 .dark {
@@ -131,6 +175,9 @@
   --tadbir-border: #26385E;
   --tadbir-border-subtle: #1E2E50;
   --tadbir-border-strong: #637DB0;
+  --tadbir-control-border: #637DB0;
+  --tadbir-control-border-hover: #849FD4;
+  --tadbir-control-border-error: #F87171;
   --tadbir-text-primary: #F1F5F9;
   --tadbir-text-secondary: #CBD5E1;
   --tadbir-text-muted: #94A3B8;
@@ -149,7 +196,7 @@
   --tadbir-primary-text: #7AB8FF;
   --tadbir-secondary-bg: #182647;
   --tadbir-secondary-hover: #22355F;
-  --tadbir-secondary-border: #324873;
+  --tadbir-secondary-border: #637DB0;
   --tadbir-secondary-fg: #E2E8F0;
   --tadbir-link: #7AB8FF;
   --tadbir-link-hover: #93C5FD;
@@ -617,5 +664,17 @@
 .shell-subnav-row {
   min-height: var(--shell-sub-item-height);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-brand-primary,
+  .ocean-btn-primary,
+  .ocean-btn-secondary,
+  .woodsy-skeleton,
+  .ocean-skeleton {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 
 

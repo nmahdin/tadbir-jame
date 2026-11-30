@@ -5,6 +5,7 @@ import path from 'node:path';
 import {
   auditOceanContrast,
   contrastRatio,
+  flattenOceanGeometryAndSpacingTokensToCssVars,
   flattenOceanSemanticTokensToCssVars,
   LEGACY_TOKEN_COMPATIBILITY_MAP,
   OCEAN_SEMANTIC_TOKENS,
@@ -151,6 +152,15 @@ test('src/index.css :root and .dark declarations are 100% synchronized 1:1 with 
       rootVars[entry.legacyToken],
       `var(${entry.canonicalToken})`,
       `Legacy alias drift for ${entry.legacyToken}: expected var(${entry.canonicalToken}), got ${rootVars[entry.legacyToken]}`
+    );
+  }
+
+  const expectedGeometry = flattenOceanGeometryAndSpacingTokensToCssVars();
+  for (const [token, expectedValue] of Object.entries(expectedGeometry)) {
+    assert.equal(
+      rootVars[token],
+      expectedValue,
+      `Geometry/spacing token drift for ${token}: index.css has "${rootVars[token]}", TS contract has "${expectedValue}"`
     );
   }
 });

@@ -13,6 +13,7 @@ import { useTadbir } from '../../core/context/TadbirContext';
 import { toPersianDigits } from '../../core/logic/platformRules';
 import { OceanButton, OceanInput, OceanSelect } from './OceanPrimitives';
 import { OceanEmptyState } from './OceanOverlays';
+import { Checkbox } from '../../components/ui/Checkbox';
 
 export interface OceanColumn<T> {
   id: string;
@@ -190,14 +191,15 @@ export function OceanDataTable<T extends { id: string }>({
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0">
           {searchPredicate && (
-            <div className="relative flex-1 max-w-sm">
-              <Search className="w-4 h-4 text-[var(--ocean-ink-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="flex-1 max-w-sm">
               <OceanInput
+                controlSize="sm"
+                leadingIcon={<Search className="w-4 h-4" />}
+                clearable
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="pr-9 h-9"
               />
             </div>
           )}
@@ -207,20 +209,21 @@ export function OceanDataTable<T extends { id: string }>({
         <div className="flex items-center flex-wrap gap-2 shrink-0">
           {enableViewConfig && groupableColumns.length > 0 && (
             <div className="flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[var(--ocean-ink-muted)]" />
-              <select
+              <Layers className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)] shrink-0" aria-hidden="true" />
+              <OceanSelect
+                size="sm"
+                fullWidth={false}
                 aria-label="گروه‌بندی جدول"
                 value={groupByKey ?? ''}
                 onChange={(e) => setGroupByKey(e.target.value || null)}
-                className="h-9 px-2.5 rounded-[12px] bg-[var(--ocean-surface)] border border-[var(--ocean-border)] text-[12px] text-[var(--ocean-ink-secondary)] cursor-pointer"
-              >
-                <option value="">بدون گروه‌بندی</option>
-                {groupableColumns.map((col) => (
-                  <option key={col.id} value={col.id}>
-                    گروه‌بندی بر اساس {col.label}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: '', label: 'بدون گروه‌بندی' },
+                  ...groupableColumns.map((col) => ({
+                    value: col.id,
+                    label: `گروه‌بندی بر اساس ${col.label}`,
+                  })),
+                ]}
+              />
             </div>
           )}
 
@@ -292,15 +295,12 @@ export function OceanDataTable<T extends { id: string }>({
                         key={col.id}
                         className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[10px] bg-[var(--ocean-surface)] border border-[var(--ocean-border-subtle)] text-[12px]"
                       >
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={visible}
-                            onChange={() => toggleColumnVisibility(col.id)}
-                            className="accent-[var(--tadbir-primary)]"
-                          />
-                          <span className="text-[var(--ocean-ink)]">{col.label}</span>
-                        </label>
+                        <Checkbox
+                          size="sm"
+                          checked={visible}
+                          onChange={() => toggleColumnVisibility(col.id)}
+                          label={col.label}
+                        />
                         <div className="flex items-center gap-1">
                           <button
                             type="button"

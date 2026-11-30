@@ -18,6 +18,8 @@ export interface ComboboxProps<T> {
   keepQueryOnSelect?: boolean;
   clearAfterSelect?: boolean;
   disabled?: boolean;
+  hasError?: boolean;
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   footerAction?: {
     label: string;
     onClick: () => void;
@@ -25,6 +27,13 @@ export interface ComboboxProps<T> {
   };
   className?: string;
 }
+
+const COMBOBOX_SIZE_CLASS = {
+  xs: 'h-8 text-[12px] rounded-[10px]',
+  sm: 'h-9 text-[13px] rounded-[10px]',
+  md: 'h-10 text-[14px] rounded-[12px]',
+  lg: 'h-11 text-[14px] rounded-[12px]',
+} as const;
 
 export function Combobox<T>({
   items,
@@ -39,6 +48,8 @@ export function Combobox<T>({
   ariaLabel,
   clearAfterSelect = false,
   disabled = false,
+  hasError = false,
+  size = 'md',
   footerAction,
   className = '',
 }: ComboboxProps<T>) {
@@ -87,14 +98,28 @@ export function Combobox<T>({
         setOpen(false);
       }
     };
+    const handleGlobalEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        setQuery('');
+        inputRef.current?.focus();
+      }
+    };
     document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleGlobalEsc, true);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleGlobalEsc, true);
+    };
   }, [open]);
 
   const handleChoose = (item: T) => {
     onSelect(item);
     setOpen(false);
     setQuery(clearAfterSelect ? '' : '');
+    inputRef.current?.focus();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -110,12 +135,20 @@ export function Combobox<T>({
       if (open && filtered.length > 0) {
         setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
       }
+    } else if (e.key === 'Home' && open && filtered.length > 0) {
+      e.preventDefault();
+      setActiveIndex(0);
+    } else if (e.key === 'End' && open && filtered.length > 0) {
+      e.preventDefault();
+      setActiveIndex(filtered.length - 1);
     } else if (e.key === 'Enter') {
       if (open && filtered[activeIndex]) {
         e.preventDefault();
         handleChoose(filtered[activeIndex]);
       }
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' && open) {
+      e.preventDefault();
+      e.stopPropagation();
       setOpen(false);
       setQuery('');
     }
@@ -128,6 +161,9 @@ export function Combobox<T>({
       : selectedItem
         ? getLabel(selectedItem)
         : query;
+
+  const activeDescendantId =
+    open && filtered[activeIndex] ? `${listboxId}-opt-${activeIndex}` : undefined;
 
   const portalPanel =
     typeof document !== 'undefined'
@@ -159,14 +195,14 @@ export function Combobox<T>({
                   width: coords.width,
                   zIndex: 9999,
                 }}
-                className="bg-white dark:bg-[#131F3B] border border-[#D4DFF2] dark:border-slate-700/80 rounded-2xl shadow-[0_22px_48px_-12px_rgba(30,58,138,0.22)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] overflow-hidden"
+                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] rounded-[16px] shadow-[0_22px_48px_-12px_rgba(15,23,42,0.22)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] overflow-hidden"
               >
                 <div
-                  className="overflow-y-auto divide-y divide-[#F0F3F8] dark:divide-slate-800/80 p-1.5 space-y-0.5"
+                  className="overflow-y-auto divide-y divide-[var(--tadbir-border-subtle)] p-1.5 space-y-0.5"
                   style={{ maxHeight: Math.min(288, coords.maxHeight - (footerAction ? 52 : 8)) }}
                 >
                   {filtered.length === 0 ? (
-                    <div className="px-4 py-6 text-center text-[13px] text-[#64748B] dark:text-slate-400">
+                    <div className="px-4 py-6 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                       {emptyText}
                     </div>
                   ) : (
@@ -177,6 +213,7 @@ export function Combobox<T>({
                       return (
                         <button
                           key={id}
+                          id={`${listboxId}-opt-${idx}`}
                           type="button"
                           role="option"
                           aria-selected={isSelected}
@@ -185,12 +222,12 @@ export function Combobox<T>({
                             e.preventDefault();
                             handleChoose(item);
                           }}
-                          className={`w-full text-right px-3 py-2.5 rounded-xl transition-colors duration-100 cursor-pointer block border-none ${
+                          className={`w-full text-right px-3 py-2 rounded-[10px] transition-colors duration-100 motion-reduce:transition-none cursor-pointer block border-none ${
                             isHighlighted
-                              ? 'bg-[#EFF6FF] dark:bg-blue-500/20'
+                              ? 'bg-[var(--tadbir-surface-selected)]'
                               : isSelected
-                                ? 'bg-[#F4F7FE] dark:bg-slate-800/70'
-                                : 'bg-white dark:bg-transparent hover:bg-[#F4F7FE] dark:hover:bg-slate-800/60'
+                                ? 'bg-[var(--tadbir-surface-subtle)]'
+                                : 'bg-transparent hover:bg-[var(--tadbir-surface-hover)]'
                           }`}
                         >
                           {renderOption(item, isHighlighted, isSelected)}
@@ -201,7 +238,7 @@ export function Combobox<T>({
                 </div>
 
                 {footerAction && (
-                  <div className="border-t border-[#E6ECF8] dark:border-slate-800 bg-[#F8FAFE] dark:bg-[#0E172C] p-2">
+                  <div className="border-t border-[var(--tadbir-border)] bg-[var(--tadbir-surface-subtle)] p-2">
                     <button
                       type="button"
                       onMouseDown={(e) => {
@@ -209,7 +246,7 @@ export function Combobox<T>({
                         setOpen(false);
                         footerAction.onClick();
                       }}
-                      className="w-full flex items-center justify-center gap-1.5 h-9 rounded-xl text-[13px] font-medium text-[#2563EB] dark:text-blue-400 hover:bg-[#EFF6FF] dark:hover:bg-blue-500/15 transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-center gap-1.5 h-9 rounded-[10px] text-[13px] font-medium text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-surface-selected)] transition-colors motion-reduce:transition-none cursor-pointer"
                     >
                       {footerAction.icon}
                       <span>{footerAction.label}</span>
@@ -226,15 +263,20 @@ export function Combobox<T>({
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <div className="relative flex items-center">
-        <Search className="w-4 h-4 text-[#7B869B] pointer-events-none absolute right-3.5" />
+        <Search
+          aria-hidden="true"
+          className="w-4 h-4 text-[var(--tadbir-text-muted)] pointer-events-none absolute start-3"
+        />
         <input
           ref={inputRef}
           type="text"
           role="combobox"
           aria-expanded={open}
           aria-controls={listboxId}
+          aria-activedescendant={activeDescendantId}
           aria-autocomplete="list"
           aria-label={ariaLabel}
+          aria-invalid={hasError || undefined}
           disabled={disabled}
           value={displayValue}
           placeholder={placeholder}
@@ -253,7 +295,11 @@ export function Combobox<T>({
             if (!open) setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          className="w-full h-10 bg-white dark:bg-[#111B31] text-[#0F172A] dark:text-slate-100 placeholder:text-[#96A0B5] dark:placeholder:text-slate-500 border border-[#D4DFF2] dark:border-slate-700/80 rounded-xl pr-10 pl-9 text-[13.5px] transition-all duration-150 hover:border-[#A8BCE2] dark:hover:border-slate-600 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:ring-3 focus:ring-[#2563EB]/14 dark:focus:ring-[#3B82F6]/22 focus:outline-none disabled:bg-[#F3F5FA] dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
+          className={`w-full ${COMBOBOX_SIZE_CLASS[size]} bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] border ps-10 pe-9 transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none focus:outline-none disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:cursor-not-allowed ${
+            hasError
+              ? 'border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-2 focus:ring-[var(--tadbir-control-border-error)]/20'
+              : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[var(--tadbir-focus-ring)]/20'
+          }`}
         />
         {query && open ? (
           <button
@@ -264,14 +310,15 @@ export function Combobox<T>({
               setQuery('');
               inputRef.current?.focus();
             }}
-            className="absolute left-2.5 text-[#7B869B] hover:text-[#0F172A] dark:hover:text-slate-200 p-1 cursor-pointer"
+            className="absolute end-2.5 text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] p-1 rounded-[8px] cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         ) : (
           <ChevronDown
-            className={`w-4 h-4 text-[#7B869B] pointer-events-none absolute left-3 transition-transform duration-200 ${
-              open ? 'rotate-180 text-[#2563EB] dark:text-blue-400' : ''
+            aria-hidden="true"
+            className={`w-4 h-4 text-[var(--tadbir-text-muted)] pointer-events-none absolute end-3 transition-transform duration-200 motion-reduce:transition-none ${
+              open ? 'rotate-180 text-[var(--tadbir-primary-text)]' : ''
             }`}
           />
         )}

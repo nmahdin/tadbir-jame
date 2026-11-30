@@ -48,7 +48,7 @@ test('Level 3 CRM pilot shell activates ONLY on CRM routes when authorized & act
   assert.ok(shell);
   assert.equal(shell.moduleKey, 'crm');
   assert.equal(shell.activeItemPath, '/crm/opportunities');
-  assert.equal(shell.activeItemLabel, 'فرصت‌ها و جریان فروش');
+  assert.equal(shell.activeItemLabel, 'فرصت‌های فروش');
 
   const itemPaths = shell.groups.flatMap((g) => g.items.map((i) => i.to));
   assert.equal(itemPaths.length, CRM_VERIFIED_ROUTES.length);
@@ -57,12 +57,14 @@ test('Level 3 CRM pilot shell activates ONLY on CRM routes when authorized & act
     assert.ok(p === '/crm' || p.startsWith('/crm/'));
   }
 
-  // Ensure clean Persian labels without noisy English acronyms in navigation labels
+  // Ensure clean Persian labels (P04 Section 11 explicitly allows 'تنظیمات CRM' for /crm/admin)
+  const approvedEnglishAllowlist = new Set(['تنظیمات CRM']);
   const labels = [
     ...shell.groups.map((g) => g.label),
     ...shell.groups.flatMap((g) => g.items.map((i) => i.label)),
   ];
   for (const label of labels) {
+    if (approvedEnglishAllowlist.has(label)) continue;
     assert.equal(/[A-Za-z]/.test(label), false, `unexpected English text in label: ${label}`);
   }
 });
@@ -403,10 +405,10 @@ test('cross-module links inside CRM are strictly permission/activation gated and
   ]);
 });
 
-test('P03B rail terminology: منابع انسانی is never abbreviated to منابع and ambiguous module shortLabels are clarified', () => {
+test('P03B/P04 rail terminology: منابع انسانی is never abbreviated and CRM rail uses ارتباط با مشتریان', () => {
   assert.equal(MODULE_SHELL_CATALOG.hrm.shortLabelFa, 'منابع انسانی');
   assert.notEqual(MODULE_SHELL_CATALOG.hrm.shortLabelFa, 'منابع');
-  assert.equal(MODULE_SHELL_CATALOG.crm.shortLabelFa, 'مشتریان و فروش');
+  assert.equal(MODULE_SHELL_CATALOG.crm.shortLabelFa, 'ارتباط با مشتریان');
   assert.equal(MODULE_SHELL_CATALOG.dam.shortLabelFa, 'دارایی دیجیتال');
   assert.equal(MODULE_SHELL_CATALOG['operational-records'].shortLabelFa, 'سوابق عملیاتی');
   assert.equal(MODULE_SHELL_CATALOG.notes.shortLabelFa, 'یادداشت‌ها');

@@ -1,0 +1,756 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  Check,
+  Download,
+  Filter,
+  Mail,
+  Moon,
+  Phone,
+  Plus,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  Sun,
+  Trash2,
+} from 'lucide-react';
+import {
+  auditOceanContrast,
+  OCEAN_CONTROL_SIZE_SPECS,
+  OCEAN_SEMANTIC_TOKENS,
+  OCEAN_SPACING_SCALE,
+  OCEAN_SURFACE_RADII,
+} from '../core/theme/oceanSemanticTokens';
+import { Button } from '../components/ui/Button';
+import { CurrencyInput, Input } from '../components/ui/Input';
+import { CustomSelect, type CustomSelectOption } from '../components/ui/CustomSelect';
+import { CustomIsoDatePicker, CustomTimePicker } from '../components/ui/DateTimePickers';
+import { Checkbox, RadioGroup } from '../components/ui/Checkbox';
+import { ToggleSwitch } from '../components/ui/ToggleSwitch';
+import { Modal } from '../components/ui/Modal';
+import { OceanDrawer } from '../shared/ocean-ui/OceanOverlays';
+import {
+  OceanButton,
+  OceanField,
+  OceanInput,
+  OceanPanel,
+  OceanSegmentedTabs,
+  OceanSelect,
+  OceanStatusBadge,
+  OceanTextarea,
+  OceanWidget,
+  PageHeader,
+  PageSurface,
+} from '../shared/ocean-ui/OceanPrimitives';
+import { toPersianDigits } from '../core/logic/platformRules';
+
+/**
+ * Development-Only Ocean Component & Token Reference (/dev/ocean-reference)
+ * -------------------------------------------------------------------------
+ * - Rendered ONLY when `import.meta.env.DEV` is true; completely excluded from production bundles.
+ * - Uses ONLY synthetic placeholder demo data (zero user/workspace/organization records).
+ * - Renders ONLY the real shared production components of TADBIR Comprehensive.
+ */
+
+const DEMO_SELECT_OPTIONS: CustomSelectOption[] = [
+  { value: 'opt-1', label: 'فروش سازمانی (پیشنهادی)', description: 'مناسب تیم‌های بیش از ۲۰ نفر' },
+  { value: 'opt-2', label: 'کسب‌وکارهای کوچک و متوسط', description: 'راه‌اندازی سریع در کمتر از ۱ روز' },
+  { value: 'opt-3', label: 'گزینه غیرفعال آزمایشی', description: 'باید در پیمایش صفحه‌کلید رد شود', disabled: true },
+  { value: 'opt-4', label: 'پشتیبانی تخصصی و نگهداری دوره‌ای سامانه یکپارچه تدبیر با برچسب بسیار طولانی برای بررسی برش متن' },
+  { value: 'opt-5', label: 'حسابداری و خزانه‌داری' },
+  { value: 'opt-6', label: 'مدیریت پروژه و زمان‌بندی' },
+  { value: 'opt-7', label: 'منابع انسانی و کارگزینی' },
+];
+
+export default function OceanComponentReferencePage() {
+  const [darkPreview, setDarkPreview] = useState<boolean>(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
+
+  // Button interactive states
+  const [loadingDemo, setLoadingDemo] = useState(false);
+  const [clickCount, setClickCount] = useState(0);
+
+  // Input interactive states
+  const [searchText, setSearchText] = useState('جستجوی نمونه');
+  const [emailText, setEmailText] = useState('demo@example.ir');
+  const [phoneText, setPhoneText] = useState('09120000000');
+  const [currencyAmount, setCurrencyAmount] = useState(14500000);
+  const [invalidInput, setInvalidInput] = useState('مقدار نامعتبر');
+  const [notesText, setNotesText] = useState('متن نمونه برای بررسی ارتفاع، تراز RTL و تغییر اندازه عمودی.');
+
+  // Selectors interactive states
+  const [basicSelect, setBasicSelect] = useState('');
+  const [searchableSelect, setSearchableSelect] = useState('opt-1');
+  const [formSelectValue, setFormSelectValue] = useState('opt-2');
+  const [selectFormResetCount, setSelectFormResetCount] = useState(0);
+  const [demoDate, setDemoDate] = useState('2026-06-15');
+  const [demoTime, setDemoTime] = useState('10:30');
+
+  // Choice & tabs states
+  const [checkOne, setCheckOne] = useState(true);
+  const [checkIndeterminate, setCheckIndeterminate] = useState(true);
+  const [radioValue, setRadioValue] = useState('standard');
+  const [switchPrimary, setSwitchPrimary] = useState(true);
+  const [switchDanger, setSwitchDanger] = useState(false);
+  const [activeSegTab, setActiveSegTab] = useState('controls');
+
+  // Overlay stacking states
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalSelect, setModalSelect] = useState('opt-1');
+  const [modalDate, setModalDate] = useState('2026-07-01');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerSelect, setDrawerSelect] = useState('opt-5');
+
+  const toggleThemeMode = () => {
+    const next = !darkPreview;
+    setDarkPreview(next);
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', next);
+    }
+  };
+
+  const contrastAudit = useMemo(() => {
+    const light = auditOceanContrast('light');
+    const dark = auditOceanContrast('dark');
+    return {
+      lightTotal: light.length,
+      lightPass: light.filter((r) => r.passes).length,
+      darkTotal: dark.length,
+      darkPass: dark.filter((r) => r.passes).length,
+      controlBordersLight: light.filter((r) => r.id.includes('control-border')),
+      controlBordersDark: dark.filter((r) => r.id.includes('control-border')),
+    };
+  }, []);
+
+  const tokenMode = darkPreview ? OCEAN_SEMANTIC_TOKENS.dark : OCEAN_SEMANTIC_TOKENS.light;
+
+  return (
+    <PageSurface data-testid="ocean-reference-page">
+      <PageHeader
+        eyebrow="محیط توسعه (DEV ONLY) · سامانه طراحی اقیانوس"
+        title="مرجع زنده اجزا و توکن‌های Ocean"
+        subtitle="این صفحه صرفاً در محیط توسعه در دسترس است و از داده‌های مصنوعی و اجزای واقعی تولید استفاده می‌کند."
+        actions={
+          <div className="flex items-center gap-2">
+            <OceanButton
+              variant="secondary"
+              size="sm"
+              icon={darkPreview ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              onClick={toggleThemeMode}
+              data-testid="ref-theme-toggle"
+            >
+              {darkPreview ? 'نمای روشن' : 'نمای تیره'}
+            </OceanButton>
+          </div>
+        }
+      />
+
+      {/* 1. Semantic Tokens & Contrast Verification */}
+      <OceanPanel
+        title="۱. توکن‌های رنگی معنایی و مرز کنترل‌های تعاملی (WCAG 1.4.11)"
+        subtitle={`ممیزی خودکار توکن‌ها: حالت روشن ${toPersianDigits(contrastAudit.lightPass)}/${toPersianDigits(contrastAudit.lightTotal)} قبول · حالت تیره ${toPersianDigits(contrastAudit.darkPass)}/${toPersianDigits(contrastAudit.darkTotal)} قبول`}
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            { name: 'Primary', varName: '--tadbir-primary', hex: tokenMode.brand.primary },
+            { name: 'Primary Hover', varName: '--tadbir-primary-hover', hex: tokenMode.brand.primaryHover },
+            { name: 'Control Border', varName: '--tadbir-control-border', hex: tokenMode.foundations.controlBorder },
+            { name: 'Control Hover', varName: '--tadbir-control-border-hover', hex: tokenMode.foundations.controlBorderHover },
+            { name: 'Control Error', varName: '--tadbir-control-border-error', hex: tokenMode.foundations.controlBorderError },
+            { name: 'Focus Ring', varName: '--tadbir-focus-ring', hex: tokenMode.brand.focusRing },
+          ].map((swatch) => (
+            <div
+              key={swatch.varName}
+              className="rounded-[12px] border border-[var(--tadbir-border)] bg-[var(--tadbir-surface)] p-2.5 space-y-2"
+            >
+              <div
+                className="h-9 rounded-[8px] border border-[var(--tadbir-border)]"
+                style={{ backgroundColor: `var(${swatch.varName})` }}
+              />
+              <div className="space-y-0.5">
+                <p className="text-[12px] font-semibold text-[var(--tadbir-text-primary)]">
+                  {swatch.name}
+                </p>
+                <p dir="ltr" className="text-[11px] font-mono text-[var(--tadbir-text-muted)]">
+                  {swatch.hex}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <OceanStatusBadge tone="success" label="موفقیت (Success)" />
+          <OceanStatusBadge tone="warning" label="هشدار (Warning)" />
+          <OceanStatusBadge tone="error" label="خطا (Error)" />
+          <OceanStatusBadge tone="info" label="اطلاعات (Info)" />
+          <OceanStatusBadge tone="neutral" label="خنثی (Neutral)" />
+          <OceanStatusBadge tone="pending" label="در انتظار (Pending)" />
+          <OceanStatusBadge tone="disabled" label="غیرفعال (Disabled)" />
+        </div>
+      </OceanPanel>
+
+      {/* 2. Geometry & 4px Spacing Scale */}
+      <OceanPanel
+        title="۲. مقیاس هندسی یکپارچه اجزا و شبکه فاصله‌گذاری ۴ پیکسلی"
+        subtitle="تمام دکمه‌ها، ورودی‌ها، انتخابگرها و تاریخ‌نگارها روی ارتفاع‌های ۳۲، ۳۶، ۴۰ و ۴۴ پیکسل هم‌تراز می‌شوند."
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="overflow-x-auto rounded-[12px] border border-[var(--tadbir-border)]">
+            <table className="w-full text-[12.5px] text-right">
+              <thead className="bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-text-secondary)]">
+                <tr>
+                  <th className="px-3 py-2 font-semibold">سایز</th>
+                  <th className="px-3 py-2 font-semibold">ارتفاع</th>
+                  <th className="px-3 py-2 font-semibold">حاشیه افقی</th>
+                  <th className="px-3 py-2 font-semibold">متن</th>
+                  <th className="px-3 py-2 font-semibold">آیکون</th>
+                  <th className="px-3 py-2 font-semibold">شعاع گوشه</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface)]">
+                {(['xs', 'sm', 'md', 'lg'] as const).map((sz) => {
+                  const spec = OCEAN_CONTROL_SIZE_SPECS[sz];
+                  return (
+                    <tr key={sz}>
+                      <td className="px-3 py-2 font-mono font-bold uppercase">{sz}</td>
+                      <td className="px-3 py-2 tabular-nums">{toPersianDigits(spec.heightPx)}px</td>
+                      <td className="px-3 py-2 tabular-nums">{toPersianDigits(spec.paddingXPx)}px</td>
+                      <td className="px-3 py-2 tabular-nums">{toPersianDigits(spec.fontSizePx)}px</td>
+                      <td className="px-3 py-2 tabular-nums">{toPersianDigits(spec.iconSizePx)}px</td>
+                      <td className="px-3 py-2 tabular-nums">{toPersianDigits(spec.radiusPx)}px</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="rounded-[12px] border border-[var(--tadbir-border)] bg-[var(--tadbir-surface)] p-3.5 space-y-2.5">
+            <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)]">
+              توکن‌های شعاع سطوح و فاصله ۴ پیکسلی
+            </p>
+            <div className="flex flex-wrap gap-2 text-[11.5px] text-[var(--tadbir-text-secondary)]">
+              {Object.entries(OCEAN_SURFACE_RADII).map(([key, px]) => (
+                <span
+                  key={key}
+                  className="px-2.5 py-1 rounded-[8px] bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)] font-mono"
+                >
+                  {key}: {px}px
+                </span>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-1.5 text-[11px] font-mono text-[var(--tadbir-text-muted)]">
+              {Object.entries(OCEAN_SPACING_SCALE).map(([step, px]) => (
+                <span
+                  key={step}
+                  className="px-2 py-0.5 rounded-[6px] bg-[var(--tadbir-surface-subtle)]"
+                >
+                  space-{step}={px}px
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </OceanPanel>
+
+      {/* 3. Button Matrix */}
+      <OceanPanel
+        title="۳. ماتریس دکمه‌ها (Button / OceanButton)"
+        subtitle="۵ نوع بصری × ۴ اندازه استاندارد + آیکون ابتدا/انتها + دکمه تمام‌آیکون + حالت بارگذاری بدون پرش عرض."
+      >
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button variant="primary" data-testid="ref-btn-primary">اصلی (Primary)</Button>
+            <Button variant="secondary" data-testid="ref-btn-secondary">ثانویه (Secondary)</Button>
+            <Button variant="subtle" data-testid="ref-btn-subtle">ملایم (Subtle)</Button>
+            <Button variant="ghost" data-testid="ref-btn-ghost">شفاف (Ghost)</Button>
+            <Button variant="danger" data-testid="ref-btn-danger">حذف / خطا (Danger)</Button>
+            <Button variant="primary" disabled>غیرفعال</Button>
+          </div>
+
+          <div className="flex flex-wrap items-end gap-2.5">
+            <Button variant="primary" size="xs" data-testid="ref-btn-xs">دکمه XS</Button>
+            <Button variant="primary" size="sm" data-testid="ref-btn-sm">دکمه SM</Button>
+            <Button variant="primary" size="md" data-testid="ref-btn-md">دکمه MD</Button>
+            <Button variant="primary" size="lg" data-testid="ref-btn-lg">دکمه LG</Button>
+            <Button variant="secondary" size="md" icon={<Plus className="w-4 h-4" />}>
+              آیکون ابتدا
+            </Button>
+            <Button variant="secondary" size="md" trailingIcon={<ArrowLeft className="w-4 h-4" />}>
+              آیکون انتها
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              iconOnly
+              aria-label="تنظیمات نمونه"
+              icon={<Settings className="w-4 h-4" />}
+              data-testid="ref-btn-icon-only"
+            />
+            <Button
+              variant="danger"
+              size="sm"
+              iconOnly
+              aria-label="حذف نمونه"
+              icon={<Trash2 className="w-4 h-4" />}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--tadbir-border-subtle)]">
+            <Button
+              variant="primary"
+              size="md"
+              loading={loadingDemo}
+              data-testid="ref-btn-loading-target"
+              onClick={() => setClickCount((c) => c + 1)}
+            >
+              ثبت اطلاعات آزمایشی
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              data-testid="ref-btn-toggle-loading"
+              onClick={() => setLoadingDemo((v) => !v)}
+            >
+              {loadingDemo ? 'پایان حالت بارگذاری' : 'فعال‌سازی حالت بارگذاری'}
+            </Button>
+            <span
+              data-testid="ref-btn-click-count"
+              className="text-[12.5px] text-[var(--tadbir-text-secondary)] tabular-nums"
+            >
+              تعداد کلیک ثبت‌شده: {toPersianDigits(clickCount)}
+            </span>
+          </div>
+        </div>
+      </OceanPanel>
+
+      {/* 4. Inputs & Form Fields Matrix */}
+      <OceanPanel
+        title="۴. ورودی‌های متنی، عددی، ایمیل/تلفن (LTR خودکار)، خطا و فقط‌خواندنی"
+        subtitle="مرز کنترل با کنتراست حداقل ۳:۱ در هر دو حالت روشن و تیره، فاصله‌گذاری منطقی RTL و پیوند خطا با aria-describedby."
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <OceanField label="جستجو با دکمه پاک‌سازی" htmlFor="ref-search">
+            <OceanInput
+              id="ref-search"
+              data-testid="ref-input-md"
+              leadingIcon={<Search className="w-4 h-4" />}
+              clearable
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="عبارت جستجو..."
+            />
+          </OceanField>
+
+          <OceanField label="نشانی ایمیل (LTR خودکار)" htmlFor="ref-email">
+            <OceanInput
+              id="ref-email"
+              type="email"
+              leadingIcon={<Mail className="w-4 h-4" />}
+              value={emailText}
+              onChange={(e) => setEmailText(e.target.value)}
+              placeholder="name@company.ir"
+            />
+          </OceanField>
+
+          <OceanField label="شماره تماس (LTR خودکار)" htmlFor="ref-tel">
+            <OceanInput
+              id="ref-tel"
+              type="tel"
+              leadingIcon={<Phone className="w-4 h-4" />}
+              value={phoneText}
+              onChange={(e) => setPhoneText(e.target.value)}
+            />
+          </OceanField>
+
+          <OceanField label="مبلغ قراردادی (پسوند واحد)" htmlFor="ref-currency">
+            <CurrencyInput
+              id="ref-currency"
+              value={currencyAmount}
+              onChange={setCurrencyAmount}
+              ariaLabel="مبلغ نمونه"
+            />
+          </OceanField>
+
+          <OceanField
+            label="ورودی دارای خطای اعتبارسنجی"
+            htmlFor="ref-error-input"
+            error="لطفاً مقدار معتبر وارد کنید."
+            errorId="ref-error-input-msg"
+            required
+          >
+            <OceanInput
+              id="ref-error-input"
+              hasError
+              aria-describedby="ref-error-input-msg"
+              value={invalidInput}
+              onChange={(e) => setInvalidInput(e.target.value)}
+            />
+          </OceanField>
+
+          <OceanField label="فقط‌خواندنی (ReadOnly) و غیرفعال" htmlFor="ref-readonly">
+            <div className="grid grid-cols-2 gap-2">
+              <OceanInput id="ref-readonly" readOnly value="کد: DEMO-404" />
+              <OceanInput disabled value="غیرفعال" aria-label="ورودی غیرفعال" />
+            </div>
+          </OceanField>
+
+          <OceanField label="انواع اندازه ورودی (XS / SM / MD / LG)" optional className="md:col-span-2 xl:col-span-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
+              <Input controlSize="xs" placeholder="XS (32px)" data-testid="ref-input-xs" />
+              <Input controlSize="sm" placeholder="SM (36px)" data-testid="ref-input-sm" />
+              <Input controlSize="md" placeholder="MD (40px)" />
+              <Input controlSize="lg" placeholder="LG (44px)" data-testid="ref-input-lg" />
+            </div>
+          </OceanField>
+
+          <OceanField label="توضیحات چندخطی (Textarea)" htmlFor="ref-textarea" optional className="md:col-span-2 xl:col-span-3">
+            <OceanTextarea
+              id="ref-textarea"
+              value={notesText}
+              onChange={(e) => setNotesText(e.target.value)}
+              rows={3}
+            />
+          </OceanField>
+        </div>
+      </OceanPanel>
+
+      {/* 5. Selectors, Date & Time Pickers */}
+      <OceanPanel
+        title="۵. انتخابگرهای سفارشی (CustomSelect / OceanSelect) و انتخابگر تاریخ و زمان"
+        subtitle="صفر انتخابگر بومی مرورگر، جستجوی نرمال‌شده فارسی/عربی، رد کردن گزینه‌های غیرفعال با صفحه‌کلید، تفکیک حالت خالی از عدم تطابق جستجو، و بازنشانی فرم."
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <OceanField label="انتخابگر پایه (بدون انتخاب خودکار مخفی)" htmlFor="ref-select-basic">
+            <CustomSelect
+              id="ref-select-basic"
+              value={basicSelect}
+              onChange={setBasicSelect}
+              options={DEMO_SELECT_OPTIONS}
+              placeholder="یک مورد انتخاب کنید..."
+              clearable
+              ariaLabel="انتخابگر پایه آزمایشی"
+              data-testid="ref-select-basic"
+            />
+          </OceanField>
+
+          <OceanField label="انتخابگر قابل جستجو (تست ک/کاف و ی/یای عربی)" htmlFor="ref-select-searchable">
+            <CustomSelect
+              id="ref-select-searchable"
+              value={searchableSelect}
+              onChange={setSearchableSelect}
+              options={DEMO_SELECT_OPTIONS}
+              searchable
+              clearable
+              ariaLabel="انتخابگر قابل جستجو آزمایشی"
+              data-testid="ref-select-searchable"
+            />
+          </OceanField>
+
+          <OceanField label="حالت لیست خالی (Empty Catalog)" htmlFor="ref-select-empty">
+            <CustomSelect
+              id="ref-select-empty"
+              value=""
+              onChange={() => {}}
+              options={[]}
+              emptyMessage="هیچ گزینه‌ای برای این بخش تعریف نشده است."
+              ariaLabel="انتخابگر خالی آزمایشی"
+              data-testid="ref-select-empty"
+            />
+          </OceanField>
+
+          <OceanField label="حالت بارگذاری (Loading)" htmlFor="ref-select-loading">
+            <OceanSelect
+              id="ref-select-loading"
+              value=""
+              onValueChange={() => {}}
+              options={[]}
+              loading
+              aria-label="انتخابگر در حال بارگذاری"
+            />
+          </OceanField>
+
+          <OceanField label="حالت خطای دریافت فهرست (Error)" htmlFor="ref-select-error" error="بارگذاری فهرست ناموفق بود.">
+            <OceanSelect
+              id="ref-select-error"
+              value=""
+              onValueChange={() => {}}
+              options={[]}
+              hasError
+              errorMessage="دریافت گزینه‌ها با خطا مواجه شد."
+              aria-label="انتخابگر دارای خطا"
+            />
+          </OceanField>
+
+          <form
+            onReset={() => {
+              setFormSelectValue('opt-2');
+              setSelectFormResetCount((c) => c + 1);
+            }}
+            className="space-y-1.5"
+          >
+            <OceanField label="تست بازنشانی فرم (Form Reset)" htmlFor="ref-select-form">
+              <div className="flex items-center gap-2">
+                <OceanSelect
+                  id="ref-select-form"
+                  name="demoCategory"
+                  value={formSelectValue}
+                  onValueChange={setFormSelectValue}
+                  options={DEMO_SELECT_OPTIONS}
+                  aria-label="انتخابگر فرم آزمایشی"
+                />
+                <Button type="reset" variant="secondary" size="md" data-testid="ref-form-reset-btn">
+                  بازنشانی
+                </Button>
+              </div>
+            </OceanField>
+            <p className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums">
+              تعداد بازنشانی فرم: {toPersianDigits(selectFormResetCount)}
+            </p>
+          </form>
+
+          <OceanField label="انتخابگر تاریخ شمسی / میلادی" htmlFor="ref-date">
+            <CustomIsoDatePicker
+              id="ref-date"
+              value={demoDate}
+              onChange={setDemoDate}
+              clearable
+              ariaLabel="تاریخ نمونه"
+            />
+          </OceanField>
+
+          <OceanField label="انتخابگر ساعت ۲۴ ساعته" htmlFor="ref-time">
+            <CustomTimePicker
+              id="ref-time"
+              value={demoTime}
+              onChange={setDemoTime}
+              clearable
+              ariaLabel="ساعت نمونه"
+            />
+          </OceanField>
+        </div>
+      </OceanPanel>
+
+      {/* 6. Mixed-Control Aligned Toolbar */}
+      <OceanPanel
+        title="۶. نوار ابزار هم‌تراز ترکیبی (Button + Input + Select + DatePicker)"
+        subtitle="بررسی هم‌ترازی دقیق ارتفاع ۴۰ پیکسل (MD) و ۳۶ پیکسل (SM) در کنار یکدیگر."
+      >
+        <div className="space-y-3">
+          <div
+            data-testid="ref-toolbar-md"
+            className="flex flex-wrap items-center gap-2 p-3 rounded-[16px] bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)]"
+          >
+            <div className="w-52">
+              <OceanInput controlSize="md" leadingIcon={<Search className="w-4 h-4" />} placeholder="جستجو MD..." />
+            </div>
+            <div className="w-48">
+              <OceanSelect size="md" value={searchableSelect} onValueChange={setSearchableSelect} options={DEMO_SELECT_OPTIONS} aria-label="فیلتر MD" />
+            </div>
+            <div className="w-44">
+              <CustomIsoDatePicker size="md" value={demoDate} onChange={setDemoDate} ariaLabel="تاریخ MD" />
+            </div>
+            <OceanButton size="md" variant="primary" icon={<Filter className="w-4 h-4" />}>
+              اعمال فیلتر
+            </OceanButton>
+            <OceanButton size="md" variant="secondary" icon={<Download className="w-4 h-4" />}>
+              خروجی
+            </OceanButton>
+          </div>
+
+          <div
+            data-testid="ref-toolbar-sm"
+            className="flex flex-wrap items-center gap-2 p-3 rounded-[16px] bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)]"
+          >
+            <div className="w-52">
+              <OceanInput controlSize="sm" leadingIcon={<Search className="w-4 h-4" />} placeholder="جستجو SM..." />
+            </div>
+            <div className="w-48">
+              <OceanSelect size="sm" value={searchableSelect} onValueChange={setSearchableSelect} options={DEMO_SELECT_OPTIONS} aria-label="فیلتر SM" />
+            </div>
+            <div className="w-44">
+              <CustomIsoDatePicker size="sm" value={demoDate} onChange={setDemoDate} ariaLabel="تاریخ SM" />
+            </div>
+            <OceanButton size="sm" variant="primary" icon={<SlidersHorizontal className="w-4 h-4" />}>
+              فیلتر فشرده
+            </OceanButton>
+          </div>
+        </div>
+      </OceanPanel>
+
+      {/* 7. Selection Controls & Segmented Tabs */}
+      <OceanPanel
+        title="۷. کنترل‌های انتخاب (Checkbox / RadioGroup / ToggleSwitch) و تب‌های تفکیک‌شده"
+        subtitle="کنتراست بالای مرز حالت انتخاب‌نشده و حفظ کامل دسترسی صفحه‌کلید."
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="space-y-3">
+            <Checkbox
+              checked={checkOne}
+              onChange={setCheckOne}
+              label="اعلان‌های فوری فضای کاری"
+              description="نمایش رویدادهای مهم در صندوق اقدامات."
+            />
+            <Checkbox
+              checked={false}
+              indeterminate={checkIndeterminate}
+              onChange={() => setCheckIndeterminate((v) => !v)}
+              label="حالت نیمه‌انتخاب‌شده (Indeterminate)"
+            />
+            <Checkbox checked={false} onChange={() => {}} disabled label="گزینه غیرفعال" />
+          </div>
+
+          <div>
+            <RadioGroup
+              ariaLabel="انتخاب چگالی نمایش آزمایشی"
+              value={radioValue}
+              onChange={setRadioValue}
+              options={[
+                { value: 'simple', label: 'ساده', description: 'فاصله‌گذاری بازتر برای مرور سریع' },
+                { value: 'standard', label: 'متعادل', description: 'حالت پیش‌فرض کاری روزمره' },
+                { value: 'compact', label: 'حرفه‌ای (غیرفعال نمونه)', disabled: true },
+              ]}
+            />
+          </div>
+
+          <div className="space-y-3">
+            <ToggleSwitch
+              checked={switchPrimary}
+              onChange={setSwitchPrimary}
+              label="تأیید خودکار پیش‌نویس‌ها"
+              description="کنترل سوئیچ اصلی با توکن معنایی."
+            />
+            <ToggleSwitch
+              checked={switchDanger}
+              onChange={setSwitchDanger}
+              tone="danger"
+              label="قفل ویرایش رکوردهای بسته"
+            />
+            <div className="pt-2">
+              <OceanSegmentedTabs
+                activeId={activeSegTab}
+                onChange={setActiveSegTab}
+                tabs={[
+                  { id: 'controls', label: 'کنترل‌ها', count: 12 },
+                  { id: 'surfaces', label: 'سطوح', count: 4 },
+                  { id: 'overlays', label: 'پنجره‌ها', count: 2 },
+                ]}
+              />
+            </div>
+          </div>
+        </div>
+      </OceanPanel>
+
+      {/* 8. Surface Geometry & Overlay Stacking Verification */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <OceanWidget>
+          <div className="space-y-3">
+            <h3 className="text-[14px] font-bold text-[var(--tadbir-text-primary)]">
+              ۸. مقایسه سطوح (OceanWidget 22px vs OceanPanel 20px)
+            </h3>
+            <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">
+              این کارت بیرونی یک OceanWidget با شعاع ۲۲ پیکسل است و پنل درونی زیر با شعاع ۱۶ پیکسل قرار گرفته است.
+            </p>
+            <div className="rounded-[16px] border border-[var(--tadbir-border)] bg-[var(--tadbir-surface-subtle)] p-3.5 text-[12.5px] text-[var(--tadbir-text-secondary)] flex items-center gap-2">
+              <Check className="w-4 h-4 text-[var(--tadbir-success-fg)] shrink-0" />
+              <span>سطح تودرتوی استاندارد (Nested Surface · 16px)</span>
+            </div>
+          </div>
+        </OceanWidget>
+
+        <OceanPanel
+          title="۹. آزمون لایه‌بندی پنجره (Modal / Drawer) و کلید Escape"
+          subtitle="باز کردن CustomSelect و DatePicker درون Modal و Drawer و بررسی بسته شدن صرفاً منوی بازشو با Escape."
+        >
+          <div className="flex flex-wrap items-center gap-2.5">
+            <OceanButton
+              variant="primary"
+              size="md"
+              onClick={() => setModalOpen(true)}
+              data-testid="ref-open-modal-btn"
+            >
+              باز کردن Modal با Select و تاریخ
+            </OceanButton>
+            <OceanButton
+              variant="secondary"
+              size="md"
+              onClick={() => setDrawerOpen(true)}
+              data-testid="ref-open-drawer-btn"
+            >
+              باز کردن Drawer با Select
+            </OceanButton>
+          </div>
+        </OceanPanel>
+      </div>
+
+      {/* Modal Overlay Test */}
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="پنجره آزمایشی لایه‌بندی (Modal)"
+        subtitle="انتخابگر زیر را باز کنید و کلید Escape را بزنید؛ فقط انتخابگر باید بسته شود و پنجره باز بماند."
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>
+              بستن
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => setModalOpen(false)}>
+              تأیید
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <OceanField label="انتخابگر داخل Modal" htmlFor="ref-modal-select">
+            <CustomSelect
+              id="ref-modal-select"
+              value={modalSelect}
+              onChange={setModalSelect}
+              options={DEMO_SELECT_OPTIONS}
+              searchable
+              ariaLabel="انتخابگر داخل مودال"
+              data-testid="ref-modal-select"
+            />
+          </OceanField>
+          <OceanField label="تاریخ‌نگار داخل Modal" htmlFor="ref-modal-date">
+            <CustomIsoDatePicker
+              id="ref-modal-date"
+              value={modalDate}
+              onChange={setModalDate}
+              ariaLabel="تاریخ داخل مودال"
+            />
+          </OceanField>
+        </div>
+      </Modal>
+
+      {/* Drawer Overlay Test */}
+      <OceanDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title="کشوی آزمایشی لایه‌بندی (Drawer)"
+        subtitle="بررسی z-index و ایزوله‌سازی Escape برای انتخابگر درون کشو."
+      >
+        <div className="space-y-4">
+          <OceanField label="انتخابگر داخل Drawer" htmlFor="ref-drawer-select">
+            <CustomSelect
+              id="ref-drawer-select"
+              value={drawerSelect}
+              onChange={setDrawerSelect}
+              options={DEMO_SELECT_OPTIONS}
+              searchable
+              ariaLabel="انتخابگر داخل کشو"
+              data-testid="ref-drawer-select"
+            />
+          </OceanField>
+          <div className="flex justify-end">
+            <OceanButton variant="secondary" size="sm" onClick={() => setDrawerOpen(false)}>
+              بستن کشو
+            </OceanButton>
+          </div>
+        </div>
+      </OceanDrawer>
+    </PageSurface>
+  );
+}
