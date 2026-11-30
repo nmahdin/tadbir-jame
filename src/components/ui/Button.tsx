@@ -22,11 +22,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'btn-brand-primary',
   secondary: 'ocean-btn-secondary',
   subtle:
-    'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-surface-selected)] active:bg-[var(--tadbir-surface-selected)] border border-[var(--tadbir-primary-border)]',
+    'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-surface-selected)] active:bg-[var(--tadbir-surface-selected)] border border-transparent hover:border-[var(--tadbir-primary-border)]',
   ghost:
     'bg-transparent text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] active:bg-[var(--tadbir-surface-selected)] border border-transparent',
   danger:
-    'bg-[var(--tadbir-surface)] text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] active:bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-control-border-error)]',
+    'bg-[var(--tadbir-error-bg)] text-[var(--tadbir-error-fg)] hover:border-[var(--tadbir-control-border-error)]/65 active:bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)]',
 };
 
 export const ButtonSizeScopeContext = React.createContext<ButtonSize | null>(null);
@@ -118,7 +118,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={isDisabled}
         aria-busy={loading || undefined}
         onClick={handleClick}
-        className={`relative inline-flex items-center justify-center font-medium whitespace-nowrap shrink-0 transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] motion-reduce:active:scale-100 motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--tadbir-surface)] disabled:opacity-55 disabled:cursor-not-allowed disabled:active:scale-100 select-none ${VARIANT_CLASSES[variant]} ${sizeCls} ${widthCls} ${className}`}
+        className={`relative inline-flex items-center justify-center font-medium whitespace-nowrap shrink-0 outline-none transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] motion-reduce:active:scale-100 motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--tadbir-surface)] disabled:opacity-55 disabled:cursor-not-allowed disabled:active:scale-100 select-none ${VARIANT_CLASSES[variant]} ${sizeCls} ${widthCls} ${className}`}
         {...rest}
       >
         {/* Content stays mounted (invisible while loading) to guarantee zero horizontal layout shift */}

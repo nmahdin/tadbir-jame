@@ -41,14 +41,14 @@ export function Checkbox({
       aria-invalid={hasError || undefined}
       disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
-      className={`inline-flex items-center justify-center shrink-0 border transition-[background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] focus-visible:ring-offset-1 ${boxDims} ${
+      className={`inline-flex items-center justify-center shrink-0 border outline-none transition-[background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--tadbir-surface)] ${boxDims} ${
         isActive
           ? hasError
             ? 'bg-[var(--tadbir-error-fg)] border-[var(--tadbir-error-fg)] text-white'
             : 'bg-[var(--tadbir-primary)] border-[var(--tadbir-primary)] text-[var(--tadbir-primary-fg)]'
           : hasError
-            ? 'bg-[var(--tadbir-surface)] border-[var(--tadbir-control-border-error)] text-transparent hover:bg-[var(--tadbir-error-bg)]'
-            : 'bg-[var(--tadbir-surface)] border-[var(--tadbir-control-border)] text-transparent hover:border-[var(--tadbir-control-border-hover)] hover:bg-[var(--tadbir-surface-hover)]'
+            ? 'bg-[var(--tadbir-control-bg)] border-[var(--tadbir-control-border-error)] text-transparent hover:bg-[var(--tadbir-error-bg)]'
+            : 'bg-[var(--tadbir-control-bg)] border-[var(--tadbir-border-strong)] text-transparent hover:border-[var(--tadbir-primary)] hover:bg-[var(--tadbir-surface-hover)]'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
       {indeterminate ? (
@@ -166,14 +166,14 @@ export function RadioGroup({
               />
               <span
                 aria-hidden="true"
-                className={`w-5 h-5 rounded-full border flex items-center justify-center transition-[border-color,background-color] duration-150 motion-reduce:transition-none peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--tadbir-focus-ring)] peer-focus-visible:ring-offset-1 ${
+                className={`w-5 h-5 rounded-full border flex items-center justify-center transition-[border-color,background-color] duration-150 motion-reduce:transition-none peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--tadbir-focus-ring)] peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-[var(--tadbir-surface)] ${
                   isChecked
                     ? hasError
-                      ? 'border-[var(--tadbir-error-fg)] bg-[var(--tadbir-surface)]'
-                      : 'border-[var(--tadbir-primary)] bg-[var(--tadbir-surface)]'
+                      ? 'border-[var(--tadbir-error-fg)] bg-[var(--tadbir-control-bg)]'
+                      : 'border-[var(--tadbir-primary)] bg-[var(--tadbir-control-bg)]'
                     : hasError
-                      ? 'border-[var(--tadbir-control-border-error)] bg-[var(--tadbir-surface)]'
-                      : 'border-[var(--tadbir-control-border)] bg-[var(--tadbir-surface)] hover:border-[var(--tadbir-control-border-hover)]'
+                      ? 'border-[var(--tadbir-control-border-error)] bg-[var(--tadbir-control-bg)]'
+                      : 'border-[var(--tadbir-border-strong)] bg-[var(--tadbir-control-bg)] hover:border-[var(--tadbir-primary)]'
                 }`}
               >
                 <span

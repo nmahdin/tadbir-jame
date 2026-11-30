@@ -344,10 +344,10 @@ export const OceanInput = React.forwardRef<HTMLInputElement, OceanInputProps>(
         aria-describedby={ariaDescribedBy}
         className={`w-full ${OCEAN_INPUT_SIZE_CLASS[controlSize]} ${startPad} ${endPad} ${
           effectiveDir === 'ltr' ? 'text-left' : ''
-        } bg-[var(--tadbir-surface)] border text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:outline-none transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:cursor-not-allowed ${
+        } bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:outline-none transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:shadow-none disabled:cursor-not-allowed ${
           hasError
-            ? 'border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-2 focus:ring-[var(--tadbir-control-border-error)]/20'
-            : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[var(--tadbir-focus-ring)]/20'
+            ? 'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-[3px] focus:ring-[var(--tadbir-control-border-error)]/16'
+            : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16'
         } ${className}`}
         {...props}
       />
@@ -537,10 +537,10 @@ export const OceanTextarea = React.forwardRef<HTMLTextAreaElement, OceanTextarea
     <textarea
       ref={ref}
       aria-invalid={ariaInvalid ?? (hasError || undefined)}
-      className={`w-full px-3.5 py-2.5 min-h-[88px] rounded-[12px] bg-[var(--tadbir-surface)] border text-[14px] leading-relaxed text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:outline-none transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none resize-y read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:cursor-not-allowed ${
+      className={`w-full px-3.5 py-2.5 min-h-[88px] rounded-[12px] bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none text-[14px] leading-relaxed text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:outline-none transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none resize-y read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:shadow-none disabled:cursor-not-allowed ${
         hasError
-          ? 'border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-2 focus:ring-[var(--tadbir-control-border-error)]/20'
-          : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[var(--tadbir-focus-ring)]/20'
+          ? 'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-[3px] focus:ring-[var(--tadbir-control-border-error)]/16'
+          : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16'
       } ${className}`}
       {...props}
     />

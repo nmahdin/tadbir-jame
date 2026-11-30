@@ -35,10 +35,10 @@ export function ToggleSwitch({
       disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
       dir="ltr"
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border p-0.5 transition-[background-color,border-color] duration-200 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] focus-visible:ring-offset-1 ${
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border outline-none p-0.5 transition-[background-color,border-color] duration-200 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--tadbir-surface)] ${
         checked
           ? activeTrack
-          : 'bg-[var(--tadbir-surface-subtle)] border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)]'
+          : 'bg-[var(--tadbir-surface-subtle)] border-[var(--tadbir-border-strong)] hover:border-[var(--tadbir-primary)]'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
       <span

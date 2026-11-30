@@ -299,7 +299,7 @@ export function CustomSelect({
                   width: coords.width,
                   zIndex: 9999,
                 }}
-                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] rounded-[16px] shadow-[0_22px_48px_-12px_rgba(15,23,42,0.2)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.68)] overflow-hidden"
+                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] rounded-[16px] shadow-[0_22px_48px_-12px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.68)] overflow-hidden"
               >
                 {enableSearch && (
                   <div className="p-2 border-b border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface-subtle)]">
@@ -317,7 +317,7 @@ export function CustomSelect({
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyDown={handleKeyDown}
                         placeholder={searchPlaceholder}
-                        className="w-full h-8 bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] rounded-[10px] ps-8 pe-7 text-[12.5px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[var(--tadbir-focus-ring)]/20 focus:outline-none"
+                        className="w-full h-8 bg-[var(--tadbir-control-bg)] border border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] rounded-[10px] ps-8 pe-7 text-[12.5px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] outline-none focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 focus:outline-none"
                       />
                       {query && (
                         <button
@@ -442,12 +442,12 @@ export function CustomSelect({
         onKeyDown={handleKeyDown}
         className={`w-full ${TRIGGER_SIZE_CLASSES[size]} ${
           canClear ? TRIGGER_CLEARABLE_PADDING[size] : ''
-        } bg-[var(--tadbir-surface)] border flex items-center justify-between gap-2 text-start transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:border-[var(--tadbir-focus-ring)] focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]/25 disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-disabled-border)] disabled:cursor-not-allowed ${
+        } bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none flex items-center justify-between gap-2 text-start transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-none disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-disabled-border)] disabled:shadow-none disabled:cursor-not-allowed ${
           hasError || errorMessage
-            ? 'border-[var(--tadbir-control-border-error)] focus-visible:border-[var(--tadbir-control-border-error)] focus-visible:ring-[var(--tadbir-control-border-error)]/20'
+            ? 'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus-visible:border-[var(--tadbir-control-border-error)] focus-visible:ring-[3px] focus-visible:ring-[var(--tadbir-control-border-error)]/16'
             : open
-              ? 'border-[var(--tadbir-focus-ring)] ring-2 ring-[var(--tadbir-focus-ring)]/20'
-              : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)]'
+              ? 'border-[var(--tadbir-focus-ring)] ring-[3px] ring-[var(--tadbir-focus-ring)]/16'
+              : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus-visible:border-[var(--tadbir-focus-ring)] focus-visible:ring-[3px] focus-visible:ring-[var(--tadbir-focus-ring)]/18'
         }`}
       >
         <span

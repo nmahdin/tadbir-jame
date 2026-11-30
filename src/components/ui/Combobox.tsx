@@ -195,7 +195,7 @@ export function Combobox<T>({
                   width: coords.width,
                   zIndex: 9999,
                 }}
-                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] rounded-[16px] shadow-[0_22px_48px_-12px_rgba(15,23,42,0.22)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] overflow-hidden"
+                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] rounded-[16px] shadow-[0_22px_48px_-12px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] overflow-hidden"
               >
                 <div
                   className="overflow-y-auto divide-y divide-[var(--tadbir-border-subtle)] p-1.5 space-y-0.5"
@@ -295,10 +295,10 @@ export function Combobox<T>({
             if (!open) setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          className={`w-full ${COMBOBOX_SIZE_CLASS[size]} bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] border ps-10 pe-9 transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none focus:outline-none disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:cursor-not-allowed ${
+          className={`w-full ${COMBOBOX_SIZE_CLASS[size]} bg-[var(--tadbir-control-bg)] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none ps-10 pe-9 transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none focus:outline-none disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:shadow-none disabled:cursor-not-allowed ${
             hasError
-              ? 'border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-2 focus:ring-[var(--tadbir-control-border-error)]/20'
-              : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[var(--tadbir-focus-ring)]/20'
+              ? 'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-[3px] focus:ring-[var(--tadbir-control-border-error)]/16'
+              : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16'
           }`}
         />
         {query && open ? (

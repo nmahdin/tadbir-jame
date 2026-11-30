@@ -18,10 +18,10 @@ const CONTROL_SIZE_CLASS: Record<ControlSize, string> = {
 };
 
 const BASE_CONTROL_STYLE =
-  'w-full bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] border border-[var(--tadbir-control-border)] transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[var(--tadbir-focus-ring)]/20 focus:outline-none read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:cursor-not-allowed';
+  'w-full bg-[var(--tadbir-control-bg)] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] border border-[var(--tadbir-control-border)] shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 focus:outline-none read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:shadow-none disabled:cursor-not-allowed';
 
 const ERROR_CONTROL_STYLE =
-  'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-[var(--tadbir-control-border-error)]/20';
+  'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-[3px] focus:ring-[var(--tadbir-control-border-error)]/16';
 
 function resolveAutoDir(
   type: React.HTMLInputTypeAttribute | undefined,

@@ -154,10 +154,10 @@ export default function OceanComponentReferencePage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {[
             { name: 'Primary', varName: '--tadbir-primary', hex: tokenMode.brand.primary },
-            { name: 'Primary Hover', varName: '--tadbir-primary-hover', hex: tokenMode.brand.primaryHover },
+            { name: 'Control Surface', varName: '--tadbir-control-bg', hex: tokenMode.foundations.controlBg },
             { name: 'Control Border', varName: '--tadbir-control-border', hex: tokenMode.foundations.controlBorder },
-            { name: 'Control Hover', varName: '--tadbir-control-border-hover', hex: tokenMode.foundations.controlBorderHover },
-            { name: 'Control Error', varName: '--tadbir-control-border-error', hex: tokenMode.foundations.controlBorderError },
+            { name: 'Secondary Border', varName: '--tadbir-secondary-border', hex: tokenMode.brand.secondaryBorder },
+            { name: 'Choice Border (≥3:1)', varName: '--tadbir-border-strong', hex: tokenMode.foundations.borderStrong },
             { name: 'Focus Ring', varName: '--tadbir-focus-ring', hex: tokenMode.brand.focusRing },
           ].map((swatch) => (
             <div
@@ -329,7 +329,7 @@ export default function OceanComponentReferencePage() {
       {/* 4. Inputs & Form Fields Matrix */}
       <OceanPanel
         title="۴. ورودی‌های متنی، عددی، ایمیل/تلفن (LTR خودکار)، خطا و فقط‌خواندنی"
-        subtitle="مرز کنترل با کنتراست حداقل ۳:۱ در هر دو حالت روشن و تیره، فاصله‌گذاری منطقی RTL و پیوند خطا با aria-describedby."
+        subtitle="مرزهای ظریف آبی-خاکستری Ocean در حالت عادی، حلقه فوکوس یکپارچه آبی در حالت فعال، مرز خطای معنایی و پیوند خطا با aria-describedby."
       >
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           <OceanField label="جستجو با دکمه پاک‌سازی" htmlFor="ref-search">

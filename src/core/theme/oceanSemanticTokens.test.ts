@@ -105,20 +105,31 @@ test('Every light and dark canonical color pair passes WCAG 2.2 AA & 1.4.11 non-
     );
   }
 
-  // Explicitly document why primaryControlBorder is mandatory on dark elevated surfaces:
-  // #2563EB fill alone on #19294B measures 2.78:1 (< 3.0:1), while #60A5FA control border measures 5.66:1 (>= 3.0:1).
-  assert.ok(
-    contrastRatio(
-      OCEAN_SEMANTIC_TOKENS.dark.brand.primary,
-      OCEAN_SEMANTIC_TOKENS.dark.foundations.surfaceElevated
-    ) < 3.0
-  );
-  assert.ok(
-    contrastRatio(
-      OCEAN_SEMANTIC_TOKENS.dark.brand.primaryControlBorder,
-      OCEAN_SEMANTIC_TOKENS.dark.foundations.surfaceElevated
-    ) >= 3.0
-  );
+  // Primary filled buttons rely on their Ocean fill (#2563EB) without a harsh resting outline:
+  // verify >= 3.0:1 against canvas & primary surface in both Light and Dark modes.
+  for (const mode of ['light', 'dark'] as const) {
+    assert.ok(
+      contrastRatio(
+        OCEAN_SEMANTIC_TOKENS[mode].brand.primary,
+        OCEAN_SEMANTIC_TOKENS[mode].foundations.surface
+      ) >= 3.0,
+      `Primary button fill must pass >= 3.0:1 on ${mode} surface without an outline`
+    );
+    assert.ok(
+      contrastRatio(
+        OCEAN_SEMANTIC_TOKENS[mode].brand.primary,
+        OCEAN_SEMANTIC_TOKENS[mode].foundations.canvas
+      ) >= 3.0,
+      `Primary button fill must pass >= 3.0:1 on ${mode} canvas without an outline`
+    );
+    assert.ok(
+      contrastRatio(
+        OCEAN_SEMANTIC_TOKENS[mode].foundations.borderStrong,
+        OCEAN_SEMANTIC_TOKENS[mode].foundations.surface
+      ) >= 3.0,
+      `Boundary-dependent choice control borderStrong must pass >= 3.0:1 on ${mode} surface`
+    );
+  }
 });
 
 test('src/index.css :root and .dark declarations are 100% synchronized 1:1 with OCEAN_SEMANTIC_TOKENS & LEGACY_TOKEN_COMPATIBILITY_MAP', () => {

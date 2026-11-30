@@ -46,7 +46,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
             title={model.homeItem.label}
             className={`group w-full min-h-[54px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
               model.homeItem.isActive
-                ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] border border-transparent dark:border-[var(--tadbir-primary-control-border)] shadow-[0_8px_18px_-8px_rgba(37,99,235,0.55)]'
+                ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] border border-transparent shadow-[0_8px_18px_-8px_rgba(37,99,235,0.55)]'
                 : 'text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)]'
             }`}
           >
@@ -76,7 +76,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
                 data-testid={`rail-module-${item.moduleKey}`}
                 className={`relative w-full min-h-[56px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
                   item.isActive
-                    ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] border border-transparent dark:border-[var(--tadbir-primary-control-border)] shadow-[0_8px_18px_-8px_rgba(37,99,235,0.55)]'
+                    ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] border border-transparent shadow-[0_8px_18px_-8px_rgba(37,99,235,0.55)]'
                     : 'text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)]'
                 }`}
               >
@@ -100,7 +100,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
                   aria-current="page"
                   title={`${item.titleFa} (فعال فعلی)`}
                   data-testid={`rail-module-${item.moduleKey}`}
-                  className="relative w-full min-h-[56px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] border border-transparent dark:border-[var(--tadbir-primary-control-border)] shadow-[0_8px_18px_-8px_rgba(37,99,235,0.55)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+                  className="relative w-full min-h-[56px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] border border-transparent shadow-[0_8px_18px_-8px_rgba(37,99,235,0.55)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                 >
                   <Icon className="w-[17px] h-[17px] shrink-0" />
                   <span className="text-[11px] xl:text-[12px] font-medium leading-[1.3] text-center line-clamp-2 break-words w-full">
@@ -125,7 +125,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
             title="صندوق اقدامات و دعوت‌ها"
             className={`relative w-full min-h-[50px] px-1 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
               isInboxActive
-                ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] border border-transparent dark:border-[var(--tadbir-primary-control-border)] shadow-[0_8px_18px_-8px_rgba(37,99,235,0.5)]'
+                ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)] border border-transparent shadow-[0_8px_18px_-8px_rgba(37,99,235,0.5)]'
                 : 'text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)]'
             }`}
           >

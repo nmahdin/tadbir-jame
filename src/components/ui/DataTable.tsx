@@ -217,7 +217,7 @@ export function AdvancedDataTable<T>({
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder={searchPlaceholder}
                   aria-label={searchPlaceholder}
-                  className="w-full h-9 bg-[var(--tadbir-surface)] hover:border-[var(--tadbir-control-border-hover)] border border-[var(--tadbir-control-border)] focus:border-[var(--tadbir-focus-ring)] focus:ring-2 focus:ring-[var(--tadbir-focus-ring)]/20 rounded-[10px] ps-9 pe-8 text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none focus:outline-none"
+                  className="w-full h-9 bg-[var(--tadbir-control-bg)] hover:border-[var(--tadbir-control-border-hover)] border border-[var(--tadbir-control-border)] shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 rounded-[10px] ps-9 pe-8 text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none focus:outline-none"
                 />
                 {searchValue && (
                   <button
@@ -269,7 +269,7 @@ export function AdvancedDataTable<T>({
                 {colMenuOpen && (
                   <motion.div
                     {...POPOVER_TRANSITION}
-                    className="absolute left-0 mt-1.5 w-52 bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] rounded-[16px] shadow-[0_14px_32px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_16px_38px_-8px_rgba(0,0,0,0.6)] p-1.5 z-40"
+                    className="absolute left-0 mt-1.5 w-52 bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] rounded-[16px] shadow-[0_14px_32px_-8px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_38px_-8px_rgba(0,0,0,0.6)] p-1.5 z-40"
                   >
                     <p className="px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--tadbir-text-muted)] border-b border-[var(--tadbir-border-subtle)] mb-1">
                       نمایش ستون‌های جدول
@@ -288,7 +288,7 @@ export function AdvancedDataTable<T>({
                             className={`w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 ${
                               visible
                                 ? 'bg-[var(--tadbir-primary)] border-[var(--tadbir-primary)] text-[var(--tadbir-primary-fg)]'
-                                : 'border-[var(--tadbir-control-border)] bg-[var(--tadbir-surface)]'
+                                : 'border-[var(--tadbir-border-strong)] bg-[var(--tadbir-control-bg)]'
                             }`}
                           >
                             {visible && <Check className="w-3 h-3" aria-hidden="true" />}

@@ -300,7 +300,7 @@ export function CustomIsoDatePicker({
                   width: coords.width,
                   zIndex: 9999,
                 }}
-                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] rounded-[16px] shadow-[0_24px_52px_-12px_rgba(15,23,42,0.24)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
+                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] rounded-[16px] shadow-[0_24px_52px_-12px_rgba(15,23,42,0.2)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
               >
                 {/* Calendar System Switcher (Shamsi / Gregorian) */}
                 <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -579,14 +579,14 @@ export function CustomIsoDatePicker({
           aria-describedby={ariaDescribedBy}
           data-picker="custom-date"
           onClick={() => !disabled && setOpen((o) => !o)}
-          className={`w-full ${PICKER_SIZE_CLASS[size]} bg-[var(--tadbir-surface)] border ps-9 ${
+          className={`w-full ${PICKER_SIZE_CLASS[size]} bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none ps-9 ${
             clearable && value ? 'pe-8' : 'pe-3'
-          } flex items-center justify-between gap-2 transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:cursor-not-allowed ${
+          } flex items-center justify-between gap-2 transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:shadow-none disabled:cursor-not-allowed ${
             hasError
-              ? 'border-[var(--tadbir-control-border-error)] ring-2 ring-[var(--tadbir-control-border-error)]/15'
+              ? 'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus-visible:border-[var(--tadbir-control-border-error)] focus-visible:ring-[3px] focus-visible:ring-[var(--tadbir-control-border-error)]/16'
               : open
-                ? 'border-[var(--tadbir-focus-ring)] ring-2 ring-[var(--tadbir-focus-ring)]/20'
-                : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)]'
+                ? 'border-[var(--tadbir-focus-ring)] ring-[3px] ring-[var(--tadbir-focus-ring)]/16'
+                : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus-visible:border-[var(--tadbir-focus-ring)] focus-visible:ring-[3px] focus-visible:ring-[var(--tadbir-focus-ring)]/18'
           }`}
         >
           <Calendar
@@ -761,7 +761,7 @@ export function CustomTimePicker({
                   width: coords.width,
                   zIndex: 9999,
                 }}
-                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] rounded-[16px] shadow-[0_24px_52px_-12px_rgba(15,23,42,0.24)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
+                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] rounded-[16px] shadow-[0_24px_52px_-12px_rgba(15,23,42,0.2)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
               >
                 {/* Live Readout + 1-min Fine Stepper */}
                 <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[var(--tadbir-border-subtle)]">
@@ -776,7 +776,7 @@ export function CustomTimePicker({
                       type="button"
                       aria-label="کاهش ۱ دقیقه"
                       onClick={() => applyTime(selHour, selMinute - 1)}
-                      className="w-6 h-6 rounded-[8px] border border-[var(--tadbir-control-border)] text-[12px] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] cursor-pointer"
+                      className="w-6 h-6 rounded-[8px] border border-[var(--tadbir-border)] hover:border-[var(--tadbir-control-border-hover)] text-[12px] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] cursor-pointer"
                     >
                       −
                     </button>
@@ -784,7 +784,7 @@ export function CustomTimePicker({
                       type="button"
                       aria-label="افزایش ۱ دقیقه"
                       onClick={() => applyTime(selHour, selMinute + 1)}
-                      className="w-6 h-6 rounded-[8px] border border-[var(--tadbir-control-border)] text-[12px] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] cursor-pointer"
+                      className="w-6 h-6 rounded-[8px] border border-[var(--tadbir-border)] hover:border-[var(--tadbir-control-border-hover)] text-[12px] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] cursor-pointer"
                     >
                       +
                     </button>
@@ -904,14 +904,14 @@ export function CustomTimePicker({
           aria-describedby={ariaDescribedBy}
           data-picker="custom-time"
           onClick={() => !disabled && setOpen((o) => !o)}
-          className={`w-full ${PICKER_SIZE_CLASS[size]} bg-[var(--tadbir-surface)] border ps-9 ${
+          className={`w-full ${PICKER_SIZE_CLASS[size]} bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none ps-9 ${
             clearable && value ? 'pe-8' : 'pe-3'
-          } flex items-center justify-between gap-2 transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:cursor-not-allowed ${
+          } flex items-center justify-between gap-2 transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:shadow-none disabled:cursor-not-allowed ${
             hasError
-              ? 'border-[var(--tadbir-control-border-error)] ring-2 ring-[var(--tadbir-control-border-error)]/15'
+              ? 'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus-visible:border-[var(--tadbir-control-border-error)] focus-visible:ring-[3px] focus-visible:ring-[var(--tadbir-control-border-error)]/16'
               : open
-                ? 'border-[var(--tadbir-focus-ring)] ring-2 ring-[var(--tadbir-focus-ring)]/20'
-                : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)]'
+                ? 'border-[var(--tadbir-focus-ring)] ring-[3px] ring-[var(--tadbir-focus-ring)]/16'
+                : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus-visible:border-[var(--tadbir-focus-ring)] focus-visible:ring-[3px] focus-visible:ring-[var(--tadbir-focus-ring)]/18'
           }`}
         >
           <Clock
