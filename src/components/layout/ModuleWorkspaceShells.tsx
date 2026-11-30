@@ -43,7 +43,7 @@ export function CatalogWorkspaceShell({
 
   return (
     <div className="space-y-4">
-      <div className="woodsy-card px-4 py-2.5 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
+      <div className="lg:hidden pb-1 overflow-x-auto no-scrollbar">
         <AnimatedTabs
           layoutId="catalog-workspace-hub-tabs"
           size="sm"
@@ -75,7 +75,7 @@ export function InventoryWorkspaceShell({
 
   return (
     <div className="space-y-4">
-      <div className="woodsy-card px-4 py-2.5 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
+      <div className="lg:hidden pb-1 overflow-x-auto no-scrollbar">
         <AnimatedTabs
           layoutId="inventory-workspace-hub-tabs"
           size="sm"

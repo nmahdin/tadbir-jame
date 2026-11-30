@@ -60,9 +60,9 @@ export function Modal({
             aria-modal="true"
             aria-labelledby={titleId}
             {...OCEAN_DIALOG_PANEL_MOTION}
-            className={`w-full ${SIZE_MAP[size]} ocean-glass-overlay rounded-[20px] sm:rounded-[24px] flex flex-col max-h-[92vh] sm:max-h-[90vh] overflow-hidden outline-none`}
+            className={`w-full ${SIZE_MAP[size]} ocean-modal-surface rounded-[20px] sm:rounded-[22px] flex flex-col max-h-[92vh] sm:max-h-[90vh] overflow-hidden outline-none`}
           >
-            <div className="flex items-start justify-between gap-3 sm:gap-4 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-[var(--tadbir-border-subtle)]">
+            <div className="flex items-start justify-between gap-3 sm:gap-4 px-5 py-4 sm:px-6 sm:py-5 border-b border-[var(--tadbir-border-subtle)]/90">
               <div className="min-w-0">
                 <h2 id={titleId} className="text-[15.5px] sm:text-[16.5px] font-semibold text-[var(--tadbir-text-primary)]">
                   {title}
@@ -73,7 +73,7 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="بستن پنجره"
-                className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors duration-[120ms] motion-reduce:transition-none shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+                className="w-8.5 h-8.5 rounded-full flex items-center justify-center text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors duration-[120ms] motion-reduce:transition-none shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -82,7 +82,7 @@ export function Modal({
             <div className="px-4 py-4 sm:px-6 sm:py-5 overflow-y-auto flex-1">{children}</div>
 
             {footer && (
-              <div className="px-4 py-3 sm:px-6 sm:py-4 bg-[var(--tadbir-glass-subtle)] border-t border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-end gap-2 sm:gap-2.5">
+              <div className="px-4 py-3 sm:px-6 sm:py-4 bg-[var(--tadbir-surface-subtle)] border-t border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-end gap-2 sm:gap-2.5">
                 {footer}
               </div>
             )}

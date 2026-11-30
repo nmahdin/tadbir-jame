@@ -4,7 +4,7 @@ import { AlertCircle, Ban, CheckCircle2, Clock, Hourglass, Info, ShieldAlert, X 
 import { evaluateQuotaMetric, toPersianDigits } from '../../core/logic/platformRules';
 import type { ResourceQuotaMetric } from '../../core/types';
 import { PageHeader as UnifiedPageHeader } from '../../components/layout/PageHeader';
-import { OCEAN_TAB_INDICATOR_TRANSITION } from '../../components/ui/motionPresets';
+import { SPRING_NAV_INDICATOR } from '../../components/ui/motionPresets';
 import { Button, type ButtonSize, type ButtonVariant } from '../../components/ui/Button';
 import {
   CustomSelect,
@@ -203,10 +203,10 @@ export const OceanField: React.FC<{
 };
 
 const OCEAN_INPUT_SIZE_CLASS: Record<ControlSize, string> = {
-  xs: 'h-8 px-2.5 text-[12px] rounded-[10px]',
-  sm: 'h-9 px-3 text-[13px] rounded-[10px]',
-  md: 'h-10 px-3.5 text-[14px] rounded-[12px]',
-  lg: 'h-11 px-4 text-[14px] rounded-[12px]',
+  xs: 'h-8 px-3 text-[12px] rounded-[10px]',
+  sm: 'h-9 px-3.5 text-[13px] rounded-[12px]',
+  md: 'h-10 px-3.5 text-[14px] rounded-[14px]',
+  lg: 'h-11 px-4 text-[14px] rounded-[14px]',
 };
 
 export interface OceanInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -555,7 +555,7 @@ export const OceanTextarea = React.forwardRef<HTMLTextAreaElement, OceanTextarea
     <textarea
       ref={ref}
       aria-invalid={ariaInvalid ?? (hasError || undefined)}
-      className={`w-full px-3.5 py-2.5 min-h-[88px] rounded-[12px] bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none text-[14px] leading-relaxed text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:outline-none transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none resize-y read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:shadow-none disabled:cursor-not-allowed ${
+      className={`w-full px-3.5 py-2.5 min-h-[88px] rounded-[14px] bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none text-[14px] leading-relaxed text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:outline-none transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none resize-y read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:shadow-none disabled:cursor-not-allowed ${
         hasError
           ? 'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-[3px] focus:ring-[var(--tadbir-control-border-error)]/16'
           : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16'
@@ -591,7 +591,7 @@ export const OceanSegmentedTabs: React.FC<{
       aria-label={ariaLabel}
       className={`${
         wrap ? 'flex flex-wrap w-full' : 'inline-flex overflow-x-auto max-w-full no-scrollbar'
-      } items-center gap-1 p-1 rounded-[14px] bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)]`}
+      } items-center gap-1 p-1.5 rounded-full bg-[var(--tadbir-glass-subtle)] backdrop-blur-md shadow-[inset_0_1px_2px_rgba(15,23,42,0.05)]`}
     >
       {tabs.map((tab) => {
         const active = tab.id === activeId;
@@ -603,32 +603,36 @@ export const OceanSegmentedTabs: React.FC<{
             aria-selected={active}
             onClick={() => onChange(tab.id)}
             className={`relative ${
-              size === 'md' ? 'h-9 px-3.5 text-[13px]' : 'h-8 px-3 text-[12.5px]'
-            } rounded-[10px] whitespace-nowrap shrink-0 transition-colors duration-[120ms] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] cursor-pointer inline-flex items-center gap-1.5 ${
+              size === 'md' ? 'h-9 px-4 text-[13px]' : 'h-8 px-3.5 text-[12.5px]'
+            } rounded-full whitespace-nowrap shrink-0 transition-all duration-[150ms] active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] cursor-pointer inline-flex items-center gap-1.5 ${
               active
-                ? 'text-[var(--tadbir-primary-text)] dark:text-white font-semibold'
-                : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] font-medium'
+                ? 'text-[var(--tadbir-primary-fg)] font-semibold'
+                : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]/70 font-medium'
             }`}
           >
             {active && (
               <motion.span
                 layoutId={indicatorId}
-                transition={prefersReducedMotion ? { duration: 0 } : OCEAN_TAB_INDICATOR_TRANSITION}
+                transition={prefersReducedMotion ? { duration: 0 } : SPRING_NAV_INDICATOR}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-[10px] bg-[var(--tadbir-surface)] dark:bg-[var(--tadbir-primary)] border border-[var(--tadbir-border-subtle)] dark:border-transparent shadow-xs"
+                className="absolute inset-0 rounded-full"
+                style={{
+                  backgroundImage: 'linear-gradient(270deg, var(--tadbir-accent-from), var(--tadbir-accent-to))',
+                  boxShadow: '0 2px 8px -2px var(--tadbir-accent-shadow)',
+                }}
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-1.5">
               <span>{tab.label}</span>
               {typeof tab.count === 'number' && (
                 <span
-                  className={`text-[11px] tabular-nums ${
+                  className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-full ${
                     active
-                      ? 'text-[var(--tadbir-primary-text)] dark:text-blue-100'
+                      ? 'bg-white/20 text-white'
                       : 'text-[var(--tadbir-text-muted)]'
                   }`}
                 >
-                  ({toPersianDigits(tab.count)})
+                  {toPersianDigits(tab.count)}
                 </span>
               )}
             </span>
@@ -718,7 +722,7 @@ export const OceanStatusBadge: React.FC<{
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[10px] border text-[11.5px] font-medium whitespace-nowrap ${styles[normalized]}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap ${styles[normalized]} border-0`}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>

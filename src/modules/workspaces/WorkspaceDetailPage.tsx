@@ -95,7 +95,8 @@ export const WorkspaceDetailPage: React.FC = () => {
     }
   }, [workspace, activeWorkspaceId, switchEnvironment]);
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'modules' | 'members' | 'settings'>('modules');
+  const [activeTab, setActiveTab] = useState<'overview' | 'modules' | 'members'>('modules');
+  const [editSettingsMode, setEditSettingsMode] = useState(false);
   const [moduleCategory, setModuleCategory] = useState<'all' | ModuleCategory>('all');
   const [wsName, setWsName] = useState(workspace?.name ?? '');
   const [wsDesc, setWsDesc] = useState(workspace?.description ?? '');
@@ -104,6 +105,7 @@ export const WorkspaceDetailPage: React.FC = () => {
     if (!workspace) return;
     setWsName(workspace.name);
     setWsDesc(workspace.description);
+    setEditSettingsMode(false);
   }, [workspace]);
 
   const canManageSettings = workspace
@@ -185,6 +187,8 @@ export const WorkspaceDetailPage: React.FC = () => {
   }
 
   const members = workspaceMembers.filter((m) => m.workspaceId === workspace.id);
+  const sharedModuleCount = registeredModules.filter((m) => m.category === 'shared').length;
+  const specializedModuleCount = registeredModules.filter((m) => m.category === 'specialized').length;
   const filteredModules = registeredModules.filter(
     (m) => moduleCategory === 'all' || m.category === moduleCategory
   );
@@ -193,6 +197,95 @@ export const WorkspaceDetailPage: React.FC = () => {
     workspace.ownerType === 'organization'
       ? `/organizations/${workspace.ownerId}/billing/plans`
       : '/billing/plans';
+
+  if (editSettingsMode) {
+    return (
+      <div className="space-y-5">
+        <PageSurface className="space-y-5">
+          <PageHeader
+            eyebrow={`${workspace.ownerType === 'personal' ? 'فضای کاری شخصی' : 'فضای کاری سازمانی'} · ${workspace.ownerName}`}
+            title={`ویرایش تنظیمات «${workspace.name}»`}
+            subtitle="تغییر نام، توضیحات و ترجیح چگالی نمایش این فضای کاری در یک صفحه مستقل."
+            onBack={() => setEditSettingsMode(false)}
+            backLabel="بازگشت به مدیریت فضا"
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                updateWorkspaceDetails(workspace.id, { name: wsName, description: wsDesc });
+                setEditSettingsMode(false);
+              }}
+              className="ocean-panel p-5 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-[15px] font-bold text-[var(--ocean-ink)] flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-[var(--ocean-primary)]" />
+                  <span>مشخصات عمومی فضای کاری</span>
+                </h2>
+                {!canManageSettings && <OceanStatusBadge tone="warning" label="فقط خواندنی" />}
+              </div>
+              <OceanField label="نام فضای کاری" htmlFor="wsd-name">
+                <OceanInput
+                  id="wsd-name"
+                  value={wsName}
+                  onChange={(e) => setWsName(e.target.value)}
+                  disabled={!canManageSettings}
+                />
+              </OceanField>
+              <OceanField label="توضیحات" htmlFor="wsd-desc">
+                <OceanTextarea
+                  id="wsd-desc"
+                  rows={4}
+                  value={wsDesc}
+                  onChange={(e) => setWsDesc(e.target.value)}
+                  disabled={!canManageSettings}
+                />
+              </OceanField>
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <OceanButton
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setEditSettingsMode(false)}
+                >
+                  انصراف
+                </OceanButton>
+                <OceanButton type="submit" variant="primary" disabled={!canManageSettings}>
+                  ذخیره تغییرات
+                </OceanButton>
+              </div>
+            </form>
+
+            <OceanPanel className="space-y-4">
+              <h2 className="text-[15px] font-bold text-[var(--ocean-ink)]">چگالی نمایش پیش‌فرض شما</h2>
+              <p className="text-[12.5px] text-[var(--ocean-ink-muted)] leading-relaxed">
+                ترجیح نمایش جداول و فهرست‌ها در این مرورگر بدون تغییر در داده‌ها و مجوزها:
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                {(['simple', 'balanced', 'professional'] as const).map((mode) => (
+                  <OceanButton
+                    key={mode}
+                    size="sm"
+                    variant={density === mode ? 'primary' : 'secondary'}
+                    onClick={() => setDensity(mode)}
+                  >
+                    {mode === 'simple' ? 'ساده' : mode === 'balanced' ? 'متعادل' : 'حرفه‌ای'}
+                  </OceanButton>
+                ))}
+              </div>
+              <div className="pt-4 border-t border-[var(--ocean-border-subtle)] text-[12px] text-[var(--ocean-ink-muted)] flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-[var(--ocean-primary)] shrink-0 mt-0.5" />
+                <span>
+                  بایگانی یا حذف فضای کاری فقط توسط مالک اصلی فضا و پس از تأیید هویت انجام می‌شود.
+                </span>
+              </div>
+            </OceanPanel>
+          </div>
+        </PageSurface>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -205,12 +298,22 @@ export const WorkspaceDetailPage: React.FC = () => {
           eyebrow={`${workspace.ownerType === 'personal' ? 'فضای کاری شخصی' : 'فضای کاری سازمانی'} · ${workspace.ownerName} · طرح ${sub?.planName ?? 'رایگان'}`}
           title={workspace.name}
           subtitle={workspace.description}
+          backTo="/workspaces"
+          backLabel="بازگشت به فضاهای کاری"
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <OceanStatusBadge
                 tone={workspace.status === 'active' ? 'success' : 'warning'}
                 label={workspace.status === 'active' ? 'فعال' : 'عبور از سهمیه (داده‌ها محفوظ)'}
               />
+              <OceanButton
+                size="sm"
+                variant="secondary"
+                icon={<Sliders className="w-3.5 h-3.5" />}
+                onClick={() => setEditSettingsMode(true)}
+              >
+                ویرایش تنظیمات فضا
+              </OceanButton>
               <OceanButton
                 size="sm"
                 variant="secondary"
@@ -224,28 +327,28 @@ export const WorkspaceDetailPage: React.FC = () => {
         />
 
         {/* Quick Module Lifecycle Counters */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <OceanPanel className="py-3 px-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <OceanPanel className="py-3.5 px-4">
             <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">فعال در این فضا</p>
-            <p className="text-[18px] font-bold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
+            <p className="text-[19px] font-bold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
               {toPersianDigits(breakdown.activated.length)} ماژول
             </p>
           </OceanPanel>
-          <OceanPanel className="py-3 px-3.5">
+          <OceanPanel className="py-3.5 px-4">
             <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">مجاز ولی غیرفعال</p>
-            <p className="text-[18px] font-bold text-[#2563EB] dark:text-blue-400 tabular-nums mt-0.5">
+            <p className="text-[19px] font-bold text-[#2563EB] dark:text-blue-400 tabular-nums mt-0.5">
               {toPersianDigits(breakdown.entitledInactive.length)} ماژول
             </p>
           </OceanPanel>
-          <OceanPanel className="py-3 px-3.5">
+          <OceanPanel className="py-3.5 px-4">
             <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">قفل‌شده (نیازمند ارتقا)</p>
-            <p className="text-[18px] font-bold text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">
+            <p className="text-[19px] font-bold text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">
               {toPersianDigits(breakdown.lockedByPlan.length)} ماژول
             </p>
           </OceanPanel>
-          <OceanPanel className="py-3 px-3.5">
+          <OceanPanel className="py-3.5 px-4">
             <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">محدود با مجوز / غیرفعال</p>
-            <p className="text-[18px] font-bold text-[var(--ocean-ink-secondary)] tabular-nums mt-0.5">
+            <p className="text-[19px] font-bold text-[var(--ocean-ink-secondary)] tabular-nums mt-0.5">
               {toPersianDigits(breakdown.permissionDenied.length + breakdown.unavailable.length)} ماژول
             </p>
           </OceanPanel>
@@ -255,10 +358,9 @@ export const WorkspaceDetailPage: React.FC = () => {
           activeId={activeTab}
           onChange={(id) => setActiveTab(id as typeof activeTab)}
           tabs={[
-            { id: 'modules', label: 'مدیریت ماژول‌ها (۲۲ دامنه)', count: registeredModules.length },
+            { id: 'modules', label: 'ماژول‌های فضا', count: registeredModules.length },
             { id: 'overview', label: 'نمای کلی و سهمیه‌ها' },
             { id: 'members', label: 'اعضا و دسترسی فضا', count: members.length },
-            { id: 'settings', label: 'تنظیمات فضا' },
           ]}
         />
 
@@ -277,15 +379,15 @@ export const WorkspaceDetailPage: React.FC = () => {
                   activeId={moduleCategory}
                   onChange={(id) => setModuleCategory(id as 'all' | ModuleCategory)}
                   tabs={[
-                    { id: 'all', label: 'همه', count: 22 },
-                    { id: 'shared', label: 'اشتراکی', count: 16 },
-                    { id: 'specialized', label: 'تخصصی', count: 6 },
+                    { id: 'all', label: 'همه', count: registeredModules.length },
+                    { id: 'shared', label: 'اشتراکی', count: sharedModuleCount },
+                    { id: 'specialized', label: 'تخصصی', count: specializedModuleCount },
                   ]}
                 />
               </div>
             </OceanPanel>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredModules.map((mod) => {
                 const lifecycle = resolveModuleLifecycleState({
                   module: mod,
@@ -312,10 +414,10 @@ export const WorkspaceDetailPage: React.FC = () => {
                 return (
                   <div
                     key={mod.key}
-                    className={`rounded-[16px] border p-4 flex flex-col justify-between gap-3 transition-colors ${
+                    className={`rounded-3xl p-4.5 flex flex-col justify-between gap-3.5 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 shadow-[var(--tadbir-shadow-card)] ${
                       lifecycle.state === 'activated'
-                        ? 'border-emerald-200 dark:border-emerald-500/35 bg-emerald-50/25 dark:bg-emerald-500/5'
-                        : 'border-[var(--ocean-border)] bg-[var(--ocean-surface)]'
+                        ? 'bg-emerald-50/45 dark:bg-emerald-500/10'
+                        : 'bg-[var(--tadbir-glass-bg)]'
                     }`}
                   >
                     <div className="space-y-1.5">
@@ -510,72 +612,6 @@ export const WorkspaceDetailPage: React.FC = () => {
           </div>
         )}
 
-        {activeTab === 'settings' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                updateWorkspaceDetails(workspace.id, { name: wsName, description: wsDesc });
-              }}
-              className="ocean-panel p-4 space-y-3.5"
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="text-[14px] font-bold text-[var(--ocean-ink)] flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-[var(--ocean-primary)]" />
-                  <span>مشخصات عمومی فضای کاری</span>
-                </h2>
-                {!canManageSettings && <OceanStatusBadge tone="warning" label="فقط خواندنی" />}
-              </div>
-              <OceanField label="نام فضای کاری" htmlFor="wsd-name">
-                <OceanInput
-                  id="wsd-name"
-                  value={wsName}
-                  onChange={(e) => setWsName(e.target.value)}
-                  disabled={!canManageSettings}
-                />
-              </OceanField>
-              <OceanField label="توضیحات" htmlFor="wsd-desc">
-                <OceanTextarea
-                  id="wsd-desc"
-                  rows={3}
-                  value={wsDesc}
-                  onChange={(e) => setWsDesc(e.target.value)}
-                  disabled={!canManageSettings}
-                />
-              </OceanField>
-              <div className="flex justify-end">
-                <OceanButton type="submit" variant="primary" disabled={!canManageSettings}>
-                  ذخیره تغییرات
-                </OceanButton>
-              </div>
-            </form>
-
-            <OceanPanel className="space-y-3">
-              <h2 className="text-[14px] font-bold text-[var(--ocean-ink)]">چگالی نمایش پیش‌فرض شما</h2>
-              <p className="text-[12.5px] text-[var(--ocean-ink-muted)]">
-                ترجیح نمایش جداول و فهرست‌ها در این مرورگر بدون تغییر در داده‌ها و مجوزها:
-              </p>
-              <div className="flex items-center gap-2">
-                {(['simple', 'balanced', 'professional'] as const).map((mode) => (
-                  <OceanButton
-                    key={mode}
-                    size="sm"
-                    variant={density === mode ? 'primary' : 'secondary'}
-                    onClick={() => setDensity(mode)}
-                  >
-                    {mode === 'simple' ? 'ساده' : mode === 'balanced' ? 'متعادل' : 'حرفه‌ای'}
-                  </OceanButton>
-                ))}
-              </div>
-              <div className="pt-3 border-t border-[var(--ocean-border-subtle)] text-[12px] text-[var(--ocean-ink-muted)] flex items-start gap-2">
-                <ShieldAlert className="w-4 h-4 text-[var(--ocean-primary)] shrink-0 mt-0.5" />
-                <span>
-                  بایگانی یا حذف فضای کاری فقط از طریق API مجاز سرور و پس از تأیید مالکیت انجام می‌شود.
-                </span>
-              </div>
-            </OceanPanel>
-          </div>
-        )}
       </PageSurface>
     </div>
   );

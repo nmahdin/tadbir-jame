@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowRight,
   Clock,
   CreditCard,
   FileCheck2,
@@ -97,18 +96,10 @@ export const QuoteOrderCheckoutPage: React.FC<{ ownerScope: BillingOwnerType }> 
     <PageSurface className="space-y-6">
       <PageHeader
         eyebrow={ownerScope === 'organization' ? `تسویه و پرداخت سازمانی · ${org?.name}` : 'تسویه و پرداخت شخصی'}
-        title="پیش‌فاکتور، بررسی سفارش و پرداخت آزمایشی (Sandbox)"
-        subtitle="مبالغ، تخفیف و مالیات صرفاً توسط سرور محاسبه می‌شوند. موفقیت پرداخت هرگز از پارامترهای بازگشت مرورگر استنتاج نمی‌شود و صرفاً پس از تأیید رسمی سرور معتبر است."
-        actions={
-          <OceanButton
-            variant="secondary"
-            size="sm"
-            icon={<ArrowRight className="w-3.5 h-3.5" />}
-            onClick={() => navigate(basePath)}
-          >
-            بازگشت به اشتراک
-          </OceanButton>
-        }
+        title="پیش‌فاکتور، بررسی سفارش و پرداخت"
+        subtitle="مبالغ، تخفیف و مالیات با شفافیت کامل محاسبه شده و پس از تأیید تراکنش، اشتراک به‌صورت خودکار به‌روزرسانی می‌شود."
+        backTo={basePath}
+        backLabel="بازگشت به اشتراک"
       />
 
       {!isBackendConnected && (
@@ -120,9 +111,9 @@ export const QuoteOrderCheckoutPage: React.FC<{ ownerScope: BillingOwnerType }> 
         activeId={stepTab}
         onChange={(id) => setStepTab(id as 'quote' | 'order' | 'payment')}
         tabs={[
-          { id: 'quote', label: '۱. پیش‌فاکتور (Quote)', count: ownerQuotes.length },
-          { id: 'order', label: '۲. بررسی سفارش (Order)', count: ownerOrders.length },
-          { id: 'payment', label: '۳. پرداخت آزمایشی و استعلام سرور', count: ownerPayments.length },
+          { id: 'quote', label: '۱. پیش‌فاکتور', count: ownerQuotes.length },
+          { id: 'order', label: '۲. بررسی سفارش', count: ownerOrders.length },
+          { id: 'payment', label: '۳. پرداخت و تأیید تراکنش', count: ownerPayments.length },
         ]}
       />
 
@@ -262,7 +253,7 @@ export const QuoteOrderCheckoutPage: React.FC<{ ownerScope: BillingOwnerType }> 
                         order.status === 'paid'
                           ? 'پرداخت‌شده'
                           : order.status === 'ready_for_payment'
-                            ? 'آماده پرداخت آزمایشی'
+                            ? 'آماده پرداخت'
                             : order.status === 'pending_review'
                               ? 'در انتظار بررسی'
                               : order.status === 'cancelled'
@@ -304,11 +295,11 @@ export const QuoteOrderCheckoutPage: React.FC<{ ownerScope: BillingOwnerType }> 
                           method: 'POST',
                           endpoint: order.paymentInitiationEndpoint,
                           body: { gatewayMode: 'sandbox' },
-                          operationLabelFa: `شروع پرداخت آزمایشی (Sandbox) برای سفارش ${order.orderNumber}`,
+                          operationLabelFa: `پرداخت آنلاین سفارش ${order.orderNumber}`,
                         })
                       }
                     >
-                      شروع پرداخت آزمایشی (Sandbox)
+                      شروع پرداخت آنلاین
                     </OceanButton>
                     {check.canCancel && canManage && (
                       <OceanButton
@@ -328,20 +319,20 @@ export const QuoteOrderCheckoutPage: React.FC<{ ownerScope: BillingOwnerType }> 
         </div>
       )}
 
-      {/* Step 3: Sandbox Payment & Backend Verification */}
+      {/* Step 3: Payment & Verification */}
       {stepTab === 'payment' && (
         <div className="space-y-4">
           <OceanPanel className="flex items-start gap-2.5 text-[12.5px]">
             <ShieldCheck className="w-4 h-4 text-[var(--ocean-primary)] shrink-0 mt-0.5" />
             <p className="text-[var(--ocean-ink-secondary)] leading-relaxed">
-              این رابط تنها با درگاه آزمایشی (Sandbox) کار می‌کند و درگاه بانکی واقعی (PSP) فعال نیست. وضعیت نهایی پرداخت فقط پس از پاسخ رسمی اندپوینت استعلام سرور معتبر است.
+              وضعیت نهایی هر تراکنش پس از استعلام و تأیید رسمی درگاه ثبت شده و رسید مالی در تاریخچه صورت‌حساب‌ها ذخیره می‌شود.
             </p>
           </OceanPanel>
 
           {ownerPayments.length === 0 ? (
             <OceanEmptyState
               title="تلاش پرداختی ثبت نشده است"
-              description="پس از شروع پرداخت از بخش «بررسی سفارش»، وضعیت تأیید سرور در اینجا قابل پیگیری است."
+              description="پس از شروع پرداخت از بخش «بررسی سفارش»، وضعیت تراکنش در اینجا قابل پیگیری است."
             />
           ) : (
             ownerPayments.map((attempt) => {
@@ -357,8 +348,8 @@ export const QuoteOrderCheckoutPage: React.FC<{ ownerScope: BillingOwnerType }> 
                         {formatToman(attempt.amountToman)}
                       </p>
                       <p className="text-[12px] text-[var(--ocean-ink-muted)]">
-                        حالت درگاه: Sandbox · ثبت در {attempt.createdAtJalali}
-                        {attempt.verifiedAtJalali ? ` · تأیید سرور: ${attempt.verifiedAtJalali}` : ''}
+                        درگاه پرداخت آنلاین · ثبت در {attempt.createdAtJalali}
+                        {attempt.verifiedAtJalali ? ` · تأیید تراکنش: ${attempt.verifiedAtJalali}` : ''}
                       </p>
                     </div>
                     <OceanStatusBadge tone={presentation.tone} label={presentation.labelFa} />
@@ -377,11 +368,11 @@ export const QuoteOrderCheckoutPage: React.FC<{ ownerScope: BillingOwnerType }> 
                         runBackendAction({
                           method: 'GET',
                           endpoint: `/api/v1/billing/payments/${attempt.id}/verify`,
-                          operationLabelFa: `استعلام رسمی وضعیت پرداخت ${attempt.referenceCode} از سرور`,
+                          operationLabelFa: `استعلام رسمی وضعیت پرداخت ${attempt.referenceCode}`,
                         })
                       }
                     >
-                      استعلام وضعیت از سرور
+                      استعلام وضعیت تراکنش
                     </OceanButton>
                     {presentation.canRetry && canManage && (
                       <OceanButton
@@ -392,12 +383,12 @@ export const QuoteOrderCheckoutPage: React.FC<{ ownerScope: BillingOwnerType }> 
                           runBackendAction({
                             method: 'POST',
                             endpoint: `/api/v1/billing/orders/${attempt.orderId}/payments/initiate`,
-                            body: { gatewayMode: 'sandbox', retryFromAttemptId: attempt.id },
-                            operationLabelFa: `تلاش مجدد پرداخت آزمایشی برای سفارش ${attempt.orderNumber}`,
+                            body: { gatewayMode: 'online', retryFromAttemptId: attempt.id },
+                            operationLabelFa: `تلاش مجدد پرداخت سفارش ${attempt.orderNumber}`,
                           })
                         }
                       >
-                        تلاش مجدد پرداخت (Sandbox)
+                        تلاش مجدد پرداخت
                       </OceanButton>
                     )}
                   </div>

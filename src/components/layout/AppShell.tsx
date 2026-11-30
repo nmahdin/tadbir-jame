@@ -1,80 +1,77 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react';
 import {
   AlertTriangle,
-  ArrowLeft,
+  ArrowRight,
   Bell,
+  Building2,
   ChevronDown,
   ChevronLeft,
+  Compass,
   HelpCircle,
+  Inbox,
+  LayoutDashboard,
   LayoutGrid,
   LogOut,
   Menu,
   Moon,
   PanelRightClose,
   PanelRightOpen,
-  Pin,
-  PinOff,
   Search,
+  ShieldCheck,
   Sun,
   User,
   X,
 } from 'lucide-react';
 import {
   buildContextualNavigation,
-  findContextualGroupForPath,
   resolveContextualBreadcrumbs,
-  resolveValidPinnedDestinations,
   type ContextualSearchItem,
-  type RegistryNavGroup,
-  type RegistryNavItem,
 } from '../../core/navigation/navigationRegistry';
 import {
+  buildModuleLauncherModel,
   buildModuleRailModel,
+  MODULE_CAPABILITY_CATEGORIES,
   MODULE_LAST_ROUTE_STORAGE_KEY,
   PINNED_MODULES_STORAGE_KEY,
   recordValidModuleRoute,
   resolveActiveModuleShell,
   resolveModularBreadcrumbs,
   togglePinnedModuleKey,
-  type ModuleLauncherItem,
+  type ModuleCapabilityCategoryId,
 } from '../../core/navigation/moduleShellRegistry';
-import { getNavIcon, SIDEBAR_GROUP_ICON_TONES } from './navIcons';
+import { renderNavIcon } from './navIcons';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { GlobalSearchModal } from './GlobalSearchModal';
 import { ModuleRail } from './ModuleRail';
 import { ModuleLauncherModal } from './ModuleLauncherModal';
 import { ModuleLocalSidebar } from './ModuleLocalSidebar';
+import { OceanHubLogo } from './OceanHubLogo';
 import { FloatingBugReporter } from './FloatingBugReporter';
 import { useAdminStore } from '../../services/store';
 import { useTadbir } from '../../core/context/TadbirContext';
 import { toPersianDigits } from '../../core/logic/platformRules';
-import type { DensityMode, OperationalShell } from '../../core/types';
-import { Button } from '../ui/Button';
+import type { DensityMode } from '../../core/types';
+import {
+  DOMAIN_ACCENTS,
+  getDomainAccentByCategory,
+  getDomainAccentForModule,
+} from '../../core/theme/domainAccents';
 import { ToastStack } from '../ui/StateViews';
 import { OceanToastViewport } from '../../shared/ocean-ui/OceanOverlays';
 import {
   OCEAN_ACCORDION_MOTION,
   OCEAN_DIALOG_BACKDROP_MOTION,
   OCEAN_DRAWER_RTL_START_MOTION,
-  OCEAN_FLYOUT_RTL_MOTION,
   OCEAN_POPOVER_MOTION,
-  OCEAN_TAB_INDICATOR_TRANSITION,
+  ROUTE_STAGE_MOTION,
+  SPRING_NAV_INDICATOR,
 } from '../ui/motionPresets';
 import { useDialogFocus } from '../ui/useDialogFocus';
 
-const DEFAULT_PINNED_PATHS = ['/workspaces', '/projects', '/notes'];
-const PINNED_STORAGE_KEY = 'tadbir_sidebar_pinned_v2';
-
 type NotifTabId = 'inbox' | 'quotas' | 'messages';
-
-interface FlyoutState {
-  group: RegistryNavGroup;
-  top: number;
-  right: number;
-}
 
 const DENSITY_OPTIONS: Array<{ id: DensityMode; label: string }> = [
   { id: 'simple', label: 'ساده' },
@@ -103,11 +100,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     sidebarCollapsed,
     setSidebarCollapsed,
     switchEnvironment,
+    isBusy,
+    isSwitchingWorkspace,
     toasts: tadbirToasts,
     dismissToast: dismissTadbirToast,
     pushToast: pushTadbirToast,
   } = useTadbir();
 
+  // Brief route-transition progress indicator for snappy live feedback
+  const [routeLoading, setRouteLoading] = useState(false);
+  useEffect(() => {
+    setRouteLoading(true);
+    const t = window.setTimeout(() => setRouteLoading(false), 260);
+    return () => window.clearTimeout(t);
+  }, [location.pathname]);
+
+  const showTopProgress = routeLoading || isBusy;
+
+  // Contextual navigation model (workspace / organization / platform)
   const navModel = useMemo(
     () =>
       buildContextualNavigation({
@@ -130,12 +140,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     ]
   );
 
-  const activeGroupId = useMemo(
-    () => findContextualGroupForPath(location.pathname, navModel.groups),
-    [location.pathname, navModel.groups]
-  );
-
-  // Level 2 & Level 3 Modular Workspace State (Persisted cleanly without touching existing keys)
+  // Persisted pinned rail modules & last visited routes per module
   const [pinnedModuleKeys, setPinnedModuleKeys] = useState<string[] | null>(() => {
     try {
       const raw = window.localStorage.getItem(PINNED_MODULES_STORAGE_KEY);
@@ -166,16 +171,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   );
 
+  // Active focused module shell (unified across ALL 30 modules!)
   const activeModuleShell = useMemo(
     () =>
-      resolveActiveModuleShell({
-        pathname: location.pathname,
-        activeWorkspace,
-        registeredModules,
-      }),
-    [location.pathname, activeWorkspace, registeredModules]
+      navModel.environment === 'workspace'
+        ? resolveActiveModuleShell({
+            pathname: location.pathname,
+            activeWorkspace,
+            registeredModules,
+          })
+        : null,
+    [navModel.environment, location.pathname, activeWorkspace, registeredModules]
   );
 
+  // Left/Right Rail model
   const moduleRailModel = useMemo(
     () =>
       buildModuleRailModel({
@@ -185,76 +194,175 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         pinnedModuleKeys,
         lastVisitedMap: lastVisitedModuleRoutes,
       }),
+    [location.pathname, activeWorkspace, registeredModules, pinnedModuleKeys, lastVisitedModuleRoutes]
+  );
+
+  // Domain-grouped active modules for the Overview Sidebar (Home / Hub / Account / Inbox)
+  const overviewLauncherModel = useMemo(
+    () =>
+      buildModuleLauncherModel({
+        pathname: location.pathname,
+        query: '',
+        activeWorkspace,
+        organizations,
+        registeredModules,
+        pinnedModuleKeys,
+        lastVisitedMap: lastVisitedModuleRoutes,
+        filterMode: 'available',
+      }),
     [
       location.pathname,
       activeWorkspace,
+      organizations,
       registeredModules,
       pinnedModuleKeys,
       lastVisitedModuleRoutes,
     ]
   );
 
-  const activeModuleGroupId = useMemo(
-    () =>
-      activeModuleShell
-        ? findContextualGroupForPath(activeModuleShell.activeItemPath, activeModuleShell.groups)
-        : null,
-    [activeModuleShell]
-  );
+  // Breadcrumbs (modular when inside a module, contextual otherwise)
+  const breadcrumbs = useMemo(() => {
+    const fallbackBreadcrumbs = resolveContextualBreadcrumbs({
+      pathname: location.pathname,
+      workspaces,
+      activeWorkspace,
+      activeOrganization: navModel.activeOrganization,
+      registeredModules,
+    });
+    if (navModel.environment === 'workspace') {
+      return resolveModularBreadcrumbs({
+        pathname: location.pathname,
+        activeWorkspace,
+        activeModuleShell,
+        fallbackBreadcrumbs,
+        registeredModules,
+      });
+    }
+    return fallbackBreadcrumbs;
+  }, [
+    location.pathname,
+    workspaces,
+    activeWorkspace,
+    navModel.activeOrganization,
+    navModel.environment,
+    activeModuleShell,
+    registeredModules,
+  ]);
 
+  // UI Popovers & Modals
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileDrawerLevel, setMobileDrawerLevel] = useState<'module' | 'workspace'>('module');
-  const [launcherOpen, setLauncherOpen] = useState(false);
-
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
-    const initial = findContextualGroupForPath(location.pathname, navModel.groups);
-    return initial ? { [initial]: true } : {};
-  });
-
-  const [moduleOpenGroups, setModuleOpenGroups] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    if (activeModuleShell) {
-      for (const g of activeModuleShell.groups) {
-        initial[g.id] = true;
-      }
-    }
-    return initial;
-  });
-
   const [searchOpen, setSearchOpen] = useState(false);
-  const [pinnedPaths, setPinnedPaths] = useState<string[]>(() => {
-    try {
-      const raw = window.localStorage.getItem(PINNED_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed.slice(0, 8);
-      }
-    } catch {
-      // ignore
-    }
-    return DEFAULT_PINNED_PATHS;
-  });
-
+  const [launcherOpen, setLauncherOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifTab, setNotifTab] = useState<NotifTabId>('inbox');
+  const [notifPos, setNotifPos] = useState<{ top: number; left: number } | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [quickActionOpen, setQuickActionOpen] = useState(false);
-  const [quickActionPos, setQuickActionPos] = useState<{ top: number; right: number } | null>(null);
-  const [flyout, setFlyout] = useState<FlyoutState | null>(null);
+  const [userMenuPos, setUserMenuPos] = useState<{ top: number; left: number } | null>(null);
+  const [openDomains, setOpenDomains] = useState<Record<ModuleCapabilityCategoryId, boolean>>({
+    commerce: true,
+    operations_finance: true,
+    customers_growth: false,
+    planning: false,
+    knowledge_content: false,
+  });
 
-  const prefersReducedMotion = useReducedMotion();
-  const notifRef = useRef<HTMLDivElement>(null);
-  const userMenuRef = useRef<HTMLDivElement>(null);
-  const quickActionTriggerRef = useRef<HTMLDivElement>(null);
-  const quickActionMenuRef = useRef<HTMLDivElement>(null);
+  // Compact Org/Platform collapsed mini-rail hover flyout state
+  const [hoveredEnvGroup, setHoveredEnvGroup] = useState<{
+    groupId: string;
+    anchorTop: number;
+    top: number;
+    right: number;
+    maxHeight: number;
+  } | null>(null);
+  const envFlyoutTimerRef = useRef<number | null>(null);
+  const envFlyoutRef = useRef<HTMLDivElement>(null);
+
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileDrawerRef = useRef<HTMLElement>(null);
   const desktopSearchTriggerRef = useRef<HTMLButtonElement>(null);
-  const launcherTriggerRef = useRef<HTMLButtonElement>(null);
-  const flyoutTriggerElRef = useRef<HTMLElement | null>(null);
-  const flyoutMenuRef = useRef<HTMLDivElement | null>(null);
-  const flyoutTimerRef = useRef<number | null>(null);
-  const flyoutPinnedRef = useRef(false);
+  const notifTriggerRef = useRef<HTMLButtonElement>(null);
+  const notifPopoverRef = useRef<HTMLDivElement>(null);
+  const userMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  const userMenuPopoverRef = useRef<HTMLDivElement>(null);
+
+  const computePopoverPos = useCallback((el: HTMLElement | null, width: number) => {
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const effectiveWidth = Math.min(width, window.innerWidth - 24);
+    const maxLeft = Math.max(12, window.innerWidth - effectiveWidth - 12);
+    const left = Math.min(Math.max(12, rect.left), maxLeft);
+    return { top: rect.bottom + 10, left };
+  }, []);
+
+  const clearEnvFlyoutTimer = useCallback(() => {
+    if (envFlyoutTimerRef.current !== null) {
+      window.clearTimeout(envFlyoutTimerRef.current);
+      envFlyoutTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleCloseEnvFlyout = useCallback(() => {
+    clearEnvFlyoutTimer();
+    envFlyoutTimerRef.current = window.setTimeout(() => {
+      setHoveredEnvGroup(null);
+    }, 150);
+  }, [clearEnvFlyoutTimer]);
+
+  const openEnvGroupFlyout = useCallback(
+    (groupId: string, anchor: HTMLElement) => {
+      clearEnvFlyoutTimer();
+      const rect = anchor.getBoundingClientRect();
+      const margin = 12;
+      const viewportH = window.innerHeight;
+      const group = navModel.groups.find((g) => g.id === groupId);
+      const estimatedH = Math.min(
+        viewportH - margin * 2,
+        66 + (group?.items.length ?? 4) * 38
+      );
+      const clampedTop = Math.max(
+        margin,
+        Math.min(rect.top - 8, viewportH - estimatedH - margin)
+      );
+      setHoveredEnvGroup({
+        groupId,
+        anchorTop: rect.top,
+        top: clampedTop,
+        right: Math.max(margin, window.innerWidth - rect.left + 12),
+        maxHeight: Math.max(180, viewportH - margin * 2),
+      });
+    },
+    [clearEnvFlyoutTimer, navModel.groups]
+  );
+
+  useLayoutEffect(() => {
+    if (!hoveredEnvGroup || !envFlyoutRef.current) return;
+    const margin = 12;
+    const viewportH = window.innerHeight;
+    const measuredH = Math.min(envFlyoutRef.current.scrollHeight, viewportH - margin * 2);
+    const idealTop = Math.max(
+      margin,
+      Math.min(hoveredEnvGroup.anchorTop - 8, viewportH - measuredH - margin)
+    );
+    const nextMaxHeight = Math.max(180, viewportH - idealTop - margin);
+    if (
+      Math.abs(idealTop - hoveredEnvGroup.top) > 1 ||
+      Math.abs(nextMaxHeight - hoveredEnvGroup.maxHeight) > 1
+    ) {
+      setHoveredEnvGroup((prev) =>
+        prev && prev.groupId === hoveredEnvGroup.groupId
+          ? { ...prev, top: idealTop, maxHeight: nextMaxHeight }
+          : prev
+      );
+    }
+  }, [hoveredEnvGroup]);
+
+  useEffect(() => {
+    return () => clearEnvFlyoutTimer();
+  }, [clearEnvFlyoutTimer]);
+
+  useEffect(() => {
+    setHoveredEnvGroup(null);
+  }, [location.pathname, sidebarCollapsed, navModel.environment]);
 
   const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
   useDialogFocus({
@@ -264,7 +372,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     returnFocusRef: mobileMenuTriggerRef,
   });
 
-  // Sync persisted theme into documentElement on initial mount if needed
+  // Sync dark mode class on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -274,7 +382,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [theme]);
 
-  // Remember last visited valid route per (workspaceId, moduleKey) — strictly revalidated
+  // Remember last valid route per module
   useEffect(() => {
     setLastVisitedModuleRoutes((prev) => {
       const next = recordValidModuleRoute({
@@ -293,25 +401,74 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     });
   }, [location.pathname, activeWorkspace, registeredModules]);
 
-  // Keep active pilot module's task groups open by default when entering a module
+  // Global keyboard shortcuts: Ctrl/Cmd+K for Search, Alt+M for All Modules
   useEffect(() => {
-    if (!activeModuleShell) return;
-    setModuleOpenGroups((prev) => {
-      const next = { ...prev };
-      let changed = false;
-      for (const g of activeModuleShell.groups) {
-        if (next[g.id] === undefined) {
-          next[g.id] = true;
-          changed = true;
-        }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setLauncherOpen(false);
+        setNotifOpen(false);
+        setUserMenuOpen(false);
+        setSearchOpen((prev) => !prev);
       }
-      if (activeModuleGroupId && !next[activeModuleGroupId]) {
-        next[activeModuleGroupId] = true;
-        changed = true;
+      if (e.altKey && e.key.toLowerCase() === 'm' && navModel.environment === 'workspace') {
+        e.preventDefault();
+        setSearchOpen(false);
+        setLauncherOpen((prev) => !prev);
       }
-      return changed ? next : prev;
-    });
-  }, [activeModuleShell?.moduleKey, activeModuleGroupId]);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [navModel.environment]);
+
+  // Outside click, Escape & live reposition for Portal-rendered header popovers
+  useEffect(() => {
+    if (!notifOpen && !userMenuOpen) return;
+    const syncPositions = () => {
+      if (notifOpen) setNotifPos(computePopoverPos(notifTriggerRef.current, 340));
+      if (userMenuOpen) setUserMenuPos(computePopoverPos(userMenuTriggerRef.current, 276));
+    };
+    syncPositions();
+
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        notifOpen &&
+        !notifTriggerRef.current?.contains(target) &&
+        !notifPopoverRef.current?.contains(target)
+      ) {
+        setNotifOpen(false);
+      }
+      if (
+        userMenuOpen &&
+        !userMenuTriggerRef.current?.contains(target) &&
+        !userMenuPopoverRef.current?.contains(target)
+      ) {
+        setUserMenuOpen(false);
+      }
+    };
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setNotifOpen(false);
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onEscape);
+    window.addEventListener('resize', syncPositions);
+    window.addEventListener('scroll', syncPositions, true);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onEscape);
+      window.removeEventListener('resize', syncPositions);
+      window.removeEventListener('scroll', syncPositions, true);
+    };
+  }, [notifOpen, userMenuOpen, computePopoverPos]);
+
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const handleTogglePinModule = useCallback(
     (moduleKey: string) => {
@@ -344,539 +501,354 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     [pinnedModuleKeys, activeWorkspace, registeredModules, pushTadbirToast]
   );
 
-  const handleSelectLauncherModule = useCallback(
-    (item: ModuleLauncherItem) => {
-      if (!item.canOpen || !item.targetPath) return;
-      navigate(item.targetPath);
-    },
-    [navigate]
-  );
-
-  const handleLauncherSecondaryAction = useCallback(
-    (item: ModuleLauncherItem) => {
-      if (!item.actionPath) return;
-      if (item.actionTargetShell === 'organization' && item.actionTargetOrganizationId) {
+  const handleSelectSearchItem = useCallback(
+    (item: ContextualSearchItem) => {
+      setSearchOpen(false);
+      if (item.targetShell && item.targetShell !== navModel.environment) {
         const res = switchEnvironment({
-          targetShell: 'organization',
-          targetOrganizationId: item.actionTargetOrganizationId,
+          targetShell: item.targetShell,
+          targetOrganizationId: item.targetOrganizationId,
+          targetWorkspaceId: item.targetWorkspaceId,
         });
-        if (!res.allowed) return;
-      }
-      navigate(item.actionPath);
-    },
-    [navigate, switchEnvironment]
-  );
-
-  const togglePinPath = (to: string) => {
-    setPinnedPaths((prev) => {
-      const exists = prev.includes(to);
-      const next = exists ? prev.filter((p) => p !== to) : [...prev, to].slice(0, 8);
-      try {
-        window.localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  };
-
-  const cancelFlyoutClose = useCallback(() => {
-    if (flyoutTimerRef.current !== null) {
-      window.clearTimeout(flyoutTimerRef.current);
-      flyoutTimerRef.current = null;
-    }
-  }, []);
-
-  const scheduleFlyoutClose = useCallback(() => {
-    if (flyoutPinnedRef.current) return;
-    cancelFlyoutClose();
-    flyoutTimerRef.current = window.setTimeout(() => {
-      if (!flyoutPinnedRef.current) {
-        setFlyout(null);
-      }
-    }, 150);
-  }, [cancelFlyoutClose]);
-
-  const openGroupFlyout = useCallback(
-    (group: RegistryNavGroup, el: HTMLElement, pinned = false) => {
-      cancelFlyoutClose();
-      flyoutTriggerElRef.current = el;
-      flyoutPinnedRef.current = pinned;
-      const rect = el.getBoundingClientRect();
-      const estimatedHeight = Math.min(440, 62 + group.items.length * 38);
-      const clampedTop = Math.min(
-        Math.max(14, rect.top - 6),
-        Math.max(14, window.innerHeight - estimatedHeight - 16)
-      );
-      const dynamicRight = Math.max(16, window.innerWidth - rect.left + 10);
-      setFlyout({ group, top: clampedTop, right: dynamicRight });
-    },
-    [cancelFlyoutClose]
-  );
-
-  const openQuickActionMenu = useCallback(() => {
-    setQuickActionOpen((prev) => {
-      if (prev) return false;
-      const rect = quickActionTriggerRef.current?.getBoundingClientRect();
-      if (rect) {
-        const isMini = sidebarCollapsed && !mobileMenuOpen;
-        setQuickActionPos({
-          top: isMini ? Math.max(14, rect.top) : rect.bottom + 8,
-          right: isMini
-            ? Math.max(16, window.innerWidth - rect.left + 10)
-            : Math.max(12, window.innerWidth - rect.right),
+        if (!res.allowed) {
+          pushTadbirToast({
+            tone: 'warning',
+            title: 'محدودیت تغییر محیط',
+            description: res.reason ?? 'دسترسی به این بخش مجاز نیست.',
+          });
+          return;
+        }
+      } else if (item.targetWorkspaceId && item.targetWorkspaceId !== activeWorkspace.id) {
+        switchEnvironment({
+          targetShell: 'workspace',
+          targetWorkspaceId: item.targetWorkspaceId,
         });
       }
-      return true;
-    });
-  }, [sidebarCollapsed, mobileMenuOpen]);
+      navigate(item.to);
+    },
+    [navModel.environment, activeWorkspace.id, switchEnvironment, pushTadbirToast, navigate]
+  );
 
-  const navigateWithEnvironment = useCallback(
+  const handleLauncherDestination = useCallback(
     (params: {
       to: string;
-      targetShell?: OperationalShell;
-      targetWorkspaceId?: string;
+      targetShell?: 'workspace' | 'organization';
       targetOrganizationId?: string;
     }) => {
-      if (params.targetShell) {
+      setLauncherOpen(false);
+      if (params.targetShell === 'organization') {
         const res = switchEnvironment({
-          targetShell: params.targetShell,
-          targetWorkspaceId: params.targetWorkspaceId,
+          targetShell: 'organization',
           targetOrganizationId: params.targetOrganizationId,
         });
-        if (!res.allowed) return;
+        if (!res.allowed) {
+          pushTadbirToast({
+            tone: 'warning',
+            title: 'عدم دسترسی سازمانی',
+            description: res.reason ?? 'شما مجوز ورود به پنل این سازمان را ندارید.',
+          });
+          return;
+        }
       }
       navigate(params.to);
     },
-    [navigate, switchEnvironment]
+    [switchEnvironment, pushTadbirToast, navigate]
   );
 
-  const handleSelectSearchItem = useCallback(
-    (item: ContextualSearchItem) => {
-      navigateWithEnvironment({
-        to: item.to,
-        targetShell: item.targetShell,
-        targetWorkspaceId: item.targetWorkspaceId,
-        targetOrganizationId: item.targetOrganizationId,
-      });
-    },
-    [navigateWithEnvironment]
+  // Pending inbox & unread notifications counters
+  const pendingInboxItems = useMemo(
+    () => actionInbox.filter((item) => item.status === 'pending'),
+    [actionInbox]
   );
-
-  useEffect(() => {
-    const matchedGroup = findContextualGroupForPath(location.pathname, navModel.groups);
-    setOpenGroups((prev) => {
-      if (!matchedGroup) return prev;
-      if (matchedGroup === 'workspace_hub') {
-        return Object.keys(prev).length > 0 ? prev : { workspaces_account: true };
-      }
-      return { [matchedGroup]: true };
-    });
-    setMobileMenuOpen(false);
-    setQuickActionOpen(false);
-    flyoutPinnedRef.current = false;
-    setFlyout(null);
-    setLauncherOpen(false);
-  }, [location.pathname, navModel.environment, activeWorkspace.id]);
-
-  useEffect(() => {
-    if (!sidebarCollapsed) {
-      flyoutPinnedRef.current = false;
-      setFlyout(null);
-    }
-    setQuickActionOpen(false);
-  }, [sidebarCollapsed]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setSearchOpen((v) => !v);
-      } else if (e.key === 'Escape' && !e.defaultPrevented) {
-        if (flyout) {
-          flyoutPinnedRef.current = false;
-          setFlyout(null);
-          window.setTimeout(() => flyoutTriggerElRef.current?.focus(), 0);
-        }
-        setQuickActionOpen(false);
-        setNotifOpen(false);
-        setUserMenuOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [flyout]);
-
-  useEffect(() => {
-    const onClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (notifRef.current && !notifRef.current.contains(target)) {
-        setNotifOpen(false);
-      }
-      if (userMenuRef.current && !userMenuRef.current.contains(target)) {
-        setUserMenuOpen(false);
-      }
-      if (
-        quickActionOpen &&
-        quickActionTriggerRef.current &&
-        !quickActionTriggerRef.current.contains(target) &&
-        (!quickActionMenuRef.current || !quickActionMenuRef.current.contains(target))
-      ) {
-        setQuickActionOpen(false);
-      }
-      if (
-        flyout &&
-        (!flyoutMenuRef.current || !flyoutMenuRef.current.contains(target)) &&
-        (!flyoutTriggerElRef.current || !flyoutTriggerElRef.current.contains(target))
-      ) {
-        flyoutPinnedRef.current = false;
-        setFlyout(null);
-      }
-    };
-    document.addEventListener('mousedown', onClickOutside);
-    return () => document.removeEventListener('mousedown', onClickOutside);
-  }, [quickActionOpen, flyout]);
-
-  useEffect(() => {
-    return () => cancelFlyoutClose();
-  }, [cancelFlyoutClose]);
-
-  const fallbackBreadcrumbs = useMemo(
-    () =>
-      resolveContextualBreadcrumbs({
-        pathname: location.pathname,
-        activeWorkspace,
-        activeOrganization: navModel.activeOrganization,
-        workspaces,
-        registeredModules,
-      }),
-    [location.pathname, activeWorkspace, navModel.activeOrganization, workspaces, registeredModules]
+  const unreadMessages = useMemo(
+    () => systemMessages.filter((msg) => !msg.readAtJalali),
+    [systemMessages]
   );
-
-  const breadcrumbs = useMemo(
-    () =>
-      resolveModularBreadcrumbs({
-        pathname: location.pathname,
-        activeWorkspace,
-        activeModuleShell,
-        fallbackBreadcrumbs,
-        registeredModules,
-      }),
-    [location.pathname, activeWorkspace, activeModuleShell, fallbackBreadcrumbs, registeredModules]
+  const quotaAlerts = useMemo(
+    () => workspaces.filter((ws) => ws.status === 'read_only_over_quota'),
+    [workspaces]
   );
+  const totalBadgeCount = pendingInboxItems.length + unreadMessages.length + quotaAlerts.length;
 
-  const resolvedPins = useMemo(
-    () => resolveValidPinnedDestinations(pinnedPaths, navModel.groups),
-    [pinnedPaths, navModel.groups]
-  );
+  // Sidebar Content Renderer (shared between Desktop Sidebar & Mobile Drawer)
+  const renderContextSidebarContent = (isMobile = false) => {
+    const closeIfMobile = isMobile ? closeMobileMenu : undefined;
 
-  // Categorized platform notifications (Action Inbox + Over-Quota Workspaces + System Messages)
-  const categorizedNotifications = useMemo(() => {
-    const pendingInbox = actionInbox.filter((i) => i.status === 'pending');
-    const overQuotaWorkspaces = workspaces.filter((w) => w.status === 'read_only_over_quota');
-    const unreadMessages = systemMessages.filter((m) => !m.readAtJalali);
-    return {
-      inbox: pendingInbox,
-      quotas: overQuotaWorkspaces,
-      messages: unreadMessages,
-      totalCount: pendingInbox.length + overQuotaWorkspaces.length + unreadMessages.length,
-    };
-  }, [actionInbox, workspaces, systemMessages]);
-
-  const liveCounters = useMemo<Record<string, number>>(() => {
-    const pendingInbox = actionInbox.filter((i) => i.status === 'pending').length;
-    const unreadMsgs = systemMessages.filter((m) => !m.readAtJalali).length;
-    const overQuotaCount = workspaces.filter((w) => w.status === 'read_only_over_quota').length;
-    return {
-      '/inbox': pendingInbox,
-      '/messages': unreadMsgs,
-      '/workspaces': overQuotaCount,
-    };
-  }, [actionInbox, systemMessages, workspaces]);
-
-  const getGroupCounterSum = useCallback(
-    (group: RegistryNavGroup) =>
-      group.items.reduce((sum, item) => sum + (liveCounters[item.to] ?? 0), 0),
-    [liveCounters]
-  );
-
-  const toggleGroup = (group: RegistryNavGroup, el?: HTMLElement | null) => {
-    if (sidebarCollapsed && !mobileMenuOpen) {
-      if (flyout?.group.id === group.id && flyoutPinnedRef.current) {
-        flyoutPinnedRef.current = false;
-        setFlyout(null);
-      } else if (el) {
-        openGroupFlyout(group, el, true);
-      }
-      return;
-    }
-    setOpenGroups((prev) => {
-      const isCurrentlyOpen = Boolean(prev[group.id]);
-      if (isCurrentlyOpen) {
-        const next: Record<string, boolean> = {};
-        if (activeGroupId && group.id !== activeGroupId && activeGroupId !== 'workspace_hub') {
-          next[activeGroupId] = true;
-        }
-        return next;
-      }
-      const next: Record<string, boolean> = { [group.id]: true };
-      if (activeGroupId && activeGroupId !== 'workspace_hub' && activeGroupId !== group.id) {
-        next[activeGroupId] = true;
-      }
-      return next;
-    });
-  };
-
-  const openNotificationPopover = () => {
-    setNotifOpen((prev) => {
-      const next = !prev;
-      if (next) {
-        if (categorizedNotifications.inbox.length > 0) setNotifTab('inbox');
-        else if (categorizedNotifications.quotas.length > 0) setNotifTab('quotas');
-        else setNotifTab('messages');
-      }
-      return next;
-    });
-    setUserMenuOpen(false);
-    setQuickActionOpen(false);
-  };
-
-  const toggleModuleGroup = (group: RegistryNavGroup, el?: HTMLElement | null) => {
-    if (sidebarCollapsed && !mobileMenuOpen) {
-      if (flyout?.group.id === group.id && flyoutPinnedRef.current) {
-        flyoutPinnedRef.current = false;
-        setFlyout(null);
-      } else if (el) {
-        openGroupFlyout(group, el, true);
-      }
-      return;
-    }
-    setModuleOpenGroups((prev) => ({
-      ...prev,
-      [group.id]: !prev[group.id],
-    }));
-  };
-
-  const effectivePrimaryCta = activeModuleShell ? activeModuleShell.primaryCta : navModel.primaryCta;
-  const effectiveQuickActions = activeModuleShell
-    ? activeModuleShell.quickActions
-    : navModel.quickActions;
-
-  const contextualRoleTitle =
-    navModel.environment === 'platform'
-      ? 'مدیر پلتفرم'
-      : navModel.environment === 'organization'
-        ? navModel.activeOrganization?.myRoleTitle ?? 'مدیریت سازمان'
-        : activeWorkspace.myWorkspaceRoleTitle;
-
-  const PrimaryCtaIcon = getNavIcon(navModel.primaryCta.iconKey);
-
-  const handleNavItemClick = (item: RegistryNavItem, isMobile: boolean) => {
-    if (item.targetShell) {
-      switchEnvironment({
-        targetShell: item.targetShell,
-        targetWorkspaceId: item.targetWorkspaceId,
-        targetOrganizationId: item.targetOrganizationId,
-      });
-    }
-    if (isMobile) setMobileMenuOpen(false);
-  };
-
-  const renderSidebarContent = (isMobile = false) => {
-    const isCollapsed = !isMobile && sidebarCollapsed;
-
-    return (
-      <div
-        className={`floating-sidebar-rich flex flex-col h-full text-[#0F172A] dark:text-slate-100 overflow-hidden ${
-          isMobile ? 'rounded-l-[26px]' : 'rounded-[26px]'
-        }`}
-      >
-        {/* Top Interactive Environment, Organization & Workspace Switcher */}
-        <div
-          className={`min-h-[68px] py-2 flex items-center border-b border-[#E6ECF8] dark:border-white/10 shrink-0 ${
-            isCollapsed ? 'justify-center px-2' : 'justify-between gap-1.5 px-2.5'
-          }`}
-        >
-          <div className="min-w-0 flex-1">
+    // 1. Focused Module Local Sidebar (ALL 30 modules!) — WorkspaceSwitcher ALWAYS pinned on top
+    if (navModel.environment === 'workspace' && activeModuleShell) {
+      return (
+        <div className="flex flex-col h-full select-none">
+          <div className="px-3 pt-3 pb-2.5 border-b border-[var(--tadbir-border-subtle)]/90">
             <WorkspaceSwitcher
-              collapsed={isCollapsed}
+              collapsed={false}
               isMobile={isMobile}
-              onAfterSelect={() => setMobileMenuOpen(false)}
+              onAfterSelect={closeIfMobile}
+            />
+          </div>
+          <div className="flex-1 min-h-0 overflow-hidden">
+            <ModuleLocalSidebar
+              key={activeModuleShell.moduleKey}
+              shell={activeModuleShell}
+              workspaceName={activeWorkspace.name}
+              onNavigate={closeIfMobile}
+              layoutScope={isMobile ? 'mobile' : 'desktop'}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    // 2. Workspace Environment Overview Sidebar (Home, Hub, Workspaces, Account, Billing, Inbox, Support)
+    if (navModel.environment === 'workspace') {
+      const hasOrgAccess = organizations.length > 0;
+
+      return (
+        <div className="flex flex-col h-full select-none">
+          {/* Clean Workspace Switcher Directly at Top (No repetitive branding text) */}
+          <div className="px-3 pt-3 pb-2.5 border-b border-[var(--tadbir-border-subtle)]/90">
+            <WorkspaceSwitcher
+              collapsed={false}
+              isMobile={isMobile}
+              onAfterSelect={closeIfMobile}
             />
           </div>
 
-          {isMobile && (
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                window.setTimeout(() => mobileMenuTriggerRef.current?.focus(), 0);
-              }}
-              aria-label="بستن منوی ناوبری"
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-[#64748B] hover:text-[#0F172A] hover:bg-[#EFF4FD] dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/10 cursor-pointer shrink-0"
+          <LayoutGroup id={isMobile ? 'mobile-overview-nav' : 'desktop-overview-nav'}>
+            <nav
+              aria-label="ناوبری فضای کاری"
+              className="flex-1 overflow-y-auto px-3 py-3 space-y-4 sidebar-scroll"
             >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
-        {/* Contextual Primary Split CTA */}
-        <div
-          ref={!isMobile ? quickActionTriggerRef : undefined}
-          className={`px-3 pt-3.5 pb-2.5 ${isCollapsed ? 'flex justify-center' : ''}`}
-        >
-          {isCollapsed ? (
-            <button
-              type="button"
-              onClick={openQuickActionMenu}
-              title={navModel.primaryCta.menuTitle}
-              aria-label="منوی اقدام سریع"
-              aria-expanded={quickActionOpen}
-              aria-haspopup="menu"
-              className="btn-brand-primary w-10 h-10 rounded-2xl flex items-center justify-center cursor-pointer"
-            >
-              <PrimaryCtaIcon className="w-4 h-4" />
-            </button>
-          ) : (
-            <div className="flex items-stretch rounded-2xl overflow-hidden btn-brand-primary">
-              <Link
-                to={navModel.primaryCta.to}
-                onClick={() => {
-                  if (navModel.primaryCta.targetShell) {
-                    switchEnvironment({
-                      targetShell: navModel.primaryCta.targetShell,
-                      targetOrganizationId: navModel.primaryCta.targetOrganizationId,
-                      targetWorkspaceId: navModel.primaryCta.targetWorkspaceId,
-                    });
-                  }
-                  setQuickActionOpen(false);
-                  if (isMobile) setMobileMenuOpen(false);
-                }}
-                className="flex-1 h-10 px-3 flex items-center justify-center gap-2 text-[13px] font-semibold whitespace-nowrap text-white hover:bg-white/10 transition-colors min-w-0"
-              >
-                <PrimaryCtaIcon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{navModel.primaryCta.label}</span>
-              </Link>
-              <button
-                type="button"
-                onClick={openQuickActionMenu}
-                aria-label="اقدامات سریع محیط فعلی"
-                aria-expanded={quickActionOpen}
-                aria-haspopup="menu"
-                title={navModel.primaryCta.menuTitle}
-                className="w-9 h-10 flex items-center justify-center border-r border-white/20 text-white/95 hover:bg-white/14 transition-colors cursor-pointer shrink-0"
-              >
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-200 ${
-                    quickActionOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Read-only Over-Quota Notice in Workspace Shell */}
-        {!isCollapsed &&
-          navModel.environment === 'workspace' &&
-          activeWorkspace.status === 'read_only_over_quota' && (
-            <div className="mx-3 mb-2 px-3 py-2 rounded-xl bg-amber-50/90 dark:bg-amber-500/12 border border-amber-200/80 dark:border-amber-500/30 flex items-start gap-2">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300 shrink-0 mt-0.5" />
-              <div className="min-w-0 text-[11px] leading-snug text-amber-900 dark:text-amber-200">
-                <span className="font-semibold block">حالت فقط‌خواندنی (عبور از سهمیه)</span>
-                <span className="opacity-85">داده‌ها محفوظ هستند؛ ثبت رکورد جدید محدود است.</span>
-              </div>
-            </div>
-          )}
-
-        {/* Scrollable Contextual Navigation */}
-        <nav
-          aria-label="منوی اصلی ناوبری"
-          className="sidebar-scroll flex-1 overflow-y-auto px-2.5 py-2"
-          style={{ display: 'flex', flexDirection: 'column', gap: 'var(--shell-section-gap)' }}
-        >
-          {/* Mobile Unified Multi-Level Switcher Banner (Level 2 inside mobile drawer) */}
-          {isMobile && navModel.environment === 'workspace' && moduleRailModel && (
-            <div className="space-y-2 pb-3 border-b border-[#E6ECF8] dark:border-white/10">
-              {activeModuleShell && (
-                <button
-                  type="button"
-                  onClick={() => setMobileDrawerLevel('module')}
-                  className="w-full min-h-[40px] px-3 rounded-xl bg-[#EFF6FF] dark:bg-blue-500/20 text-[#2563EB] dark:text-blue-200 text-[12px] font-semibold flex items-center justify-between gap-2 cursor-pointer"
-                >
-                  <span className="truncate">ادامه در {activeModuleShell.titleFa}</span>
-                  <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                </button>
-              )}
-
-              <div className="flex items-center justify-between px-1">
-                <span className="text-[10.5px] font-semibold text-[#64748B] dark:text-slate-400">
-                  ماژول‌های سریع این فضا
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setLauncherOpen(true);
-                  }}
-                  className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-300 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <LayoutGrid className="w-3 h-3" aria-hidden="true" />
-                  <span>همه ماژول‌ها</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-1.5">
-                {moduleRailModel.pinnedModules.map((mod) => {
-                  const ModIcon = getNavIcon(mod.iconKey);
+              {/* Primary 3 Core Destinations — Sliding Active Capsule */}
+              <div className="space-y-1">
+                {[
+                  {
+                    to: '/',
+                    label: 'مرکز حساب و فضاها',
+                    icon: <Compass className="w-4 h-4 shrink-0" />,
+                    exact: true,
+                  },
+                  {
+                    to: '/dashboard',
+                    label: 'خانه فضای کاری',
+                    icon: <LayoutDashboard className="w-4 h-4 shrink-0" />,
+                    exact: true,
+                  },
+                  {
+                    to: '/inbox',
+                    label: 'کارتابل اقدامات',
+                    icon: <Inbox className="w-4 h-4 shrink-0" />,
+                    badge: pendingInboxItems.length > 0 ? pendingInboxItems.length : undefined,
+                    exact: false,
+                  },
+                ].map((item) => {
+                  const isActive = item.exact
+                    ? location.pathname === item.to
+                    : location.pathname.startsWith(item.to);
                   return (
                     <Link
-                      key={`mob-rail-${mod.moduleKey}`}
-                      to={mod.targetPath}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`min-h-[38px] px-2.5 rounded-xl text-[12px] font-medium flex items-center gap-2 transition-colors ${
-                        mod.isActive
-                          ? 'bg-[#2563EB] text-white font-semibold'
-                          : 'bg-[#F4F7FE] dark:bg-white/8 text-[#334155] dark:text-slate-200 hover:bg-[#EBF2FF]'
+                      key={item.to}
+                      to={item.to}
+                      onClick={closeIfMobile}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`relative flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-full text-[13px] transition-colors duration-150 active:scale-[0.98] ${
+                        isActive
+                          ? 'text-white font-semibold'
+                          : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]/80 font-medium'
                       }`}
                     >
-                      <ModIcon className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{mod.shortLabelFa}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="overview-sidebar-active"
+                          transition={SPRING_NAV_INDICATOR}
+                          className="absolute inset-0 rounded-full bg-gradient-to-l from-[#2563EB] to-[#3B82F6] shadow-[0_2px_7px_-2px_rgba(37,99,235,0.28)]"
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={
+                            isActive
+                              ? 'text-white'
+                              : 'text-[var(--tadbir-text-muted)]'
+                          }
+                        >
+                          {item.icon}
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {item.badge !== undefined && (
+                        <span
+                          className={`relative z-10 min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums flex items-center justify-center ${
+                            isActive
+                              ? 'bg-white/25 text-white'
+                              : 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)]'
+                          }`}
+                        >
+                          {toPersianDigits(item.badge)}
+                        </span>
+                      )}
                     </Link>
                   );
                 })}
               </div>
+
+              {/* Domain-Grouped Active Modules (Collapsible, Clean, Zero Duplicate Launcher) */}
+              <div className="space-y-2">
+                <div className="px-3 text-[11px] font-semibold text-[var(--tadbir-text-muted)]">
+                  دسته‌بندی ماژول‌های فضا
+                </div>
+
+              {MODULE_CAPABILITY_CATEGORIES.map((cat) => {
+                const items = (
+                  overviewLauncherModel.groups.find((g) => g.category.id === cat.id)?.items ?? []
+                ).filter((mod) => mod.canOpen && mod.targetPath);
+                if (items.length === 0) return null;
+                const isOpen = openDomains[cat.id];
+                const domainAccent = getDomainAccentByCategory(cat.id);
+
+                return (
+                  <div
+                    key={cat.id}
+                    className="rounded-[14px] bg-[var(--tadbir-glass-subtle)]/75 p-1"
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() =>
+                        setOpenDomains((prev) => ({ ...prev, [cat.id]: !prev[cat.id] }))
+                      }
+                      className="w-full px-3 py-1.5 rounded-full flex items-center justify-between gap-2 text-[12px] font-semibold text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]/75 transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${domainAccent.activeGradientClass}`}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{cat.labelFa}</span>
+                      </span>
+                      <span className="flex items-center gap-1.5 shrink-0 text-[var(--tadbir-text-muted)]">
+                        <span className="text-[10.5px] tabular-nums">
+                          {toPersianDigits(items.length)}
+                        </span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.ul
+                          {...OCEAN_ACCORDION_MOTION}
+                          className="overflow-hidden pt-1 space-y-0.5"
+                        >
+                          {items.map((mod) => (
+                            <li key={mod.moduleKey}>
+                              <Link
+                                to={mod.targetPath!}
+                                onClick={closeIfMobile}
+                                className="group flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface)]/95 transition-all active:scale-[0.98]"
+                              >
+                                <span
+                                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-all ${domainAccent.softBgClass} ${domainAccent.textClass} ${domainAccent.hoverSoftBgClass}`}
+                                >
+                                  {renderNavIcon(mod.iconKey, 'w-[13.5px] h-[13.5px]')}
+                                </span>
+                                <span className="truncate">{mod.titleFa}</span>
+                              </Link>
+                            </li>
+                          ))}
+                        </motion.ul>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </nav>
+          </LayoutGroup>
+
+          {/* Compact Organization Governance Shortcut (Platform Console lives strictly in User Profile Menu) */}
+          {hasOrgAccess && (
+            <div className="p-3 border-t border-[var(--tadbir-border-subtle)]/70">
+              <button
+                type="button"
+                onClick={() => {
+                  const targetOrgId =
+                    activeWorkspace.ownerType === 'organization'
+                      ? activeWorkspace.ownerId
+                      : organizations[0]?.id;
+                  const res = switchEnvironment({
+                    targetShell: 'organization',
+                    targetOrganizationId: targetOrgId,
+                  });
+                  if (res.allowed) {
+                    navigate(res.redirectPath);
+                    closeIfMobile?.();
+                  }
+                }}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-full text-[12px] font-medium text-[var(--tadbir-text-secondary)] bg-[var(--tadbir-glass-subtle)] hover:text-sky-700 dark:hover:text-sky-300 hover:bg-sky-50/90 dark:hover:bg-sky-500/15 transition-all active:scale-95 cursor-pointer"
+              >
+                <Building2 className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+                <span className="truncate">پنل حاکمیت سازمان</span>
+              </button>
             </div>
           )}
+        </div>
+      );
+    }
 
-          {/* Contextually Filtered Pinned Shortcuts */}
-          {!isCollapsed && resolvedPins.visible.length > 0 && (
-            <div className="space-y-1 pb-3 border-b border-[#E6ECF8] dark:border-white/10">
-              <div className="px-3 pb-1 flex items-center justify-between">
-                <span className="text-[10.5px] font-semibold tracking-wide text-[#64748B] dark:text-blue-200/75 flex items-center gap-1.5">
-                  <Pin className="w-3 h-3 text-amber-500 dark:text-amber-300" />
-                  پین‌شده‌های این محیط
-                </span>
-                <span className="text-[10px] text-[#94A3B8] dark:text-slate-400 tabular-nums">
-                  {toPersianDigits(resolvedPins.visible.length)}
-                  {resolvedPins.hiddenCount > 0
-                    ? ` (+${toPersianDigits(resolvedPins.hiddenCount)} در محیط دیگر)`
-                    : ''}
-                </span>
-              </div>
-              <div className="space-y-0.5">
-                {resolvedPins.visible.map((meta) => {
-                  const count = liveCounters[meta.to] ?? 0;
-                  return (
-                    <div key={`pin-${meta.to}`} className="group/pin flex items-center gap-1">
+    // 3. Completely Isolated Organization or Platform Admin Sidebar (with Distinct Accent & Sliding Capsule)
+    const isPlatformEnv = navModel.environment === 'platform';
+    const envAccent = isPlatformEnv ? DOMAIN_ACCENTS.platform : DOMAIN_ACCENTS.organization;
+
+    return (
+      <div className="flex flex-col h-full select-none">
+        <div className="px-3.5 pt-3.5 pb-3 border-b border-[var(--tadbir-border-subtle)]/90 space-y-2.5">
+          <div className="flex items-center gap-2.5">
+            <span
+              className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${envAccent.softBgClass} ${envAccent.textClass}`}
+            >
+              {isPlatformEnv ? (
+                <ShieldCheck className="w-[18px] h-[18px]" />
+              ) : (
+                <Building2 className="w-[18px] h-[18px]" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className={`text-[11px] font-semibold ${envAccent.textClass}`}>
+                {isPlatformEnv ? 'کنسول مستقل پلتفرم' : 'پنل حاکمیت سازمان'}
+              </p>
+              <h2 className="text-[14px] font-bold text-[var(--tadbir-text-primary)] truncate">
+                {navModel.environmentLabelFa}
+              </h2>
+            </div>
+          </div>
+        </div>
+
+        <LayoutGroup id={`${isMobile ? 'mobile' : 'desktop'}-env-${navModel.environment}`}>
+          <nav
+            aria-label={navModel.environmentLabelFa}
+            className="flex-1 overflow-y-auto px-3 py-3 space-y-3.5 sidebar-scroll"
+          >
+            {navModel.groups.map((group) => (
+              <div key={group.id} className="space-y-1">
+                <div className="px-3 text-[11px] font-semibold text-[var(--tadbir-text-muted)]">
+                  {group.label}
+                </div>
+                <ul className="space-y-1">
+                  {group.items.map((item) => (
+                    <li key={item.to}>
                       <NavLink
-                        to={meta.to}
-                        end={meta.end}
+                        to={item.to}
+                        end={item.end}
+                        onClick={closeIfMobile}
                         className={({ isActive }) =>
-                          `relative flex-1 min-w-0 flex items-center justify-between gap-2 shell-subnav-row px-2.5 rounded-xl text-[12.5px] transition-colors duration-150 ${
+                          `relative flex items-center gap-2.5 px-3.5 py-2.5 rounded-full text-[12.5px] transition-colors duration-150 active:scale-[0.98] ${
                             isActive
                               ? 'text-white font-semibold'
-                              : 'text-[#42506B] dark:text-slate-300 sidebar-nav-hover'
+                              : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]/80 font-medium'
                           }`
                         }
                       >
@@ -884,1101 +856,758 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           <>
                             {isActive && (
                               <motion.span
-                                layoutId={
-                                  prefersReducedMotion
-                                    ? undefined
-                                    : isMobile
-                                      ? 'sidebar-pinned-pill-mobile'
-                                      : 'sidebar-pinned-pill'
-                                }
-                                transition={
-                                  prefersReducedMotion
-                                    ? { duration: 0 }
-                                    : OCEAN_TAB_INDICATOR_TRANSITION
-                                }
-                                className="absolute inset-0 rounded-xl sidebar-nav-active pointer-events-none"
+                                layoutId="env-sidebar-active-capsule"
+                                transition={SPRING_NAV_INDICATOR}
+                                className={`absolute inset-0 rounded-full ${envAccent.activeGradientClass} ${envAccent.activeShadowClass}`}
                               />
                             )}
-                            <span className="relative z-10 truncate">{meta.label}</span>
-                            {count > 0 && (
-                              <span
-                                className={`relative z-10 text-[10.5px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md shrink-0 ${
-                                  isActive
-                                    ? 'text-white bg-white/20'
-                                    : 'text-[#2563EB] dark:text-blue-100 bg-[#EFF6FF] dark:bg-white/12'
-                                }`}
-                              >
-                                {toPersianDigits(count)}
-                              </span>
-                            )}
+                            <span
+                              className={`relative z-10 shrink-0 ${
+                                isActive ? 'text-white' : envAccent.textClass
+                              }`}
+                            >
+                              {renderNavIcon(group.iconKey, 'w-4 h-4')}
+                            </span>
+                            <span className="relative z-10 truncate">{item.label}</span>
                           </>
                         )}
                       </NavLink>
-                      <button
-                        type="button"
-                        onClick={() => togglePinPath(meta.to)}
-                        title="برداشتن سنجاق"
-                        aria-label={`برداشتن سنجاق ${meta.label}`}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-[#94A3B8] dark:text-slate-400 opacity-70 lg:opacity-0 lg:group-hover/pin:opacity-100 focus-visible:opacity-100 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/20 transition-[opacity,color,background-color] duration-[120ms] motion-reduce:transition-none shrink-0 cursor-pointer"
-                      >
-                        <PinOff className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  );
-                })}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
-          )}
+            ))}
+          </nav>
+        </LayoutGroup>
 
-          {/* Contextual Navigation Sections */}
-          {navModel.sections.map((section, sectionIdx) => (
-            <div key={section.id} className="space-y-1">
-              {!isCollapsed && (
-                <p className="px-3 pb-1 text-[10.5px] font-semibold tracking-wide text-[#94A3B8] dark:text-blue-200/55 truncate">
-                  {section.label}
-                </p>
-              )}
-              {isCollapsed && sectionIdx > 0 && (
-                <div className="mx-2.5 my-2 border-t border-[#E6ECF8] dark:border-white/10" />
-              )}
-
-              {section.groups.map((group) => {
-                const GroupIcon = getNavIcon(group.iconKey);
-                const isGroupActive = activeGroupId === group.id;
-                const isSingle = group.items.length === 1;
-                const isExpanded = Boolean(openGroups[group.id]);
-                const groupAlertCount = getGroupCounterSum(group);
-                const isFlyoutOpen = flyout?.group.id === group.id;
-                const iconToneClass =
-                  SIDEBAR_GROUP_ICON_TONES[group.id] ??
-                  'bg-blue-50/85 text-blue-600 dark:bg-blue-500/18 dark:text-blue-300';
-
-                if (isSingle) {
-                  const singleItem = group.items[0];
-                  return (
-                    <NavLink
-                      key={group.id}
-                      to={singleItem.to}
-                      end={singleItem.end}
-                      onClick={() => handleNavItemClick(singleItem, isMobile)}
-                      title={isCollapsed ? group.label : undefined}
-                      onMouseEnter={() => {
-                        if (isCollapsed) setFlyout(null);
-                      }}
-                      className={({ isActive }) =>
-                        `relative flex items-center gap-2.5 shell-nav-row rounded-2xl px-2.5 text-[13px] font-medium transition-colors duration-150 ${
-                          isCollapsed ? 'justify-center px-0' : ''
-                        } ${
-                          isActive
-                            ? 'text-white font-semibold'
-                            : 'text-[#334155] dark:text-slate-200/90 sidebar-nav-hover'
-                        }`
-                      }
-                    >
-                      {({ isActive }) => (
-                        <>
-                          {isActive && (
-                            <motion.span
-                              layoutId={
-                                prefersReducedMotion
-                                  ? undefined
-                                  : isMobile
-                                    ? 'sidebar-active-pill-mobile'
-                                    : 'sidebar-active-pill'
-                              }
-                              transition={
-                                prefersReducedMotion
-                                  ? { duration: 0 }
-                                  : OCEAN_TAB_INDICATOR_TRANSITION
-                              }
-                              className="absolute inset-0 rounded-2xl sidebar-nav-active pointer-events-none"
-                            />
-                          )}
-                          <span
-                            className={`relative z-10 w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-150 ${
-                              isActive ? 'bg-white/20 text-white' : iconToneClass
-                            }`}
-                          >
-                            <GroupIcon className="w-[15px] h-[15px]" />
-                          </span>
-                          {!isCollapsed && (
-                            <span className="relative z-10 truncate">{group.label}</span>
-                          )}
-                        </>
-                      )}
-                    </NavLink>
-                  );
-                }
-
-                return (
-                  <div
-                    key={group.id}
-                    className="space-y-0.5"
-                    onMouseEnter={(e) => {
-                      if (isCollapsed) openGroupFlyout(group, e.currentTarget);
-                    }}
-                    onMouseLeave={() => {
-                      if (isCollapsed) scheduleFlyoutClose();
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={(e) => toggleGroup(group, e.currentTarget)}
-                      aria-expanded={isCollapsed ? isFlyoutOpen : isExpanded}
-                      aria-haspopup={isCollapsed ? 'menu' : undefined}
-                      aria-label={group.label}
-                      title={isCollapsed ? group.label : undefined}
-                      className={`relative w-full flex items-center shell-nav-row rounded-2xl px-2.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
-                        isCollapsed ? 'justify-center px-0' : 'justify-between'
-                      } ${
-                        isGroupActive || isFlyoutOpen
-                          ? 'text-[#0F172A] bg-[#EFF4FD] dark:text-white dark:bg-white/10'
-                          : 'text-[#334155] dark:text-slate-200/90 sidebar-nav-hover'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${iconToneClass}`}
-                        >
-                          <GroupIcon className="w-[15px] h-[15px]" />
-                        </span>
-                        {!isCollapsed && <span className="truncate">{group.label}</span>}
-                      </span>
-                      {!isCollapsed ? (
-                        <span className="flex items-center gap-1.5 shrink-0">
-                          {groupAlertCount > 0 && !isExpanded && (
-                            <span className="text-[10px] font-semibold tabular-nums text-[#2563EB] bg-[#EFF6FF] dark:text-blue-100 dark:bg-blue-500/35 px-1.5 py-0.5 rounded-md">
-                              {toPersianDigits(groupAlertCount)}
-                            </span>
-                          )}
-                          <ChevronDown
-                            className={`w-3.5 h-3.5 text-[#94A3B8] dark:text-slate-400 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 ${
-                              isExpanded ? 'rotate-180 text-[#2563EB] dark:text-blue-200' : ''
-                            }`}
-                          />
-                        </span>
-                      ) : groupAlertCount > 0 ? (
-                        <span
-                          aria-hidden="true"
-                          className="absolute top-1.5 left-2 w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400"
-                        />
-                      ) : null}
-                    </button>
-
-                    <AnimatePresence initial={false}>
-                      {!isCollapsed && isExpanded && (
-                        <motion.div
-                          {...OCEAN_ACCORDION_MOTION}
-                          className="overflow-hidden"
-                        >
-                          <div className="mr-5 pr-3 pl-1 py-1 space-y-0.5 border-r border-[#DCE5F5] dark:border-white/12">
-                            {group.items.map((item) => {
-                              const count = liveCounters[item.to] ?? 0;
-                              const isPinned = pinnedPaths.includes(item.to);
-                              return (
-                                <div
-                                  key={item.to}
-                                  className="group/item flex items-center gap-0.5"
-                                >
-                                  <NavLink
-                                    to={item.to}
-                                    end={item.end}
-                                    onClick={() => handleNavItemClick(item, isMobile)}
-                                    className={({ isActive }) =>
-                                      `relative flex-1 min-w-0 flex items-center justify-between gap-2 shell-subnav-row px-2.5 rounded-xl text-[12.5px] transition-colors duration-[120ms] motion-reduce:transition-none ${
-                                        isActive
-                                          ? 'text-white font-semibold'
-                                          : 'text-[#475569] dark:text-slate-300/90 sidebar-nav-hover'
-                                      }`
-                                    }
-                                  >
-                                    {({ isActive }) => (
-                                      <>
-                                        {isActive && (
-                                          <motion.span
-                                            layoutId={
-                                              prefersReducedMotion
-                                                ? undefined
-                                                : isMobile
-                                                  ? 'sidebar-active-pill-mobile'
-                                                  : 'sidebar-active-pill'
-                                            }
-                                            transition={
-                                              prefersReducedMotion
-                                                ? { duration: 0 }
-                                                : OCEAN_TAB_INDICATOR_TRANSITION
-                                            }
-                                            className="absolute inset-0 rounded-xl sidebar-nav-active pointer-events-none"
-                                          />
-                                        )}
-                                        <span className="relative z-10 truncate">{item.label}</span>
-                                        {count > 0 && (
-                                          <span
-                                            className={`relative z-10 text-[10.5px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md shrink-0 ${
-                                              isActive
-                                                ? 'text-white bg-white/20'
-                                                : 'text-[#2563EB] dark:text-white bg-[#EFF6FF] dark:bg-white/15'
-                                            }`}
-                                          >
-                                            {toPersianDigits(count)}
-                                          </span>
-                                        )}
-                                      </>
-                                    )}
-                                  </NavLink>
-                                  <button
-                                    type="button"
-                                    onClick={() => togglePinPath(item.to)}
-                                    title={isPinned ? 'برداشتن از پین‌شده‌ها' : 'سنجاق به پرکاربردها'}
-                                    aria-label={
-                                      isPinned
-                                        ? `برداشتن سنجاق ${item.label}`
-                                        : `سنجاق کردن ${item.label}`
-                                    }
-                                    className={`w-7 h-7 rounded-lg flex items-center justify-center transition-[opacity,color,background-color] duration-[120ms] motion-reduce:transition-none shrink-0 cursor-pointer ${
-                                      isPinned
-                                        ? 'text-amber-500 dark:text-amber-300 opacity-90 hover:opacity-100'
-                                        : 'text-[#94A3B8] dark:text-slate-400 opacity-65 lg:opacity-0 lg:group-hover/item:opacity-100 focus-visible:opacity-100 hover:text-amber-500 dark:hover:text-amber-300 hover:bg-[#EFF4FD] dark:hover:bg-white/10'
-                                    }`}
-                                  >
-                                    <Pin className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-
-          {/* Unified All Modules Launcher Trigger (Single Module Discovery System) */}
-          {!isCollapsed && navModel.environment === 'workspace' && (
-            <div className="pt-2 border-t border-[#E6ECF8] dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => {
-                  if (isMobile) setMobileMenuOpen(false);
-                  setLauncherOpen(true);
-                }}
-                className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-[#F4F7FE] dark:bg-white/6 hover:bg-[#EBF2FF] dark:hover:bg-white/10 text-[#334155] dark:text-slate-200 transition-colors cursor-pointer"
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <LayoutGrid className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0" />
-                  <span className="text-[12px] font-medium truncate">
-                    همه ماژول‌های این فضای کاری
-                  </span>
-                </span>
-                <span className="text-[10.5px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 text-[#2563EB] dark:text-blue-300 shrink-0">
-                  {toPersianDigits(navModel.activeModuleCount)}
-                </span>
-              </button>
-            </div>
-          )}
-        </nav>
+        {/* Clean Footer Return Action (Strictly separated from workspace menus) */}
+        <div className="p-3 border-t border-[var(--tadbir-border-subtle)]/90">
+          <button
+            type="button"
+            onClick={() => {
+              const res = switchEnvironment({
+                targetShell: 'workspace',
+                targetWorkspaceId: activeWorkspace.id,
+              });
+              if (res.allowed) {
+                navigate('/dashboard');
+                closeIfMobile?.();
+              }
+            }}
+            className="w-full h-9.5 px-3.5 rounded-full bg-[var(--tadbir-glass-subtle)] hover:bg-[var(--tadbir-surface-hover)] text-[12px] font-medium text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-primary-text)] inline-flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+          >
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            <span>خروج به فضای کاری</span>
+          </button>
+        </div>
       </div>
     );
   };
 
-  // Portal: Accessible Collapsed Mini-Sidebar Flyout
-  const collapsedFlyoutPortal =
-    typeof document !== 'undefined'
-      ? createPortal(
-          <AnimatePresence>
-            {sidebarCollapsed && !mobileMenuOpen && flyout && (
-              <motion.div
-                ref={flyoutMenuRef}
-                key={flyout.group.id}
-                dir="rtl"
-                {...OCEAN_FLYOUT_RTL_MOTION}
-                onMouseEnter={cancelFlyoutClose}
-                onMouseLeave={scheduleFlyoutClose}
-                style={{
-                  position: 'fixed',
-                  top: flyout.top,
-                  right: flyout.right,
-                  zIndex: 80,
-                }}
-                role="menu"
-                aria-label={`زیرمنوهای ${flyout.group.label}`}
-                className="w-64 ocean-glass-overlay rounded-[20px] overflow-hidden"
-              >
-                <div className="px-3.5 py-2.5 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    {React.createElement(getNavIcon(flyout.group.iconKey), {
-                      className: 'w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0',
-                    })}
-                    <span className="text-[13px] font-semibold text-[var(--tadbir-text-primary)] truncate">
-                      {flyout.group.label}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      flyoutPinnedRef.current = false;
-                      setFlyout(null);
-                      window.setTimeout(() => flyoutTriggerElRef.current?.focus(), 0);
-                    }}
-                    aria-label="بستن زیرمنو"
-                    className="w-6 h-6 rounded-lg flex items-center justify-center text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                <div className="p-1.5 space-y-0.5 max-h-[380px] overflow-y-auto sidebar-scroll">
-                  {flyout.group.items.map((item) => {
-                    const count = liveCounters[item.to] ?? 0;
-                    return (
-                      <NavLink
-                        key={item.to}
-                        to={item.to}
-                        end={item.end}
-                        role="menuitem"
-                        onClick={() => {
-                          handleNavItemClick(item, false);
-                          flyoutPinnedRef.current = false;
-                          setFlyout(null);
-                        }}
-                        className={({ isActive }) =>
-                          `flex items-center justify-between gap-2 h-8.5 px-2.5 rounded-xl text-[12.5px] transition-colors duration-150 ${
-                            isActive
-                              ? 'app-active-nav'
-                              : 'text-[#42506B] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-slate-100 hover:bg-[#EFF4FD] dark:hover:bg-slate-800/70'
-                          }`
-                        }
-                      >
-                        <span className="truncate">{item.label}</span>
-                        {count > 0 && (
-                          <span className="text-[10.5px] font-semibold tabular-nums text-[#2563EB] dark:text-blue-200 bg-[#EFF6FF] dark:bg-blue-500/25 px-1.5 py-0.5 rounded-md shrink-0">
-                            {toPersianDigits(count)}
-                          </span>
-                        )}
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body
-        )
-      : null;
+  // Compact Mini-Rail for Organization / Platform Consoles when Collapsed (Hover opens submenu flyout)
+  const renderCollapsedEnvMiniRail = () => {
+    const isPlatformEnv = navModel.environment === 'platform';
+    const envAccent = isPlatformEnv ? DOMAIN_ACCENTS.platform : DOMAIN_ACCENTS.organization;
 
-  // Portal: Contextual Quick-Action Dropdown Menu
-  const quickActionPortal =
-    typeof document !== 'undefined'
-      ? createPortal(
-          <AnimatePresence>
-            {quickActionOpen && quickActionPos && (
-              <motion.div
-                ref={quickActionMenuRef}
-                dir="rtl"
-                {...OCEAN_POPOVER_MOTION}
-                style={{
-                  position: 'fixed',
-                  top: quickActionPos.top,
-                  right: quickActionPos.right,
-                  zIndex: 90,
-                }}
-                role="menu"
-                aria-label={effectivePrimaryCta.menuTitle}
-                className="w-76 max-w-[calc(100vw-24px)] ocean-glass-overlay rounded-[20px] overflow-hidden"
-              >
-                <div className="px-3.5 py-2.5 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2">
-                  <span className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] truncate">
-                    {effectivePrimaryCta.menuTitle}
+    return (
+      <div className="flex flex-col items-center h-full py-3.5 select-none">
+        {/* Top Environment Emblem */}
+        <button
+          type="button"
+          onClick={() => setSidebarCollapsed(false)}
+          title={`${navModel.environmentLabelFa} — باز کردن نوار کناری`}
+          aria-label={`باز کردن منوی ${navModel.environmentLabelFa}`}
+          className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 mb-2.5 transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer text-white ${envAccent.activeGradientClass} ${envAccent.activeShadowClass}`}
+        >
+          {isPlatformEnv ? (
+            <ShieldCheck className="w-[18px] h-[18px]" />
+          ) : (
+            <Building2 className="w-[18px] h-[18px]" />
+          )}
+        </button>
+
+        <div className="w-7 h-px bg-[var(--tadbir-border-subtle)] mb-2.5" />
+
+        <LayoutGroup id={`collapsed-env-rail-${navModel.environment}`}>
+          <nav
+            aria-label={`نوار فشرده ${navModel.environmentLabelFa}`}
+            className="flex-1 w-full flex flex-col items-center gap-1.5 overflow-y-auto px-1.5 py-0.5 sidebar-scroll"
+          >
+            {navModel.groups.map((group) => {
+              const isGroupActive = group.items.some((item) =>
+                item.end
+                  ? location.pathname === item.to
+                  : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
+              );
+              const firstTarget = group.items[0]?.to ?? (isPlatformEnv ? '/platform' : '/');
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  onClick={() => {
+                    setHoveredEnvGroup(null);
+                    navigate(firstTarget);
+                  }}
+                  onMouseEnter={(e) => openEnvGroupFlyout(group.id, e.currentTarget)}
+                  onMouseLeave={scheduleCloseEnvFlyout}
+                  aria-label={group.label}
+                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-150 active:scale-95 cursor-pointer ${
+                    isGroupActive
+                      ? 'text-white'
+                      : `${envAccent.textClass} hover:bg-[var(--tadbir-surface-hover)]`
+                  }`}
+                >
+                  {isGroupActive && (
+                    <motion.span
+                      layoutId="collapsed-env-active-capsule"
+                      transition={SPRING_NAV_INDICATOR}
+                      className={`absolute inset-0 rounded-full ${envAccent.activeGradientClass} ${envAccent.activeShadowClass}`}
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center justify-center">
+                    {renderNavIcon(group.iconKey, 'w-[18px] h-[18px]')}
                   </span>
-                  <span className="text-[11px] text-[var(--tadbir-text-muted)] shrink-0">
-                    {effectivePrimaryCta.menuSubtitle}
-                  </span>
-                </div>
-                <div className="p-1.5 space-y-0.5">
-                  {effectiveQuickActions.map((qa) => {
-                    const Icon = getNavIcon(qa.iconKey);
-                    return (
-                      <button
-                        key={qa.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setQuickActionOpen(false);
-                          navigateWithEnvironment({
-                            to: qa.to,
-                            targetShell: qa.targetShell,
-                            targetOrganizationId: qa.targetOrganizationId,
-                            targetWorkspaceId: qa.targetWorkspaceId,
-                          });
-                        }}
-                        className="w-full text-right px-2.5 py-2 rounded-xl hover:bg-[var(--tadbir-surface-hover)] transition-colors flex items-start gap-2.5 cursor-pointer group"
-                      >
-                        <span className="w-7.5 h-7.5 rounded-xl bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-[var(--tadbir-surface-selected)] transition-colors">
-                          <Icon className="w-3.5 h-3.5" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[12.5px] font-medium text-[var(--tadbir-text-primary)] truncate">
-                            {qa.label}
-                          </p>
-                          <p className="text-[11px] text-[var(--tadbir-text-muted)] truncate mt-0.5">
-                            {qa.description}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body
-        )
-      : null;
+                </button>
+              );
+            })}
+          </nav>
+        </LayoutGroup>
+
+        <div className="w-7 h-px bg-[var(--tadbir-border-subtle)] my-2" />
+
+        <button
+          type="button"
+          title="خروج به فضای کاری"
+          aria-label="خروج به فضای کاری"
+          onClick={() => {
+            const res = switchEnvironment({
+              targetShell: 'workspace',
+              targetWorkspaceId: activeWorkspace.id,
+            });
+            if (res.allowed) {
+              navigate('/dashboard');
+            }
+          }}
+          className="w-10 h-10 rounded-full flex items-center justify-center bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] transition-all active:scale-95 cursor-pointer"
+        >
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
+    );
+  };
+
+  const hasDesktopRail = navModel.environment === 'workspace' && moduleRailModel !== null;
+  const desktopContentOffsetClass = hasDesktopRail
+    ? sidebarCollapsed
+      ? 'lg:mr-[84px]'
+      : 'lg:mr-[348px]'
+    : sidebarCollapsed
+      ? 'lg:mr-[84px]'
+      : 'lg:mr-[272px]';
+
+  const activeDomainId =
+    navModel.environment === 'platform'
+      ? 'platform'
+      : navModel.environment === 'organization'
+        ? 'organization'
+        : activeModuleShell
+          ? getDomainAccentForModule(activeModuleShell.moduleKey).id
+          : 'commerce';
+
+  useEffect(() => {
+    document.body.dataset.domain = activeDomainId;
+    return () => {
+      delete document.body.dataset.domain;
+    };
+  }, [activeDomainId]);
+
+  const activeHoveredEnvGroup = hoveredEnvGroup
+    ? navModel.groups.find((g) => g.id === hoveredEnvGroup.groupId) ?? null
+    : null;
+  const hoveredEnvAccent =
+    navModel.environment === 'platform' ? DOMAIN_ACCENTS.platform : DOMAIN_ACCENTS.organization;
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex bg-transparent text-[#0F172A] dark:text-slate-100 transition-colors duration-200">
-        {/* Level 2: Compact Right-Side Module Navigation Rail (Workspace Environment Only, md+) */}
-        {moduleRailModel && (
-          <ModuleRail
-            model={moduleRailModel}
-            launcherOpen={launcherOpen}
-            onOpenLauncher={() => setLauncherOpen(true)}
-            launcherTriggerRef={launcherTriggerRef}
-            pendingInboxCount={categorizedNotifications.inbox.length}
-            isInboxActive={location.pathname === '/inbox'}
-          />
-        )}
-
-        {/* Level 3: Desktop Contextual Sidebar (Active Module Local Shell OR Existing Workspace/Org/Platform Sidebar) */}
-        <aside
-          aria-label={
-            activeModuleShell
-              ? `ناوبری ماژول ${activeModuleShell.titleFa}`
-              : 'نوار ناوبری اصلی'
-          }
-          className={`no-print hidden lg:block shrink-0 sticky top-3 h-[calc(100vh-24px)] ${
-            moduleRailModel ? 'mr-2.5' : 'mr-3'
-          } my-3 transition-[width] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${
-            sidebarCollapsed
-              ? activeModuleShell
-                ? 'w-[74px]'
-                : 'w-[80px]'
-              : activeModuleShell
-                ? 'w-[252px]'
-                : 'w-[272px]'
-          }`}
-        >
-          {activeModuleShell ? (
-            <ModuleLocalSidebar
-              shell={activeModuleShell}
-              activeWorkspace={activeWorkspace}
-              isCollapsed={sidebarCollapsed}
-              isMobile={false}
-              activeGroupId={activeModuleGroupId}
-              openGroups={moduleOpenGroups}
-              flyoutGroupId={flyout?.group.id ?? null}
-              quickActionOpen={quickActionOpen}
-              quickActionTriggerRef={quickActionTriggerRef}
-              onToggleGroup={toggleModuleGroup}
-              onOpenGroupFlyout={openGroupFlyout}
-              onScheduleFlyoutClose={scheduleFlyoutClose}
-              onClearFlyout={() => setFlyout(null)}
-              onOpenQuickActionMenu={openQuickActionMenu}
-              onPrimaryCtaClick={() => {
-                if (activeModuleShell.primaryCta.targetShell) {
-                  switchEnvironment({
-                    targetShell: activeModuleShell.primaryCta.targetShell,
-                    targetOrganizationId: activeModuleShell.primaryCta.targetOrganizationId,
-                    targetWorkspaceId: activeModuleShell.primaryCta.targetWorkspaceId,
-                  });
-                }
-                setQuickActionOpen(false);
-              }}
-              onNavItemClick={(item) => handleNavItemClick(item, false)}
-            />
-          ) : (
-            renderSidebarContent(false)
-          )}
-        </aside>
-
-        {/* Unified Mobile / Tablet RTL Drawer (Supports Level 3 Module Nav & Level 2 Workspace Switcher) */}
+      <div
+        dir="rtl"
+        data-density={density}
+        data-domain={activeDomainId}
+        className="min-h-screen bg-transparent text-[var(--tadbir-text-primary)]"
+      >
+        {/* Global Silky Top Progress Bar (Adapts to Active Module Domain Gradient) */}
         <AnimatePresence>
-          {mobileMenuOpen && (
+          {showTopProgress && (
             <motion.div
-              {...OCEAN_DIALOG_BACKDROP_MOTION}
-              className="fixed inset-0 z-50 lg:hidden flex bg-[#0F172A]/45 dark:bg-black/65 backdrop-blur-xs"
-              onMouseDown={(e) => {
-                if (e.target === e.currentTarget) {
-                  setMobileMenuOpen(false);
-                }
+              key="oceanhub-top-progress"
+              initial={{ opacity: 0, scaleX: 0.12 }}
+              animate={{ opacity: 1, scaleX: 0.88 }}
+              exit={{ opacity: 0, scaleX: 1 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              style={{
+                transformOrigin: 'right center',
+                backgroundImage:
+                  'linear-gradient(270deg, var(--tadbir-accent-from), var(--tadbir-accent-to))',
               }}
-            >
-              <motion.aside
-                ref={mobileDrawerRef}
-                tabIndex={-1}
-                role="dialog"
-                aria-modal="true"
-                aria-label={
-                  activeModuleShell && mobileDrawerLevel === 'module'
-                    ? `منوی ناوبری ${activeModuleShell.titleFa}`
-                    : 'منوی ناوبری اصلی'
-                }
-                {...OCEAN_DRAWER_RTL_START_MOTION}
-                className="w-[292px] max-w-[86vw] h-full shadow-2xl outline-none"
-              >
-                {activeModuleShell && mobileDrawerLevel === 'module' ? (
-                  <ModuleLocalSidebar
-                    shell={activeModuleShell}
-                    activeWorkspace={activeWorkspace}
-                    isCollapsed={false}
-                    isMobile={true}
-                    activeGroupId={activeModuleGroupId}
-                    openGroups={moduleOpenGroups}
-                    flyoutGroupId={null}
-                    quickActionOpen={quickActionOpen}
-                    onToggleGroup={toggleModuleGroup}
-                    onOpenGroupFlyout={openGroupFlyout}
-                    onScheduleFlyoutClose={scheduleFlyoutClose}
-                    onClearFlyout={() => setFlyout(null)}
-                    onOpenQuickActionMenu={openQuickActionMenu}
-                    onPrimaryCtaClick={() => {
-                      if (activeModuleShell.primaryCta.targetShell) {
-                        switchEnvironment({
-                          targetShell: activeModuleShell.primaryCta.targetShell,
-                          targetOrganizationId: activeModuleShell.primaryCta.targetOrganizationId,
-                          targetWorkspaceId: activeModuleShell.primaryCta.targetWorkspaceId,
-                        });
-                      }
-                      setQuickActionOpen(false);
-                      setMobileMenuOpen(false);
-                    }}
-                    onNavItemClick={(item) => handleNavItemClick(item, true)}
-                    onMobileClose={() => {
-                      setMobileMenuOpen(false);
-                      window.setTimeout(() => mobileMenuTriggerRef.current?.focus(), 0);
-                    }}
-                    onMobileSwitchToModules={() => setMobileDrawerLevel('workspace')}
-                  />
-                ) : (
-                  renderSidebarContent(true)
-                )}
-              </motion.aside>
-            </motion.div>
+              className="fixed top-0 inset-x-0 z-[100] h-[2.5px] pointer-events-none"
+            />
           )}
         </AnimatePresence>
 
-        {/* Main Content Column */}
-        <div className="flex-1 min-w-0 flex flex-col">
-          {/* Floating Frosted Glass Capsule Header */}
-          <header className="no-print floating-glass-header sticky top-2 sm:top-3 z-30 mx-2.5 sm:mx-4 lg:mx-5 mt-2 sm:mt-3 rounded-[18px] sm:rounded-[22px]">
-            <div className="h-[54px] sm:h-[60px] px-2.5 sm:px-4 lg:px-5 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
-              {/* Right Zone (RTL Start): Mobile Drawer + Desktop Sidebar Toggle + Contextual Breadcrumbs */}
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+        {/* 1. Desktop Primary Module Rail (Floating Capsule Dock — Hover opens submenu flyouts when collapsed) */}
+        {hasDesktopRail && moduleRailModel && (
+          <ModuleRail
+            model={moduleRailModel}
+            activeWorkspace={activeWorkspace}
+            sidebarCollapsed={sidebarCollapsed}
+            onOpenLauncher={() => setLauncherOpen(true)}
+            pendingInboxCount={pendingInboxItems.length}
+            currentPathname={location.pathname}
+          />
+        )}
+
+        {/* 2. Desktop Context Sidebar (Shrinks to Compact Mini-Rail in Org/Platform; hides behind ModuleRail in Workspace) */}
+        <aside
+          aria-label="منوی ناوبری"
+          className={`hidden lg:flex flex-col fixed top-3 bottom-3 z-40 bg-[var(--tadbir-glass-surface)] backdrop-blur-2xl border border-[var(--tadbir-glass-border)] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.11)] transition-[width,border-radius,opacity] duration-200 ease-out overflow-hidden ${
+            hasDesktopRail
+              ? sidebarCollapsed
+                ? 'right-[88px] w-0 rounded-[22px] border-0 opacity-0 pointer-events-none'
+                : 'right-[88px] w-[252px] rounded-[22px] opacity-100'
+              : sidebarCollapsed
+                ? 'right-3 w-[64px] rounded-[26px] opacity-100'
+                : 'right-3 w-[252px] rounded-[22px] opacity-100'
+          }`}
+        >
+          {hasDesktopRail
+            ? !sidebarCollapsed && renderContextSidebarContent(false)
+            : sidebarCollapsed
+              ? renderCollapsedEnvMiniRail()
+              : renderContextSidebarContent(false)}
+        </aside>
+
+        {/* Portal Hover Submenu Flyout for Collapsed Org / Platform Mini-Rail */}
+        {typeof document !== 'undefined' &&
+          !hasDesktopRail &&
+          sidebarCollapsed &&
+          createPortal(
+            <AnimatePresence>
+              {hoveredEnvGroup && activeHoveredEnvGroup && (
+                <motion.div
+                  ref={envFlyoutRef}
+                  key={`env-flyout-${activeHoveredEnvGroup.id}`}
+                  dir="rtl"
+                  initial={{ opacity: 0, x: 8, scale: 0.97 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: 6, scale: 0.97 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    position: 'fixed',
+                    top: hoveredEnvGroup.top,
+                    right: hoveredEnvGroup.right,
+                    maxHeight: hoveredEnvGroup.maxHeight,
+                  }}
+                  onMouseEnter={clearEnvFlyoutTimer}
+                  onMouseLeave={scheduleCloseEnvFlyout}
+                  className="z-[90] w-[248px] rounded-[20px] ocean-glass-overlay p-2.5 select-none flex flex-col overflow-hidden"
+                >
+                  <div className="px-2.5 pb-2 mb-1.5 border-b border-[var(--tadbir-border-subtle)]/75 flex items-center gap-2 shrink-0">
+                    <span
+                      className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${hoveredEnvAccent.softBgClass} ${hoveredEnvAccent.textClass}`}
+                    >
+                      {renderNavIcon(activeHoveredEnvGroup.iconKey, 'w-3.5 h-3.5')}
+                    </span>
+                    <span className="text-[12.5px] font-bold text-[var(--tadbir-text-primary)] truncate">
+                      {activeHoveredEnvGroup.label}
+                    </span>
+                  </div>
+                  <ul className="space-y-0.5 overflow-y-auto sidebar-scroll min-h-0">
+                    {activeHoveredEnvGroup.items.map((item) => (
+                      <li key={item.to}>
+                        <NavLink
+                          to={item.to}
+                          end={item.end}
+                          onClick={() => setHoveredEnvGroup(null)}
+                          className={({ isActive }) =>
+                            `flex items-center justify-between gap-2 px-3 py-2 rounded-full text-[12px] transition-all ${
+                              isActive
+                                ? `${hoveredEnvAccent.activeGradientClass} ${hoveredEnvAccent.activeShadowClass} text-white font-semibold`
+                                : 'text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] font-medium'
+                            }`
+                          }
+                        >
+                          <span className="truncate">{item.label}</span>
+                          <ChevronLeft className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              )}
+            </AnimatePresence>,
+            document.body
+          )}
+
+        {/* 3. Mobile Off-Canvas Navigation Drawer */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <div className="fixed inset-0 z-50 lg:hidden flex">
+              <motion.div
+                {...OCEAN_DIALOG_BACKDROP_MOTION}
+                onClick={closeMobileMenu}
+                className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm"
+              />
+              <motion.aside
+                ref={mobileDrawerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="منوی ناوبری موبایل"
+                {...OCEAN_DRAWER_RTL_START_MOTION}
+                className="relative z-10 w-[296px] max-w-[85vw] h-full bg-[var(--tadbir-glass-elevated)] backdrop-blur-2xl border-l border-[var(--tadbir-glass-border)] shadow-2xl flex flex-col"
+              >
+                <div className="px-4 py-3.5 border-b border-[var(--tadbir-border-subtle)]/90 flex items-center justify-between gap-2">
+                  <Link
+                    to="/"
+                    onClick={closeMobileMenu}
+                    className="flex items-center gap-2.5 text-[var(--tadbir-primary-text)]"
+                  >
+                    <span className="w-8.5 h-8.5 rounded-full bg-gradient-to-br from-[#2563EB] to-[#3B82F6] text-white flex items-center justify-center shadow-[0_2px_6px_-2px_rgba(37,99,235,0.28)]">
+                      <OceanHubLogo className="w-5 h-5" />
+                    </span>
+                  </Link>
+                  <div className="flex items-center gap-1.5">
+                    {navModel.environment === 'workspace' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          setLauncherOpen(true);
+                        }}
+                        aria-label="همه ماژول‌ها"
+                        className="h-8 px-3 rounded-full bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] text-[11.5px] font-semibold inline-flex items-center gap-1.5 active:scale-95"
+                      >
+                        <LayoutGrid className="w-3.5 h-3.5" />
+                        <span>ماژول‌ها</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={closeMobileMenu}
+                      aria-label="بستن منو"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] active:scale-95"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  {renderContextSidebarContent(true)}
+                </div>
+              </motion.aside>
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* 4. Main Column: Offset from Floating Capsule Sidebars + Floating Capsule Topbar */}
+        <div
+          className={`min-w-0 flex flex-col min-h-screen transition-[margin] duration-200 ease-out ${desktopContentOffsetClass}`}
+        >
+          <header className="no-print sticky top-3 z-30 mx-3 sm:mx-5 lg:mx-6 mt-3 h-[54px] px-3 sm:px-4.5 rounded-full bg-[var(--tadbir-glass-elevated)] backdrop-blur-2xl border border-[var(--tadbir-glass-border)] shadow-[0_6px_20px_-12px_rgba(15,23,42,0.1)] flex items-center justify-between gap-3">
+            {/* Right: Menu / Sidebar Toggle + Clean Breadcrumbs */}
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                ref={mobileMenuTriggerRef}
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="باز کردن منوی ناوبری"
+                className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-all active:scale-95 cursor-pointer"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                aria-label={sidebarCollapsed ? 'نمایش نوار کناری' : 'جمع کردن نوار کناری'}
+                title={sidebarCollapsed ? 'نمایش نوار کناری' : 'جمع کردن نوار کناری'}
+                className="hidden lg:inline-flex w-9 h-9 rounded-full items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-all active:scale-95 cursor-pointer"
+              >
+                {sidebarCollapsed ? (
+                  <PanelRightOpen className="w-4 h-4" />
+                ) : (
+                  <PanelRightClose className="w-4 h-4" />
+                )}
+              </button>
+
+              <nav aria-label="مسیر فعلی" className="flex items-center gap-1.5 min-w-0 text-[12.5px]">
+                {breadcrumbs.slice(-3).map((crumb, idx, arr) => {
+                  const isLast = idx === arr.length - 1;
+                  return (
+                    <React.Fragment key={`${crumb.label}-${idx}`}>
+                      {idx > 0 && (
+                        <ChevronLeft className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)] shrink-0" />
+                      )}
+                      {isLast || !crumb.to ? (
+                        <span className="font-semibold text-[var(--tadbir-text-primary)] truncate">
+                          {crumb.label}
+                        </span>
+                      ) : (
+                        <Link
+                          to={crumb.to}
+                          className="text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] transition-colors truncate hidden sm:inline"
+                        >
+                          {crumb.label}
+                        </Link>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Left: Capsule Command Search + Theme + Inbox + Profile (No duplicate Modules button) */}
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Capsule Command Palette Search Trigger */}
+              <button
+                ref={desktopSearchTriggerRef}
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="جستجوی سریع"
+                className="h-9.5 px-3 sm:px-4 rounded-full bg-[var(--tadbir-glass-subtle)] hover:bg-[var(--tadbir-surface-hover)] text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] flex items-center gap-2.5 transition-all duration-150 active:scale-[0.98] cursor-pointer shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)]"
+              >
+                <Search className="w-4 h-4 shrink-0" />
+                <span className="hidden md:inline text-[12px] w-40 text-right truncate">
+                  جستجو در OceanHub...
+                </span>
+                <kbd className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--tadbir-surface)]/90 text-[10px] font-mono text-[var(--tadbir-text-muted)]">
+                  Ctrl K
+                </kbd>
+              </button>
+
+              {/* Theme Toggle with smooth icon animation */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'}
+                title={theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'}
+                className="w-9.5 h-9.5 rounded-full flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-all active:scale-95 cursor-pointer"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={theme}
+                    initial={{ opacity: 0, rotate: -30, scale: 0.8 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: 30, scale: 0.8 }}
+                    transition={{ duration: 0.16 }}
+                    className="flex items-center justify-center"
+                  >
+                    {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                  </motion.span>
+                </AnimatePresence>
+              </button>
+
+              {/* Notifications & Action Inbox Trigger (Popover rendered via Portal for true frosted blur) */}
+              <div className="relative">
                 <button
-                  ref={mobileMenuTriggerRef}
+                  ref={notifTriggerRef}
                   type="button"
                   onClick={() => {
-                    setMobileDrawerLevel(activeModuleShell ? 'module' : 'workspace');
-                    setMobileMenuOpen(true);
+                    setUserMenuOpen(false);
+                    setNotifOpen((v) => {
+                      const next = !v;
+                      if (next) setNotifPos(computePopoverPos(notifTriggerRef.current, 340));
+                      return next;
+                    });
                   }}
-                  aria-label={
-                    activeModuleShell
-                      ? `باز کردن منوی ${activeModuleShell.titleFa}`
-                      : 'باز کردن منوی ناوبری'
-                  }
-                  aria-expanded={mobileMenuOpen}
-                  className="lg:hidden min-w-[38px] h-9 px-2.5 rounded-xl bg-[#EFF4FD]/75 dark:bg-white/8 hover:bg-[#E4EDFC] dark:hover:bg-white/14 flex items-center justify-center gap-1.5 text-[#42506B] dark:text-slate-200 transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+                  aria-label="اعلان‌ها و کارتابل"
+                  aria-expanded={notifOpen}
+                  className="relative w-9.5 h-9.5 rounded-full flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-all active:scale-95 cursor-pointer"
                 >
-                  <Menu className="w-[18px] h-[18px]" />
-                  {activeModuleShell && (
-                    <span className="hidden sm:inline text-[12px] font-semibold text-[#2563EB] dark:text-blue-300 whitespace-nowrap">
-                      منوی {activeModuleShell.shortLabelFa}
+                  <Bell className="w-4 h-4" />
+                  {totalBadgeCount > 0 && (
+                    <span className="absolute top-0 left-0 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--tadbir-error-icon)] text-white text-[10px] font-bold tabular-nums flex items-center justify-center shadow-sm">
+                      {toPersianDigits(totalBadgeCount)}
                     </span>
                   )}
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                  aria-label={sidebarCollapsed ? 'باز کردن نوار کناری' : 'جمع کردن نوار کناری'}
-                  title={sidebarCollapsed ? 'باز کردن نوار کناری' : 'جمع کردن نوار کناری'}
-                  className="hidden lg:flex w-9 h-9 rounded-xl bg-transparent hover:bg-[#EFF4FD] dark:hover:bg-white/10 items-center justify-center text-[#42506B] dark:text-slate-300 hover:text-[#2563EB] dark:hover:text-blue-400 transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
-                >
-                  {sidebarCollapsed ? (
-                    <PanelRightOpen className="w-[18px] h-[18px]" />
-                  ) : (
-                    <PanelRightClose className="w-[18px] h-[18px]" />
-                  )}
-                </button>
-
-                <nav
-                  aria-label="مسیر صفحه"
-                  className={`${
-                    activeModuleShell ? 'hidden lg:flex' : 'flex'
-                  } items-center gap-1.5 text-[12.5px] sm:text-[13px] min-w-0`}
-                >
-                  {breadcrumbs.map((seg, idx) => {
-                    const isLast = idx === breadcrumbs.length - 1;
-                    return (
-                      <React.Fragment key={`${seg.label}-${idx}`}>
-                        {idx > 0 && (
-                          <ChevronLeft
-                            className="hidden lg:inline w-3.5 h-3.5 text-[#94A3B8] dark:text-slate-600 shrink-0"
-                            aria-hidden="true"
-                          />
-                        )}
-                        {seg.to && !isLast ? (
-                          <Link
-                            to={seg.to}
-                            className="hidden lg:inline text-[#64748B] dark:text-slate-400 hover:text-[#2563EB] dark:hover:text-blue-400 transition-colors duration-[120ms] whitespace-nowrap truncate max-w-[190px]"
-                          >
-                            {seg.label}
-                          </Link>
-                        ) : (
-                          <span
-                            className={`whitespace-nowrap truncate ${
-                              isLast
-                                ? 'font-semibold text-[#0F172A] dark:text-slate-100 max-w-[240px]'
-                                : 'hidden lg:inline text-[#64748B] dark:text-slate-400 max-w-[180px]'
-                            }`}
-                          >
-                            {seg.label}
-                          </span>
-                        )}
-                      </React.Fragment>
-                    );
-                  })}
-                </nav>
               </div>
 
-              {/* Center Zone: Contextual Global Search Trigger */}
-              <div className="hidden md:flex justify-center w-[230px] lg:w-[250px] xl:w-[290px] shrink-0">
+              {/* User Profile Trigger (Popover rendered via Portal for true frosted blur) */}
+              <div className="relative">
                 <button
-                  ref={desktopSearchTriggerRef}
+                  ref={userMenuTriggerRef}
                   type="button"
-                  onClick={() => setSearchOpen(true)}
-                  aria-label="جستجوی سریع در محیط فعال، فضاها و سازمان‌ها"
-                  className="w-full h-9.5 px-3 rounded-2xl bg-[#EFF4FD]/85 dark:bg-white/8 hover:bg-[#E4EDFC] dark:hover:bg-white/14 text-[#475569] dark:text-slate-300 flex items-center justify-between gap-2 text-[12.5px] transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+                  onClick={() => {
+                    setNotifOpen(false);
+                    setUserMenuOpen((v) => {
+                      const next = !v;
+                      if (next) setUserMenuPos(computePopoverPos(userMenuTriggerRef.current, 276));
+                      return next;
+                    });
+                  }}
+                  aria-label="منوی حساب کاربری"
+                  aria-expanded={userMenuOpen}
+                  className="h-9.5 pl-3 pr-1.5 rounded-full flex items-center gap-2 bg-[var(--tadbir-glass-subtle)] hover:bg-[var(--tadbir-surface-hover)] transition-all active:scale-[0.98] cursor-pointer"
                 >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <Search className="w-4 h-4 shrink-0 text-[#2563EB] dark:text-blue-400" />
-                    <span className="truncate text-[#64748B] dark:text-slate-400">
-                      {activeModuleShell
-                        ? `جستجو در ${activeModuleShell.titleFa}...`
-                        : `جستجو در ${navModel.environmentLabelFa}...`}
-                    </span>
+                  <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#2563EB] to-[#3B82F6] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                    {user.avatarInitials}
                   </span>
-                  <kbd className="hidden xl:inline text-[11px] font-mono text-[#64748B] dark:text-slate-300 bg-white/80 dark:bg-white/10 rounded-lg px-1.5 py-0.5 shrink-0">
-                    Ctrl K
-                  </kbd>
+                  <span className="hidden sm:inline text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] max-w-[110px] truncate">
+                    {user.fullName}
+                  </span>
                 </button>
-              </div>
-
-              {/* Left Zone (RTL End): Mobile Search + Theme Toggle + Notifications + Clean User Menu */}
-              <div className="flex items-center justify-end gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(true)}
-                  aria-label="جستجوی سریع"
-                  className="md:hidden w-9 h-9 rounded-xl bg-transparent hover:bg-[#EFF4FD] dark:hover:bg-white/10 text-[#42506B] dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <Search className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'}
-                  title={theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'}
-                  className="h-9 w-9 rounded-xl bg-transparent hover:bg-[#EFF4FD] dark:hover:bg-white/10 text-[#42506B] dark:text-amber-300 flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  {theme === 'dark' ? (
-                    <Sun className="w-4 h-4" />
-                  ) : (
-                    <Moon className="w-4 h-4 text-[#2563EB]" />
-                  )}
-                </button>
-
-                {/* Notification Center */}
-                <div ref={notifRef} className="relative">
-                  <button
-                    type="button"
-                    onClick={openNotificationPopover}
-                    aria-label="اعلان‌ها، دعوت‌ها و هشدارهای سهمیه"
-                    aria-expanded={notifOpen}
-                    className="relative h-9 w-9 rounded-xl bg-transparent hover:bg-[#EFF4FD] dark:hover:bg-white/10 text-[#42506B] dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <Bell className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
-                    {categorizedNotifications.totalCount > 0 && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-[#E11D48] ring-2 ring-white dark:ring-[#111B31]"
-                      />
-                    )}
-                  </button>
-
-                  <AnimatePresence>
-                    {notifOpen && (
-                      <motion.div
-                        {...OCEAN_POPOVER_MOTION}
-                        className="fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-auto sm:top-auto sm:left-0 sm:mt-2 sm:w-[400px] ocean-glass-overlay rounded-2xl overflow-hidden z-40"
-                      >
-                        <div className="px-4 py-3 border-b border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] flex items-center justify-between">
-                          <div>
-                            <span className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)]">
-                              اعلان‌ها و هشدارهای حساب
-                            </span>
-                            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5">
-                              دعوت‌نامه‌ها، وضعیت سهمیه و پیام‌های سیستمی
-                            </p>
-                          </div>
-                          <span className="text-[11.5px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums">
-                            {toPersianDigits(categorizedNotifications.totalCount)} مورد
-                          </span>
-                        </div>
-
-                        <div
-                          role="tablist"
-                          aria-label="دسته‌بندی اعلان‌ها"
-                          className="grid grid-cols-3 gap-1 p-1.5 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)]"
-                        >
-                          {(
-                            [
-                              {
-                                id: 'inbox' as const,
-                                label: 'اقدامات',
-                                count: categorizedNotifications.inbox.length,
-                              },
-                              {
-                                id: 'quotas' as const,
-                                label: 'سهمیه‌ها',
-                                count: categorizedNotifications.quotas.length,
-                              },
-                              {
-                                id: 'messages' as const,
-                                label: 'پیام‌ها',
-                                count: categorizedNotifications.messages.length,
-                              },
-                            ] as const
-                          ).map((tab) => {
-                            const active = notifTab === tab.id;
-                            return (
-                              <button
-                                key={tab.id}
-                                type="button"
-                                role="tab"
-                                aria-selected={active}
-                                onClick={() => setNotifTab(tab.id)}
-                                className={`h-8 px-2 rounded-xl text-[12px] font-medium transition-colors duration-[120ms] motion-reduce:transition-none flex items-center justify-center gap-1.5 cursor-pointer ${
-                                  active
-                                    ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] shadow-[0_1px_4px_rgba(15,23,42,0.08)]'
-                                    : 'text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)]'
-                                }`}
-                              >
-                                <span>{tab.label}</span>
-                                <span
-                                  className={`text-[10.5px] tabular-nums px-1.5 rounded-md ${
-                                    active
-                                      ? 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)]'
-                                      : 'bg-[var(--tadbir-surface-hover)] text-[var(--tadbir-text-muted)]'
-                                  }`}
-                                >
-                                  {toPersianDigits(tab.count)}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <div className="divide-y divide-[var(--tadbir-border-subtle)] max-h-80 overflow-y-auto">
-                          {notifTab === 'inbox' &&
-                            (categorizedNotifications.inbox.length === 0 ? (
-                              <p className="px-4 py-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
-                                اقدام باز یا دعوت‌نامه معلقی وجود ندارد.
-                              </p>
-                            ) : (
-                              categorizedNotifications.inbox.map((item) => (
-                                <div key={item.id} className="px-4 py-3 hover:bg-[var(--tadbir-surface-hover)]/60 space-y-2">
-                                  <div className="flex items-start justify-between gap-2">
-                                    <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)]">
-                                      {item.title}
-                                    </p>
-                                    <span className="text-[11px] text-[var(--tadbir-text-muted)] shrink-0 tabular-nums">
-                                      {item.createdAtJalali}
-                                    </span>
-                                  </div>
-                                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)] leading-relaxed">
-                                    {item.summary}
-                                  </p>
-                                  <div className="flex justify-end">
-                                    <Button
-                                      variant="subtle"
-                                      size="sm"
-                                      onClick={() => {
-                                        setNotifOpen(false);
-                                        navigate(item.targetRoute);
-                                      }}
-                                    >
-                                      مشاهده و پیگیری
-                                    </Button>
-                                  </div>
-                                </div>
-                              ))
-                            ))}
-
-                          {notifTab === 'quotas' &&
-                            (categorizedNotifications.quotas.length === 0 ? (
-                              <p className="px-4 py-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
-                                تمام فضاهای کاری در محدوده مجاز اشتراک قرار دارند.
-                              </p>
-                            ) : (
-                              categorizedNotifications.quotas.map((ws) => (
-                                <div key={ws.id} className="px-4 py-3 hover:bg-[var(--tadbir-surface-hover)]/60 flex items-center justify-between gap-3">
-                                  <div className="min-w-0">
-                                    <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] flex items-center gap-1.5">
-                                      <AlertTriangle className="w-3.5 h-3.5 text-[var(--tadbir-warning-icon)] shrink-0" />
-                                      <span className="truncate">{ws.name}</span>
-                                    </p>
-                                    <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5">
-                                      مالک: {ws.ownerName} · عبور از سهمیه (داده‌ها محفوظ)
-                                    </p>
-                                  </div>
-                                  <Button
-                                    variant="subtle"
-                                    size="sm"
-                                    onClick={() => {
-                                      setNotifOpen(false);
-                                      if (ws.ownerType === 'organization') {
-                                        switchEnvironment({
-                                          targetShell: 'organization',
-                                          targetOrganizationId: ws.ownerId,
-                                        });
-                                        navigate(`/organizations/${ws.ownerId}/billing/plans`);
-                                      } else {
-                                        switchEnvironment({
-                                          targetShell: 'workspace',
-                                          targetWorkspaceId: ws.id,
-                                        });
-                                        navigate('/billing/plans');
-                                      }
-                                    }}
-                                  >
-                                    ارتقای طرح
-                                  </Button>
-                                </div>
-                              ))
-                            ))}
-
-                          {notifTab === 'messages' &&
-                            (categorizedNotifications.messages.length === 0 ? (
-                              <p className="px-4 py-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
-                                پیام خوانده‌نشده‌ای وجود ندارد.
-                              </p>
-                            ) : (
-                              categorizedNotifications.messages.map((msg) => (
-                                <div key={msg.id} className="px-4 py-3 hover:bg-[var(--tadbir-surface-hover)]/60 space-y-1">
-                                  <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)]">
-                                    {msg.title}
-                                  </p>
-                                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)] leading-relaxed">
-                                    {msg.body}
-                                  </p>
-                                </div>
-                              ))
-                            ))}
-                        </div>
-
-                        <div className="px-4 py-2.5 bg-[var(--tadbir-glass-subtle)] border-t border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2 text-[12px]">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setNotifOpen(false);
-                              navigate('/inbox');
-                            }}
-                            className="text-[var(--tadbir-link)] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <span>صندوق اقدامات</span>
-                            <ArrowLeft className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setNotifOpen(false);
-                              navigate('/messages');
-                            }}
-                            className="text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:underline cursor-pointer"
-                          >
-                            پیام‌های سیستمی
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                {/* User Account & Display Density Menu */}
-                <div ref={userMenuRef} className="relative">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setUserMenuOpen((v) => !v);
-                      setNotifOpen(false);
-                      setQuickActionOpen(false);
-                    }}
-                    aria-label="منوی حساب کاربری"
-                    aria-expanded={userMenuOpen}
-                    className={`h-10 px-2 rounded-2xl flex items-center gap-2.5 transition-colors cursor-pointer ${
-                      userMenuOpen
-                        ? 'bg-[#EBF2FF] dark:bg-white/12'
-                        : 'bg-transparent hover:bg-[#EFF4FD] dark:hover:bg-white/10'
-                    }`}
-                  >
-                    <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#6366F1] text-white text-[12px] font-bold flex items-center justify-center shrink-0">
-                      {user.avatarInitials}
-                    </span>
-                    <div className="hidden sm:block text-right leading-tight">
-                      <span className="block text-[12.5px] font-semibold text-[#0F172A] dark:text-slate-100 whitespace-nowrap">
-                        {user.fullName}
-                      </span>
-                      <span className="block text-[10.5px] text-[#64748B] dark:text-slate-400 whitespace-nowrap">
-                        {contextualRoleTitle}
-                      </span>
-                    </div>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 text-[#64748B] dark:text-slate-400 transition-transform duration-150 ${
-                        userMenuOpen ? 'rotate-180 text-[#2563EB] dark:text-blue-400' : ''
-                      }`}
-                    />
-                  </button>
-
-                  <AnimatePresence>
-                    {userMenuOpen && (
-                      <motion.div
-                        {...OCEAN_POPOVER_MOTION}
-                        className="fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-auto sm:top-auto sm:left-0 sm:mt-2.5 sm:w-[280px] ocean-glass-overlay rounded-[22px] overflow-hidden z-40"
-                      >
-                        <div className="px-4 py-3.5 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)]">
-                          <div className="flex items-center gap-3">
-                            <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#6366F1] text-white text-[14px] font-bold flex items-center justify-center shrink-0">
-                              {user.avatarInitials}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)] truncate">
-                                {user.fullName}
-                              </p>
-                              <p className="text-[11.5px] text-[var(--tadbir-text-secondary)] truncate mt-0.5">
-                                {contextualRoleTitle}
-                              </p>
-                              <p
-                                dir="ltr"
-                                className="text-[11px] font-mono text-[var(--tadbir-text-muted)] text-right truncate mt-0.5"
-                              >
-                                {user.email}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Visual Display Density Preference (Never Restricts Permissions or Features) */}
-                        <div className="px-3 py-2.5 border-b border-[var(--tadbir-border-subtle)] space-y-1.5">
-                          <span className="block text-[11px] font-medium text-[var(--tadbir-text-muted)]">
-                            تراکم نمایش رابط کاربری
-                          </span>
-                          <div
-                            role="radiogroup"
-                            aria-label="انتخاب تراکم نمایش"
-                            className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]"
-                          >
-                            {DENSITY_OPTIONS.map((opt) => {
-                              const active = density === opt.id;
-                              return (
-                                <button
-                                  key={opt.id}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={active}
-                                  onClick={() => setDensity(opt.id)}
-                                  className={`h-7 rounded-lg text-[11.5px] font-medium transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer ${
-                                    active
-                                      ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-primary-text)] shadow-[0_1px_3px_rgba(15,23,42,0.08)] font-semibold'
-                                      : 'text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)]'
-                                  }`}
-                                >
-                                  {opt.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        <div className="p-2 space-y-1">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setUserMenuOpen(false);
-                              navigate('/account/settings');
-                            }}
-                            className="w-full text-right px-3 py-2 rounded-xl text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] transition-colors flex items-center gap-2.5 cursor-pointer"
-                          >
-                            <User className="w-4 h-4 text-[var(--tadbir-text-muted)] shrink-0" />
-                            <span className="flex-1 truncate">پروفایل و امنیت حساب</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setUserMenuOpen(false);
-                              navigate('/support');
-                            }}
-                            className="w-full text-right px-3 py-2 rounded-xl text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] transition-colors flex items-center gap-2.5 cursor-pointer"
-                          >
-                            <HelpCircle className="w-4 h-4 text-[var(--tadbir-text-muted)] shrink-0" />
-                            <span className="flex-1 truncate">راهنما و پشتیبانی</span>
-                          </button>
-
-                          <div className="my-1 border-t border-[var(--tadbir-border-subtle)]" />
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setUserMenuOpen(false);
-                              pushTadbirToast({
-                                tone: 'info',
-                                title: 'خروج از حساب کاربری',
-                                description: `نشست فعلی ${user.fullName} با موفقیت بسته شد.`,
-                              });
-                            }}
-                            className="w-full text-right px-3 py-2 rounded-xl text-[12.5px] font-semibold text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] transition-colors flex items-center gap-2.5 cursor-pointer"
-                          >
-                            <LogOut className="w-4 h-4 shrink-0" />
-                            <span className="flex-1 truncate">خروج از حساب کاربری</span>
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
               </div>
             </div>
           </header>
 
-          {/* Immediate Route Viewport (No decorative blocking page transitions per TADBIR-UX-P05) */}
-          <main
-            className="flex-1 w-full max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pb-20 sm:pb-8"
-            style={{ paddingTop: 'var(--shell-main-py)' }}
-          >
-            {children}
+          {/* Portal-Rendered Topbar Frosted Glass Popovers (Escapes header backdrop-filter stacking isolation!) */}
+          {typeof document !== 'undefined' &&
+            createPortal(
+              <>
+                <AnimatePresence>
+                  {notifOpen && notifPos && (
+                    <motion.div
+                      ref={notifPopoverRef}
+                      dir="rtl"
+                      {...OCEAN_POPOVER_MOTION}
+                      style={{ position: 'fixed', top: notifPos.top, left: notifPos.left }}
+                      className="w-[340px] max-w-[calc(100vw-24px)] rounded-[20px] ocean-glass-overlay overflow-hidden z-[85]"
+                    >
+                      <div className="px-4 py-3 border-b border-[var(--tadbir-border-subtle)]/70 flex items-center justify-between">
+                        <span className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)]">
+                          اعلان‌ها و اقدامات
+                        </span>
+                        <Link
+                          to="/inbox"
+                          onClick={() => setNotifOpen(false)}
+                          className="text-[11.5px] font-semibold text-[var(--tadbir-primary-text)] hover:underline"
+                        >
+                          مشاهده کارتابل
+                        </Link>
+                      </div>
+
+                      <div className="p-2 flex items-center gap-1 border-b border-[var(--tadbir-border-subtle)]/60">
+                        {[
+                          { id: 'inbox' as const, label: 'اقدامات', count: pendingInboxItems.length },
+                          { id: 'quotas' as const, label: 'سهمیه‌ها', count: quotaAlerts.length },
+                          { id: 'messages' as const, label: 'پیام‌ها', count: unreadMessages.length },
+                        ].map((tab) => {
+                          const active = notifTab === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              onClick={() => setNotifTab(tab.id)}
+                              className={`flex-1 py-1.5 rounded-full text-[11.5px] font-semibold transition-all cursor-pointer ${
+                                active
+                                  ? 'bg-gradient-to-l from-[#2563EB] to-[#3B82F6] text-white shadow-xs'
+                                  : 'text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)]'
+                              }`}
+                            >
+                              {tab.label} ({toPersianDigits(tab.count)})
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="max-h-64 overflow-y-auto divide-y divide-[var(--tadbir-border-subtle)]">
+                        {notifTab === 'inbox' &&
+                          (pendingInboxItems.length === 0 ? (
+                            <p className="p-5 text-center text-[12px] text-[var(--tadbir-text-muted)]">
+                              اقدام در انتظاری وجود ندارد.
+                            </p>
+                          ) : (
+                            pendingInboxItems.slice(0, 5).map((item) => (
+                              <Link
+                                key={item.id}
+                                to="/inbox"
+                                onClick={() => setNotifOpen(false)}
+                                className="block px-3.5 py-2.5 hover:bg-[var(--tadbir-surface-hover)] transition-colors"
+                              >
+                                <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] truncate">
+                                  {item.title}
+                                </p>
+                                <p className="text-[11.5px] text-[var(--tadbir-text-muted)] line-clamp-1 mt-0.5">
+                                  {item.summary}
+                                </p>
+                              </Link>
+                            ))
+                          ))}
+
+                        {notifTab === 'quotas' &&
+                          (quotaAlerts.length === 0 ? (
+                            <p className="p-5 text-center text-[12px] text-[var(--tadbir-text-muted)]">
+                              تمامی فضاها در وضعیت نرمال سهمیه هستند.
+                            </p>
+                          ) : (
+                            quotaAlerts.map((ws) => (
+                              <Link
+                                key={ws.id}
+                                to={`/workspaces/${ws.id}`}
+                                onClick={() => setNotifOpen(false)}
+                                className="flex items-start gap-2.5 px-3.5 py-2.5 hover:bg-[var(--tadbir-surface-hover)] transition-colors"
+                              >
+                                <AlertTriangle className="w-4 h-4 text-[var(--tadbir-warning-icon)] shrink-0 mt-0.5" />
+                                <div className="min-w-0">
+                                  <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] truncate">
+                                    {ws.name}
+                                  </p>
+                                  <p className="text-[11px] text-[var(--tadbir-warning-fg)]">
+                                    عبور از سهمیه — حالت فقط‌خواندنی
+                                  </p>
+                                </div>
+                              </Link>
+                            ))
+                          ))}
+
+                        {notifTab === 'messages' &&
+                          (systemMessages.length === 0 ? (
+                            <p className="p-5 text-center text-[12px] text-[var(--tadbir-text-muted)]">
+                              پیام سیستمی ثبت نشده است.
+                            </p>
+                          ) : (
+                            systemMessages.slice(0, 5).map((msg) => (
+                              <Link
+                                key={msg.id}
+                                to="/messages"
+                                onClick={() => setNotifOpen(false)}
+                                className="block px-3.5 py-2.5 hover:bg-[var(--tadbir-surface-hover)] transition-colors"
+                              >
+                                <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] truncate">
+                                  {msg.title}
+                                </p>
+                                <p className="text-[11.5px] text-[var(--tadbir-text-muted)] line-clamp-1 mt-0.5">
+                                  {msg.body}
+                                </p>
+                              </Link>
+                            ))
+                          ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <AnimatePresence>
+                  {userMenuOpen && userMenuPos && (
+                    <motion.div
+                      ref={userMenuPopoverRef}
+                      dir="rtl"
+                      {...OCEAN_POPOVER_MOTION}
+                      style={{ position: 'fixed', top: userMenuPos.top, left: userMenuPos.left }}
+                      className="w-[276px] max-w-[calc(100vw-24px)] rounded-[20px] ocean-glass-overlay overflow-hidden z-[85]"
+                    >
+                      <div className="px-4 py-3.5 border-b border-[var(--tadbir-border-subtle)]/70">
+                        <p className="text-[13px] font-bold text-[var(--tadbir-text-primary)] truncate">
+                          {user.fullName}
+                        </p>
+                        <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate mt-0.5">
+                          {user.email}
+                        </p>
+                      </div>
+
+                      <div className="px-4 py-3 border-b border-[var(--tadbir-border-subtle)]/70 space-y-2">
+                        <span className="text-[11px] font-semibold text-[var(--tadbir-text-muted)]">
+                          چگالی نمایش
+                        </span>
+                        <div
+                          role="radiogroup"
+                          aria-label="چگالی نمایش"
+                          className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[var(--tadbir-glass-subtle)]"
+                        >
+                          {DENSITY_OPTIONS.map((opt) => {
+                            const active = density === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={active}
+                                onClick={() => setDensity(opt.id)}
+                                className={`h-7 rounded-full text-[11.5px] font-medium transition-all cursor-pointer ${
+                                  active
+                                    ? 'bg-gradient-to-l from-[#2563EB] to-[#3B82F6] text-white shadow-xs font-semibold'
+                                    : 'text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)]'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="p-2.5 space-y-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            navigate('/account/settings');
+                          }}
+                          className="w-full text-right px-3.5 py-2.5 rounded-full text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] transition-colors flex items-center gap-2.5 cursor-pointer"
+                        >
+                          <User className="w-4 h-4 text-[var(--tadbir-text-muted)] shrink-0" />
+                          <span className="truncate">پروفایل و امنیت حساب</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            navigate('/support');
+                          }}
+                          className="w-full text-right px-3.5 py-2.5 rounded-full text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] transition-colors flex items-center gap-2.5 cursor-pointer"
+                        >
+                          <HelpCircle className="w-4 h-4 text-[var(--tadbir-text-muted)] shrink-0" />
+                          <span className="truncate">راهنما و پشتیبانی</span>
+                        </button>
+
+                        <div className="my-1 border-t border-[var(--tadbir-border-subtle)]/70" />
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            pushTadbirToast({
+                              tone: 'info',
+                              title: 'خروج از حساب کاربری',
+                              description: `نشست فعلی ${user.fullName} با موفقیت بسته شد.`,
+                            });
+                          }}
+                          className="w-full text-right px-3.5 py-2.5 rounded-full text-[12.5px] font-semibold text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] transition-colors flex items-center gap-2.5 cursor-pointer"
+                        >
+                          <LogOut className="w-4 h-4 shrink-0" />
+                          <span className="truncate">خروج از حساب کاربری</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </>,
+              document.body
+            )}
+
+          {/* Smooth Route Viewport with Generous Margins & Live Workspace Skeleton */}
+          <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7 pb-20 sm:pb-10">
+            {isSwitchingWorkspace ? (
+              <div className="space-y-5" aria-busy="true" aria-label="در حال بارگذاری فضای کاری">
+                <div className="h-24 rounded-[18px] ocean-skeleton" />
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="h-28 rounded-[18px] ocean-skeleton" />
+                  <div className="h-28 rounded-[18px] ocean-skeleton" />
+                  <div className="h-28 rounded-[18px] ocean-skeleton" />
+                  <div className="h-28 rounded-[18px] ocean-skeleton" />
+                </div>
+                <div className="h-64 rounded-[18px] ocean-skeleton" />
+              </div>
+            ) : (
+              <motion.div key={location.pathname} {...ROUTE_STAGE_MOTION}>
+                {children}
+              </motion.div>
+            )}
           </main>
         </div>
 
-        {/* Floating Portals */}
-        {collapsedFlyoutPortal}
-        {quickActionPortal}
-
-        {/* Contextual Keyboard-Accessible Global Search Modal */}
+        {/* Global Command Search Modal */}
         <GlobalSearchModal
           open={searchOpen}
           onClose={() => {
@@ -1990,33 +1619,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           workspaces={workspaces}
           organizations={organizations}
           activeWorkspace={activeWorkspace}
-          onSelectItem={handleSelectSearchItem}
+          onSelect={handleSelectSearchItem}
         />
 
-        {/* Level 2: Unified All Modules Launcher Modal (Workspace Environment Only) */}
+        {/* Unified All-30 Modules Launcher Modal */}
         {navModel.environment === 'workspace' && (
           <ModuleLauncherModal
             open={launcherOpen}
-            onClose={() => {
-              setLauncherOpen(false);
-              window.setTimeout(() => {
-                if (launcherTriggerRef.current && launcherTriggerRef.current.offsetParent !== null) {
-                  launcherTriggerRef.current.focus();
-                } else {
-                  mobileMenuTriggerRef.current?.focus();
-                }
-              }, 0);
-            }}
+            onClose={() => setLauncherOpen(false)}
             pathname={location.pathname}
             activeWorkspace={activeWorkspace}
             organizations={organizations}
-            registeredModules={registeredModules}
             pinnedModuleKeys={pinnedModuleKeys}
             lastVisitedMap={lastVisitedModuleRoutes}
-            onSelectModule={handleSelectLauncherModule}
+            onSelectDestination={handleLauncherDestination}
             onTogglePin={handleTogglePinModule}
-            onOpenManageConsole={() => navigate(`/workspaces/${activeWorkspace.id}`)}
-            onNavigateAction={handleLauncherSecondaryAction}
           />
         )}
 

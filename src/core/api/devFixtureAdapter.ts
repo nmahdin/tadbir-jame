@@ -64,6 +64,15 @@ export const REGISTERED_MODULES_CATALOG: RegisteredModule[] = [
   { key: 'surveys', titleFa: 'نظرسنجی‌ها', titleEn: 'Surveys', category: 'specialized', summary: 'اجرای نظرسنجی و تحلیل پاسخ‌ها', routeSlug: 'surveys', requiredPermission: 'workspace.surveys.view', backendActivationSupported: true },
   { key: 'campaigns', titleFa: 'کمپین‌ها', titleEn: 'Campaigns', category: 'specialized', summary: 'مدیریت کمپین‌های اجرایی، بازاریابی، مخاطبان و پیوند بین‌ماژولی', routeSlug: 'campaigns', requiredPermission: 'workspace.campaigns.view', backendActivationSupported: true },
   { key: 'procurement', titleFa: 'تدارکات و خرید', titleEn: 'Procurement', category: 'specialized', summary: 'فرآیندهای تأمین، استعلام، سفارش خرید، رسید کالا و تطبیق سه‌جانبه با مالی', routeSlug: 'procurement', requiredPermission: 'workspace.procurement.view', backendActivationSupported: true },
+  // 8 Commerce, Storefront & Business Intelligence Modules
+  { key: 'sales', titleFa: 'فروش و فاکتورها', titleEn: 'Sales & Invoices', category: 'shared', summary: 'صدور و مدیریت فاکتورها، پیش‌فاکتور، فروش عمده، مرجوعی و پرتال B2B', routeSlug: 'sales/invoices', requiredPermission: 'workspace.sales.view', backendActivationSupported: true },
+  { key: 'catalog', titleFa: 'محصولات و قیمت‌گذاری', titleEn: 'Products & Pricing', category: 'shared', summary: 'مدیریت محصولات، دسته‌بندی‌ها، بسته‌ها، کاتالوگ همکاران و لیست قیمت', routeSlug: 'products', requiredPermission: 'workspace.catalog.view', backendActivationSupported: true },
+  { key: 'inventory', titleFa: 'انبار و موجودی', titleEn: 'Inventory & Warehouses', category: 'shared', summary: 'موجودی کالا، کاردکس، انبارها، نقطه سفارش، انتقال بین انبارها و کنترل کیفیت', routeSlug: 'inventory', requiredPermission: 'workspace.inventory.view', backendActivationSupported: true },
+  { key: 'purchasing', titleFa: 'خرید و تأمین کالا', titleEn: 'Purchasing & Suppliers', category: 'specialized', summary: 'سفارش‌ها و فاکتورهای خرید، ثبت خرید جدید و مقایسه تأمین‌کنندگان', routeSlug: 'purchasing/orders', requiredPermission: 'workspace.purchasing.view', backendActivationSupported: true },
+  { key: 'parties', titleFa: 'اشخاص و طرف‌های حساب', titleEn: 'Parties & Accounts', category: 'shared', summary: 'دفترچه یکپارچه مشتریان، همکاران تجاری و تأمین‌کنندگان همراه با مانده حساب', routeSlug: 'parties', requiredPermission: 'workspace.parties.view', backendActivationSupported: true },
+  { key: 'store-cms', titleFa: 'فروشگاه و رسانه', titleEn: 'Storefront CMS & Media', category: 'specialized', summary: 'مدیریت صفحات فروشگاه، استودیو محتوا، بنرها، منوها، مقالات و کتابخانه رسانه', routeSlug: 'cms', requiredPermission: 'workspace.store-cms.view', backendActivationSupported: true },
+  { key: 'reports-bi', titleFa: 'گزارش‌ها و هوش تجاری', titleEn: 'Reports & BI Analytics', category: 'specialized', summary: 'گزارش‌های تحلیلی فروش، سودآوری، تحلیل سبد خرید و شبیه‌ساز سناریو', routeSlug: 'reports/sales', requiredPermission: 'workspace.reports-bi.view', backendActivationSupported: true },
+  { key: 'store-ops', titleFa: 'عملیات و تنظیمات کسب‌وکار', titleEn: 'Business Operations', category: 'specialized', summary: 'کارتابل عملیات، پایش ناهنجاری، اتوماسیون، اعلان‌ها و تنظیمات نقش و تیم', routeSlug: 'operations/tasks', requiredPermission: 'workspace.store-ops.view', backendActivationSupported: true },
 ];
 
 export const DEV_FIXTURE_USER: AuthUser = {
@@ -249,9 +258,17 @@ export const DEV_FIXTURE_WORKSPACES: Workspace[] = [
       'workspace.procurement.view',
       'workspace.chat.view',
       'workspace.records.view',
+      'workspace.sales.view',
+      'workspace.catalog.view',
+      'workspace.inventory.view',
+      'workspace.purchasing.view',
+      'workspace.parties.view',
+      'workspace.store-cms.view',
+      'workspace.reports-bi.view',
+      'workspace.store-ops.view',
     ],
-    activatedModuleKeys: ['projects', 'tasks', 'calendar', 'goals', 'habits', 'notes', 'dam', 'content', 'crm', 'meetings', 'forms', 'surveys', 'events', 'competitions', 'challenges', 'campaigns', 'finance', 'hrm', 'workflows', 'procurement', 'chat', 'operational-records'],
-    entitledModuleKeys: ['projects', 'tasks', 'calendar', 'goals', 'habits', 'notes', 'dam', 'content', 'crm', 'meetings', 'forms', 'surveys', 'events', 'competitions', 'challenges', 'campaigns', 'finance', 'hrm', 'workflows', 'procurement', 'chat', 'operational-records'],
+    activatedModuleKeys: ['sales', 'catalog', 'inventory', 'purchasing', 'parties', 'store-cms', 'reports-bi', 'store-ops', 'projects', 'tasks', 'calendar', 'goals', 'habits', 'notes', 'dam', 'content', 'crm', 'meetings', 'forms', 'surveys', 'events', 'competitions', 'challenges', 'campaigns', 'finance', 'hrm', 'workflows', 'procurement', 'chat', 'operational-records'],
+    entitledModuleKeys: ['sales', 'catalog', 'inventory', 'purchasing', 'parties', 'store-cms', 'reports-bi', 'store-ops', 'projects', 'tasks', 'calendar', 'goals', 'habits', 'notes', 'dam', 'content', 'crm', 'meetings', 'forms', 'surveys', 'events', 'competitions', 'challenges', 'campaigns', 'finance', 'hrm', 'workflows', 'procurement', 'chat', 'operational-records'],
     createdAtJalali: '۱۴۰۳/۰۶/۱۸',
     lastActivityJalali: '۱۴۰۴/۰۹/۰۵ · ۰۸:۴۵',
   },
@@ -657,7 +674,7 @@ export const DEV_FIXTURE_PLANS: PlanCatalogItem[] = [
     versionStatus: 'published',
     summary: 'مناسب سازمان‌های در حال رشد با فضاهای کاری متعدد، CRM، گردش کار، رویدادها، مسابقات، چالش‌ها، نظرسنجی و کمپین‌ها.',
     limits: { workspaces: 5, members: 25, activeProjects: 60, storageMb: 10240 },
-    entitledModuleKeys: ['projects', 'tasks', 'calendar', 'notes', 'crm', 'meetings', 'forms', 'surveys', 'events', 'competitions', 'challenges', 'campaigns', 'finance', 'workflows', 'operational-records', 'chat'],
+    entitledModuleKeys: ['sales', 'catalog', 'inventory', 'purchasing', 'parties', 'store-cms', 'reports-bi', 'store-ops', 'projects', 'tasks', 'calendar', 'notes', 'crm', 'meetings', 'forms', 'surveys', 'events', 'competitions', 'challenges', 'campaigns', 'finance', 'workflows', 'operational-records', 'chat'],
     prices: [
       { period: 'monthly', periodLabel: 'ماهانه', durationMonths: 1, priceToman: 1850000, published: true },
       { period: 'quarterly', periodLabel: 'فصلی (۳ ماهه)', durationMonths: 3, priceToman: 4990000, published: true },
@@ -904,7 +921,7 @@ export const DEV_FIXTURE_PAYMENTS: PaymentAttempt[] = [
     providerRedirectUrl: null,
     createdAtJalali: '۱۴۰۴/۰۶/۱۵ · ۱۰:۵۸',
     verifiedAtJalali: null,
-    failureReason: 'لغو تراکنش در صفحه درگاه آزمایشی (Sandbox)',
+    failureReason: 'لغو تراکنش در صفحه درگاه پرداخت آنلاین',
     retryAllowed: true,
   },
 ];
@@ -1011,7 +1028,7 @@ export const DEV_FIXTURE_ACTION_INBOX: CoreActionRequest[] = [
     code: 'CORE-REQ-401',
     sourceModule: 'اشتراک و صورت‌حساب',
     title: 'سفارش تمدید ORD-1404-088 در انتظار استعلام پرداخت',
-    summary: 'سفارش تمدید فصلی گروه فناوری آوا پارس ثبت شده و پرداخت آزمایشی در وضعیت انتظار استعلام سرور است.',
+    summary: 'سفارش تمدید فصلی گروه فناوری آوا پارس ثبت شده و پرداخت آنلاین در وضعیت انتظار تأیید درگاه است.',
     ownerScope: 'organization',
     ownerId: 'org-ava-pars',
     priority: 'high',
@@ -1119,7 +1136,7 @@ export const DEV_FIXTURE_SUPPORT_TICKETS: SupportTicket[] = [
         authorName: 'امیرحسین کاظمی',
         authorRole: 'customer',
         isStaffOnlyNote: false,
-        body: 'پس از بازگشت از درگاه آزمایشی، وضعیت سفارش همچنان در انتظار استعلام سرور نمایش داده می‌شود. لطفاً بررسی بفرمایید.',
+        body: 'پس از بازگشت از درگاه پرداخت، وضعیت سفارش همچنان در انتظار تأیید نمایش داده می‌شود. لطفاً بررسی بفرمایید.',
         createdAtJalali: '۱۴۰۴/۰۹/۰۵ · ۰۹:۱۵',
       },
     ],
@@ -1196,7 +1213,7 @@ export const DEV_FIXTURE_RECONCILIATION: ReconciliationFinding[] = [
     severity: 'warning',
     status: 'open',
     detectedAtJalali: '۱۴۰۴/۰۹/۰۵ · ۰۹:۱۵',
-    summary: 'پرداخت آزمایشی ثبت شده اما پاسخ تأیید نهایی سرور و صدور رسید هنوز تکمیل نشده است.',
+    summary: 'پرداخت ثبت شده اما پاسخ تأیید نهایی درگاه و صدور رسید هنوز تکمیل نشده است.',
   },
 ];
 
@@ -1213,7 +1230,7 @@ export const DEV_FIXTURE_OPS_HEALTH: OpsHealthService[] = [
 ];
 
 export const DEV_FIXTURE_OPS_INCIDENTS: OpsIncident[] = [
-  { id: 'inc-1', code: 'INC-1404-04', title: 'تأخیر موقت در استعلام درگاه آزمایشی پرداخت', severity: 'minor', status: 'monitoring', startedAtJalali: '۱۴۰۴/۰۹/۰۴ · ۲۲:۱۵' },
+  { id: 'inc-1', code: 'INC-1404-04', title: 'تأخیر موقت در استعلام درگاه پرداخت آنلاین', severity: 'minor', status: 'monitoring', startedAtJalali: '۱۴۰۴/۰۹/۰۴ · ۲۲:۱۵' },
 ];
 
 export const DEV_FIXTURE_OPS_MAINTENANCE: OpsMaintenanceWindow[] = [

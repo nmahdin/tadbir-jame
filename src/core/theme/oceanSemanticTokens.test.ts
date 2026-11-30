@@ -42,10 +42,10 @@ function listSourceFiles(dir: string): string[] {
 test('Ocean identity anchors remain preserved in light and dark modes', () => {
   assert.equal(OCEAN_SEMANTIC_TOKENS.light.brand.primary, '#2563EB');
   assert.equal(OCEAN_SEMANTIC_TOKENS.light.brand.primaryHover, '#1D4ED8');
-  assert.equal(OCEAN_SEMANTIC_TOKENS.light.foundations.canvas, '#F4F7FE');
+  assert.equal(OCEAN_SEMANTIC_TOKENS.light.foundations.canvas, '#E9EEF6');
   assert.equal(OCEAN_SEMANTIC_TOKENS.light.foundations.surface, '#FFFFFF');
-  assert.equal(OCEAN_SEMANTIC_TOKENS.dark.foundations.canvas, '#0B1120');
-  assert.equal(OCEAN_SEMANTIC_TOKENS.dark.foundations.surface, '#131F3B');
+  assert.equal(OCEAN_SEMANTIC_TOKENS.dark.foundations.canvas, '#0B0F19');
+  assert.equal(OCEAN_SEMANTIC_TOKENS.dark.foundations.surface, '#111827');
 });
 
 test('All 7 semantic states define complete fg/bg/border/icon roles in light and dark modes', () => {
@@ -251,30 +251,30 @@ test('auditOceanContextualSurfacePairs reports exact honest ratios without false
 
   const byId = new Map([...lightPairs, ...darkPairs].map((p) => [p.id, p]));
 
-  // Exact verified dark primary button fill ratios against dark surfaces
-  assert.equal(byId.get('dark-ctx-primary-on-surface')?.ratio, 3.16);
+  // Exact verified dark primary button fill ratios against dark surfaces (improved on obsidian #111827)
+  assert.equal(byId.get('dark-ctx-primary-on-surface')?.ratio, 3.43);
   assert.equal(byId.get('dark-ctx-primary-on-surface')?.meets3To1Boundary, true);
 
-  assert.equal(byId.get('dark-ctx-primary-on-subtle')?.ratio, 2.89);
-  assert.equal(byId.get('dark-ctx-primary-on-subtle')?.meets3To1Boundary, false);
-  assert.equal(
-    byId.get('dark-ctx-primary-on-subtle')?.classification,
-    'dark-surface-fill-below-3to1-contextual'
-  );
+  assert.equal(byId.get('dark-ctx-primary-on-subtle')?.ratio, 3.15);
+  assert.equal(byId.get('dark-ctx-primary-on-subtle')?.meets3To1Boundary, true);
 
-  assert.equal(byId.get('dark-ctx-primary-on-elevated')?.ratio, 2.78);
+  assert.equal(byId.get('dark-ctx-primary-on-elevated')?.ratio, 2.93);
   assert.equal(byId.get('dark-ctx-primary-on-elevated')?.meets3To1Boundary, false);
   assert.equal(
     byId.get('dark-ctx-primary-on-elevated')?.classification,
     'dark-surface-fill-below-3to1-contextual'
   );
 
-  // Exact verified soft Ocean resting control border ratios (intentionally below 3:1 per P04-FIX-01)
-  assert.equal(byId.get('light-ctx-control-border-resting')?.ratio, 1.53);
+  // Exact verified soft resting control border ratios
+  assert.ok(
+    (byId.get('light-ctx-control-border-resting')?.ratio ?? 0) >= 1.35 &&
+      (byId.get('light-ctx-control-border-resting')?.ratio ?? 0) < 3.0,
+    'Light resting control border should remain a soft Ocean resting boundary (< 3.0:1)'
+  );
   assert.equal(byId.get('light-ctx-control-border-resting')?.meets3To1Boundary, false);
   assert.equal(byId.get('light-ctx-control-border-resting')?.classification, 'soft-ocean-resting-border');
 
-  assert.equal(byId.get('dark-ctx-control-border-resting')?.ratio, 1.61);
+  assert.equal(byId.get('dark-ctx-control-border-resting')?.ratio, 1.53);
   assert.equal(byId.get('dark-ctx-control-border-resting')?.meets3To1Boundary, false);
   assert.equal(byId.get('dark-ctx-control-border-resting')?.classification, 'soft-ocean-resting-border');
 

@@ -239,13 +239,17 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
           onClick={handleOpenModal}
           aria-label="گزارش خطا و باگ سامانه"
           title="گزارش خطا و باگ"
-          className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ocean-glass-overlay text-[var(--tadbir-error-icon)] hover:bg-[var(--tadbir-error-bg)] flex items-center justify-center transition-colors duration-[140ms] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+          className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-full backdrop-blur-xl border active:scale-95 flex items-center justify-center transition-all duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+            hovered
+              ? 'bg-rose-600 dark:bg-rose-500 text-white border-rose-600 dark:border-rose-500 shadow-[0_6px_18px_-4px_rgba(225,29,72,0.42)] scale-105'
+              : 'bg-white/92 dark:bg-slate-900/90 text-rose-600 dark:text-rose-400 border-rose-200/80 dark:border-rose-500/25 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.16)] hover:bg-rose-600 hover:text-white hover:border-rose-600'
+          }`}
         >
           <Bug className="w-5 h-5" />
           {openReportsCount > 0 && (
             <span
               aria-label={`${formatPersianNumber(openReportsCount)} گزارش باز`}
-              className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[var(--tadbir-control-border-error)] text-white text-[10.5px] font-bold tabular-nums flex items-center justify-center ring-2 ring-[var(--tadbir-canvas)]"
+              className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[10.5px] font-bold tabular-nums flex items-center justify-center ring-2 ring-white dark:ring-slate-900"
             >
               {formatPersianNumber(openReportsCount)}
             </span>
@@ -256,7 +260,7 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
           {hovered && !open && (
             <motion.div
               {...OCEAN_TOOLTIP_MOTION}
-              className="pointer-events-none absolute left-full ml-2.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0F172A]/95 dark:bg-[#19294B] text-white text-[12px] font-medium shadow-[0_12px_28px_-8px_rgba(15,23,42,0.45)] border border-white/10 whitespace-nowrap"
+              className="pointer-events-none absolute left-full ml-2.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0F172A]/95 dark:bg-[#19294B] text-white text-[12px] font-medium shadow-[0_10px_24px_-8px_rgba(15,23,42,0.45)] border border-white/10 whitespace-nowrap"
             >
               <span>گزارش خطا و باگ</span>
               <span className="text-[10.5px] text-rose-300">· {currentPageLabel}</span>
@@ -275,9 +279,9 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
         footer={
           !lastSubmitted ? (
             <div className="w-full flex flex-wrap items-center justify-between gap-3">
-              <span className="text-[11.5px] text-[#64748B] dark:text-slate-400 truncate">
+              <span className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate">
                 مسیر فعلی:{' '}
-                <span dir="ltr" className="font-mono text-[#2563EB] dark:text-blue-300">
+                <span dir="ltr" className="font-mono text-[var(--tadbir-primary-text)]">
                   {location.pathname}
                 </span>
               </span>

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, Check, Percent, ShoppingCart } from 'lucide-react';
+import { Check, Percent, ShoppingCart } from 'lucide-react';
 import { useTadbir } from '../../core/context/TadbirContext';
 import {
   formatToman,
@@ -104,17 +104,9 @@ export const PlanCatalogPage: React.FC<{ ownerScope: BillingOwnerType }> = ({ ow
       <PageHeader
         eyebrow={ownerScope === 'organization' ? `کاتالوگ طرح‌های سازمانی · ${org?.name}` : 'کاتالوگ طرح‌های شخصی'}
         title="انتخاب طرح و مقایسه سهمیه‌ها"
-        subtitle="فقط دوره‌های منتشرشده (ماهانه، سه‌ماهه و سالانه) نمایش داده می‌شوند. مبلغ نهایی با اعمال کد تخفیف و مالیات منحصراً توسط سرور به تومان (عدد صحیح) محاسبه می‌شود."
-        actions={
-          <OceanButton
-            variant="secondary"
-            size="sm"
-            icon={<ArrowRight className="w-3.5 h-3.5" />}
-            onClick={() => navigate(basePath)}
-          >
-            بازگشت به اشتراک
-          </OceanButton>
-        }
+        subtitle="فقط دوره‌های منتشرشده (ماهانه، سه‌ماهه و سالانه) نمایش داده می‌شوند. مبلغ نهایی با اعمال کد تخفیف و مالیات به تومان محاسبه می‌شود."
+        backTo={basePath}
+        backLabel="بازگشت به اشتراک"
       />
 
       {!isBackendConnected && <OceanBackendNotice endpoint="GET /api/v1/billing/plans" compact />}
@@ -250,7 +242,7 @@ export const PlanCatalogPage: React.FC<{ ownerScope: BillingOwnerType }> = ({ ow
                         })
                       }
                     >
-                      {isCurrent ? 'طرح رایگان فعال است' : 'شبیه‌سازی توسعه: تغییر به رایگان'}
+                      {isCurrent ? 'طرح رایگان فعال است' : 'تغییر به طرح رایگان'}
                     </OceanButton>
                   ) : (
                     <OceanButton variant="secondary" className="w-full" disabled>
@@ -286,7 +278,7 @@ export const PlanCatalogPage: React.FC<{ ownerScope: BillingOwnerType }> = ({ ow
                           })
                         }
                       >
-                        شبیه‌سازی توسعه: اعمال «{plan.name}» (بدون پرداخت)
+                        فعال‌سازی فوری «{plan.name}»
                       </OceanButton>
                     )}
                   </>

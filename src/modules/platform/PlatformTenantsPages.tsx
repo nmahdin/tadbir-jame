@@ -98,7 +98,7 @@ export const PlatformUsersPage: React.FC = () => {
     <PageSurface className="space-y-6">
       <PageHeader
         eyebrow="مدیریت پلتفرم · کاربران"
-        title="کاربران پلتفرم تدبیر"
+        title="کاربران پلتفرم OceanHub"
         subtitle="پایش وضعیت حساب‌های کاربری، احراز هویت دومرحله‌ای (MFA) و اعمال اقدامات مدیریتی مجاز در سطح پلتفرم."
       />
 

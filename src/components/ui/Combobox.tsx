@@ -31,9 +31,9 @@ export interface ComboboxProps<T> {
 
 const COMBOBOX_SIZE_CLASS = {
   xs: 'h-8 text-[12px] rounded-[10px]',
-  sm: 'h-9 text-[13px] rounded-[10px]',
-  md: 'h-10 text-[14px] rounded-[12px]',
-  lg: 'h-11 text-[14px] rounded-[12px]',
+  sm: 'h-9 text-[13px] rounded-[12px]',
+  md: 'h-10 text-[14px] rounded-[14px]',
+  lg: 'h-11 text-[14px] rounded-[14px]',
 } as const;
 
 export function Combobox<T>({

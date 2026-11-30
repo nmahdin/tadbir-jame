@@ -95,7 +95,11 @@ test('validateFormFields passes valid Persian/LTR inputs and reports collapsed e
 });
 
 test('isFormDirty treats null/undefined/empty consistently and detects real changes', () => {
-  const initial = { name: 'آریا', note: '', tags: ['vip'] };
+  const initial: { name: string; note?: string; tags: string[] } = {
+    name: 'آریا',
+    note: '',
+    tags: ['vip'],
+  };
   assert.equal(isFormDirty(initial, { name: 'آریا', note: undefined, tags: ['vip'] }), false);
   assert.equal(isFormDirty(initial, { name: 'آریا پارس', note: '', tags: ['vip'] }), true);
   assert.equal(isFormDirty(initial, { name: 'آریا', note: '', tags: ['vip', 'b2b'] }), true);

@@ -329,7 +329,7 @@ export function WorkspaceSwitcher({
   // Active environment identity rendered in the switcher trigger button
   const triggerTitle =
     currentEnvironment === 'platform'
-      ? 'مدیریت پلتفرم تدبیر'
+      ? 'مدیریت پلتفرم OceanHub'
       : currentEnvironment === 'organization'
         ? activeOrganization?.name ?? 'مدیریت سازمان‌ها'
         : activeWorkspace.name;
@@ -402,18 +402,18 @@ export function WorkspaceSwitcher({
                 </div>
 
                 {/* Scrollable Accounts & Workspaces list */}
-                <div className="max-h-[380px] overflow-y-auto sidebar-scroll p-2 space-y-3">
+                <div className="max-h-[380px] overflow-y-auto sidebar-scroll p-2 space-y-3 bg-slate-100/45 dark:bg-slate-900/35">
                   {/* Personal Account Section */}
                   {(!q || personalWorkspaces.length > 0) && (
                     <div className="space-y-1">
                       <div className="px-2 py-1 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <User className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 shrink-0" />
-                          <span className="text-[11px] font-bold text-[#475569] dark:text-slate-300 truncate">
+                          <User className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)] shrink-0" />
+                          <span className="text-[11px] font-bold text-[var(--tadbir-text-secondary)] truncate">
                             حساب شخصی ({user.fullName})
                           </span>
                         </div>
-                        <span className="text-[10.5px] font-medium px-1.5 py-0.5 rounded-md bg-[#EFF6FF] dark:bg-blue-500/20 text-[#2563EB] dark:text-blue-300 shrink-0 tabular-nums">
+                        <span className="text-[10.5px] font-medium px-1.5 py-0.5 rounded-md bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] shrink-0 tabular-nums">
                           {personalSub?.planName ?? 'رایگان شخصی'} ·{' '}
                           {toPersianDigits(personalUsage.workspacesUsed)}/
                           {toPersianDigits(personalUsage.limits.workspaces)}
@@ -428,32 +428,40 @@ export function WorkspaceSwitcher({
                             key={ws.id}
                             type="button"
                             onClick={() => handleSelectWorkspace(ws)}
-                            className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-right transition-colors cursor-pointer ${
+                            className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-[14px] text-right transition-all duration-150 cursor-pointer ${
                               isActive
-                                ? 'bg-[#EFF6FF] dark:bg-blue-500/20 text-[#1D4ED8] dark:text-blue-200'
-                                : 'hover:bg-[#F4F7FE] dark:hover:bg-white/6 text-[#0F172A] dark:text-slate-100'
+                                ? 'bg-white dark:bg-slate-800/95 text-[var(--tadbir-primary-text)] shadow-[0_4px_14px_-6px_rgba(15,23,42,0.14),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-[var(--tadbir-primary-border)]'
+                                : 'text-[var(--tadbir-text-primary)] hover:bg-white dark:hover:bg-slate-800/85 hover:shadow-[0_3px_10px_-6px_rgba(15,23,42,0.12)]'
                             }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <span
+                                style={
+                                  isActive
+                                    ? {
+                                        backgroundImage:
+                                          'linear-gradient(135deg, var(--tadbir-accent-from), var(--tadbir-accent-to))',
+                                      }
+                                    : undefined
+                                }
                                 className={`w-7.5 h-7.5 rounded-xl flex items-center justify-center shrink-0 ${
                                   isActive
-                                    ? 'bg-[#2563EB] text-white'
-                                    : 'bg-[#EFF4FD] dark:bg-slate-800 text-[#2563EB] dark:text-blue-300'
+                                    ? 'text-white shadow-xs'
+                                    : 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)]'
                                 }`}
                               >
                                 <WorkspaceIcon iconKey={ws.iconKey} className="w-3.5 h-3.5" />
                               </span>
                               <div className="min-w-0">
                                 <p className="text-[12.5px] font-semibold truncate">{ws.name}</p>
-                                <p className="text-[10.5px] text-[#64748B] dark:text-slate-400 truncate tabular-nums">
+                                <p className="text-[10.5px] text-[var(--tadbir-text-muted)] truncate tabular-nums">
                                   {toPersianDigits(ws.activatedModuleKeys.length)} ماژول فعال ·{' '}
                                   {toPersianDigits(ws.entitledModuleKeys.length)} مجاز
                                 </p>
                               </div>
                             </div>
                             {isActive && (
-                              <Check className="w-4 h-4 text-[#2563EB] dark:text-blue-300 shrink-0" />
+                              <Check className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0" />
                             )}
                           </button>
                         );
@@ -516,17 +524,25 @@ export function WorkspaceSwitcher({
                               key={ws.id}
                               type="button"
                               onClick={() => handleSelectWorkspace(ws)}
-                              className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-right transition-colors cursor-pointer ${
+                              className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-[14px] text-right transition-all duration-150 cursor-pointer ${
                                 isActive
-                                  ? 'bg-[#EFF6FF] dark:bg-blue-500/20 text-[#1D4ED8] dark:text-blue-200'
-                                  : 'hover:bg-[#F4F7FE] dark:hover:bg-white/6 text-[#0F172A] dark:text-slate-100'
+                                  ? 'bg-white dark:bg-slate-800/95 text-[var(--tadbir-primary-text)] shadow-[0_4px_14px_-6px_rgba(15,23,42,0.14),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-[var(--tadbir-primary-border)]'
+                                  : 'text-[var(--tadbir-text-primary)] hover:bg-white dark:hover:bg-slate-800/85 hover:shadow-[0_3px_10px_-6px_rgba(15,23,42,0.12)]'
                               }`}
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
                                 <span
+                                  style={
+                                    isActive
+                                      ? {
+                                          backgroundImage:
+                                            'linear-gradient(135deg, var(--tadbir-accent-from), var(--tadbir-accent-to))',
+                                        }
+                                      : undefined
+                                  }
                                   className={`w-7.5 h-7.5 rounded-xl flex items-center justify-center shrink-0 ${
                                     isActive
-                                      ? 'bg-[#2563EB] text-white'
+                                      ? 'text-white shadow-xs'
                                       : wsOver
                                         ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300'
                                         : 'bg-indigo-50/85 dark:bg-indigo-500/18 text-indigo-600 dark:text-indigo-300'
@@ -541,14 +557,14 @@ export function WorkspaceSwitcher({
                                       <AlertTriangle className="w-3 h-3 text-amber-500 shrink-0" />
                                     )}
                                   </p>
-                                  <p className="text-[10.5px] text-[#64748B] dark:text-slate-400 truncate tabular-nums">
+                                  <p className="text-[10.5px] text-[var(--tadbir-text-muted)] truncate tabular-nums">
                                     {ws.myWorkspaceRoleTitle} ·{' '}
                                     {toPersianDigits(ws.activatedModuleKeys.length)} ماژول فعال
                                   </p>
                                 </div>
                               </div>
                               {isActive && (
-                                <Check className="w-4 h-4 text-[#2563EB] dark:text-blue-300 shrink-0" />
+                                <Check className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0" />
                               )}
                             </button>
                           );
@@ -596,10 +612,10 @@ export function WorkspaceSwitcher({
                     <button
                       type="button"
                       onClick={handleSelectPlatform}
-                      className={`w-full h-8.5 px-2.5 rounded-xl text-[11.5px] font-medium flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
+                      className={`w-full h-9 px-3 rounded-[12px] text-[12px] font-semibold flex items-center justify-between gap-1.5 transition-all cursor-pointer ${
                         currentEnvironment === 'platform'
-                          ? 'bg-amber-600 text-white'
-                          : 'text-[var(--tadbir-warning-fg)] bg-[var(--tadbir-warning-bg)] hover:opacity-90'
+                          ? 'bg-white dark:bg-slate-800/95 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-300 dark:ring-indigo-500/40 shadow-xs'
+                          : 'text-indigo-700 dark:text-indigo-300 bg-indigo-50/80 dark:bg-indigo-500/15 hover:bg-white dark:hover:bg-slate-800/90 hover:shadow-xs'
                       }`}
                     >
                       <span className="flex items-center gap-1.5">
@@ -631,10 +647,14 @@ export function WorkspaceSwitcher({
             ? `${triggerTitle} (${triggerSubtitleLeft})`
             : 'تغییر محیط عملیاتی، سازمان یا فضای کاری فعال'
         }
-        className={`w-full flex items-center gap-2.5 rounded-2xl transition-colors duration-150 cursor-pointer text-right ${
+        className={`w-full flex items-center gap-2.5 rounded-2xl transition-all duration-150 cursor-pointer text-right ${
           collapsed
-            ? 'justify-center p-1 hover:bg-[#EFF4FD] dark:hover:bg-white/10'
-            : 'px-2.5 py-2 hover:bg-[#EFF4FD] dark:hover:bg-white/8'
+            ? open
+              ? 'justify-center p-1 bg-white dark:bg-slate-800/95 shadow-xs'
+              : 'justify-center p-1 hover:bg-white dark:hover:bg-slate-800/85'
+            : open
+              ? 'px-2.5 py-2 bg-white dark:bg-slate-800/95 shadow-[0_3px_10px_-5px_rgba(15,23,42,0.12)]'
+              : 'px-2.5 py-2 hover:bg-white dark:hover:bg-slate-800/85 hover:shadow-[0_3px_10px_-6px_rgba(15,23,42,0.10)]'
         }`}
       >
         <span

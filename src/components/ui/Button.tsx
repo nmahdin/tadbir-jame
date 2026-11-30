@@ -22,34 +22,27 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'btn-brand-primary',
   secondary: 'ocean-btn-secondary',
   subtle:
-    'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-surface-selected)] active:bg-[var(--tadbir-surface-selected)] border border-transparent hover:border-[var(--tadbir-primary-border)]',
+    'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-surface-selected)] active:scale-[0.975] border border-transparent',
   ghost:
-    'bg-transparent text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] active:bg-[var(--tadbir-surface-selected)] border border-transparent',
+    'bg-transparent text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] active:scale-[0.975] border border-transparent',
   danger:
-    'bg-[var(--tadbir-error-bg)] text-[var(--tadbir-error-fg)] hover:border-[var(--tadbir-control-border-error)]/65 active:bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)]',
+    'bg-[var(--tadbir-error-bg)] text-[var(--tadbir-error-fg)] hover:brightness-95 active:scale-[0.975] border border-transparent',
 };
 
 export const ButtonSizeScopeContext = React.createContext<ButtonSize | null>(null);
 
-/**
- * Canonical P04 Button Geometry Baseline:
- * - xs: 32px height, 10px horiz pad, 12px text, 14px icon, 10px radius
- * - sm: 36px height, 12px horiz pad, 13px text, 16px icon, 10px radius
- * - md: 40px height, 14px horiz pad, 14px text, 16px icon, 12px radius (Desktop default)
- * - lg: 44px height, 16px horiz pad, 14px text, 18px icon, 12px radius (Mobile touch baseline)
- */
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  xs: 'h-8 px-[10px] text-[12px] leading-none gap-1.5 rounded-[10px]',
-  sm: 'h-9 px-3 text-[13px] leading-none gap-1.5 rounded-[10px]',
-  md: 'h-10 px-[14px] text-[14px] leading-none gap-2 rounded-[12px]',
-  lg: 'h-11 px-4 text-[14px] leading-none gap-2 rounded-[12px]',
+  xs: 'h-8 px-3 text-[12px] leading-none gap-1.5 rounded-[10px]',
+  sm: 'h-9 px-3.5 text-[13px] leading-none gap-1.5 rounded-[12px]',
+  md: 'h-10 px-4.5 text-[13.5px] leading-none gap-2 rounded-[14px]',
+  lg: 'h-11 px-5 text-[14px] leading-none gap-2 rounded-[14px]',
 };
 
 const ICON_ONLY_SIZE_CLASSES: Record<ButtonSize, string> = {
-  xs: 'h-8 w-8 p-0 text-[12px] rounded-[10px]',
-  sm: 'h-9 w-9 p-0 text-[13px] rounded-[10px]',
-  md: 'h-10 w-10 p-0 text-[14px] rounded-[12px]',
-  lg: 'h-11 w-11 p-0 text-[14px] rounded-[12px]',
+  xs: 'h-8 w-8 p-0 text-[12px] rounded-full',
+  sm: 'h-9 w-9 p-0 text-[13px] rounded-full',
+  md: 'h-10 w-10 p-0 text-[14px] rounded-full',
+  lg: 'h-11 w-11 p-0 text-[14px] rounded-full',
 };
 
 const SPINNER_SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -118,7 +111,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={isDisabled}
         aria-busy={loading || undefined}
         onClick={handleClick}
-        className={`relative inline-flex items-center justify-center font-medium whitespace-nowrap shrink-0 outline-none transition-[background-color,color,border-color,box-shadow] duration-[140ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--tadbir-surface)] disabled:opacity-55 disabled:cursor-not-allowed select-none ${VARIANT_CLASSES[variant]} ${sizeCls} ${widthCls} ${className}`}
+        className={`relative inline-flex items-center justify-center font-medium whitespace-nowrap shrink-0 outline-none transition-[background-color,color,border-color,box-shadow,transform,filter] duration-[150ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--tadbir-surface)] disabled:opacity-55 disabled:cursor-not-allowed select-none ${VARIANT_CLASSES[variant]} ${sizeCls} ${widthCls} ${className}`}
         {...rest}
       >
         {/* Content stays mounted (invisible while loading) to guarantee zero horizontal layout shift */}

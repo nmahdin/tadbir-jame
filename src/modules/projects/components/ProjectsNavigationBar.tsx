@@ -138,10 +138,19 @@ export const ProjectsNavigationBar: React.FC<ProjectsNavigationBarProps> = ({
             <Link
               key={item.to}
               to={item.to}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[12.5px] font-semibold transition-all border ${
+              style={
                 isActive
-                  ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-[0_6px_14px_-4px_rgba(37,99,235,0.45)]'
-                  : 'bg-[var(--ocean-surface)] text-[var(--ocean-ink-secondary)] border-[var(--ocean-border-subtle)] hover:border-[#2563EB]/45 hover:text-[var(--ocean-ink)]'
+                  ? {
+                      backgroundImage:
+                        'linear-gradient(270deg, var(--tadbir-accent-from), var(--tadbir-accent-to))',
+                      boxShadow: '0 2px 8px -2px var(--tadbir-accent-shadow)',
+                    }
+                  : undefined
+              }
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[12.5px] font-semibold transition-all border ${
+                isActive
+                  ? 'text-white border-transparent'
+                  : 'bg-[var(--ocean-surface)] text-[var(--ocean-ink-secondary)] border-[var(--ocean-border-subtle)] hover:border-[var(--tadbir-primary-border)] hover:text-[var(--tadbir-primary-text)]'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />

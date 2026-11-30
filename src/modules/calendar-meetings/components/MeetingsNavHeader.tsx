@@ -75,10 +75,19 @@ export const MeetingsNavHeader: React.FC<{
             <Link
               key={tab.path}
               to={tab.path}
-              className={`h-8 px-3 rounded-xl text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-all ${
+              style={
                 active
-                  ? 'bg-[#2563EB] text-white shadow-sm'
-                  : 'text-[var(--ocean-ink-secondary)] hover:bg-[#EFF5FF] dark:hover:bg-slate-800/70'
+                  ? {
+                      backgroundImage:
+                        'linear-gradient(270deg, var(--tadbir-accent-from), var(--tadbir-accent-to))',
+                      boxShadow: '0 2px 8px -2px var(--tadbir-accent-shadow)',
+                    }
+                  : undefined
+              }
+              className={`h-8 px-3.5 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-all ${
+                active
+                  ? 'text-white font-semibold'
+                  : 'text-[var(--ocean-ink-secondary)] hover:bg-[var(--tadbir-primary-subtle)] hover:text-[var(--tadbir-primary-text)]'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />

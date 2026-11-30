@@ -191,3 +191,57 @@ export const PAGE_TRANSITION = {
   exit: { opacity: 1 },
   transition: { duration: 0 },
 };
+
+/* ==================== Refined Signature Motion Presets (Compositor-Only) ==================== */
+
+/** Silky shared-element spring for active Rail, Sidebar, Tab, and Domain pills (zero overshoot wobble). */
+export const SPRING_NAV_INDICATOR = {
+  type: 'spring' as const,
+  stiffness: 480,
+  damping: 38,
+  mass: 0.72,
+};
+
+/** Non-blocking subtle entrance reveal for route content stages (compositor-only opacity + y). */
+export const ROUTE_STAGE_MOTION = {
+  initial: { opacity: 0, y: 7 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.2, ease: OCEAN_EASE_ENTER },
+};
+
+/** Fluid cascading container for Home cockpit, Launcher grid, and overview decks. */
+export const STAGGER_CONTAINER_MOTION = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.032,
+      delayChildren: 0.02,
+    },
+  },
+};
+
+/** Individual staggered card item (crisp 8px glide + opacity fade). */
+export const STAGGER_ITEM_MOTION = {
+  hidden: { opacity: 0, y: 8 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.22, ease: OCEAN_EASE_ENTER },
+  },
+};
+
+/** Subtle tactile micro-interaction for clickable cards and module tiles. */
+export const TACTILE_CARD_MOTION = {
+  whileHover: { y: -2, transition: { duration: 0.14, ease: OCEAN_EASE_STANDARD } },
+  whileTap: { scale: 0.988, transition: { duration: 0.1, ease: OCEAN_EASE_STANDARD } },
+};
+
+/** Command palette & module launcher dialog entrance. */
+export const COMMAND_PANEL_MOTION = {
+  initial: { opacity: 0, y: 12, scale: 0.975 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  exit: { opacity: 0, y: 6, scale: 0.985 },
+  transition: { duration: 0.2, ease: OCEAN_EASE_ENTER },
+};
+

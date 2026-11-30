@@ -300,7 +300,7 @@ export const SystemMessagesPage: React.FC = () => {
       <PageHeader
         eyebrow="خدمات مشترک هسته · SYS-MSG"
         title="پیام‌های رسمی سیستمی"
-        subtitle="در تدبیر جامع، وضعیت «خوانده‌شده» از «تأیید رسمی دریافت (Acknowledgment)» کاملاً تفکیک شده است؛ برخی اطلاعیه‌های حیاتی نیازمند ثبت تأیید صریح کاربر هستند."
+        subtitle="در OceanHub، وضعیت «خوانده‌شده» از «تأیید رسمی دریافت (Acknowledgment)» کاملاً تفکیک شده است؛ برخی اطلاعیه‌های حیاتی نیازمند ثبت تأیید صریح کاربر هستند."
       />
 
       {!isBackendConnected && (
@@ -464,7 +464,7 @@ export const UserSupportPage: React.FC = () => {
             row.status === 'open'
               ? 'باز'
               : row.status === 'in_progress'
-                ? 'در دست بررسی تیم تدبیر'
+                ? 'در دست بررسی تیم OceanHub'
                 : row.status === 'waiting_customer'
                   ? 'در انتظار پاسخ شما'
                   : 'بسته‌شده'
@@ -483,9 +483,9 @@ export const UserSupportPage: React.FC = () => {
   return (
     <PageSurface className="space-y-6">
       <PageHeader
-        eyebrow="پشتیبانی رسمی پلتفرم تدبیر · SUP"
+        eyebrow="پشتیبانی رسمی پلتفرم OceanHub"
         title="درخواست‌های پشتیبانی پلتفرم"
-        subtitle="این بخش منحصراً برای ارتباط با تیم پشتیبانی پلتفرم تدبیر جامع است و از ماژول تیکتینگ داخلی سازمان‌ها مستقل است."
+        subtitle="این بخش منحصراً برای ارتباط با تیم پشتیبانی پلتفرم OceanHub است و از ماژول تیکتینگ داخلی سازمان‌ها مستقل است."
         actions={
           <OceanButton
             variant="primary"

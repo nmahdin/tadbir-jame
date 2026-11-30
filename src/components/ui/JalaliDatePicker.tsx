@@ -13,6 +13,7 @@ import {
 } from '../../domain/jalali';
 import { toPersianDigits } from '../../domain/formatters';
 import { useFloatingPosition } from './useFloatingPosition';
+import { getOceanAnchoredPopoverMotion } from './motionPresets';
 
 export interface JalaliDatePickerProps {
   id?: string;
@@ -22,12 +23,24 @@ export interface JalaliDatePickerProps {
   ariaLabel?: string;
   disabled?: boolean;
   clearable?: boolean;
-  size?: 'sm' | 'md';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   align?: 'right' | 'left';
   className?: string;
 }
 
 type CalendarViewMode = 'days' | 'months' | 'years';
+
+const JALALI_SIZE_CLASS: Record<'xs' | 'sm' | 'md' | 'lg', string> = {
+  xs: 'h-8 text-[12px] rounded-[10px]',
+  sm: 'h-9 text-[13px] rounded-[12px]',
+  md: 'h-10 text-[14px] rounded-[14px]',
+  lg: 'h-11 text-[14px] rounded-[14px]',
+};
+
+const ACTIVE_ACCENT_STYLE: React.CSSProperties = {
+  backgroundImage: 'linear-gradient(135deg, var(--tadbir-accent-from), var(--tadbir-accent-to))',
+  boxShadow: '0 2px 8px -2px var(--tadbir-accent-shadow)',
+};
 
 export function JalaliDatePicker({
   id,
@@ -43,6 +56,7 @@ export function JalaliDatePicker({
 }: JalaliDatePickerProps) {
   const autoId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const parsedSelected = useMemo(() => parseJalaliDate(value), [value]);
@@ -59,10 +73,11 @@ export function JalaliDatePicker({
   const coords = useFloatingPosition({
     open: open && !disabled,
     triggerRef: containerRef,
-    estimatedHeight: 332,
-    panelWidth: 300,
+    estimatedHeight: 404,
+    panelWidth: 312,
     matchTriggerWidth: false,
     align,
+    clampVertical: true,
   });
 
   useEffect(() => {
@@ -78,7 +93,7 @@ export function JalaliDatePicker({
     } else {
       setYearRangeStart(viewYear - 5);
     }
-  }, [open]);
+  }, [open, viewYear]);
 
   useEffect(() => {
     if (!open) return;
@@ -93,13 +108,18 @@ export function JalaliDatePicker({
       }
     };
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEsc);
+    document.addEventListener('keydown', handleEsc, true);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEsc);
+      document.removeEventListener('keydown', handleEsc, true);
     };
   }, [open]);
 
@@ -112,9 +132,10 @@ export function JalaliDatePicker({
     return cells;
   }, [viewYear, viewMonth]);
 
-  const yearGrid = useMemo(() => {
-    return Array.from({ length: 12 }, (_, idx) => yearRangeStart + idx);
-  }, [yearRangeStart]);
+  const yearGrid = useMemo(
+    () => Array.from({ length: 12 }, (_, idx) => yearRangeStart + idx),
+    [yearRangeStart]
+  );
 
   const handlePrevStep = () => {
     if (viewMode === 'years') {
@@ -153,6 +174,7 @@ export function JalaliDatePicker({
   const selectDay = (day: number) => {
     onChange(formatJalaliDate(viewYear, viewMonth, day));
     setOpen(false);
+    triggerRef.current?.focus();
   };
 
   const selectToday = () => {
@@ -161,9 +183,8 @@ export function JalaliDatePicker({
     setViewMode('days');
     onChange(CURRENT_JALALI_TODAY);
     setOpen(false);
+    triggerRef.current?.focus();
   };
-
-  const heightCls = size === 'sm' ? 'h-9 text-[12.5px] px-3' : 'h-10 text-[13.5px] px-3.5';
 
   const portalCalendar =
     typeof document !== 'undefined'
@@ -174,38 +195,52 @@ export function JalaliDatePicker({
                 ref={panelRef}
                 role="dialog"
                 dir="rtl"
-                aria-label="تقویم شمسی"
-                initial={{
-                  opacity: 0,
-                  y: coords.placement === 'top' ? 6 : -6,
-                  scale: 0.98,
-                }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{
-                  opacity: 0,
-                  y: coords.placement === 'top' ? 4 : -4,
-                  scale: 0.98,
-                }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                aria-label="انتخابگر اختصاصی تاریخ"
+                data-testid="custom-date-picker-dialog"
+                {...getOceanAnchoredPopoverMotion(coords.placement)}
                 style={{
                   position: 'fixed',
                   top: coords.top,
                   bottom: coords.bottom,
                   left: coords.left,
-                  width: 300,
+                  width: 312,
+                  maxHeight: coords.maxHeight,
                   zIndex: 9999,
                 }}
-                className="bg-white dark:bg-[#131F3B] border border-[#D4DFF2] dark:border-slate-700/80 rounded-2xl shadow-[0_24px_52px_-12px_rgba(30,58,138,0.24)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
+                className="ocean-glass-overlay rounded-[18px] p-3.5 overflow-y-auto"
               >
-                {/* Header Month / Year Interactive Controls */}
-                <div className="flex items-center justify-between gap-1.5 pb-3 border-b border-[var(--tadbir-border)]">
+                {/* Unified Top Bar matching CustomIsoDatePicker */}
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <div className="inline-flex items-center p-0.5 rounded-[10px] bg-[var(--tadbir-surface-subtle)]/85 border border-[var(--tadbir-border)]">
+                    <span className="px-2.5 py-1 text-[11.5px] font-semibold rounded-[8px] bg-white dark:bg-slate-800 text-[var(--tadbir-text-primary)] shadow-xs">
+                      تقویم شمسی
+                    </span>
+                  </div>
+                  {value && (
+                    <span
+                      dir="ltr"
+                      className="text-[11px] font-mono tabular-nums text-[var(--tadbir-text-muted)]"
+                    >
+                      {toPersianDigits(value)}
+                    </span>
+                  )}
+                </div>
+
+                {/* Month & Year Navigation Header */}
+                <div className="flex items-center justify-between gap-1.5 pb-2.5 border-b border-[var(--tadbir-border-subtle)]">
                   <button
                     type="button"
-                    aria-label={viewMode === 'years' ? 'بازه سال قبل' : viewMode === 'months' ? 'سال قبل' : 'ماه قبل'}
+                    aria-label={
+                      viewMode === 'years'
+                        ? 'بازه سال قبل'
+                        : viewMode === 'months'
+                          ? 'سال قبل'
+                          : 'ماه قبل'
+                    }
                     onClick={handlePrevStep}
-                    className="w-8 h-8 rounded-xl flex items-center justify-center text-[#4B566B] dark:text-slate-300 hover:bg-[#EFF4FD] dark:hover:bg-slate-800 hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                    className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-white/80 dark:hover:bg-white/10 hover:text-[var(--tadbir-text-primary)] transition-colors motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </button>
 
                   <div className="flex items-center justify-center gap-1.5 flex-1 min-w-0">
@@ -213,14 +248,15 @@ export function JalaliDatePicker({
                       type="button"
                       onClick={() => setViewMode((m) => (m === 'months' ? 'days' : 'months'))}
                       aria-label="انتخاب مستقیم ماه"
-                      className={`h-8 px-2.5 rounded-xl text-[13px] font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
+                      style={viewMode === 'months' ? ACTIVE_ACCENT_STYLE : undefined}
+                      className={`h-8 px-2.5 rounded-[10px] text-[13px] font-semibold flex items-center gap-1 transition-all motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
                         viewMode === 'months'
-                          ? 'bg-[#2563EB] text-white'
-                          : 'text-[#0F172A] dark:text-slate-100 hover:bg-[#EFF4FD] dark:hover:bg-slate-800'
+                          ? 'text-white'
+                          : 'text-[var(--tadbir-text-primary)] hover:bg-white/80 dark:hover:bg-white/10'
                       }`}
                     >
                       <span>{JALALI_MONTHS[viewMonth - 1]}</span>
-                      <ChevronDown className="w-3.5 h-3.5 opacity-75" />
+                      <ChevronDown className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
                     </button>
 
                     <button
@@ -230,95 +266,92 @@ export function JalaliDatePicker({
                         setViewMode((m) => (m === 'years' ? 'days' : 'years'));
                       }}
                       aria-label="انتخاب مستقیم سال"
-                      className={`h-8 px-2.5 rounded-xl text-[13px] font-semibold tabular-nums flex items-center gap-1 transition-colors cursor-pointer ${
+                      style={viewMode === 'years' ? ACTIVE_ACCENT_STYLE : undefined}
+                      className={`h-8 px-2.5 rounded-[10px] text-[13px] font-semibold tabular-nums flex items-center gap-1 transition-all motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
                         viewMode === 'years'
-                          ? 'bg-[#2563EB] text-white'
-                          : 'text-[#0F172A] dark:text-slate-100 hover:bg-[#EFF4FD] dark:hover:bg-slate-800'
+                          ? 'text-white'
+                          : 'text-[var(--tadbir-text-primary)] hover:bg-white/80 dark:hover:bg-white/10'
                       }`}
                     >
                       <span>{toPersianDigits(String(viewYear))}</span>
-                      <ChevronDown className="w-3.5 h-3.5 opacity-75" />
+                      <ChevronDown className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
                     </button>
                   </div>
 
                   <button
                     type="button"
-                    aria-label={viewMode === 'years' ? 'بازه سال بعد' : viewMode === 'months' ? 'سال بعد' : 'ماه بعد'}
+                    aria-label={
+                      viewMode === 'years'
+                        ? 'بازه سال بعد'
+                        : viewMode === 'months'
+                          ? 'سال بعد'
+                          : 'ماه بعد'
+                    }
                     onClick={handleNextStep}
-                    className="w-8 h-8 rounded-xl flex items-center justify-center text-[#4B566B] dark:text-slate-300 hover:bg-[#EFF4FD] dark:hover:bg-slate-800 hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                    className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-white/80 dark:hover:bg-white/10 hover:text-[var(--tadbir-text-primary)] transition-colors motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
 
                 {/* View 1: Direct Year Selection Grid */}
                 {viewMode === 'years' && (
-                  <div className="pt-3">
-                    <p className="text-[11.5px] text-[var(--tadbir-text-muted)] text-center mb-2.5 tabular-nums">
-                      انتخاب سال ({toPersianDigits(String(yearGrid[0]))} تا{' '}
-                      {toPersianDigits(String(yearGrid[yearGrid.length - 1]))})
-                    </p>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {yearGrid.map((yr) => {
-                        const isCurrent = yr === viewYear;
-                        const isThisYear = yr === todayParts.year;
-                        return (
-                          <button
-                            key={yr}
-                            type="button"
-                            onClick={() => {
-                              setViewYear(yr);
-                              setViewMode('months');
-                            }}
-                            className={`h-9 rounded-xl text-[13px] tabular-nums transition-all cursor-pointer ${
-                              isCurrent
-                                ? 'bg-[#2563EB] text-white font-semibold shadow-xs'
-                                : isThisYear
-                                  ? 'bg-[#EFF6FF] dark:bg-blue-500/20 text-[#1D4ED8] dark:text-blue-200 font-semibold border border-[#BFDBFE] dark:border-blue-500/40'
-                                  : 'text-[#1F293B] dark:text-slate-200 hover:bg-[#F3F6FB] dark:hover:bg-slate-800'
-                            }`}
-                          >
-                            {toPersianDigits(String(yr))}
-                          </button>
-                        );
-                      })}
-                    </div>
+                  <div className="pt-3 grid grid-cols-3 gap-1.5">
+                    {yearGrid.map((yr) => {
+                      const isCurrent = yr === viewYear;
+                      const isThisYear = yr === todayParts.year;
+                      return (
+                        <button
+                          key={yr}
+                          type="button"
+                          onClick={() => {
+                            setViewYear(yr);
+                            setViewMode('months');
+                          }}
+                          style={isCurrent ? ACTIVE_ACCENT_STYLE : undefined}
+                          className={`h-9 rounded-[10px] text-[13px] tabular-nums transition-all motion-reduce:transition-none cursor-pointer ${
+                            isCurrent
+                              ? 'text-white font-semibold'
+                              : isThisYear
+                                ? 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] font-semibold border border-[var(--tadbir-primary-border)]'
+                                : 'text-[var(--tadbir-text-primary)] hover:bg-white/80 dark:hover:bg-white/10'
+                          }`}
+                        >
+                          {toPersianDigits(String(yr))}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
 
                 {/* View 2: Direct Month Selection Grid */}
                 {viewMode === 'months' && (
-                  <div className="pt-3">
-                    <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 text-center mb-2.5">
-                      انتخاب ماه سال {toPersianDigits(String(viewYear))}
-                    </p>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {JALALI_MONTHS.map((mName, idx) => {
-                        const mNum = idx + 1;
-                        const isCurrent = mNum === viewMonth;
-                        const isThisMonth =
-                          viewYear === todayParts.year && mNum === todayParts.month;
-                        return (
-                          <button
-                            key={mName}
-                            type="button"
-                            onClick={() => {
-                              setViewMonth(mNum);
-                              setViewMode('days');
-                            }}
-                            className={`h-9 rounded-xl text-[12.5px] transition-all cursor-pointer ${
-                              isCurrent
-                                ? 'bg-[#2563EB] text-white font-semibold shadow-xs'
-                                : isThisMonth
-                                  ? 'bg-[#EFF6FF] dark:bg-blue-500/20 text-[#1D4ED8] dark:text-blue-200 font-semibold border border-[#BFDBFE] dark:border-blue-500/40'
-                                  : 'text-[#1F293B] dark:text-slate-200 hover:bg-[#F3F6FB] dark:hover:bg-slate-800'
-                            }`}
-                          >
-                            {mName}
-                          </button>
-                        );
-                      })}
-                    </div>
+                  <div className="pt-3 grid grid-cols-3 gap-1.5">
+                    {JALALI_MONTHS.map((mName, idx) => {
+                      const mNum = idx + 1;
+                      const isCurrent = mNum === viewMonth;
+                      const isThisMonth = viewYear === todayParts.year && mNum === todayParts.month;
+                      return (
+                        <button
+                          key={mName}
+                          type="button"
+                          onClick={() => {
+                            setViewMonth(mNum);
+                            setViewMode('days');
+                          }}
+                          style={isCurrent ? ACTIVE_ACCENT_STYLE : undefined}
+                          className={`h-9 rounded-[10px] text-[12.5px] transition-all motion-reduce:transition-none cursor-pointer ${
+                            isCurrent
+                              ? 'text-white font-semibold'
+                              : isThisMonth
+                                ? 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] font-semibold border border-[var(--tadbir-primary-border)]'
+                                : 'text-[var(--tadbir-text-primary)] hover:bg-white/80 dark:hover:bg-white/10'
+                          }`}
+                        >
+                          {mName}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
 
@@ -329,7 +362,7 @@ export function JalaliDatePicker({
                       {JALALI_WEEKDAYS_SHORT.map((wd) => (
                         <div
                           key={wd}
-                          className="h-7 flex items-center justify-center text-[11.5px] font-medium text-[#7A8499] dark:text-slate-400"
+                          className="h-7 flex items-center justify-center text-[11.5px] font-medium text-[var(--tadbir-text-muted)]"
                         >
                           {wd}
                         </div>
@@ -355,12 +388,13 @@ export function JalaliDatePicker({
                             key={day}
                             type="button"
                             onClick={() => selectDay(day)}
-                            className={`h-8 rounded-xl text-[12.5px] tabular-nums transition-all duration-100 cursor-pointer flex items-center justify-center ${
+                            style={isSelected ? ACTIVE_ACCENT_STYLE : undefined}
+                            className={`h-8 rounded-[10px] text-[12.5px] tabular-nums transition-all duration-100 motion-reduce:transition-none cursor-pointer flex items-center justify-center ${
                               isSelected
-                                ? 'bg-[#2563EB] text-white font-semibold shadow-xs'
+                                ? 'text-white font-semibold'
                                 : isToday
-                                  ? 'bg-[#EFF6FF] dark:bg-blue-500/20 text-[#1D4ED8] dark:text-blue-200 font-semibold border border-[#BFDBFE] dark:border-blue-500/40'
-                                  : 'text-[#1F293B] dark:text-slate-200 hover:bg-[#F3F6FB] dark:hover:bg-slate-800'
+                                  ? 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] font-semibold border border-[var(--tadbir-primary-border)]'
+                                  : 'text-[var(--tadbir-text-primary)] hover:bg-white/80 dark:hover:bg-white/10'
                             }`}
                           >
                             {toPersianDigits(String(day))}
@@ -371,29 +405,45 @@ export function JalaliDatePicker({
                   </>
                 )}
 
-                {/* Footer Shortcuts */}
-                <div className="flex items-center justify-between pt-3 mt-3 border-t border-[var(--tadbir-border)]">
+                {/* Unified Footer */}
+                <div className="flex items-center justify-between pt-3 mt-3 border-t border-[var(--tadbir-border-subtle)]">
                   <button
                     type="button"
                     onClick={selectToday}
-                    className="text-[12px] font-medium text-[#2563EB] dark:text-blue-400 hover:text-[#1D4ED8] hover:underline cursor-pointer"
+                    className="text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
                   >
-                    امروز ({CURRENT_JALALI_TODAY})
+                    امروز
                   </button>
                   <div className="flex items-center gap-3">
                     {viewMode !== 'days' && (
                       <button
                         type="button"
                         onClick={() => setViewMode('days')}
-                        className="text-[12px] font-medium text-[#2563EB] dark:text-blue-400 hover:underline cursor-pointer"
+                        className="text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
                       >
-                        بازگشت به روزها
+                        بازگشت
+                      </button>
+                    )}
+                    {value && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onChange('');
+                          setOpen(false);
+                          triggerRef.current?.focus();
+                        }}
+                        className="text-[12px] text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-error-fg)] cursor-pointer"
+                      >
+                        پاک کردن
                       </button>
                     )}
                     <button
                       type="button"
-                      onClick={() => setOpen(false)}
-                      className="text-[12px] text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200 cursor-pointer"
+                      onClick={() => {
+                        setOpen(false);
+                        triggerRef.current?.focus();
+                      }}
+                      className="text-[12px] text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] cursor-pointer"
                     >
                       بستن
                     </button>
@@ -410,33 +460,38 @@ export function JalaliDatePicker({
     <div ref={containerRef} className={`relative ${className}`}>
       <div className="relative flex items-center">
         <button
+          ref={triggerRef}
           id={id ?? autoId}
           type="button"
           disabled={disabled}
           aria-label={ariaLabel}
           aria-expanded={open}
+          aria-haspopup="dialog"
+          data-picker="custom-date"
           onClick={() => !disabled && setOpen((o) => !o)}
-          className={`w-full ${heightCls} bg-white dark:bg-[#111B31] border rounded-xl pr-9 ${
-            clearable && value ? 'pl-8' : 'pl-3'
-          } flex items-center justify-between gap-2 transition-all duration-150 cursor-pointer disabled:bg-[#F3F5FA] dark:disabled:bg-slate-900 disabled:text-[#8A94A8] disabled:cursor-not-allowed ${
+          className={`w-full ${JALALI_SIZE_CLASS[size]} bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none ps-9 ${
+            clearable && value ? 'pe-8' : 'pe-3'
+          } flex items-center justify-between gap-2 transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:shadow-none disabled:cursor-not-allowed ${
             open
-              ? 'border-[#2563EB] dark:border-[#3B82F6] ring-3 ring-[#2563EB]/14 dark:ring-[#3B82F6]/22'
-              : 'border-[#D4DFF2] hover:border-[#A8BCE2] dark:border-slate-700/80 dark:hover:border-slate-600'
+              ? 'border-[var(--tadbir-focus-ring)] ring-[3px] ring-[var(--tadbir-focus-ring)]/16'
+              : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus-visible:border-[var(--tadbir-focus-ring)] focus-visible:ring-[3px] focus-visible:ring-[var(--tadbir-focus-ring)]/18'
           }`}
         >
           <Calendar
             aria-hidden="true"
-            className={`w-4 h-4 absolute right-3 transition-colors ${
-              open ? 'text-[#2563EB] dark:text-blue-400' : 'text-[#7B869B] dark:text-slate-400'
+            className={`w-4 h-4 absolute start-3 transition-colors ${
+              open ? 'text-[var(--tadbir-primary-text)]' : 'text-[var(--tadbir-text-muted)]'
             }`}
           />
           <span
             dir="ltr"
             className={`tabular-nums truncate ${
-              value ? 'text-[#0F172A] dark:text-slate-100 font-medium' : 'text-[#8D97AB] dark:text-slate-500 font-normal'
+              value
+                ? 'text-[var(--tadbir-text-primary)] font-medium'
+                : 'text-[var(--tadbir-text-muted)] font-normal'
             }`}
           >
-            {value || placeholder}
+            {value ? toPersianDigits(value) : placeholder}
           </span>
         </button>
 
@@ -447,10 +502,11 @@ export function JalaliDatePicker({
             onClick={(e) => {
               e.stopPropagation();
               onChange('');
+              triggerRef.current?.focus();
             }}
-            className="absolute left-2 p-1 rounded-lg text-[#8A94A8] hover:text-[#0F172A] dark:hover:text-slate-200 hover:bg-[#EFF4FD] dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="absolute end-2 p-1 rounded-[8px] text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors motion-reduce:transition-none cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         )}
       </div>

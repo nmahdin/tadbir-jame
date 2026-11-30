@@ -28,14 +28,16 @@ const wsAvaSales = DEV_FIXTURE_WORKSPACES.find((w) => w.id === 'ws-ava-sales')!;
 const wsAvaOps = DEV_FIXTURE_WORKSPACES.find((w) => w.id === 'ws-ava-ops')!;
 const wsRahavard = DEV_FIXTURE_WORKSPACES.find((w) => w.id === 'ws-rahavard-core')!;
 
-test('pilot scope: ONLY crm is marked pilotMigrated; all 22 modules have shell tiers & shared services are modeled', () => {
+test('unified modular scope: ALL 30 registered modules have shell descriptors and pilotMigrated enabled; shared services are modeled', () => {
+  assert.equal(REGISTERED_MODULES_CATALOG.length, 30);
   const migratedKeys = Object.values(MODULE_SHELL_CATALOG)
     .filter((d) => d.pilotMigrated)
     .map((d) => d.moduleKey);
-  assert.deepEqual(migratedKeys, ['crm']);
+  assert.equal(migratedKeys.length, REGISTERED_MODULES_CATALOG.length);
 
   for (const mod of REGISTERED_MODULES_CATALOG) {
     assert.ok(MODULE_SHELL_CATALOG[mod.key], `missing descriptor for ${mod.key}`);
+    assert.equal(MODULE_SHELL_CATALOG[mod.key].pilotMigrated, true);
   }
   assert.ok(SHARED_PLATFORM_SERVICES.every((s) => s.shellTier === 'shared_service'));
 });
@@ -84,15 +86,27 @@ test('workspace-scoped CRM route /workspaces/:id/modules/crm activates CRM shell
   assert.equal(invalidWs, null);
 });
 
-test('non-pilot modules (projects, finance, hrm) and Platform/Organization shells do NOT activate module shell', () => {
-  assert.equal(
-    resolveActiveModuleShell({ pathname: '/projects', activeWorkspace: wsAvaSales }),
-    null
-  );
-  assert.equal(
-    resolveActiveModuleShell({ pathname: '/finance', activeWorkspace: wsAvaSales }),
-    null
-  );
+test('all authorized modules (sales, catalog, inventory, projects, finance) activate their unified local shell while Dashboard/Platform/Org do not', () => {
+  const salesShell = resolveActiveModuleShell({ pathname: '/sales/invoices', activeWorkspace: wsAvaSales });
+  assert.ok(salesShell);
+  assert.equal(salesShell.moduleKey, 'sales');
+
+  const catalogShell = resolveActiveModuleShell({ pathname: '/products', activeWorkspace: wsAvaSales });
+  assert.ok(catalogShell);
+  assert.equal(catalogShell.moduleKey, 'catalog');
+
+  const inventoryShell = resolveActiveModuleShell({ pathname: '/inventory', activeWorkspace: wsAvaSales });
+  assert.ok(inventoryShell);
+  assert.equal(inventoryShell.moduleKey, 'inventory');
+
+  const projectsShell = resolveActiveModuleShell({ pathname: '/projects', activeWorkspace: wsAvaSales });
+  assert.ok(projectsShell);
+  assert.equal(projectsShell.moduleKey, 'projects');
+
+  const financeShell = resolveActiveModuleShell({ pathname: '/finance', activeWorkspace: wsAvaSales });
+  assert.ok(financeShell);
+  assert.equal(financeShell.moduleKey, 'finance');
+
   assert.equal(
     resolveActiveModuleShell({ pathname: '/dashboard', activeWorkspace: wsAvaSales }),
     null
@@ -154,7 +168,7 @@ test('Level 2 Module Rail exists ONLY in Workspace environment, caps pinned modu
     null
   );
 
-  // In full 22-module workspace, default rail does NOT dump all 22 modules
+  // In full 30-module workspace, default rail shows focused 6 modules (sales, catalog, inventory, finance, crm, projects)
   const defaultRail = buildModuleRailModel({
     pathname: '/crm',
     activeWorkspace: wsAvaSales,
@@ -162,8 +176,11 @@ test('Level 2 Module Rail exists ONLY in Workspace environment, caps pinned modu
   });
   assert.ok(defaultRail);
   assert.ok(defaultRail.pinnedModules.length <= MAX_RAIL_PINNED_MODULES);
-  assert.equal(defaultRail.pinnedModules.length, 5);
+  assert.equal(defaultRail.pinnedModules.length, 6);
   assert.equal(defaultRail.pinnedModules.find((m) => m.moduleKey === 'crm')?.isActive, true);
+  assert.ok(defaultRail.pinnedModules.some((m) => m.moduleKey === 'sales'));
+  assert.ok(defaultRail.pinnedModules.some((m) => m.moduleKey === 'catalog'));
+  assert.ok(defaultRail.pinnedModules.some((m) => m.moduleKey === 'inventory'));
 
   // When visiting an unpinned authorized module (e.g. meetings), it appears in transientActiveModule
   const transientRail = buildModuleRailModel({
@@ -278,8 +295,8 @@ test('pinning and unpinning enforces authorization and rail cap', () => {
   assert.equal(unpin.changed, true);
   assert.deepEqual(unpin.nextPinnedKeys, ['projects']);
 
-  // Enforces MAX_RAIL_PINNED_MODULES cap
-  const fullPins = ['crm', 'projects', 'tasks', 'finance', 'notes', 'calendar'];
+  // Enforces MAX_RAIL_PINNED_MODULES cap (7)
+  const fullPins = ['sales', 'catalog', 'inventory', 'crm', 'projects', 'tasks', 'finance'];
   const overCap = togglePinnedModuleKey({
     moduleKey: 'hrm',
     currentPinnedKeys: fullPins,

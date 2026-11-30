@@ -1,14 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import {
   AlertTriangle,
   ArrowUpLeft,
   Building2,
   Check,
   ChevronDown,
-  ChevronUp,
   CreditCard,
-  FlaskConical,
   Layers,
   LayoutDashboard,
   Plus,
@@ -26,6 +25,9 @@ import {
   filterAndSearchWorkspaces,
   filterOwnerOptions,
 } from '../../core/dashboard/workspaceHomeModel';
+import { buildModuleLauncherModel } from '../../core/navigation/moduleShellRegistry';
+import { getDomainAccentForModule } from '../../core/theme/domainAccents';
+import { renderNavIcon } from '../../components/layout/navIcons';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { OceanInput, OceanSelect, OceanStatusBadge } from '../../shared/ocean-ui/OceanPrimitives';
@@ -35,6 +37,12 @@ import {
   OceanViewSwitcher,
 } from '../../shared/ocean-ui/OceanPresentationPrimitives';
 import type { ActiveFilterChip } from '../../shared/ocean-ui/tableEngine';
+import {
+  STAGGER_CONTAINER_MOTION,
+  STAGGER_ITEM_MOTION,
+} from '../../components/ui/motionPresets';
+
+const SPOTLIGHT_MODULE_KEYS = ['sales', 'catalog', 'inventory', 'finance', 'crm', 'projects'] as const;
 
 export function WorkspaceHubPage() {
   const navigate = useNavigate();
@@ -44,12 +52,11 @@ export function WorkspaceHubPage() {
     workspaces,
     subscriptions,
     plans,
+    registeredModules,
     strictActiveWorkspace,
-    isBackendConnected,
     setActiveWorkspaceId,
     createWorkspace,
     createOrganization,
-    changeOwnerSubscriptionPlan,
   } = useTadbir();
 
   // Directory & Owner Filter State
@@ -59,7 +66,6 @@ export function WorkspaceHubPage() {
   const [wsSearchQuery, setWsSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'read_only_over_quota'>('all');
   const [viewMode, setViewMode] = useState<'cards' | 'list'>('cards');
-  const [devSimulatorOpen, setDevSimulatorOpen] = useState(false);
 
   const ownerDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -94,6 +100,39 @@ export function WorkspaceHubPage() {
   const [orgSlug, setOrgSlug] = useState('');
   const [orgDesc, setOrgDesc] = useState('');
   const [orgFormError, setOrgFormError] = useState<string | null>(null);
+
+  // Active Workspace Spotlight Shortcuts (Sales/Invoices, Products, Inventory, Finance, CRM, Projects)
+  const spotlightModules = useMemo(() => {
+    if (!strictActiveWorkspace) return [];
+    const launcher = buildModuleLauncherModel({
+      pathname: '/',
+      query: '',
+      activeWorkspace: strictActiveWorkspace,
+      organizations,
+      registeredModules,
+      pinnedModuleKeys: null,
+      lastVisitedMap: {},
+      filterMode: 'available',
+    });
+    const allAvailable = launcher.groups.flatMap((g) =>
+      g.items
+        .filter((i) => i.canOpen && i.targetPath)
+        .map((i) => ({ ...i, categoryTitleFa: g.category.labelFa }))
+    );
+    const prioritized = SPOTLIGHT_MODULE_KEYS.map((key) =>
+      allAvailable.find((item) => item.moduleKey === key)
+    ).filter((item): item is NonNullable<typeof item> => Boolean(item));
+    if (prioritized.length >= 6) return prioritized.slice(0, 6);
+    const seen = new Set(prioritized.map((p) => p.moduleKey));
+    for (const item of allAvailable) {
+      if (!seen.has(item.moduleKey)) {
+        prioritized.push(item);
+        seen.add(item.moduleKey);
+      }
+      if (prioritized.length >= 6) break;
+    }
+    return prioritized;
+  }, [strictActiveWorkspace, organizations, registeredModules]);
 
   // Scalable Owner Selector Options
   const ownerOptions = useMemo(
@@ -172,9 +211,7 @@ export function WorkspaceHubPage() {
                 <span className="font-semibold text-[var(--tadbir-text-primary)] truncate">
                   {ws.name}
                 </span>
-                {isCurrent && (
-                  <OceanStatusBadge tone="info" label="فعال" />
-                )}
+                {isCurrent && <OceanStatusBadge tone="info" label="فعال" />}
               </div>
               <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate max-w-xs">
                 {ws.description}
@@ -232,18 +269,10 @@ export function WorkspaceHubPage() {
         align: 'left',
         render: (ws) => (
           <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
-            <Button
-              variant="primary"
-              size="xs"
-              onClick={() => handleEnterWorkspace(ws)}
-            >
+            <Button variant="primary" size="xs" onClick={() => handleEnterWorkspace(ws)}>
               خانه فضا
             </Button>
-            <Button
-              variant="secondary"
-              size="xs"
-              onClick={() => handleOpenConsole(ws)}
-            >
+            <Button variant="secondary" size="xs" onClick={() => handleOpenConsole(ws)}>
               ماژول‌ها
             </Button>
           </div>
@@ -254,7 +283,7 @@ export function WorkspaceHubPage() {
     [strictActiveWorkspace]
   );
 
-  // Current inspected owner context (selected owner or active workspace's owner)
+  // Current inspected owner context
   const inspectedOwner: { ownerType: BillingOwnerType; ownerId: string; ownerLabel: string } =
     useMemo(() => {
       if (ownerFilter === 'personal') {
@@ -416,7 +445,7 @@ export function WorkspaceHubPage() {
     const res = createOrganization({
       name: trimmedName,
       slug: trimmedSlug,
-      description: orgDesc.trim() || 'سازمان ثبت‌شده در تدبیر جامع',
+      description: orgDesc.trim() || 'سازمان ثبت‌شده در OceanHub',
     });
     if (!res.ok) {
       setOrgFormError(res.message);
@@ -431,28 +460,20 @@ export function WorkspaceHubPage() {
     }
   };
 
-  const devPlansForOwner = useMemo(
-    () =>
-      plans.filter(
-        (p) => p.targetOwner === inspectedOwner.ownerType && p.versionStatus === 'published'
-      ),
-    [plans, inspectedOwner.ownerType]
-  );
-
   return (
-    <div className="space-y-5 pb-10">
-      {/* 1. Compact Header — Account & Workspace Center */}
-      <header className="rounded-2xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+    <div className="space-y-6 pb-10">
+      {/* 1. Executive Launchpad Header */}
+      <header className="rounded-[18px] bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-glass-border)] backdrop-blur-xl px-5 py-4.5 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[var(--tadbir-shadow-card)]">
         <div className="min-w-0 space-y-1">
           <p className="text-[12px] font-medium text-[var(--tadbir-text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span>مدیریت حساب و فضاهای کاری</span>
+            <span>خوش آمدید، {user.fullName}</span>
             <span aria-hidden="true">·</span>
-            <span>{user.fullName}</span>
-            <span aria-hidden="true">·</span>
-            <span>{toPersianDigits(workspaces.filter((w) => w.status !== 'archived').length)} فضای در دسترس</span>
+            <span>
+              {toPersianDigits(workspaces.filter((w) => w.status !== 'archived').length)} فضای کاری در دسترس
+            </span>
           </p>
-          <h1 className="text-[20px] sm:text-[22px] font-bold tracking-tight text-[var(--tadbir-text-primary)]">
-            مرکز حساب و فضاها
+          <h1 className="text-[21px] sm:text-[24px] font-bold tracking-tight text-[var(--tadbir-text-primary)]">
+            مرکز کار و فضاهای OceanHub
           </h1>
         </div>
 
@@ -460,10 +481,10 @@ export function WorkspaceHubPage() {
           {strictActiveWorkspace && (
             <Link
               to="/dashboard"
-              className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded-xl bg-[var(--tadbir-primary)] hover:bg-[var(--tadbir-primary-hover)] text-[var(--tadbir-text-on-primary)] text-[13px] font-semibold shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+              className="btn-brand-primary inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[13px] font-semibold"
             >
               <LayoutDashboard className="w-4 h-4" />
-              <span>ورود به خانه «{strictActiveWorkspace.name}»</span>
+              <span>داشبورد «{strictActiveWorkspace.name}»</span>
             </Link>
           )}
           <Button
@@ -486,10 +507,74 @@ export function WorkspaceHubPage() {
         </div>
       </header>
 
-      {/* 2. Owner Context & Subscription Summary Strip (Truthful, No Hard-Coded Limits) */}
+      {/* 2. Immediate Core Shortcuts for Active Workspace */}
+      {strictActiveWorkspace && spotlightModules.length > 0 && (
+        <section aria-labelledby="hub-spotlight-heading" className="space-y-3.5">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div>
+              <h2
+                id="hub-spotlight-heading"
+                className="text-[15px] font-bold text-[var(--tadbir-text-primary)]"
+              >
+                دسترسی فوری در «{strictActiveWorkspace.name}»
+              </h2>
+              <p className="text-[12px] text-[var(--tadbir-text-muted)]">
+                ورود مستقیم به پرکاربردترین بخش‌های عملیاتی فضای کاری فعال
+              </p>
+            </div>
+            <Link
+              to="/dashboard"
+              className="px-3.5 py-1.5 rounded-full bg-[var(--tadbir-primary-subtle)] text-[12px] font-semibold text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-surface-hover)] inline-flex items-center gap-1 shrink-0 transition-colors"
+            >
+              <span>همه ماژول‌های این فضا</span>
+              <ArrowUpLeft className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <motion.div
+            variants={STAGGER_CONTAINER_MOTION}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5"
+          >
+            {spotlightModules.map((mod) => {
+              const modAccent = getDomainAccentForModule(mod.moduleKey);
+              return (
+                <motion.div key={mod.moduleKey} variants={STAGGER_ITEM_MOTION}>
+                  <Link
+                    to={mod.targetPath!}
+                    className="group h-full rounded-[18px] bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-glass-border)] backdrop-blur-xl p-4 flex flex-col justify-between gap-3 transition-all duration-200 hover:-translate-y-1 shadow-[var(--tadbir-shadow-card)] hover:shadow-[var(--tadbir-shadow-elevated)]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span
+                        className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all ${modAccent.softBgClass} ${modAccent.textClass} ${modAccent.hoverSoftBgClass}`}
+                      >
+                        {renderNavIcon(mod.iconKey, 'w-5 h-5')}
+                      </span>
+                      <ArrowUpLeft
+                        className={`w-3.5 h-3.5 text-[var(--tadbir-text-muted)] transition-transform group-hover:-translate-x-0.5 ${modAccent.textClass}`}
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-[13px] font-bold text-[var(--tadbir-text-primary)] truncate transition-colors">
+                        {mod.titleFa}
+                      </h3>
+                      <p className="text-[11px] text-[var(--tadbir-text-muted)] truncate mt-0.5">
+                        {mod.categoryTitleFa}
+                      </p>
+                    </div>
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+        </section>
+      )}
+
+      {/* 3. Owner Context & Subscription Summary Strip */}
       <section
         aria-label="خلاصه مالک انتخاب‌شده و وضعیت اشتراک"
-        className="rounded-2xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+        className="rounded-[18px] bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-glass-border)] backdrop-blur-xl p-5 shadow-[var(--tadbir-shadow-card)]"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5 min-w-0">
@@ -562,7 +647,7 @@ export function WorkspaceHubPage() {
               <>
                 <Link
                   to={ownerBilling.billingPath}
-                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[var(--tadbir-surface-subtle)] hover:bg-[var(--tadbir-surface-hover)] border border-[var(--tadbir-border)] text-[var(--tadbir-text-primary)] text-[12.5px] font-medium transition-colors"
+                  className="ocean-btn-secondary inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[12.5px] font-medium"
                 >
                   <CreditCard className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
                   <span>اشتراک و سهمیه</span>
@@ -570,9 +655,9 @@ export function WorkspaceHubPage() {
                 {ownerBilling.plansPath && (
                   <Link
                     to={ownerBilling.plansPath}
-                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[var(--tadbir-surface)] hover:bg-[var(--tadbir-surface-hover)] border border-[var(--tadbir-border)] text-[var(--tadbir-link)] text-[12.5px] font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--tadbir-primary-subtle)] hover:bg-[var(--tadbir-surface-hover)] text-[var(--tadbir-primary-text)] text-[12.5px] font-semibold transition-colors"
                   >
-                    <span>مقایسه و تغییر طرح</span>
+                    <span>مقایسه طرح‌ها</span>
                     <ArrowUpLeft className="w-3.5 h-3.5" />
                   </Link>
                 )}
@@ -585,7 +670,7 @@ export function WorkspaceHubPage() {
             {inspectedOwner.ownerType === 'organization' && (
               <Link
                 to={`/organizations/${inspectedOwner.ownerId}`}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors"
               >
                 <Building2 className="w-3.5 h-3.5" />
                 <span>مدیریت سازمان</span>
@@ -594,7 +679,7 @@ export function WorkspaceHubPage() {
             {inspectedOwner.ownerType === 'personal' && (
               <Link
                 to="/personal"
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors"
               >
                 <User className="w-3.5 h-3.5" />
                 <span>حساب شخصی</span>
@@ -604,7 +689,7 @@ export function WorkspaceHubPage() {
         </div>
       </section>
 
-      {/* 3. Scalable Workspace Directory Controls (Searchable Owner Selector + Search + View Toggle) */}
+      {/* 4. Workspace Directory */}
       <section aria-labelledby="hub-directory-heading" className="space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
@@ -612,7 +697,7 @@ export function WorkspaceHubPage() {
               فهرست فضاهای کاری
             </h2>
 
-            {/* Searchable Owner Selector (scales to 30+ organizations cleanly) */}
+            {/* Searchable Owner Selector */}
             <div ref={ownerDropdownRef} className="relative w-full sm:w-64">
               <button
                 type="button"
@@ -620,7 +705,7 @@ export function WorkspaceHubPage() {
                 aria-expanded={ownerDropdownOpen}
                 aria-label="انتخاب مالک یا سازمان"
                 onClick={() => setOwnerDropdownOpen((v) => !v)}
-                className="w-full h-10 px-3.5 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] text-[13px] text-[var(--tadbir-text-primary)] flex items-center justify-between gap-2 hover:border-[var(--tadbir-primary-border)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+                className="w-full h-10 px-3.5 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] text-[13px] text-[var(--tadbir-text-primary)] flex items-center justify-between gap-2 hover:border-[var(--tadbir-primary-border)] transition-colors cursor-pointer"
               >
                 <span className="truncate font-medium">{selectedOwnerOption.label}</span>
                 <span className="flex items-center gap-1.5 shrink-0 text-[11.5px] text-[var(--tadbir-text-muted)]">
@@ -664,7 +749,7 @@ export function WorkspaceHubPage() {
                                 setOwnerDropdownOpen(false);
                                 setOwnerSearchQuery('');
                               }}
-                              className={`w-full text-right px-3 py-2 rounded-xl flex items-center justify-between gap-2 transition-colors ${
+                              className={`w-full text-right px-3 py-2 rounded-xl flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 isSelected
                                   ? 'bg-[var(--tadbir-surface-selected)] text-[var(--tadbir-primary-text)]'
                                   : 'hover:bg-[var(--tadbir-surface-hover)] text-[var(--tadbir-text-primary)]'
@@ -680,7 +765,9 @@ export function WorkspaceHubPage() {
                                 <span className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums">
                                   {toPersianDigits(opt.workspaceCount)} فضا
                                 </span>
-                                {isSelected && <Check className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />}
+                                {isSelected && (
+                                  <Check className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
+                                )}
                               </div>
                             </button>
                           </li>
@@ -721,7 +808,6 @@ export function WorkspaceHubPage() {
             />
           </div>
 
-          {/* Cards vs Table View Toggle */}
           <OceanViewSwitcher
             modes={['cards', 'table']}
             value={viewMode === 'list' ? 'table' : 'cards'}
@@ -743,7 +829,6 @@ export function WorkspaceHubPage() {
           }
         />
 
-        {/* Workspace Results */}
         {visibleWorkspaces.length === 0 ? (
           <div className="rounded-2xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] p-8 text-center space-y-2">
             <p className="text-[14px] font-semibold text-[var(--tadbir-text-primary)]">
@@ -774,28 +859,26 @@ export function WorkspaceHubPage() {
               return (
                 <article
                   key={ws.id}
-                  className={`rounded-2xl bg-[var(--tadbir-surface)] border p-5 flex flex-col justify-between gap-4 transition-colors shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${
-                    isCurrent
-                      ? 'border-[var(--tadbir-primary)] ring-1 ring-[var(--tadbir-primary)]/15'
-                      : 'border-[var(--tadbir-border)] hover:border-[var(--tadbir-primary-border)]'
+                  className={`rounded-[18px] bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-glass-border)] backdrop-blur-xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 shadow-[var(--tadbir-shadow-card)] hover:shadow-[var(--tadbir-shadow-elevated)] ${
+                    isCurrent ? 'ring-2 ring-[var(--tadbir-primary)]/40' : ''
                   }`}
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-[11.5px] font-medium text-[var(--tadbir-text-muted)] truncate">
                           {ws.ownerType === 'personal' ? 'حساب شخصی' : ws.ownerName}
                         </p>
-                        <h3 className="text-[15.5px] font-bold text-[var(--tadbir-text-primary)] truncate mt-0.5">
+                        <h3 className="text-[16px] font-bold text-[var(--tadbir-text-primary)] truncate mt-0.5">
                           {ws.name}
                         </h3>
                       </div>
                       {isCurrent ? (
-                        <span className="text-[11.5px] font-semibold text-[var(--tadbir-primary-text)] shrink-0">
+                        <span className="px-2.5 py-1 rounded-full bg-gradient-to-l from-[#2563EB] to-[#3B82F6] text-white text-[11px] font-semibold shrink-0 shadow-xs">
                           فضای فعال
                         </span>
                       ) : isOver ? (
-                        <span className="text-[11.5px] font-semibold text-[var(--tadbir-error-fg)] shrink-0">
+                        <span className="px-2.5 py-1 rounded-full bg-[var(--tadbir-error-bg)] text-[var(--tadbir-error-fg)] text-[11px] font-semibold shrink-0">
                           فقط‌خواندنی
                         </span>
                       ) : null}
@@ -821,19 +904,23 @@ export function WorkspaceHubPage() {
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2">
+                  <div className="pt-3.5 border-t border-[var(--tadbir-border-subtle)]/70 flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => handleEnterWorkspace(ws)}
-                      className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[var(--tadbir-primary-subtle)] border border-[var(--tadbir-primary-border)] text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-primary)] hover:border-[var(--tadbir-primary)] hover:text-[var(--tadbir-text-on-primary)] text-[12.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+                      className={`inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full text-[12.5px] font-semibold transition-all active:scale-[0.98] cursor-pointer ${
+                        isCurrent
+                          ? 'btn-brand-primary'
+                          : 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] hover:bg-gradient-to-l hover:from-[#2563EB] hover:to-[#3B82F6] hover:text-white'
+                      }`}
                     >
                       <LayoutDashboard className="w-3.5 h-3.5" />
-                      <span>{isCurrent ? 'ادامه در خانه فضا' : 'ورود به خانه فضا'}</span>
+                      <span>{isCurrent ? 'ادامه در فضا' : 'ورود به فضا'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleOpenConsole(ws)}
-                      className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-xl text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+                      className="inline-flex items-center gap-1 h-9 px-3.5 rounded-full text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors cursor-pointer"
                     >
                       <span>ماژول‌ها و کنسول</span>
                       <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -855,79 +942,6 @@ export function WorkspaceHubPage() {
           />
         )}
       </section>
-
-      {/* 4. Isolated Development-Only Fixture Plan Simulator (Collapsed by default, NEVER shown when backend is connected) */}
-      {!isBackendConnected && (
-        <section
-          aria-label="ابزار آزمایشی محیط توسعه"
-          className="rounded-2xl bg-[var(--tadbir-surface-subtle)] border border-dashed border-[var(--tadbir-border-strong)] overflow-hidden"
-        >
-          <button
-            type="button"
-            aria-expanded={devSimulatorOpen}
-            onClick={() => setDevSimulatorOpen((v) => !v)}
-            className="w-full px-4 py-3 flex items-center justify-between gap-3 text-right hover:bg-[var(--tadbir-surface-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <FlaskConical className="w-4 h-4 text-[var(--tadbir-text-muted)] shrink-0" />
-              <div className="min-w-0">
-                <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-secondary)]">
-                  شبیه‌ساز محیط توسعه (داده آزمایشی — غیرتجاری)
-                </p>
-                <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate">
-                  فقط برای بررسی وضعیت سهمیه و دسترسی ماژول‌ها در حالت آفلاین؛ بدون پرداخت واقعی و بدون تغییر نقش‌های RBAC.
-                </p>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--tadbir-text-secondary)] shrink-0">
-              <span>{devSimulatorOpen ? 'بستن' : 'باز کردن'}</span>
-              {devSimulatorOpen ? (
-                <ChevronUp className="w-4 h-4" />
-              ) : (
-                <ChevronDown className="w-4 h-4" />
-              )}
-            </span>
-          </button>
-
-          {devSimulatorOpen && (
-            <div className="px-4 pb-4 pt-2 border-t border-[var(--tadbir-border-subtle)] space-y-3">
-              <p className="text-[12px] text-[var(--tadbir-text-secondary)] leading-relaxed">
-                مالک انتخاب‌شده جهت شبیه‌سازی:{' '}
-                <strong className="text-[var(--tadbir-text-primary)]">
-                  {inspectedOwner.ownerLabel}
-                </strong>
-                . تغییر آزمایشی طرح فقط فهرست ماژول‌های مجاز طرح و سهمیه را به‌روزرسانی می‌کند و هیچ‌گاه مجوزهای نقش (RBAC) کاربران را افزایش نمی‌دهد.
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                {devPlansForOwner.map((plan) => {
-                  const isActivePlan = ownerUsage.subscription?.planCode === plan.code;
-                  return (
-                    <button
-                      key={plan.code}
-                      type="button"
-                      disabled={isActivePlan}
-                      onClick={() =>
-                        changeOwnerSubscriptionPlan({
-                          ownerType: inspectedOwner.ownerType,
-                          ownerId: inspectedOwner.ownerId,
-                          planCode: plan.code,
-                        })
-                      }
-                      className={`px-3 py-1.5 rounded-xl text-[12px] font-medium border transition-colors ${
-                        isActivePlan
-                          ? 'bg-[var(--tadbir-surface-selected)] border-[var(--tadbir-primary-border)] text-[var(--tadbir-primary-text)] cursor-default'
-                          : 'bg-[var(--tadbir-surface)] border-[var(--tadbir-border)] text-[var(--tadbir-text-secondary)] hover:border-[var(--tadbir-primary)]'
-                      }`}
-                    >
-                      {plan.name} {isActivePlan ? '(فعال)' : ''}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </section>
-      )}
 
       {/* Create Workspace Modal */}
       <Modal

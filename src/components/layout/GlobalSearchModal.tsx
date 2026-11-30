@@ -1,22 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowLeftRight,
-  Building2,
-  Compass,
-  Layers,
-  Search,
-} from 'lucide-react';
-import { Modal } from '../ui/Modal';
-import { getNavIcon } from './navIcons';
-import type {
-  ContextualNavigationModel,
-  ContextualSearchItem,
-} from '../../core/navigation/navigationRegistry';
-import { searchContextualDestinations } from '../../core/navigation/navigationRegistry';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, CornerDownLeft, Search, X } from 'lucide-react';
 import type { AuthUser, Organization, Workspace } from '../../core/types';
+import {
+  searchContextualDestinations,
+  type ContextualNavigationModel,
+  type ContextualSearchItem,
+} from '../../core/navigation/navigationRegistry';
+import { renderNavIcon } from './navIcons';
+import {
+  COMMAND_PANEL_MOTION,
+  OCEAN_DIALOG_BACKDROP_MOTION,
+} from '../ui/motionPresets';
+import { useDialogFocus } from '../ui/useDialogFocus';
+import { toPersianDigits } from '../../core/logic/platformRules';
 
-interface GlobalSearchModalProps {
+export interface GlobalSearchModalProps {
   open: boolean;
   onClose: () => void;
   model: ContextualNavigationModel;
@@ -24,18 +24,8 @@ interface GlobalSearchModalProps {
   workspaces: readonly Workspace[];
   organizations: readonly Organization[];
   activeWorkspace: Workspace;
-  onSelectItem: (item: ContextualSearchItem) => void;
+  onSelect: (item: ContextualSearchItem) => void;
 }
-
-const BADGE_TONE_CLASSES: Record<
-  NonNullable<ContextualSearchItem['badgeTone']>,
-  string
-> = {
-  primary: 'bg-[var(--tadbir-info-bg)] text-[var(--tadbir-info-fg)] border border-[var(--tadbir-info-border)]',
-  success: 'bg-[var(--tadbir-success-bg)] text-[var(--tadbir-success-fg)] border border-[var(--tadbir-success-border)]',
-  warning: 'bg-[var(--tadbir-warning-bg)] text-[var(--tadbir-warning-fg)] border border-[var(--tadbir-warning-border)]',
-  neutral: 'bg-[var(--tadbir-neutral-bg)] text-[var(--tadbir-neutral-fg)] border border-[var(--tadbir-neutral-border)]',
-};
 
 export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   open,
@@ -45,11 +35,27 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   workspaces,
   organizations,
   activeWorkspace,
-  onSelectItem,
+  onSelect,
 }) => {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  useDialogFocus({
+    open,
+    containerRef: dialogRef,
+    onClose,
+  });
+
+  useEffect(() => {
+    if (open) {
+      setQuery('');
+      setActiveIndex(0);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [open]);
 
   const results = useMemo(
     () =>
@@ -64,196 +70,250 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     [query, model, user, workspaces, organizations, activeWorkspace]
   );
 
-  const flatItems = useMemo<ContextualSearchItem[]>(
+  const filteredCrossEnv = useMemo(() => {
+    if (model.environment === 'platform') return [];
+    if (model.environment === 'workspace') {
+      return results.crossEnv.filter((item) => !item.to.startsWith('/platform'));
+    }
+    return results.crossEnv;
+  }, [model.environment, results.crossEnv]);
+
+  const filteredWorkspaces = model.environment === 'platform' ? [] : results.workspaces;
+  const filteredOrganizations = model.environment === 'platform' ? [] : results.organizations;
+
+  const flatItems = useMemo(
     () => [
       ...results.currentEnv,
-      ...results.workspaces,
-      ...results.organizations,
-      ...results.crossEnv,
+      ...filteredWorkspaces,
+      ...filteredOrganizations,
+      ...filteredCrossEnv,
     ],
-    [results]
+    [results.currentEnv, filteredWorkspaces, filteredOrganizations, filteredCrossEnv]
   );
-
-  useEffect(() => {
-    if (open) {
-      setQuery('');
-      setActiveIndex(0);
-      const t = window.setTimeout(() => inputRef.current?.focus(), 30);
-      return () => window.clearTimeout(t);
-    }
-  }, [open]);
 
   useEffect(() => {
     setActiveIndex(0);
   }, [query]);
 
-  const handleClose = () => {
-    setQuery('');
-    onClose();
-  };
+  useEffect(() => {
+    const activeEl = itemRefs.current[activeIndex];
+    if (activeEl) {
+      activeEl.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activeIndex]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (flatItems.length === 0) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setActiveIndex((idx) => (idx + 1) % flatItems.length);
+      if (flatItems.length > 0) setActiveIndex((prev) => (prev + 1) % flatItems.length);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setActiveIndex((idx) => (idx - 1 + flatItems.length) % flatItems.length);
-    } else if (e.key === 'Enter') {
+      if (flatItems.length > 0) setActiveIndex((prev) => (prev - 1 + flatItems.length) % flatItems.length);
+    } else if (e.key === 'Enter' && flatItems[activeIndex]) {
       e.preventDefault();
-      const target = flatItems[activeIndex];
-      if (target) {
-        onSelectItem(target);
-        handleClose();
-      }
+      onSelect(flatItems[activeIndex]);
+      onClose();
     }
   };
 
-  const renderSection = (
-    title: string,
-    icon: React.ReactNode,
-    items: ContextualSearchItem[],
-    startOffset: number
-  ) => {
-    if (items.length === 0) return null;
-    return (
-      <div>
-        <p className="text-[12px] font-medium text-[var(--tadbir-text-muted)] mb-1.5 flex items-center gap-1.5">
-          {icon}
-          <span>{title}</span>
-        </p>
+  if (typeof document === 'undefined') return null;
+
+  const currentSectionTitle =
+    model.environment === 'platform'
+      ? 'بخش‌های کنسول مستقل پلتفرم'
+      : model.environment === 'organization'
+        ? `بخش‌های ${model.environmentLabelFa}`
+        : `صفحات و ماژول‌های ${activeWorkspace.name}`;
+
+  const sections: Array<{ id: string; title: string; items: ContextualSearchItem[] }> = [
+    { id: 'current', title: currentSectionTitle, items: results.currentEnv },
+    { id: 'ws', title: 'فضاهای کاری', items: filteredWorkspaces },
+    { id: 'org', title: 'سازمان‌ها', items: filteredOrganizations },
+    { id: 'cross', title: 'سایر محیط‌ها', items: filteredCrossEnv },
+  ].filter((s) => s.items.length > 0);
+
+  let runningIdx = 0;
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
         <div
-          role="listbox"
-          aria-label={title}
-          className="divide-y divide-[var(--tadbir-border-subtle)] border border-[var(--tadbir-border)] rounded-2xl overflow-hidden"
+          className="fixed inset-0 z-[85] flex items-start justify-center p-4 sm:p-6 pt-[9vh] sm:pt-[11vh]"
+          onKeyDown={handleKeyDown}
         >
-          {items.map((item, localIdx) => {
-            const flatIdx = startOffset + localIdx;
-            const isHighlighted = flatIdx === activeIndex;
-            const Icon = getNavIcon(item.iconKey);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="option"
-                aria-selected={isHighlighted}
-                onMouseEnter={() => setActiveIndex(flatIdx)}
-                onClick={() => {
-                  onSelectItem(item);
-                  handleClose();
-                }}
-                className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-right transition-colors cursor-pointer ${
-                  isHighlighted
-                    ? 'bg-[var(--tadbir-surface-selected)]'
-                    : 'bg-[var(--tadbir-surface)] hover:bg-[var(--tadbir-surface-hover)]'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-7.5 h-7.5 rounded-xl bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] flex items-center justify-center shrink-0">
-                    <Icon className="w-3.5 h-3.5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-[var(--tadbir-text-primary)] truncate">
-                      {item.label}
-                    </p>
-                    <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate">
-                      {item.subtitle}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {item.badge && (
-                    <span
-                      className={`text-[11px] font-medium px-2 py-0.5 rounded-lg whitespace-nowrap ${
-                        BADGE_TONE_CLASSES[item.badgeTone ?? 'neutral']
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                  <ArrowLeft className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)]" />
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  };
-
-  const wsOffset = results.currentEnv.length;
-  const orgOffset = wsOffset + results.workspaces.length;
-  const crossOffset = orgOffset + results.organizations.length;
-
-  return (
-    <Modal
-      open={open}
-      onClose={handleClose}
-      title="جستجوی سریع در محیط فعال و فضاهای مجاز"
-      subtitle={`نتایج بر اساس محیط فعلی (${model.environmentLabelFa}) و دسترسی‌های تأییدشده نمایش داده می‌شوند.`}
-      size="lg"
-    >
-      <div className="space-y-4" onKeyDown={handleKeyDown}>
-        <div className="relative flex items-center">
-          <Search className="w-4 h-4 text-[var(--tadbir-text-muted)] absolute right-3.5 pointer-events-none" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="عبارت جستجوی سریع"
-            placeholder="مثلاً: پروژه‌ها، وظایف، مخاطبان، فاکتور، تأیید یا اشتراک..."
-            className="w-full h-11 bg-[var(--tadbir-control-bg)] border border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] rounded-xl pr-10 pl-4 text-[14px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:bg-[var(--tadbir-surface)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 focus:outline-none transition-[border-color,box-shadow,background-color] duration-[140ms] motion-reduce:transition-none"
+          <motion.div
+            {...OCEAN_DIALOG_BACKDROP_MOTION}
+            onClick={onClose}
+            className="fixed inset-0 bg-slate-950/40 backdrop-blur-[4px]"
           />
-        </div>
 
-        <div className="space-y-4 max-h-[56vh] overflow-y-auto sidebar-scroll">
-          {renderSection(
-            `صفحات و ماژول‌های ${model.environmentLabelFa}`,
-            <Compass className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />,
-            results.currentEnv,
-            0
-          )}
-
-          {renderSection(
-            'فضاهای کاری مجاز',
-            <Layers className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />,
-            results.workspaces,
-            wsOffset
-          )}
-
-          {renderSection(
-            'سازمان‌های مجاز',
-            <Building2 className="w-3.5 h-3.5 text-[var(--tadbir-pending-icon)]" />,
-            results.organizations,
-            orgOffset
-          )}
-
-          {renderSection(
-            'انتقال به محیط عملیاتی دیگر',
-            <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--tadbir-warning-icon)]" />,
-            results.crossEnv,
-            crossOffset
-          )}
-
-          {results.totalCount === 0 && (
-            <div className="text-center py-8 space-y-1.5">
-              <p className="text-[13.5px] font-medium text-[var(--tadbir-text-secondary)]">
-                نتیجه مجازی برای «{query}» در محیط فعلی یافت نشد.
-              </p>
-              <p className="text-[12px] text-[var(--tadbir-text-muted)]">
-                ماژول‌های غیرفعال یا خارج از اشتراک این فضای کاری در نتایج نمایش داده نمی‌شوند.
-              </p>
+          <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="جستجوی سریع"
+            {...COMMAND_PANEL_MOTION}
+            className="relative z-10 w-full max-w-[660px] rounded-[22px] ocean-modal-surface overflow-hidden flex flex-col max-h-[76vh]"
+          >
+            {/* Spacious Search Input Header */}
+            <div className="flex items-center gap-3 px-5 sm:px-6 py-4 border-b border-[var(--tadbir-border-subtle)]/90">
+              <span className="w-9 h-9 rounded-full bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-primary-text)] flex items-center justify-center shrink-0">
+                <Search className="w-[18px] h-[18px]" />
+              </span>
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="جستجو در فاکتورها، محصولات، انبار، مشتریان، مالی، پروژه‌ها..."
+                className="flex-1 min-w-0 bg-transparent text-[14.5px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:outline-none"
+              />
+              <div className="flex items-center gap-2 shrink-0">
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    aria-label="پاک کردن"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+                <kbd className="hidden sm:inline-flex items-center px-2.5 py-1 text-[10.5px] font-mono rounded-full bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-text-muted)] border border-[var(--tadbir-border-subtle)]">
+                  ESC
+                </kbd>
+              </div>
             </div>
-          )}
-        </div>
 
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--tadbir-border-subtle)] text-[11px] text-[var(--tadbir-text-muted)]">
-          <span>جابه‌جایی با کلیدهای جهت‌دار ↑ ↓ و انتخاب با Enter</span>
-          <span className="font-mono">Esc بستن</span>
+            {/* Balanced Results Body */}
+            <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-5 sidebar-scroll">
+              {sections.length === 0 ? (
+                <div className="py-14 px-6 text-center space-y-2">
+                  <div className="w-12 h-12 mx-auto rounded-full bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-text-muted)] flex items-center justify-center">
+                    <Search className="w-5 h-5" />
+                  </div>
+                  <p className="text-[14px] font-bold text-[var(--tadbir-text-primary)]">
+                    نتیجه‌ای برای «{query}» یافت نشد
+                  </p>
+                  <p className="text-[12.5px] text-[var(--tadbir-text-muted)] max-w-sm mx-auto leading-relaxed">
+                    عبارت دیگری مانند «فاکتور»، «محصولات»، «انبار»، «مالی» یا نام یک فضای کاری را جستجو کنید.
+                  </p>
+                </div>
+              ) : (
+                sections.map((section) => (
+                  <section key={section.id} className="space-y-2">
+                    <div className="px-3 flex items-center justify-between gap-2">
+                      <h3 className="text-[11.5px] font-bold text-[var(--tadbir-text-muted)]">
+                        {section.title}
+                      </h3>
+                      <span className="text-[11px] tabular-nums text-[var(--tadbir-text-muted)]">
+                        {toPersianDigits(section.items.length)} مورد
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      {section.items.map((item) => {
+                        const idx = runningIdx++;
+                        const isSelected = idx === activeIndex;
+                        return (
+                          <button
+                            key={item.id}
+                            ref={(el) => {
+                              itemRefs.current[idx] = el;
+                            }}
+                            type="button"
+                            onMouseEnter={() => setActiveIndex(idx)}
+                            onClick={() => {
+                              onSelect(item);
+                              onClose();
+                            }}
+                            className={`w-full flex items-center justify-between gap-4 px-3.5 py-3 rounded-[14px] text-right transition-all duration-150 cursor-pointer ${
+                              isSelected
+                                ? 'bg-gradient-to-l from-[#2563EB] to-[#3B82F6] text-white shadow-[0_2px_7px_-2px_rgba(37,99,235,0.28)]'
+                                : 'text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)]/80'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              <span
+                                className={`w-9.5 h-9.5 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                                  isSelected
+                                    ? 'bg-white/20 text-white'
+                                    : 'bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-primary-text)]'
+                                }`}
+                              >
+                                {renderNavIcon(item.iconKey, 'w-4 h-4')}
+                              </span>
+                              <div className="min-w-0 space-y-0.5">
+                                <div className="text-[13.5px] font-semibold truncate leading-snug">
+                                  {item.label}
+                                </div>
+                                <div
+                                  className={`text-[12px] truncate leading-snug ${
+                                    isSelected ? 'text-white/80' : 'text-[var(--tadbir-text-muted)]'
+                                  }`}
+                                >
+                                  {item.subtitle}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2.5 shrink-0">
+                              {item.badge && (
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                                    isSelected
+                                      ? 'bg-white/20 text-white'
+                                      : 'bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-text-secondary)]'
+                                  }`}
+                                >
+                                  {item.badge}
+                                </span>
+                              )}
+                              {isSelected ? (
+                                <CornerDownLeft className="w-4 h-4 text-white/95" />
+                              ) : (
+                                <ArrowLeft className="w-4 h-4 text-[var(--tadbir-text-muted)] opacity-45" />
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))
+              )}
+            </div>
+
+            {/* Clean Well-Spaced Keyboard Footer */}
+            <div className="px-5 sm:px-6 py-3.5 border-t border-[var(--tadbir-border-subtle)]/90 bg-[var(--tadbir-surface-subtle)]/80 flex items-center justify-between gap-4 text-[11.5px] text-[var(--tadbir-text-muted)]">
+              <div className="flex items-center gap-4">
+                <span className="inline-flex items-center gap-1.5">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] font-mono text-[10px]">
+                    ↑↓
+                  </kbd>
+                  <span>جابه‌جایی</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] font-mono text-[10px]">
+                    Enter
+                  </kbd>
+                  <span>ورود</span>
+                </span>
+                <span className="hidden sm:inline-flex items-center gap-1.5">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] font-mono text-[10px]">
+                    Esc
+                  </kbd>
+                  <span>بستن</span>
+                </span>
+              </div>
+              <span className="font-medium tabular-nums">
+                {toPersianDigits(flatItems.length)} نتیجه
+              </span>
+            </div>
+          </motion.div>
         </div>
-      </div>
-    </Modal>
+      )}
+    </AnimatePresence>,
+    document.body
   );
 };

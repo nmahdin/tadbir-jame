@@ -1,6 +1,5 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   BarChart3,
@@ -41,7 +40,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { ButtonSizeScopeContext } from '../ui/Button';
-import { OCEAN_TOOLTIP_MOTION } from '../ui/motionPresets';
+import { Tooltip } from '../ui/Tooltip';
 
 interface PageHeaderProps {
   title: string;
@@ -58,27 +57,19 @@ interface PageHeaderProps {
 
 type ModuleAccent = 'blue' | 'teal' | 'amber' | 'violet' | 'coral' | 'indigo' | 'sky';
 
-const CALM_OCEAN_ACCENT = {
-  tile: 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] border border-[var(--tadbir-info-border)]',
-  eyebrow: 'text-[var(--tadbir-text-muted)]',
-  wash: 'from-[var(--tadbir-primary-subtle)]/55 via-transparent to-transparent',
+const DYNAMIC_DOMAIN_ACCENT = {
+  tile: 'text-white shadow-[0_6px_16px_-6px_var(--tadbir-accent-shadow)]',
+  eyebrow: 'text-[var(--tadbir-primary-text)]',
 };
 
-const MODULE_ACCENT_STYLES: Record<
-  ModuleAccent,
-  { tile: string; eyebrow: string; wash: string }
-> = {
-  blue: CALM_OCEAN_ACCENT,
-  teal: CALM_OCEAN_ACCENT,
-  amber: {
-    tile: 'bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-text-primary)] border border-[var(--tadbir-border)]',
-    eyebrow: 'text-[var(--tadbir-text-muted)]',
-    wash: 'from-[var(--tadbir-surface-subtle)]/70 via-transparent to-transparent',
-  },
-  violet: CALM_OCEAN_ACCENT,
-  coral: CALM_OCEAN_ACCENT,
-  indigo: CALM_OCEAN_ACCENT,
-  sky: CALM_OCEAN_ACCENT,
+const MODULE_ACCENT_STYLES: Record<ModuleAccent, { tile: string; eyebrow: string }> = {
+  blue: DYNAMIC_DOMAIN_ACCENT,
+  teal: DYNAMIC_DOMAIN_ACCENT,
+  amber: DYNAMIC_DOMAIN_ACCENT,
+  violet: DYNAMIC_DOMAIN_ACCENT,
+  coral: DYNAMIC_DOMAIN_ACCENT,
+  indigo: DYNAMIC_DOMAIN_ACCENT,
+  sky: DYNAMIC_DOMAIN_ACCENT,
 };
 
 function resolveRoutePresentation(
@@ -378,7 +369,7 @@ function resolveRoutePresentation(
     };
   }
   return {
-    eyebrow: 'تدبیر جامع',
+    eyebrow: 'OceanHub',
     icon: <LayoutDashboard className="w-5 h-5" />,
     accent: 'blue',
   };
@@ -403,41 +394,28 @@ export function PageHeader({
   const { pathname } = useLocation();
   const auto = resolveRoutePresentation(pathname);
   const accentStyle = MODULE_ACCENT_STYLES[auto.accent];
-  const tooltipId = useId();
-  const tooltipWrapRef = useRef<HTMLDivElement>(null);
-  const [tooltipHovered, setTooltipHovered] = useState(false);
-  const [tooltipPinned, setTooltipPinned] = useState(false);
-  const tooltipOpen = tooltipHovered || tooltipPinned;
-
-  useEffect(() => {
-    setTooltipHovered(false);
-    setTooltipPinned(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!tooltipPinned) return;
-    const onDocClick = (e: MouseEvent) => {
-      if (tooltipWrapRef.current && !tooltipWrapRef.current.contains(e.target as Node)) {
-        setTooltipPinned(false);
-      }
-    };
-    document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
-  }, [tooltipPinned]);
 
   const backControlClass =
-    'no-print group/back inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-surface-hover)] px-2.5 py-1 -mr-2.5 rounded-xl transition-colors cursor-pointer';
+    'no-print group/back inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-primary-text)] bg-[var(--tadbir-glass-subtle)] hover:bg-[var(--tadbir-surface-hover)] px-3.5 py-1.5 rounded-full transition-all duration-150 active:scale-[0.98] cursor-pointer';
 
   return (
-    <header className="woodsy-card relative z-20 overflow-visible px-4 py-3.5 sm:px-6 sm:py-4.5">
-      {/* Restrained subtle surface highlight clipped to card radius */}
+    <header className="relative z-20 overflow-visible rounded-[18px] bg-[var(--tadbir-glass-surface)] backdrop-blur-xl border border-[var(--tadbir-glass-border)] px-5 py-4 sm:px-6 sm:py-5 shadow-[var(--tadbir-shadow-card)]">
+      {/* Whisper-soft domain gradient wash clipped cleanly inside header card */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 rounded-[22px] overflow-hidden bg-gradient-to-l ${accentStyle.wash}`}
-      />
+        className="pointer-events-none absolute inset-0 rounded-[18px] overflow-hidden"
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 48% 120% at 96% 0%, var(--tadbir-accent-wash), transparent 72%)',
+          }}
+        />
+      </div>
 
       <div className="relative space-y-3.5">
-        {/* Dedicated top-right back navigation row */}
+        {/* Dedicated top-right capsule back navigation row */}
         {(backTo || onBack) && (
           <div className="flex items-center">
             {backTo ? (
@@ -457,13 +435,17 @@ export function PageHeader({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
           <div className="flex items-center gap-3.5 min-w-0">
             <div
-              className={`hidden sm:flex w-10.5 h-10.5 rounded-2xl items-center justify-center shrink-0 ${accentStyle.tile}`}
+              style={{
+                background:
+                  'linear-gradient(135deg, var(--tadbir-accent-from) 0%, var(--tadbir-accent-to) 100%)',
+              }}
+              className={`hidden sm:flex w-11 h-11 rounded-[14px] items-center justify-center shrink-0 ${accentStyle.tile}`}
             >
               {icon ?? auto.icon}
             </div>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px]">
-                <span className={`font-medium ${accentStyle.eyebrow}`}>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px]">
+                <span className={`font-semibold ${accentStyle.eyebrow}`}>
                   {eyebrow ?? auto.eyebrow}
                 </span>
                 {meta && (
@@ -477,47 +459,20 @@ export function PageHeader({
               </div>
 
               <div className="flex items-center gap-2 mt-0.5">
-                <h1 className="text-[18px] sm:text-[22px] font-bold tracking-[-0.02em] text-[var(--tadbir-text-primary)] leading-snug text-balance">
+                <h1 className="text-[19px] sm:text-[23px] font-bold tracking-[-0.02em] text-[var(--tadbir-text-primary)] leading-snug text-balance">
                   {title}
                 </h1>
 
                 {subtitle && (
-                  <div
-                    ref={tooltipWrapRef}
-                    className="sm:relative inline-flex items-center shrink-0"
-                    onMouseEnter={() => setTooltipHovered(true)}
-                    onMouseLeave={() => setTooltipHovered(false)}
-                  >
+                  <Tooltip content={subtitle} side="bottom">
                     <button
                       type="button"
                       aria-label="توضیحات این بخش"
-                      aria-describedby={tooltipOpen ? tooltipId : undefined}
-                      aria-expanded={tooltipOpen}
-                      onClick={() => setTooltipPinned((v) => !v)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Escape') {
-                          setTooltipPinned(false);
-                          setTooltipHovered(false);
-                        }
-                      }}
-                      className="w-6.5 h-6.5 rounded-lg text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-primary-subtle)] flex items-center justify-center transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+                      className="w-7 h-7 rounded-full text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-primary-subtle)] flex items-center justify-center transition-colors duration-[120ms] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                     >
                       <Info className="w-4 h-4" />
                     </button>
-
-                    <AnimatePresence>
-                      {tooltipOpen && (
-                        <motion.div
-                          id={tooltipId}
-                          role="tooltip"
-                          {...OCEAN_TOOLTIP_MOTION}
-                          className="absolute top-full inset-x-0 sm:inset-x-auto sm:right-0 mt-2 z-50 sm:w-80 max-w-full rounded-2xl bg-[#0F172A] dark:bg-[#1E293B] text-white/95 border border-white/15 dark:border-slate-600/80 px-3.5 py-2.5 text-[12px] leading-relaxed shadow-[0_16px_38px_-8px_rgba(15,23,42,0.5)]"
-                        >
-                          {subtitle}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                  </Tooltip>
                 )}
               </div>
             </div>
@@ -533,7 +488,7 @@ export function PageHeader({
         </div>
 
         {tabs && (
-          <div className="pt-3 border-t border-[var(--tadbir-border-subtle)]">
+          <div className="pt-3 border-t border-[var(--tadbir-border-subtle)]/70">
             {tabs}
           </div>
         )}

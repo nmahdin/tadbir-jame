@@ -277,6 +277,14 @@ export function isCommerceSuiteEnabledForWorkspace(params: {
 }): boolean {
   const { workspace, registeredModules = REGISTERED_MODULES_CATALOG } = params;
   if (workspace.ownerType !== 'organization') return false;
+  const commerceKeys = ['sales', 'catalog', 'inventory', 'purchasing', 'parties'];
+  if (
+    commerceKeys.some((key) =>
+      isModuleAvailableInWorkspace({ moduleKey: key, workspace, registeredModules })
+    )
+  ) {
+    return true;
+  }
   if (!hasVerifiedPermission(workspace.myWorkspacePermissions, 'workspace', 'workspace.settings.manage')) {
     return false;
   }
@@ -287,6 +295,36 @@ export function isCommerceSuiteEnabledForWorkspace(params: {
 }
 
 export function resolveModuleKeyForPath(pathname: string): string | null {
+  if (pathname === '/store-overview' || pathname === '/sales' || pathname.startsWith('/sales/')) {
+    return 'sales';
+  }
+  if (
+    pathname === '/products' ||
+    pathname.startsWith('/products/') ||
+    pathname === '/categories' ||
+    pathname.startsWith('/categories/') ||
+    pathname === '/pricing'
+  ) {
+    return 'catalog';
+  }
+  if (pathname === '/inventory' || pathname.startsWith('/inventory/')) return 'inventory';
+  if (pathname === '/purchasing' || pathname.startsWith('/purchasing/')) return 'purchasing';
+  if (pathname === '/parties' || pathname.startsWith('/parties/')) return 'parties';
+  if (pathname === '/cms' || pathname.startsWith('/cms/') || pathname === '/media') {
+    return 'store-cms';
+  }
+  if (pathname === '/reports' || pathname.startsWith('/reports/')) return 'reports-bi';
+  if (
+    pathname === '/operations' ||
+    pathname.startsWith('/operations/') ||
+    pathname === '/notifications' ||
+    pathname === '/settings/staff' ||
+    pathname.startsWith('/settings/staff/') ||
+    pathname === '/settings/roles' ||
+    pathname === '/settings/business'
+  ) {
+    return 'store-ops';
+  }
   if (pathname === '/projects' || pathname.startsWith('/projects/')) return 'projects';
   if (pathname === '/tasks') return 'tasks';
   if (pathname === '/calendar' || pathname.startsWith('/calendar/')) return 'calendar';
@@ -1352,161 +1390,176 @@ function buildWorkspaceSections(params: {
     });
   }
 
-  // 6. Storefront & Commerce Operations (Only in authorized organizational workspaces)
-  if (commerceEnabled) {
+  // 6. Storefront & Commerce Operations (First-class commerce & retail modules)
+  const commerceGroups: RegistryNavGroup[] = [];
+  if (hasMod('sales') || commerceEnabled) {
+    commerceGroups.push({
+      id: 'sales',
+      label: 'فروش و فاکتورها',
+      environment: 'workspace',
+      sectionId: 'ws_commerce',
+      sectionLabel: 'فروش، کالا و بازرگانی',
+      iconKey: 'receipt',
+      defaultPath: '/sales/invoices',
+      moduleKey: 'sales',
+      items: [
+        { label: 'داشبورد مدیریت فروش', to: '/store-overview', end: true, moduleKey: 'sales', keywords: ['store', 'sales dashboard', 'داشبورد فروش'] },
+        { label: 'فاکتورها و اسناد فروش', to: '/sales/invoices', end: true, moduleKey: 'sales', keywords: ['invoices', 'فاکتور', 'فاکتور فروش'] },
+        { label: 'صدور فاکتور جدید', to: '/sales/invoices/new', moduleKey: 'sales', keywords: ['new invoice', 'صدور فاکتور', 'فاکتور جدید'] },
+        { label: 'فروش عمده و همکاران', to: '/sales/wholesale', moduleKey: 'sales', keywords: ['wholesale', 'عمده'] },
+        { label: 'پیش‌فاکتورهای رسمی', to: '/sales/proformas', moduleKey: 'sales', keywords: ['proforma', 'پیش‌فاکتور'] },
+        { label: 'برگشت از فروش', to: '/sales/returns', moduleKey: 'sales', keywords: ['returns', 'مرجوعی'] },
+        { label: 'قیف مذاکرات عمده', to: '/sales/b2b-pipeline', moduleKey: 'sales', keywords: ['b2b', 'قیف مذاکرات'] },
+        { label: 'پورتال سفارش همکار', to: '/sales/b2b-portal', moduleKey: 'sales', keywords: ['b2b portal', 'پورتال همکار'] },
+        { label: 'یادآور خرید مجدد', to: '/sales/restock-reminders', moduleKey: 'sales', keywords: ['restock', 'یادآور خرید'] },
+        { label: 'حسابداری امانی', to: '/sales/consignment', moduleKey: 'sales', keywords: ['consignment', 'امانی'] },
+      ],
+    });
+  }
+  if (hasMod('catalog') || commerceEnabled) {
+    commerceGroups.push({
+      id: 'catalog',
+      label: 'محصولات و قیمت‌گذاری',
+      environment: 'workspace',
+      sectionId: 'ws_commerce',
+      sectionLabel: 'فروش، کالا و بازرگانی',
+      iconKey: 'package',
+      defaultPath: '/products',
+      moduleKey: 'catalog',
+      items: [
+        { label: 'فهرست محصولات', to: '/products', end: true, moduleKey: 'catalog', keywords: ['products', 'محصولات', 'کالا'] },
+        { label: 'افزودن محصول جدید', to: '/products/new', end: true, moduleKey: 'catalog', keywords: ['new product', 'افزودن محصول'] },
+        { label: 'دسته‌بندی‌ها', to: '/categories', moduleKey: 'catalog', keywords: ['categories', 'دسته‌بندی'] },
+        { label: 'بسته‌های محصول', to: '/products/bundles', moduleKey: 'catalog', keywords: ['bundles', 'بسته محصول'] },
+        { label: 'کاتالوگ همکاران', to: '/products/catalogs', moduleKey: 'catalog', keywords: ['catalogs', 'کاتالوگ'] },
+        { label: 'کیفیت کاتالوگ و نسخه‌ها', to: '/products/quality-audit', moduleKey: 'catalog', keywords: ['catalog quality', 'کیفیت کاتالوگ'] },
+        { label: 'قیمت‌گذاری و تخفیف', to: '/pricing', moduleKey: 'catalog', keywords: ['pricing', 'قیمت‌گذاری'] },
+      ],
+    });
+  }
+  if (hasMod('inventory') || commerceEnabled) {
+    commerceGroups.push({
+      id: 'inventory',
+      label: 'انبار و موجودی',
+      environment: 'workspace',
+      sectionId: 'ws_commerce',
+      sectionLabel: 'فروش، کالا و بازرگانی',
+      iconKey: 'warehouse',
+      defaultPath: '/inventory',
+      moduleKey: 'inventory',
+      items: [
+        { label: 'موجودی و کاردکس', to: '/inventory', end: true, moduleKey: 'inventory', keywords: ['inventory', 'موجودی', 'انبار', 'کاردکس'] },
+        { label: 'مدیریت انبارها', to: '/inventory/warehouses', moduleKey: 'inventory', keywords: ['warehouses', 'انبارها'] },
+        { label: 'برنامه‌ریزی نقطه سفارش', to: '/inventory/reorder', moduleKey: 'inventory', keywords: ['rop', 'reorder', 'نقطه سفارش'] },
+        { label: 'انتقال بین انبارها', to: '/inventory/transfers', moduleKey: 'inventory', keywords: ['transfers', 'انتقال انبار'] },
+        { label: 'قرنطینه و آسیب‌دیدگی', to: '/inventory/quality', moduleKey: 'inventory', keywords: ['quarantine', 'قرنطینه'] },
+      ],
+    });
+  }
+  if (hasMod('purchasing') || commerceEnabled) {
+    commerceGroups.push({
+      id: 'purchasing',
+      label: 'خرید و تأمین کالا',
+      environment: 'workspace',
+      sectionId: 'ws_commerce',
+      sectionLabel: 'فروش، کالا و بازرگانی',
+      iconKey: 'shoppingBag',
+      defaultPath: '/purchasing/orders',
+      moduleKey: 'purchasing',
+      items: [
+        { label: 'سفارش‌های خرید', to: '/purchasing/orders', moduleKey: 'purchasing', keywords: ['purchase orders', 'سفارش خرید'] },
+        { label: 'فاکتورهای خرید', to: '/purchasing/invoices', moduleKey: 'purchasing', keywords: ['purchase invoices', 'فاکتور خرید'] },
+        { label: 'ثبت سند خرید جدید', to: '/purchasing/new', moduleKey: 'purchasing', keywords: ['new purchase', 'سند خرید'] },
+        { label: 'مقایسه تأمین‌کنندگان', to: '/purchasing/suppliers-compare', moduleKey: 'purchasing', keywords: ['suppliers', 'مقایسه تأمین‌کنندگان'] },
+      ],
+    });
+  }
+  if (hasMod('parties') || commerceEnabled) {
+    commerceGroups.push({
+      id: 'parties',
+      label: 'اشخاص و طرف‌های حساب',
+      environment: 'workspace',
+      sectionId: 'ws_commerce',
+      sectionLabel: 'فروش، کالا و بازرگانی',
+      iconKey: 'users',
+      defaultPath: '/parties',
+      moduleKey: 'parties',
+      items: [
+        { label: 'همه اشخاص', to: '/parties', end: true, moduleKey: 'parties', keywords: ['parties', 'اشخاص', 'طرف حساب'] },
+        { label: 'مشتریان خرد', to: '/parties/customers', moduleKey: 'parties', keywords: ['customers', 'مشتریان خرد'] },
+        { label: 'فروشگاه‌های همکار', to: '/parties/partners', moduleKey: 'parties', keywords: ['partners', 'همکاران'] },
+        { label: 'تأمین‌کنندگان', to: '/parties/suppliers', moduleKey: 'parties', keywords: ['suppliers', 'تأمین‌کنندگان'] },
+        { label: 'ثبت شخص جدید', to: '/parties/new', moduleKey: 'parties', keywords: ['new party', 'شخص جدید'] },
+      ],
+    });
+  }
+  if (hasMod('store-cms') || commerceEnabled) {
+    commerceGroups.push({
+      id: 'cms_media',
+      label: 'فروشگاه و رسانه',
+      environment: 'workspace',
+      sectionId: 'ws_commerce',
+      sectionLabel: 'فروش، کالا و بازرگانی',
+      iconKey: 'fileText',
+      defaultPath: '/cms',
+      moduleKey: 'store-cms',
+      items: [
+        { label: 'مدیریت صفحات', to: '/cms', end: true, moduleKey: 'store-cms', keywords: ['cms', 'صفحات'] },
+        { label: 'استودیو محتوا', to: '/cms/content-studio', moduleKey: 'store-cms', keywords: ['content studio', 'استودیو محتوا'] },
+        { label: 'بنرها و اسلایدر', to: '/cms/banners', moduleKey: 'store-cms', keywords: ['banners', 'بنرها'] },
+        { label: 'منوهای سایت', to: '/cms/menus', moduleKey: 'store-cms', keywords: ['menus', 'منوهای سایت'] },
+        { label: 'مقالات و وبلاگ', to: '/cms/articles', moduleKey: 'store-cms', keywords: ['articles', 'مقالات'] },
+        { label: 'کتابخانه فایل و رسانه', to: '/media', moduleKey: 'store-cms', keywords: ['media', 'رسانه'] },
+      ],
+    });
+  }
+  if (hasMod('reports-bi') || commerceEnabled) {
+    commerceGroups.push({
+      id: 'reports_bi',
+      label: 'گزارش‌ها و هوش تجاری',
+      environment: 'workspace',
+      sectionId: 'ws_commerce',
+      sectionLabel: 'فروش، کالا و بازرگانی',
+      iconKey: 'barChart',
+      defaultPath: '/reports/sales',
+      moduleKey: 'reports-bi',
+      items: [
+        { label: 'گزارش پیشرفته فروش', to: '/reports/sales', moduleKey: 'reports-bi', keywords: ['sales report', 'گزارش فروش'] },
+        { label: 'تحلیل سودآوری', to: '/reports/profitability', moduleKey: 'reports-bi', keywords: ['profitability', 'سودآوری'] },
+        { label: 'تحلیل سبد خرید', to: '/reports/basket', moduleKey: 'reports-bi', keywords: ['basket', 'سبد خرید'] },
+        { label: 'شبیه‌ساز سناریو', to: '/reports/simulator', moduleKey: 'reports-bi', keywords: ['what-if', 'شبیه‌ساز'] },
+        { label: 'گزارش انبار', to: '/reports/inventory', moduleKey: 'reports-bi', keywords: ['inventory report', 'گزارش انبار'] },
+        { label: 'گزارش مالی فروش', to: '/reports/finance', moduleKey: 'reports-bi', keywords: ['finance report', 'گزارش مالی'] },
+      ],
+    });
+  }
+  if (hasMod('store-ops') || commerceEnabled) {
+    commerceGroups.push({
+      id: 'operations_store',
+      label: 'عملیات و تنظیمات کسب‌وکار',
+      environment: 'workspace',
+      sectionId: 'ws_commerce',
+      sectionLabel: 'فروش، کالا و بازرگانی',
+      iconKey: 'activity',
+      defaultPath: '/operations/tasks',
+      moduleKey: 'store-ops',
+      items: [
+        { label: 'کارتابل عملیات و وظایف', to: '/operations/tasks', moduleKey: 'store-ops', keywords: ['ops tasks', 'عملیات'] },
+        { label: 'پایش ناهنجاری‌ها', to: '/operations/anomalies', moduleKey: 'store-ops', keywords: ['anomalies', 'ناهنجاری'] },
+        { label: 'بهره‌وری تیم', to: '/operations/productivity', moduleKey: 'store-ops', keywords: ['productivity', 'بهره‌وری'] },
+        { label: 'اتوماسیون فرآیند', to: '/operations/automation', moduleKey: 'store-ops', keywords: ['automation', 'اتوماسیون'] },
+        { label: 'اعلان‌های عملیاتی', to: '/notifications', moduleKey: 'store-ops', keywords: ['notifications', 'اعلان‌ها'] },
+        { label: 'کاربران و پرسنل', to: '/settings/staff', moduleKey: 'store-ops', keywords: ['staff', 'پرسنل'] },
+        { label: 'نقش‌ها و مجوزها', to: '/settings/roles', moduleKey: 'store-ops', keywords: ['roles', 'نقش‌ها'] },
+        { label: 'تنظیمات کسب‌وکار', to: '/settings/business', moduleKey: 'store-ops', keywords: ['business settings', 'تنظیمات کسب‌وکار'] },
+      ],
+    });
+  }
+  if (commerceGroups.length > 0) {
     sections.push({
       id: 'ws_commerce',
-      label: 'عملیات فروشگاهی و بازرگانی',
-      groups: [
-        {
-          id: 'store_dashboard',
-          label: 'داشبورد مدیریت فروش',
-          environment: 'workspace',
-          sectionId: 'ws_commerce',
-          sectionLabel: 'عملیات فروشگاهی و بازرگانی',
-          iconKey: 'layoutDashboard',
-          defaultPath: '/store-overview',
-          items: [
-            { label: 'داشبورد مدیریت فروش', to: '/store-overview', end: true, keywords: ['store', 'sales dashboard', 'فروش'] },
-          ],
-        },
-        {
-          id: 'sales',
-          label: 'فروش و اسناد',
-          environment: 'workspace',
-          sectionId: 'ws_commerce',
-          sectionLabel: 'عملیات فروشگاهی و بازرگانی',
-          iconKey: 'receipt',
-          defaultPath: '/sales/invoices',
-          items: [
-            { label: 'فاکتورها و اسناد فروش', to: '/sales/invoices', end: true, keywords: ['invoices', 'فاکتور فروش'] },
-            { label: 'صدور فاکتور جدید', to: '/sales/invoices/new', keywords: ['new invoice', 'صدور فاکتور'] },
-            { label: 'فروش عمده و همکاران', to: '/sales/wholesale', keywords: ['wholesale', 'عمده'] },
-            { label: 'پیش‌فاکتورهای رسمی', to: '/sales/proformas', keywords: ['proforma', 'پیش‌فاکتور'] },
-            { label: 'برگشت از فروش', to: '/sales/returns', keywords: ['returns', 'مرجوعی'] },
-            { label: 'قیف مذاکرات عمده', to: '/sales/b2b-pipeline', keywords: ['b2b', 'قیف مذاکرات'] },
-            { label: 'پورتال سفارش همکار', to: '/sales/b2b-portal', keywords: ['b2b portal', 'پورتال همکار'] },
-            { label: 'یادآور خرید مجدد', to: '/sales/restock-reminders', keywords: ['restock', 'یادآور خرید'] },
-            { label: 'حسابداری امانی', to: '/sales/consignment', keywords: ['consignment', 'امانی'] },
-          ],
-        },
-        {
-          id: 'catalog',
-          label: 'محصولات و قیمت‌گذاری',
-          environment: 'workspace',
-          sectionId: 'ws_commerce',
-          sectionLabel: 'عملیات فروشگاهی و بازرگانی',
-          iconKey: 'package',
-          defaultPath: '/products',
-          items: [
-            { label: 'فهرست محصولات', to: '/products', end: true, keywords: ['products', 'محصولات'] },
-            { label: 'دسته‌بندی‌ها', to: '/categories', keywords: ['categories', 'دسته‌بندی'] },
-            { label: 'بسته‌های محصول', to: '/products/bundles', keywords: ['bundles', 'بسته محصول'] },
-            { label: 'کاتالوگ همکاران', to: '/products/catalogs', keywords: ['catalogs', 'کاتالوگ'] },
-            { label: 'کیفیت کاتالوگ و نسخه‌ها', to: '/products/quality-audit', keywords: ['catalog quality', 'کیفیت کاتالوگ'] },
-            { label: 'قیمت‌گذاری و تخفیف', to: '/pricing', keywords: ['pricing', 'قیمت‌گذاری'] },
-          ],
-        },
-        {
-          id: 'inventory',
-          label: 'انبار و موجودی',
-          environment: 'workspace',
-          sectionId: 'ws_commerce',
-          sectionLabel: 'عملیات فروشگاهی و بازرگانی',
-          iconKey: 'warehouse',
-          defaultPath: '/inventory',
-          items: [
-            { label: 'موجودی و کاردکس', to: '/inventory', end: true, keywords: ['inventory', 'موجودی', 'انبار'] },
-            { label: 'مدیریت انبارها', to: '/inventory/warehouses', keywords: ['warehouses', 'انبارها'] },
-            { label: 'برنامه‌ریزی نقطه سفارش', to: '/inventory/reorder', keywords: ['rop', 'reorder', 'نقطه سفارش'] },
-            { label: 'انتقال بین انبارها', to: '/inventory/transfers', keywords: ['transfers', 'انتقال انبار'] },
-            { label: 'قرنطینه و آسیب‌دیدگی', to: '/inventory/quality', keywords: ['quarantine', 'قرنطینه'] },
-          ],
-        },
-        {
-          id: 'purchasing',
-          label: 'خرید و تأمین',
-          environment: 'workspace',
-          sectionId: 'ws_commerce',
-          sectionLabel: 'عملیات فروشگاهی و بازرگانی',
-          iconKey: 'shoppingBag',
-          defaultPath: '/purchasing/orders',
-          items: [
-            { label: 'سفارش‌های خرید', to: '/purchasing/orders', keywords: ['purchase orders', 'سفارش خرید'] },
-            { label: 'فاکتورهای خرید', to: '/purchasing/invoices', keywords: ['purchase invoices', 'فاکتور خرید'] },
-            { label: 'ثبت سند خرید جدید', to: '/purchasing/new', keywords: ['new purchase', 'سند خرید'] },
-            { label: 'مقایسه تأمین‌کنندگان', to: '/purchasing/suppliers-compare', keywords: ['suppliers', 'مقایسه تأمین‌کنندگان'] },
-          ],
-        },
-        {
-          id: 'parties',
-          label: 'اشخاص و مشتریان فروشگاه',
-          environment: 'workspace',
-          sectionId: 'ws_commerce',
-          sectionLabel: 'عملیات فروشگاهی و بازرگانی',
-          iconKey: 'users',
-          defaultPath: '/parties',
-          items: [
-            { label: 'همه اشخاص', to: '/parties', end: true, keywords: ['parties', 'اشخاص'] },
-            { label: 'مشتریان خرد', to: '/parties/customers', keywords: ['customers', 'مشتریان خرد'] },
-            { label: 'فروشگاه‌های همکار', to: '/parties/partners', keywords: ['partners', 'همکاران'] },
-            { label: 'تأمین‌کنندگان', to: '/parties/suppliers', keywords: ['suppliers', 'تأمین‌کنندگان'] },
-          ],
-        },
-        {
-          id: 'cms_media',
-          label: 'محتوا و رسانه فروشگاه',
-          environment: 'workspace',
-          sectionId: 'ws_commerce',
-          sectionLabel: 'عملیات فروشگاهی و بازرگانی',
-          iconKey: 'fileText',
-          defaultPath: '/cms',
-          items: [
-            { label: 'مدیریت صفحات', to: '/cms', end: true, keywords: ['cms', 'صفحات'] },
-            { label: 'استودیو محتوا', to: '/cms/content-studio', keywords: ['content studio', 'استودیو محتوا'] },
-            { label: 'بنرها و اسلایدر', to: '/cms/banners', keywords: ['banners', 'بنرها'] },
-            { label: 'منوهای سایت', to: '/cms/menus', keywords: ['menus', 'منوهای سایت'] },
-            { label: 'مقالات و وبلاگ', to: '/cms/articles', keywords: ['articles', 'مقالات'] },
-            { label: 'کتابخانه فایل و رسانه', to: '/media', keywords: ['media', 'رسانه'] },
-          ],
-        },
-        {
-          id: 'reports_bi',
-          label: 'گزارش‌ها و تحلیل فروش',
-          environment: 'workspace',
-          sectionId: 'ws_commerce',
-          sectionLabel: 'عملیات فروشگاهی و بازرگانی',
-          iconKey: 'barChart',
-          defaultPath: '/reports/sales',
-          items: [
-            { label: 'گزارش پیشرفته فروش', to: '/reports/sales', keywords: ['sales report', 'گزارش فروش'] },
-            { label: 'تحلیل سودآوری', to: '/reports/profitability', keywords: ['profitability', 'سودآوری'] },
-            { label: 'تحلیل سبد خرید', to: '/reports/basket', keywords: ['basket', 'سبد خرید'] },
-            { label: 'شبیه‌ساز سناریو', to: '/reports/simulator', keywords: ['what-if', 'شبیه‌ساز'] },
-            { label: 'گزارش انبار', to: '/reports/inventory', keywords: ['inventory report', 'گزارش انبار'] },
-            { label: 'گزارش مالی فروش', to: '/reports/finance', keywords: ['finance report', 'گزارش مالی'] },
-          ],
-        },
-        {
-          id: 'operations_store',
-          label: 'عملیات و تنظیمات فروش',
-          environment: 'workspace',
-          sectionId: 'ws_commerce',
-          sectionLabel: 'عملیات فروشگاهی و بازرگانی',
-          iconKey: 'activity',
-          defaultPath: '/operations/tasks',
-          items: [
-            { label: 'پایش ناهنجاری‌ها', to: '/operations/anomalies', keywords: ['anomalies', 'ناهنجاری'] },
-            { label: 'کارتابل عملیات و وظایف', to: '/operations/tasks', keywords: ['ops tasks', 'عملیات'] },
-            { label: 'بهره‌وری تیم', to: '/operations/productivity', keywords: ['productivity', 'بهره‌وری'] },
-            { label: 'اتوماسیون فرآیند', to: '/operations/automation', keywords: ['automation', 'اتوماسیون'] },
-            { label: 'اعلان‌های عملیاتی', to: '/notifications', keywords: ['notifications', 'اعلان‌ها'] },
-            { label: 'کاربران و پرسنل', to: '/settings/staff', keywords: ['staff', 'پرسنل'] },
-            { label: 'نقش‌ها و مجوزها', to: '/settings/roles', keywords: ['roles', 'نقش‌ها'] },
-            { label: 'تنظیمات کسب‌وکار', to: '/settings/business', keywords: ['business settings', 'تنظیمات کسب‌وکار'] },
-          ],
-        },
-      ],
+      label: 'فروش، کالا و بازرگانی',
+      groups: commerceGroups,
     });
   }
 
@@ -2692,5 +2745,5 @@ export function resolveContextualBreadcrumbs(params: {
     return [{ label: 'عملیات و تنظیمات فروش', to: '/operations/tasks' }, { label: map[pathname] ?? 'جزئیات عملیات' }];
   }
 
-  return [{ label: activeWorkspace?.name ?? 'تدبیر جامع', to: '/' }, { label: 'صفحه جاری' }];
+  return [{ label: activeWorkspace?.name ?? 'OceanHub', to: '/' }, { label: 'صفحه جاری' }];
 }

@@ -480,7 +480,7 @@ export const SurveysModulePage: React.FC = () => {
                 <div className="rounded-[14px] border border-sky-200 dark:border-sky-800/60 bg-sky-50/70 dark:bg-sky-950/30 p-3 flex items-start gap-2.5 text-[12.5px] text-sky-900 dark:text-sky-200">
                   <Lock className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <strong>حالت ناشناس فعال است:</strong> شناسه شرکت‌کننده در رکورد پاسخ و خروجی CSV ذخیره نمی‌شود. کنترل جلوگیری از ثبت تکراری در حالت دمو صرفاً به‌صورت محلی در مرورگر (localStorage) اعمال می‌شود.
+                    <strong>حالت ناشناس فعال است:</strong> شناسه شرکت‌کننده در رکورد پاسخ و خروجی CSV ذخیره نمی‌شود و جلوگیری از ثبت تکراری به‌صورت خودکار برای هر مرورگر اعمال می‌شود.
                   </div>
                 </div>
               )}

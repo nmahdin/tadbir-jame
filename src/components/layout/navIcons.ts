@@ -1,3 +1,4 @@
+import React from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   Activity,
@@ -76,6 +77,10 @@ export const NAV_ICON_MAP: Record<NavIconKey, LucideIcon> = {
 
 export function getNavIcon(key: NavIconKey): LucideIcon {
   return NAV_ICON_MAP[key] ?? LayoutGrid;
+}
+
+export function renderNavIcon(key: NavIconKey, className = 'w-4 h-4'): React.ReactElement {
+  return React.createElement(getNavIcon(key), { className });
 }
 
 export const SIDEBAR_GROUP_ICON_TONES: Record<string, string> = {

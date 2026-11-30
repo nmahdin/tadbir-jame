@@ -39,7 +39,7 @@ export const OceanDialog: React.FC<{
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#171F2E]/35 dark:bg-black/60 backdrop-blur-[3px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#0F172A]/40 dark:bg-black/65 backdrop-blur-md"
         >
           <motion.div
             ref={panelRef}
@@ -48,9 +48,9 @@ export const OceanDialog: React.FC<{
             aria-modal="true"
             aria-labelledby={titleId}
             {...OCEAN_DIALOG_PANEL_MOTION}
-            className={`w-full ${maxWidthClass} rounded-[20px] sm:rounded-[24px] ocean-glass-overlay overflow-hidden outline-none`}
+            className={`w-full ${maxWidthClass} rounded-[22px] ocean-modal-surface overflow-hidden outline-none`}
           >
-            <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--tadbir-border-subtle)]">
+            <div className="flex items-start justify-between gap-3 px-6 py-4.5 border-b border-[var(--tadbir-border-subtle)]/90">
               <div className="min-w-0">
                 <h2 id={titleId} className="text-[16px] font-bold text-[var(--tadbir-text-primary)]">{title}</h2>
                 {description && (
@@ -61,14 +61,14 @@ export const OceanDialog: React.FC<{
                 type="button"
                 onClick={onClose}
                 aria-label="بستن پنجره"
-                className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-all duration-[140ms] active:scale-95 motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-5 max-h-[72vh] overflow-y-auto">{children}</div>
+            <div className="p-6 max-h-[72vh] overflow-y-auto">{children}</div>
             {footer && (
-              <div className="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)]">
+              <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface-subtle)]">
                 {footer}
               </div>
             )}
@@ -157,7 +157,7 @@ export const OceanDrawer: React.FC<{
             aria-modal="true"
             aria-labelledby={titleId}
             {...OCEAN_DRAWER_RTL_END_MOTION}
-            className="w-full max-w-lg h-full ocean-glass-overlay border-y-0 border-l-0 flex flex-col outline-none"
+            className="w-full max-w-lg h-full ocean-modal-surface border-y-0 border-l-0 flex flex-col outline-none"
           >
             <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--tadbir-border-subtle)] shrink-0">
               <div className="min-w-0">
@@ -170,14 +170,14 @@ export const OceanDrawer: React.FC<{
                 type="button"
                 onClick={onClose}
                 aria-label="بستن پنل جزئیات"
-                className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-4">{children}</div>
             {footer && (
-              <div className="px-5 py-3.5 border-t border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] flex items-center justify-end gap-2 shrink-0">
+              <div className="px-5 py-3.5 border-t border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface-subtle)] flex items-center justify-end gap-2 shrink-0">
                 {footer}
               </div>
             )}
@@ -193,25 +193,7 @@ export const OceanDrawer: React.FC<{
 export const OceanBackendNotice: React.FC<{
   endpoint: string;
   compact?: boolean;
-}> = ({ endpoint, compact = false }) => (
-  <div
-    className={`woodsy-card flex items-start gap-2.5 text-[12px] text-[var(--ocean-ink-secondary)] ${
-      compact ? 'px-4 py-3' : 'px-4 py-3.5'
-    }`}
-  >
-    <ServerOff className="w-4 h-4 text-[var(--ocean-primary)] shrink-0 mt-0.5" />
-    <div className="min-w-0 flex-1 leading-relaxed">
-      <span className="font-semibold text-[var(--ocean-ink)]">
-        حالت آداپتور توسعه (عدم اتصال مستقیم به Laravel API):
-      </span>{' '}
-      ساختار داده‌های مرجع نمایش داده می‌شود؛ ثبت تغییرات، پرداخت‌ها و فعال‌سازی اشتراک فقط پس از اتصال به اندپوینت{' '}
-      <code dir="ltr" className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--ocean-panel)] border border-[var(--ocean-border)]">
-        {endpoint}
-      </code>{' '}
-      تأیید می‌شود.
-    </div>
-  </div>
-);
+}> = () => null;
 
 /* ==================== Standard Empty / Forbidden / Skeleton States ==================== */
 

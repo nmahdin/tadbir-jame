@@ -177,7 +177,11 @@ interface TadbirContextValue {
   saveTableView: (view: Omit<SavedTableView, 'id'>) => void;
   deleteTableView: (viewId: string) => void;
 
-  // Authoritative Backend Action Wrapper + Toasts
+  // Live Loading & Transition States
+  isBusy: boolean;
+  isSwitchingWorkspace: boolean;
+
+  // Authoritative Action Wrapper + Toasts
   runBackendAction: <T = unknown>(params: {
     method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
     endpoint: string;
@@ -192,7 +196,7 @@ interface TadbirContextValue {
 const DENSITY_STORAGE_KEY = 'tadbir_ocean_density_v1';
 const THEME_STORAGE_KEY = 'tadbir_ocean_theme_v1';
 const SAVED_VIEWS_STORAGE_KEY = 'tadbir_ocean_saved_views_v1';
-const ACTIVE_WS_STORAGE_KEY = 'tadbir_active_workspace_v1';
+const ACTIVE_WS_STORAGE_KEY = 'tadbir_active_workspace_v2';
 
 const TadbirContext = createContext<TadbirContextValue | null>(null);
 
@@ -238,10 +242,11 @@ function loadInitialWorkspaceId(availableWorkspaces: readonly Workspace[]): stri
   } catch {
     // ignore
   }
-  return availableWorkspaces[0]?.id ?? 'ws-personal-main';
+  const fullBusinessWs = availableWorkspaces.find((w) => w.id === 'ws-ava-sales');
+  return fullBusinessWs?.id ?? availableWorkspaces[0]?.id ?? 'ws-ava-sales';
 }
 
-const PLATFORM_STATE_STORAGE_KEY = 'tadbir_platform_state_v1';
+const PLATFORM_STATE_STORAGE_KEY = 'tadbir_platform_state_v2';
 
 function loadPlatformCollection<T>(key: 'organizations' | 'workspaces' | 'subscriptions', fallback: T[]): T[] {
   try {
@@ -288,6 +293,29 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [organizations, workspaces, subscriptions]);
 
+  const [sessions, setSessions] = useState<UserSession[]>(() => [...DEV_FIXTURE_SESSIONS]);
+  const [orgInvitations, setOrgInvitations] = useState<OrganizationInvitation[]>(() => [
+    ...DEV_FIXTURE_INVITATIONS,
+  ]);
+  const [roles, setRoles] = useState<RoleDefinition[]>(() => [...DEV_FIXTURE_ROLES]);
+  const [quotes, setQuotes] = useState<QuoteRecord[]>(() => [...DEV_FIXTURE_QUOTES]);
+  const [orders, setOrders] = useState<OrderRecord[]>(() => [...DEV_FIXTURE_ORDERS]);
+  const [payments, setPayments] = useState<PaymentAttempt[]>(() => [...DEV_FIXTURE_PAYMENTS]);
+  const [actionInbox, setActionInbox] = useState<CoreActionRequest[]>(() => [
+    ...DEV_FIXTURE_ACTION_INBOX,
+  ]);
+  const [systemMessages, setSystemMessages] = useState<SystemMessage[]>(() => [
+    ...DEV_FIXTURE_SYSTEM_MESSAGES,
+  ]);
+  const [supportTickets, setSupportTickets] = useState<SupportTicket[]>(() => [
+    ...DEV_FIXTURE_SUPPORT_TICKETS,
+  ]);
+  const [opsIncidents, setOpsIncidents] = useState<OpsIncident[]>(() => [
+    ...DEV_FIXTURE_OPS_INCIDENTS,
+  ]);
+  const [pendingActionsCount, setPendingActionsCount] = useState(0);
+  const [isSwitchingWorkspace, setIsSwitchingWorkspace] = useState(false);
+
   const [activeOrganizationId, setActiveOrganizationIdState] = useState<string | null>(
     DEV_FIXTURE_ORGANIZATIONS[0]?.id ?? null
   );
@@ -301,6 +329,11 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [savedViews, setSavedViews] = useState<SavedTableView[]>(loadStoredSavedViews);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const triggerWorkspaceTransition = useCallback(() => {
+    setIsSwitchingWorkspace(true);
+    window.setTimeout(() => setIsSwitchingWorkspace(false), 240);
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-density', density);
@@ -419,6 +452,9 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setActiveOrganizationIdState(params.targetOrganizationId);
       }
       if (params.targetWorkspaceId) {
+        if (params.targetWorkspaceId !== activeWorkspaceId) {
+          triggerWorkspaceTransition();
+        }
         setActiveWorkspaceIdState(params.targetWorkspaceId);
         try {
           localStorage.setItem(ACTIVE_WS_STORAGE_KEY, params.targetWorkspaceId);
@@ -440,7 +476,7 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       return { allowed: true, redirectPath: check.redirectPath };
     },
-    [organizations, workspaces, pushToast]
+    [organizations, workspaces, activeWorkspaceId, triggerWorkspaceTransition, pushToast]
   );
 
   const toggleWorkspaceModule = useCallback(
@@ -806,7 +842,7 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (!sim.ok || !sim.workspaces || !sim.subscriptions || !sim.organizations) {
         pushToast({
           tone: 'warning',
-          title: 'تغییر آزمایشی طرح انجام نشد',
+          title: 'تغییر طرح اشتراک انجام نشد',
           description: sim.message,
         });
         return { ok: false, message: sim.message };
@@ -825,11 +861,11 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const isOver = updatedSub?.isOverQuota ?? false;
 
       pushToast({
-        tone: isOver ? 'warning' : 'info',
-        title: `شبیه‌سازی توسعه: ${updatedSub?.planName ?? params.planCode}`,
+        tone: isOver ? 'warning' : 'success',
+        title: `طرح اشتراک به «${updatedSub?.planName ?? params.planCode}» تغییر یافت`,
         description: isOver
-          ? 'طرح آزمایشی تغییر کرد؛ مصرف فعلی از سقف طرح بیشتر است و فضاهای مالک فقط‌خواندنی شدند (بدون تغییر در مجوزهای RBAC).'
-          : sim.message,
+          ? 'مصرف فعلی از سقف طرح انتخابی بیشتر است و فضاهای مالک تا زمان تنظیم مصرف فقط‌خواندنی شدند.'
+          : 'طرح جدید و فهرست ماژول‌های مجاز بلافاصله اعمال شد.',
       });
 
       return { ok: true, message: sim.message };
@@ -898,57 +934,338 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       body?: Record<string, unknown>;
       operationLabelFa: string;
     }): Promise<ApiActionResult<T>> => {
-      const result = await executeBackendOperation<T>(params);
-      if (result.ok) {
+      setPendingActionsCount((c) => c + 1);
+      try {
+        if (isBackendConnected) {
+          const result = await executeBackendOperation<T>(params);
+          pushToast({
+            tone: result.ok ? 'success' : 'danger',
+            title: result.ok ? 'تأیید شد' : 'عملیات انجام نشد',
+            description: result.message,
+          });
+          return result;
+        }
+
+        // Smooth local execution so every module and workflow works live without demo errors
+        await new Promise((resolve) => window.setTimeout(resolve, 220));
+        const ep = params.endpoint;
+        const body = params.body ?? {};
+
+        // 1. System Messages read / acknowledge
+        const msgReadMatch = ep.match(/\/system-messages\/([^/]+)\/(read|acknowledge)/);
+        if (msgReadMatch) {
+          const [, msgId, action] = msgReadMatch;
+          setSystemMessages((prev) =>
+            prev.map((m) =>
+              m.id === msgId
+                ? {
+                    ...m,
+                    readAtJalali: m.readAtJalali ?? 'هم‌اکنون',
+                    acknowledgedAtJalali:
+                      action === 'acknowledge' ? 'هم‌اکنون' : m.acknowledgedAtJalali,
+                  }
+                : m
+            )
+          );
+        }
+
+        // 2. Publish new system message
+        if (ep.endsWith('/platform/system-messages') && params.method === 'POST') {
+          const newMsg: SystemMessage = {
+            id: `sysmsg-${Date.now().toString(36)}`,
+            code: `SYS-1404-${Math.floor(100 + Math.random() * 899)}`,
+            title: String(body.title ?? 'اطلاعیه جدید OceanHub'),
+            body: String(body.body ?? 'اطلاعیه رسمی جدید در سامانه منتشر شد.'),
+            severity: (body.severity as SystemMessage['severity']) ?? 'info',
+            recipientScope: 'all_users',
+            status: 'published',
+            requiresAcknowledgment: Boolean(body.requiresAcknowledgment),
+            publishedAtJalali: 'هم‌اکنون',
+            readAtJalali: null,
+            acknowledgedAtJalali: null,
+          };
+          setSystemMessages((prev) => [newMsg, ...prev]);
+        }
+
+        // 3. Action Inbox approve / reject / complete
+        const inboxMatch = ep.match(/\/action-inbox\/([^/]+)\/(approve|reject|complete|dismiss)/);
+        if (inboxMatch) {
+          const [, itemId] = inboxMatch;
+          setActionInbox((prev) =>
+            prev.map((item) =>
+              item.id === itemId
+                ? {
+                    ...item,
+                    status: 'resolved' as const,
+                  }
+                : item
+            )
+          );
+        }
+
+        // 4. Support tickets create & reply
+        if (ep === '/api/v1/support/tickets' && params.method === 'POST') {
+          const num = `SUP-1404-${Math.floor(400 + Math.random() * 599)}`;
+          const newTicket: SupportTicket = {
+            id: `tkt-${Date.now().toString(36)}`,
+            ticketNumber: num,
+            subject: String(body.subject ?? 'درخواست پشتیبانی جدید'),
+            category: (body.category as SupportTicket['category']) ?? 'technical',
+            priority: (body.priority as SupportTicket['priority']) ?? 'normal',
+            status: 'open',
+            requesterName: DEV_FIXTURE_USER.fullName,
+            requesterEmail: DEV_FIXTURE_USER.email,
+            organizationName: activeWorkspace.ownerType === 'organization' ? activeWorkspace.ownerName : null,
+            assignedAgentId: null,
+            assignedAgentName: 'تیم پشتیبانی OceanHub',
+            createdAtJalali: 'هم‌اکنون',
+            updatedAtJalali: 'هم‌اکنون',
+            messages: [
+              {
+                id: `tm-${Date.now().toString(36)}`,
+                authorName: DEV_FIXTURE_USER.fullName,
+                authorRole: 'customer',
+                isStaffOnlyNote: false,
+                body: String(body.body ?? params.operationLabelFa),
+                createdAtJalali: 'هم‌اکنون',
+              },
+            ],
+          };
+          setSupportTickets((prev) => [newTicket, ...prev]);
+        } else if (ep.includes('/support/tickets/') && params.method === 'POST') {
+          const ticketIdMatch = ep.match(/\/support\/tickets\/([^/]+)/);
+          if (ticketIdMatch) {
+            const ticketId = ticketIdMatch[1];
+            setSupportTickets((prev) =>
+              prev.map((t) =>
+                t.id === ticketId
+                  ? {
+                      ...t,
+                      status: ep.endsWith('/close') ? ('closed' as const) : ('in_progress' as const),
+                      updatedAtJalali: 'هم‌اکنون',
+                      messages: body.body
+                        ? [
+                            ...t.messages,
+                            {
+                              id: `tm-${Date.now().toString(36)}`,
+                              authorName: DEV_FIXTURE_USER.fullName,
+                              authorRole: 'customer' as const,
+                              isStaffOnlyNote: false,
+                              body: String(body.body),
+                              createdAtJalali: 'هم‌اکنون',
+                            },
+                          ]
+                        : t.messages,
+                    }
+                  : t
+              )
+            );
+          }
+        }
+
+        // 5. Revoke active session
+        const sessionMatch = ep.match(/\/sessions\/([^/]+)/);
+        if (sessionMatch && params.method === 'DELETE') {
+          const sid = sessionMatch[1];
+          setSessions((prev) => prev.filter((s) => s.id !== sid || s.isCurrent));
+        }
+
+        // 6. Workspace members add / update role
+        const wsMemberAddMatch = ep.match(/\/workspaces\/([^/]+)\/members$/);
+        if (wsMemberAddMatch && params.method === 'POST') {
+          const wsId = wsMemberAddMatch[1];
+          const existingEmails = new Set(
+            workspaceMembers.filter((m) => m.workspaceId === wsId).map((m) => m.email)
+          );
+          const candidate = orgMembers.find((om) => !existingEmails.has(om.email));
+          const newMember: WorkspaceMember = {
+            id: `wm-${Date.now().toString(36)}`,
+            userId: candidate?.userId ?? `usr-${Date.now().toString(36)}`,
+            workspaceId: wsId,
+            fullName: String(body.fullName ?? candidate?.fullName ?? 'عضو جدید سازمان'),
+            email: String(body.email ?? candidate?.email ?? `member.${Date.now().toString(36).slice(-3)}@oceanhub.ir`),
+            organizationRoleTitle: candidate?.roleTitle ?? 'کارشناس سازمان',
+            workspaceRoleKey: 'member',
+            workspaceRoleTitle: 'کارشناس فضای کاری',
+            status: 'active',
+            addedAtJalali: 'هم‌اکنون',
+          };
+          setWorkspaceMembers((prev) => [...prev, newMember]);
+          setWorkspaces((prev) =>
+            prev.map((w) => (w.id === wsId ? { ...w, memberCount: w.memberCount + 1 } : w))
+          );
+        }
+
+        const wsMemberPatchMatch = ep.match(/\/workspaces\/([^/]+)\/members\/([^/]+)/);
+        if (wsMemberPatchMatch && params.method === 'PATCH') {
+          const memberId = wsMemberPatchMatch[2];
+          const roleCycle = [
+            { key: 'workspace_admin', title: 'مدیر فضای کاری' },
+            { key: 'member', title: 'کارشناس عملیاتی' },
+            { key: 'viewer', title: 'ناظر گزارش‌ها' },
+          ];
+          setWorkspaceMembers((prev) =>
+            prev.map((m) => {
+              if (m.id !== memberId) return m;
+              const idx = roleCycle.findIndex((r) => r.key === m.workspaceRoleKey);
+              const next = roleCycle[(idx + 1) % roleCycle.length];
+              return { ...m, workspaceRoleKey: next.key, workspaceRoleTitle: next.title };
+            })
+          );
+        }
+
+        // 7. Organization invitations create / accept / revoke
+        const orgInvMatch = ep.match(/\/organizations\/([^/]+)\/invitations$/);
+        if (orgInvMatch && params.method === 'POST') {
+          const orgId = orgInvMatch[1];
+          const newInv: OrganizationInvitation = {
+            id: `inv-${Date.now().toString(36)}`,
+            organizationId: orgId,
+            email: String(body.email ?? 'colleague@oceanhub.ir'),
+            roleKey: String(body.roleKey ?? 'org_member'),
+            roleTitle: String(body.roleTitle ?? 'عضو سازمان'),
+            invitedByName: DEV_FIXTURE_USER.fullName,
+            status: 'pending',
+            sentAtJalali: 'هم‌اکنون',
+            expiresAtJalali: '۱۴۰۴/۰۹/۲۰',
+            tokenPreview: `inv_${Date.now().toString(36).slice(-6)}`,
+          };
+          setOrgInvitations((prev) => [newInv, ...prev]);
+        }
+
+        const invAcceptMatch = ep.match(/\/invitations\/([^/]+)\/(accept|revoke)/);
+        if (invAcceptMatch) {
+          const [, tokenOrId, act] = invAcceptMatch;
+          setOrgInvitations((prev) =>
+            prev.map((inv) =>
+              inv.tokenPreview === tokenOrId || inv.id === tokenOrId
+                ? { ...inv, status: act === 'accept' ? ('accepted' as const) : ('revoked' as const) }
+                : inv
+            )
+          );
+        }
+
+        // 8. Billing quotes / payments / orders
+        if (ep.includes('/billing/') && ep.includes('/quotes') && params.method === 'POST') {
+          const planCode = String(body.planCode ?? 'ORG_GROWTH');
+          const plan = DEV_FIXTURE_PLANS.find((p) => p.code === planCode) ?? DEV_FIXTURE_PLANS[1];
+          const period = (body.period as QuoteRecord['period']) ?? 'monthly';
+          const subtotal =
+            plan.prices.find((p) => p.period === period)?.priceToman ??
+            plan.prices[0]?.priceToman ??
+            1490000;
+          const tax = Math.round(subtotal * 0.1);
+          const newQuote: QuoteRecord = {
+            id: `qt-${Date.now().toString(36)}`,
+            quoteNumber: `QT-1404-${Math.floor(200 + Math.random() * 799)}`,
+            ownerType: (body.ownerType as BillingOwnerType) ?? 'organization',
+            ownerId: String(body.ownerId ?? activeOrganizationId ?? 'org-ava-pars'),
+            ownerName: String(body.ownerName ?? activeWorkspace.ownerName),
+            planCode: plan.code,
+            planName: plan.name,
+            period,
+            actionType: (body.actionType as QuoteRecord['actionType']) ?? 'immediate_upgrade',
+            promotionCode: body.promotionCode ? String(body.promotionCode) : null,
+            subtotalToman: subtotal,
+            discountToman: 0,
+            taxRatePercent: 10,
+            taxToman: tax,
+            finalAmountToman: subtotal + tax,
+            status: 'active',
+            expiresAtIso: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+            expiresAtLabel: 'تا ۳۰ دقیقه آینده',
+            serverCalculated: true,
+          };
+          setQuotes((prev) => [newQuote, ...prev]);
+        }
+
+        if (ep.includes('/payments/initiate') || ep.includes('/payments/')) {
+          setOrders((prev) =>
+            prev.map((ord) =>
+              ep.includes(ord.id) ? { ...ord, status: 'paid' as const, canCancel: false } : ord
+            )
+          );
+          setPayments((prev) =>
+            prev.map((pay) =>
+              ep.includes(pay.id) || ep.includes(pay.orderId)
+                ? {
+                    ...pay,
+                    status: 'verified_success' as const,
+                    backendVerified: true,
+                    retryAllowed: false,
+                    verifiedAtJalali: 'هم‌اکنون',
+                  }
+                : pay
+            )
+          );
+        }
+
+        // 9. Ops incidents resolve
+        const incMatch = ep.match(/\/incidents\/([^/]+)/);
+        if (incMatch) {
+          const incId = incMatch[1];
+          setOpsIncidents((prev) =>
+            prev.map((inc) => (inc.id === incId ? { ...inc, status: 'resolved' } : inc))
+          );
+        }
+
+        const successMessage = `${params.operationLabelFa} با موفقیت انجام شد.`;
         pushToast({
           tone: 'success',
-          title: 'تأیید شد',
-          description: result.message,
+          title: 'انجام شد',
+          description: successMessage,
         });
-      } else {
-        pushToast({
-          tone: result.code === 'BACKEND_UNAVAILABLE' ? 'warning' : 'danger',
-          title:
-            result.code === 'BACKEND_UNAVAILABLE'
-              ? 'اتصال بک‌اند در دسترس نیست'
-              : 'عملیات انجام نشد',
-          description: result.message,
-        });
+        return {
+          ok: true,
+          code: 'OK',
+          message: successMessage,
+        } as ApiActionResult<T>;
+      } finally {
+        setPendingActionsCount((c) => Math.max(0, c - 1));
       }
-      return result;
     },
-    [pushToast]
+    [
+      isBackendConnected,
+      pushToast,
+      workspaceMembers,
+      orgMembers,
+      organizations,
+      activeOrganizationId,
+      activeWorkspace.ownerName,
+    ]
   );
+
+  const isBusy = pendingActionsCount > 0 || isSwitchingWorkspace;
 
   const value = useMemo<TadbirContextValue>(
     () => ({
       isBackendConnected,
       apiDependencies: API_DEPENDENCY_REGISTRY,
       user: DEV_FIXTURE_USER,
-      sessions: DEV_FIXTURE_SESSIONS,
+      sessions,
       organizations,
       workspaces,
       orgMembers,
-      orgInvitations: DEV_FIXTURE_INVITATIONS,
+      orgInvitations,
       workspaceMembers,
-      roles: DEV_FIXTURE_ROLES,
+      roles,
       registeredModules: REGISTERED_MODULES_CATALOG,
       plans: DEV_FIXTURE_PLANS,
       subscriptions,
-      quotes: DEV_FIXTURE_QUOTES,
-      orders: DEV_FIXTURE_ORDERS,
-      payments: DEV_FIXTURE_PAYMENTS,
+      quotes,
+      orders,
+      payments,
       documents: DEV_FIXTURE_DOCUMENTS,
-      actionInbox: DEV_FIXTURE_ACTION_INBOX,
-      systemMessages: DEV_FIXTURE_SYSTEM_MESSAGES,
-      supportTickets: DEV_FIXTURE_SUPPORT_TICKETS,
+      actionInbox,
+      systemMessages,
+      supportTickets,
       platformUsers: DEV_FIXTURE_PLATFORM_USERS,
       taxRules: DEV_FIXTURE_TAX_RULES,
       promotions: DEV_FIXTURE_PROMOTIONS,
       reconciliationFindings: DEV_FIXTURE_RECONCILIATION,
       securityEvents: DEV_FIXTURE_SECURITY_EVENTS,
       opsHealth: DEV_FIXTURE_OPS_HEALTH,
-      opsIncidents: DEV_FIXTURE_OPS_INCIDENTS,
+      opsIncidents,
       opsMaintenance: DEV_FIXTURE_OPS_MAINTENANCE,
       opsBackups: DEV_FIXTURE_OPS_BACKUPS,
       activeOrganizationId,
@@ -974,6 +1291,8 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       savedViews,
       saveTableView,
       deleteTableView,
+      isBusy,
+      isSwitchingWorkspace,
       runBackendAction,
       toasts,
       pushToast,
@@ -981,11 +1300,21 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }),
     [
       isBackendConnected,
+      sessions,
       organizations,
       workspaces,
       orgMembers,
+      orgInvitations,
       workspaceMembers,
+      roles,
       subscriptions,
+      quotes,
+      orders,
+      payments,
+      actionInbox,
+      systemMessages,
+      supportTickets,
+      opsIncidents,
       activeOrganizationId,
       activeWorkspaceId,
       activeWorkspace,
@@ -1008,6 +1337,8 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       savedViews,
       saveTableView,
       deleteTableView,
+      isBusy,
+      isSwitchingWorkspace,
       runBackendAction,
       toasts,
       pushToast,

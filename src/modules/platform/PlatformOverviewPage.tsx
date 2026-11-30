@@ -44,7 +44,7 @@ export const PlatformOverviewPage: React.FC = () => {
     return (
       <PageSurface>
         <OceanForbiddenState
-          title="دسترسی به محیط مدیریت پلتفرم تدبیر مجاز نیست"
+          title="دسترسی به محیط مدیریت پلتفرم OceanHub مجاز نیست"
           permissionKey="platform.overview.view"
         />
       </PageSurface>
@@ -98,9 +98,9 @@ export const PlatformOverviewPage: React.FC = () => {
   return (
     <PageSurface className="space-y-6">
       <PageHeader
-        eyebrow="محیط مدیریت پلتفرم تدبیر جامع"
+        eyebrow="محیط مدیریت پلتفرم OceanHub"
         title="نمای کلی عملیات و راهبری پلتفرم"
-        subtitle="این محیط منحصراً در اختیار مدیران مجاز پلتفرم تدبیر است. شاخص‌های زیر مستقیماً از فهرست‌های واقعی صف‌ها و داده‌های مرجع محاسبه می‌شوند و هیچ معیار نمایشی ساختگی وجود ندارد."
+        subtitle="این محیط منحصراً در اختیار مدیران مجاز پلتفرم OceanHub است. شاخص‌های زیر مستقیماً از فهرست‌های واقعی صف‌ها و داده‌های مرجع محاسبه می‌شوند و هیچ معیار نمایشی ساختگی وجود ندارد."
       />
 
       {!isBackendConnected && (

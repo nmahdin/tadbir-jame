@@ -75,8 +75,8 @@ export const FinanceShellHeader: React.FC<{
         }
         actions={
           <div className="no-print flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/70 px-3 py-1.5 text-[11.5px] font-medium text-slate-600 dark:text-slate-300">
-              <CalendarClock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--tadbir-border)] bg-[var(--tadbir-surface)] px-3 py-1.5 text-[11.5px] font-medium text-[var(--tadbir-text-secondary)]">
+              <CalendarClock className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
               مبنا: {toPersianDigits(fin.demoClockDate)}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/80 dark:bg-emerald-950/40 px-3 py-1.5 text-[11.5px] font-medium text-emerald-700 dark:text-emerald-300">
@@ -99,10 +99,19 @@ export const FinanceShellHeader: React.FC<{
               key={item.key}
               type="button"
               onClick={() => navigate(item.path)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[12px] font-medium whitespace-nowrap transition-all duration-150 cursor-pointer ${
+              style={
                 isActive
-                  ? 'bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.28)]'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-blue-50/80 dark:hover:bg-slate-800/70 hover:text-blue-700 dark:hover:text-blue-300'
+                  ? {
+                      backgroundImage:
+                        'linear-gradient(270deg, var(--tadbir-accent-from), var(--tadbir-accent-to))',
+                      boxShadow: '0 2px 8px -2px var(--tadbir-accent-shadow)',
+                    }
+                  : undefined
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium whitespace-nowrap transition-all duration-150 cursor-pointer ${
+                isActive
+                  ? 'text-white font-semibold'
+                  : 'text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-primary-subtle)] hover:text-[var(--tadbir-primary-text)]'
               }`}
             >
               {item.icon}

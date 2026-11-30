@@ -76,9 +76,9 @@ test('Personal workspace excludes platform admin, org admin, commerce ERP, inact
   assert.ok(!allPaths.includes('/platform'));
   // Quick actions never leak sales invoice in personal workspace
   assert.ok(!model.quickActions.some((qa) => qa.to === '/sales/invoices/new'));
-  // Discoverability counts remain accurate
+  // Discoverability counts remain accurate across all 30 registered modules
   assert.equal(model.inactiveEntitledCount, 3);
-  assert.equal(model.lockedByPlanCount, 7);
+  assert.equal(model.lockedByPlanCount, 15);
 });
 
 test('Restricted workspace (ws-ava-ops) shows only permitted active modules and hides module management CTA', () => {
@@ -130,6 +130,10 @@ test('Full organization workspace (ws-ava-sales) enables entitled active modules
   assert.ok(allPaths.includes('/finance'));
   assert.ok(allPaths.includes('/procurement'));
   assert.ok(allPaths.includes('/sales/invoices/new'));
+  assert.ok(allPaths.includes('/products'));
+  assert.ok(allPaths.includes('/inventory'));
+  assert.ok(allPaths.includes('/purchasing/orders'));
+  assert.ok(allPaths.includes('/parties'));
   // Still never leaks platform admin or org member management into workspace sidebar
   assert.ok(!allPaths.includes('/platform'));
   assert.ok(!allPaths.includes('/organizations/org-ava-pars/members'));
