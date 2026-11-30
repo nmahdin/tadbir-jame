@@ -31,6 +31,8 @@ import {
   paginateRows,
   reconcileSelection,
   resetColumnPreferences,
+  resolveExportTargetRows,
+  resolveMandatoryColumnIds,
   sanitizeColumnPreferences,
   sortTableRows,
   togglePageSelection,
@@ -91,6 +93,8 @@ export interface AdvancedDataTableProps<T> {
   density?: TableDensity;
   workspaceKey?: string;
   totalUnfilteredCount?: number;
+  restricted?: boolean;
+  canExport?: boolean;
 }
 
 export function AdvancedDataTable<T>({
@@ -120,6 +124,8 @@ export function AdvancedDataTable<T>({
   density: densityOverride,
   workspaceKey,
   totalUnfilteredCount,
+  restricted = false,
+  canExport = true,
 }: AdvancedDataTableProps<T>) {
   const tadbir = useOptionalTadbir();
   const densityMeta = getTableDensityMeta(densityOverride ?? tadbir?.density);
@@ -145,6 +151,9 @@ export function AdvancedDataTable<T>({
   }, [data.length, searchValue, sortColumnId, sortDir]);
 
   useEffect(() => {
+    if (restricted && colMenuOpen) {
+      setColMenuOpen(false);
+    }
     const validIds = data.map(getRowId);
     const prevWs = prevWorkspaceRef.current;
     if (prevWs !== resolvedWorkspaceKey) {
@@ -157,9 +166,10 @@ export function AdvancedDataTable<T>({
       reconcileSelection({
         selectedIds: prev,
         validRowIds: validIds,
+        restricted,
       })
     );
-  }, [data, getRowId, resolvedWorkspaceKey]);
+  }, [data, getRowId, resolvedWorkspaceKey, restricted, colMenuOpen]);
 
   useEffect(() => {
     if (!colMenuOpen) return;
@@ -245,11 +255,19 @@ export function AdvancedDataTable<T>({
     }
   };
 
-  const handleExportCsv = (rowsToExport: T[]) => {
+  const handleExportCsv = (scope: 'filtered' | 'selected') => {
     const exportCols = visibleColumns.filter((c) => c.csvValue);
     if (!exportCols.length) return;
+    const target = resolveExportTargetRows({
+      scope,
+      filteredRows: sortedData,
+      selectedRows,
+      restricted,
+      canExport,
+    });
+    if (!target.allowed) return;
     const headers = exportCols.map((c) => c.header);
-    const rows = rowsToExport.map((row) => exportCols.map((c) => c.csvValue!(row)));
+    const rows = target.rows.map((row) => exportCols.map((c) => c.csvValue!(row)));
     triggerCsvDownload(headers, rows, csvFilename || 'tadbir-export.csv');
   };
 
@@ -398,8 +416,10 @@ export function AdvancedDataTable<T>({
                     </div>
                     {columns.map((col) => {
                       const visible = visibleColumns.some((v) => v.id === col.id);
+                      const mandatoryIds = resolveMandatoryColumnIds(columns);
                       const isLocked = Boolean(
-                        col.mandatory || (visible && visibleColumns.length <= Math.min(2, columns.length))
+                        mandatoryIds.includes(col.id) ||
+                          (visible && visibleColumns.length <= Math.min(2, columns.length))
                       );
                       return (
                         <button
@@ -427,16 +447,15 @@ export function AdvancedDataTable<T>({
               </AnimatePresence>
             </div>
 
-            {csvFilename && (
+            {csvFilename && canExport && !restricted && (
               <Button
                 variant="secondary"
                 size="sm"
+                disabled={sortedData.length === 0}
                 icon={<Download className="w-4 h-4" />}
-                onClick={() =>
-                  handleExportCsv(selectedRows.length > 0 ? selectedRows : sortedData)
-                }
+                onClick={() => handleExportCsv('filtered')}
               >
-                خروجی CSV
+                خروجی فیلترشده ({formatPersianNumber(sortedData.length)})
               </Button>
             )}
           </div>
@@ -558,14 +577,15 @@ export function AdvancedDataTable<T>({
                     {act.label}
                   </Button>
                 ))}
-                {csvFilename && (
+                {csvFilename && canExport && !restricted && (
                   <Button
                     variant="secondary"
                     size="sm"
+                    disabled={selectedRows.length === 0}
                     icon={<Download className="w-4 h-4" />}
-                    onClick={() => handleExportCsv(selectedRows)}
+                    onClick={() => handleExportCsv('selected')}
                   >
-                    خروجی انتخاب‌شده‌ها
+                    خروجی انتخاب‌شده‌ها ({formatPersianNumber(selectedRows.length)})
                   </Button>
                 )}
               </div>

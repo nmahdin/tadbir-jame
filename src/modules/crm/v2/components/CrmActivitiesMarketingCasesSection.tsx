@@ -67,6 +67,22 @@ import {
   type CRMServiceCaseType,
 } from '../types';
 import type { UseCrmV2Return } from '../useCrmV2';
+import {
+  CrmAttachmentsPanel,
+  CrmOmnichannelSoftphonePanel,
+  CrmRemindersPanel,
+  CrmTemplatedMessageComposer,
+} from './CrmOmnichannelAndAttachmentsPanels';
+import {
+  CrmBulkDispatchPanel,
+  CrmCustomerJourneyPanel,
+  CrmLandingPagesPanel,
+} from './CrmMarketingExtendedPanels';
+import {
+  CrmCaseSlaKbAndCsatBox,
+  CrmKnowledgeBasePanel,
+  CrmSlaPoliciesPanel,
+} from './CrmServiceSlaKbPanels';
 
 const ACTIVITY_TYPE_LABELS: Record<CRMActivityType, string> = {
   call: 'تماس تلفنی',
@@ -235,6 +251,7 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <OceanSegmentedTabs
+          wrap
           activeId={subTab}
           onChange={setSubTab}
           tabs={[
@@ -243,6 +260,8 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
             { id: 'overdue', label: 'معوق', count: v2.myWorkSummary.overdueActivities.length },
             { id: 'blocked', label: 'مسدود (Blocked)' },
             { id: 'completed', label: 'تکمیل‌شده' },
+            { id: 'reminders', label: 'یادآورها', count: v2.ext.pendingRemindersCount },
+            { id: 'omnichannel', label: 'مرکز تماس و پیام‌رسان‌ها', count: v2.ext.messengerThreads.length },
             { id: 'comm_log', label: 'گزارش ارتباطات', count: crm.wsInteractions.length },
             { id: 'notes', label: 'یادداشت‌های داخلی', count: crm.wsNotes.length },
           ]}
@@ -359,9 +378,14 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
         </OceanPanel>
       )}
 
+      {subTab === 'reminders' && <CrmRemindersPanel v2={v2} />}
+
+      {subTab === 'omnichannel' && <CrmOmnichannelSoftphonePanel v2={v2} />}
+
       {/* Communication Log Sub-tab */}
       {subTab === 'comm_log' && (
         <div className="space-y-4">
+          <CrmTemplatedMessageComposer v2={v2} />
           <OceanPanel className="p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[14px] font-bold text-[var(--ocean-ink)] inline-flex items-center gap-1.5">
@@ -512,11 +536,13 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
               </OceanPanel>
             ))}
           </div>
+
+          <CrmAttachmentsPanel v2={v2} />
         </div>
       )}
 
       {/* Activities Queue + Workbench */}
-      {subTab !== 'comm_log' && subTab !== 'notes' && (
+      {subTab !== 'comm_log' && subTab !== 'notes' && subTab !== 'reminders' && subTab !== 'omnichannel' && (
         <div className="space-y-3.5">
           {/* Toolbar: Search, Progressive Filters, View Switcher */}
           <div className="ocean-panel p-3 space-y-2">
@@ -924,15 +950,23 @@ export const CrmMarketingSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
       </div>
 
       <OceanSegmentedTabs
+        wrap
         activeId={subTab}
         onChange={setSubTab}
         tabs={[
           { id: 'forms', label: 'نگاشت فرم‌ها و جذب سرنخ', count: crm.wsFormMappings.length },
-          { id: 'campaigns', label: 'انتساب کمپین‌ها و عملکرد جذب', count: crm.wsCampaigns.length },
-          { id: 'participants_surveys', label: 'شرکت‌کنندگان و حریم نظرسنجی', count: crm.wsParticipantLinks.length },
-          { id: 'segments', label: 'سگمنت‌های پویا و ایستا', count: crm.wsSegments.length },
+          { id: 'landing_pages', label: 'لندینگ‌ها و وب‌فرم', count: v2.ext.landingPages.length },
+          { id: 'campaigns', label: 'انتساب کمپین‌ها', count: crm.wsCampaigns.length },
+          { id: 'bulk_dispatch', label: 'ارسال گروهی کمپین', count: v2.ext.bulkDispatches.length },
+          { id: 'journeys', label: 'سفر مشتری و نرخ تبدیل', count: v2.ext.customerJourneys.length },
+          { id: 'participants_surveys', label: 'شرکت‌کنندگان و نظرسنجی', count: crm.wsParticipantLinks.length },
+          { id: 'segments', label: 'سگمنت‌ها', count: crm.wsSegments.length },
         ]}
       />
+
+      {subTab === 'landing_pages' && <CrmLandingPagesPanel v2={v2} />}
+      {subTab === 'bulk_dispatch' && <CrmBulkDispatchPanel v2={v2} />}
+      {subTab === 'journeys' && <CrmCustomerJourneyPanel v2={v2} />}
 
       {/* Forms Mapping & Idempotent Capture */}
       {subTab === 'forms' && (
@@ -1286,7 +1320,8 @@ export const CrmMarketingSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
  * ================================================================================= */
 
 export const CrmServiceCasesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
-  const { crm, serviceCases, serviceCaseEvents, comprehensiveReport } = v2;
+  const { crm, ext, serviceCases, serviceCaseEvents, comprehensiveReport } = v2;
+  const [serviceTab, setServiceTab] = useState<'cases' | 'sla_policies' | 'knowledge_base'>('cases');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedCaseId, setSelectedCaseId] = useState<string>(serviceCases[0]?.id ?? '');
   const [showCreateCase, setShowCreateCase] = useState(false);
@@ -1382,8 +1417,30 @@ export const CrmServiceCasesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 })
         <strong>مرز دقیق خدمات مشتری CRM:</strong> این بخش برای ثبت و پیگیری پرونده‌های خدمات و درخواست‌های مشتریان در بستر تاریخچه CRM طراحی شده است و جایگزین پشتیبانی پلتفرم تدبیر (SUP) یا هلپ‌دسک سازمانی نیست.
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <OceanSegmentedTabs
+          wrap
+          activeId={serviceTab}
+          onChange={(id) => setServiceTab(id as typeof serviceTab)}
+          tabs={[
+            { id: 'cases', label: 'پرونده‌های خدمات و تیکت‌ها', count: serviceCases.length },
+            { id: 'sla_policies', label: 'سیاست‌های SLA و تشدید', count: ext.slaPolicies.length },
+            { id: 'knowledge_base', label: 'پایگاه دانش مشتریان', count: ext.knowledgeArticles.length },
+          ]}
+        />
+        <OceanButton size="sm" variant="secondary" onClick={() => ext.runSlaBreachCheck()}>
+          <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+          <span>پایش SLA و تشدید موارد نقض‌شده</span>
+        </OceanButton>
+      </div>
+
+      {serviceTab === 'sla_policies' && <CrmSlaPoliciesPanel v2={v2} />}
+      {serviceTab === 'knowledge_base' && <CrmKnowledgeBasePanel v2={v2} />}
+
+      {serviceTab === 'cases' && (
+        <>
       {/* Service Performance KPI Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
         <OceanWidget className="p-3 text-center">
           <p className="text-[11px] text-[var(--ocean-ink-muted)]">کل پرونده‌ها</p>
           <p className="text-[19px] font-bold tabular-nums">{toPersianDigits(scSum.total)}</p>
@@ -1406,6 +1463,14 @@ export const CrmServiceCasesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 })
           <p className="text-[11px] text-[var(--ocean-ink-muted)]">میانگین زمان حل</p>
           <p className="text-[19px] font-bold tabular-nums text-emerald-600">
             {scSum.averageResolutionDays !== null ? `${toPersianDigits(scSum.averageResolutionDays)} روز` : '—'}
+          </p>
+        </OceanWidget>
+        <OceanWidget className="p-3 text-center">
+          <p className="text-[11px] text-[var(--ocean-ink-muted)]">رضایت (CSAT / NPS)</p>
+          <p className="text-[17px] font-bold tabular-nums text-amber-600">
+            {ext.caseSatisfactionSummary.avgCsat !== null
+              ? `${toPersianDigits(ext.caseSatisfactionSummary.avgCsat)}/۵ · NPS ${toPersianDigits(ext.caseSatisfactionSummary.npsScore ?? 0)}`
+              : '—'}
           </p>
         </OceanWidget>
       </div>
@@ -1633,6 +1698,8 @@ export const CrmServiceCasesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 })
                 </OceanButton>
               </div>
             </div>
+
+            <CrmCaseSlaKbAndCsatBox v2={v2} selectedCase={selectedCase} />
           </OceanPanel>
 
           {/* Service Case Event Timeline */}
@@ -1664,6 +1731,8 @@ export const CrmServiceCasesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 })
             </div>
           </OceanPanel>
         </div>
+      )}
+        </>
       )}
     </div>
   );

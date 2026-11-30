@@ -4,6 +4,9 @@ import type {
   CRMEntityType,
   CRMOpportunityStatus,
 } from '../types';
+import type { CrmExtendedSlice } from './extendedTypes';
+
+export * from './extendedTypes';
 
 /* ==================== Normalized Contact Methods, Categories & Groups (Sections 5–6) ==================== */
 
@@ -624,7 +627,7 @@ export interface CrmV2ComprehensiveReport {
 
 /* ==================== Unified CRM 2.0 Repository Slice (Schema v9) ==================== */
 
-export interface CrmV2Slice {
+export interface CrmV2Slice extends CrmExtendedSlice {
   crmContactMethodsV2: CRMContactMethodV2[];
   crmContactProfiles: CRMContactProfileExtension[];
   crmCustomerCategories: CRMCustomerCategory[];

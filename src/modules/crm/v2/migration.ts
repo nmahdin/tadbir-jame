@@ -365,6 +365,47 @@ export function migrateRepoToCrmV9(
       ? input.crmSettingsConfigs
       : defaults.crmSettingsConfigs,
     crmMigrationReport: migrationReport,
+    crmProducts: Array.isArray(input.crmProducts) ? input.crmProducts : defaults.crmProducts,
+    crmPricebooks: Array.isArray(input.crmPricebooks) ? input.crmPricebooks : defaults.crmPricebooks,
+    crmSalesOrders: Array.isArray(input.crmSalesOrders) ? input.crmSalesOrders : defaults.crmSalesOrders,
+    crmCustomerContracts: Array.isArray(input.crmCustomerContracts)
+      ? input.crmCustomerContracts
+      : defaults.crmCustomerContracts,
+    crmLandingPages: Array.isArray(input.crmLandingPages) ? input.crmLandingPages : defaults.crmLandingPages,
+    crmBulkDispatches: Array.isArray(input.crmBulkDispatches) ? input.crmBulkDispatches : defaults.crmBulkDispatches,
+    crmCustomerJourneys: Array.isArray(input.crmCustomerJourneys)
+      ? input.crmCustomerJourneys
+      : defaults.crmCustomerJourneys,
+    crmSlaPolicies: Array.isArray(input.crmSlaPolicies) ? input.crmSlaPolicies : defaults.crmSlaPolicies,
+    crmKnowledgeArticles: Array.isArray(input.crmKnowledgeArticles)
+      ? input.crmKnowledgeArticles
+      : defaults.crmKnowledgeArticles,
+    crmCaseFeedbacks: Array.isArray(input.crmCaseFeedbacks) ? input.crmCaseFeedbacks : defaults.crmCaseFeedbacks,
+    crmAttachments: Array.isArray(input.crmAttachments) ? input.crmAttachments : defaults.crmAttachments,
+    crmMessengerThreads: Array.isArray(input.crmMessengerThreads)
+      ? input.crmMessengerThreads
+      : defaults.crmMessengerThreads,
+    crmAutomationRules: Array.isArray(input.crmAutomationRules)
+      ? input.crmAutomationRules
+      : defaults.crmAutomationRules,
+    crmAutomationLogs: Array.isArray(input.crmAutomationLogs) ? input.crmAutomationLogs : defaults.crmAutomationLogs,
+    crmReminders: Array.isArray(input.crmReminders) ? input.crmReminders : defaults.crmReminders,
+    crmSystemNotifications: Array.isArray(input.crmSystemNotifications)
+      ? input.crmSystemNotifications
+      : defaults.crmSystemNotifications,
+    crmWebhookEndpoints: Array.isArray(input.crmWebhookEndpoints)
+      ? input.crmWebhookEndpoints
+      : defaults.crmWebhookEndpoints,
+    crmMessageQueue: Array.isArray(input.crmMessageQueue) ? input.crmMessageQueue : defaults.crmMessageQueue,
+    crmApiKeys: Array.isArray(input.crmApiKeys) ? input.crmApiKeys : defaults.crmApiKeys,
+    crmCustomReports: Array.isArray(input.crmCustomReports) ? input.crmCustomReports : defaults.crmCustomReports,
+    crmSharedReportLinks: Array.isArray(input.crmSharedReportLinks)
+      ? input.crmSharedReportLinks
+      : defaults.crmSharedReportLinks,
+    crmFormLayouts: Array.isArray(input.crmFormLayouts) ? input.crmFormLayouts : defaults.crmFormLayouts,
+    crmMessageTemplates: Array.isArray(input.crmMessageTemplates)
+      ? input.crmMessageTemplates
+      : defaults.crmMessageTemplates,
   };
 
   return {
@@ -397,13 +438,23 @@ export function createCrmRecoveryExportJson(
     crmOpportunities: repo.crmOpportunities.filter((x) => x.workspaceId === workspaceId),
     crmOpportunityStakeholders: repo.crmOpportunityStakeholders.filter((x) => x.workspaceId === workspaceId),
     crmSalesProposals: repo.crmSalesProposals.filter((x) => x.workspaceId === workspaceId),
+    crmProducts: (repo.crmProducts ?? []).filter((x) => x.workspaceId === workspaceId),
+    crmSalesOrders: (repo.crmSalesOrders ?? []).filter((x) => x.workspaceId === workspaceId),
+    crmCustomerContracts: (repo.crmCustomerContracts ?? []).filter((x) => x.workspaceId === workspaceId),
     crmActivities: repo.crmActivities.filter((x) => x.workspaceId === workspaceId),
     crmInteractions: repo.crmInteractions.filter((x) => x.workspaceId === workspaceId),
+    crmAttachments: (repo.crmAttachments ?? []).filter((x) => x.workspaceId === workspaceId),
     crmServiceCases: repo.crmServiceCases.filter((x) => x.workspaceId === workspaceId),
     crmServiceCaseEvents: repo.crmServiceCaseEvents.filter((x) => x.workspaceId === workspaceId),
+    crmKnowledgeArticles: (repo.crmKnowledgeArticles ?? []).filter((x) => x.workspaceId === workspaceId),
     crmSegments: repo.crmSegments.filter((x) => x.workspaceId === workspaceId),
+    crmLandingPages: (repo.crmLandingPages ?? []).filter((x) => x.workspaceId === workspaceId),
+    crmCustomerJourneys: (repo.crmCustomerJourneys ?? []).filter((x) => x.workspaceId === workspaceId),
     crmSalesTargets: repo.crmSalesTargets.filter((x) => x.workspaceId === workspaceId),
     crmAssignmentRules: repo.crmAssignmentRules.filter((x) => x.workspaceId === workspaceId),
+    crmAutomationRules: (repo.crmAutomationRules ?? []).filter((x) => x.workspaceId === workspaceId),
+    crmMessageTemplates: (repo.crmMessageTemplates ?? []).filter((x) => x.workspaceId === workspaceId),
+    crmCustomReports: (repo.crmCustomReports ?? []).filter((x) => x.workspaceId === workspaceId),
   };
   return JSON.stringify(payload, null, 2);
 }

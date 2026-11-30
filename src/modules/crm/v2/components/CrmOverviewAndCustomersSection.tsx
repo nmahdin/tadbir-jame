@@ -520,6 +520,105 @@ export const CrmOverviewSection: React.FC<{
           )}
         </OceanPanel>
       </div>
+
+      {/* Notifications, Due Reminders, Expiring Contracts & Open Orders Strip */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <OceanPanel className="xl:col-span-6 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[14px] font-bold text-[var(--tadbir-text-primary)]">
+              اعلان‌های سیستمی و یادآورهای CRM ({toPersianDigits(v2.ext.unreadNotificationsCount)} خوانده‌نشده)
+            </h3>
+            <OceanButton size="sm" variant="secondary" onClick={() => onNavigateSection('admin')}>
+              مدیریت اتوماسیون و اعلان
+            </OceanButton>
+          </div>
+          {v2.ext.systemNotifications.length === 0 && v2.ext.reminders.length === 0 ? (
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">اعلان یا یادآور فعالی ثبت نشده است.</p>
+          ) : (
+            <div className="space-y-2">
+              {v2.ext.systemNotifications.slice(0, 3).map((notif) => (
+                <div
+                  key={notif.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface)] px-3 py-2 text-[12px]"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[var(--tadbir-text-primary)] truncate">{notif.title}</p>
+                    <p className="text-[11px] text-[var(--tadbir-text-muted)] truncate">{notif.message}</p>
+                  </div>
+                  {!notif.read ? (
+                    <OceanButton size="sm" variant="ghost" onClick={() => v2.ext.markNotificationRead(notif.id)}>
+                      خواندم
+                    </OceanButton>
+                  ) : (
+                    <OceanStatusBadge tone="neutral" label="خوانده‌شده" />
+                  )}
+                </div>
+              ))}
+              {v2.ext.reminders
+                .filter((r) => r.status === 'pending')
+                .slice(0, 2)
+                .map((rem) => (
+                  <div
+                    key={rem.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface-subtle)] px-3 py-2 text-[12px]"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[var(--tadbir-text-primary)] truncate">یادآور: {rem.title}</p>
+                      <p className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums">موعد: {toPersianDigits(rem.dueAt)}</p>
+                    </div>
+                    <OceanButton size="sm" variant="secondary" onClick={() => v2.ext.updateReminderStatus(rem.id, 'completed')}>
+                      انجام شد
+                    </OceanButton>
+                  </div>
+                ))}
+            </div>
+          )}
+        </OceanPanel>
+
+        <OceanPanel className="xl:col-span-6 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[14px] font-bold text-[var(--tadbir-text-primary)]">
+              قراردادها و سفارش‌های فروش فعال
+            </h3>
+            <OceanButton size="sm" variant="secondary" onClick={() => onNavigateSection('proposals')}>
+              فروش، سفارش و قرارداد
+            </OceanButton>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="rounded-xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-subtle)] p-3">
+              <p className="text-[11px] text-[var(--tadbir-text-muted)]">سفارش‌های فروش</p>
+              <p className="text-[18px] font-bold tabular-nums text-[var(--tadbir-text-primary)]">
+                {toPersianDigits(v2.ext.salesOrders.length)} سفارش
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-subtle)] p-3">
+              <p className="text-[11px] text-[var(--tadbir-text-muted)]">قراردادهای فعال / در آستانه انقضا</p>
+              <p className="text-[18px] font-bold tabular-nums text-[var(--tadbir-text-primary)]">
+                {toPersianDigits(v2.ext.contracts.filter((c) => c.status === 'active' || c.status === 'expiring_soon').length)} قرارداد
+              </p>
+            </div>
+          </div>
+          {v2.ext.contracts.slice(0, 3).map((ctr) => (
+            <div
+              key={ctr.id}
+              className="flex items-center justify-between gap-2 rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface)] px-3 py-2 text-[12px]"
+            >
+              <div className="min-w-0">
+                <p className="font-semibold text-[var(--tadbir-text-primary)] truncate">
+                  {ctr.contractNumber} · {ctr.title}
+                </p>
+                <p className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums">
+                  انقضا: {ctr.endDate} · {formatToman(ctr.contractValueToman)}
+                </p>
+              </div>
+              <OceanStatusBadge
+                tone={ctr.status === 'active' ? 'success' : ctr.status === 'expiring_soon' ? 'warning' : 'neutral'}
+                label={ctr.status === 'active' ? 'فعال' : ctr.status === 'expiring_soon' ? 'نزدیک به انقضا' : ctr.status}
+              />
+            </div>
+          ))}
+        </OceanPanel>
+      </div>
     </div>
   );
 };

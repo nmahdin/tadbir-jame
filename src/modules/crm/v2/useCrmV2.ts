@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useTadbir } from '../../../core/context/TadbirContext';
 import { useEngagement, type MutationOutcome } from '../../engagement/EngagementContext';
 import { useCrm } from '../useCrm';
+import { useCrmExtended } from './useCrmExtended';
 import {
   getParticipantContextForContact,
   isActivityOverdue,
@@ -249,6 +250,21 @@ export function useCrmV2() {
     }),
     [activeWorkspaceId, user.id, actorName, today]
   );
+
+  const ext = useCrmExtended({
+    crm,
+    repo,
+    updateRepo,
+    activeWorkspaceId,
+    user,
+    today,
+    actorName,
+    hasPermission,
+    pushToast,
+    contactProfiles,
+    proposals,
+    serviceCases,
+  });
 
   /* ==================== Comprehensive 19-Metric Report & Targets ==================== */
   const computeFilteredReport = useCallback(
@@ -1128,9 +1144,17 @@ export function useCrmV2() {
               ? 'سرنخ واجد شرایط تبدیل به فرصت شد.'
               : 'سرنخ به حد نصاب امتیاز نرسید.',
       });
+      if (evalRes.result === 'qualified') {
+        ext.triggerAutomationEvent({
+          triggerEvent: 'lead_qualified',
+          entityRef: `lead:${lead.id}`,
+          entityLabel: lead.title,
+          context: { priority: lead.priority, expectedValueToman: lead.expectedValueToman, sourceType: lead.sourceType },
+        });
+      }
       return { ok: true, message: 'ارزیابی صلاحیت‌سنجی ثبت شد.', id: assessment.id };
     },
-    [hasPermission, crm, qualificationCriteria, settings.defaultQualificationPassScore, activeWorkspaceId, user.id, actorName, today, updateRepo, pushToast]
+    [hasPermission, crm, qualificationCriteria, settings.defaultQualificationPassScore, activeWorkspaceId, user.id, actorName, today, updateRepo, pushToast, ext]
   );
 
   const assignLeadViaRules = useCallback(
@@ -1507,6 +1531,14 @@ export function useCrmV2() {
         ],
       }));
       pushToast({ tone: 'success', title: `وضعیت پیشنهاد ${prop.proposalNumber} به‌روزرسانی شد` });
+      if (nextStatus === 'accepted') {
+        ext.triggerAutomationEvent({
+          triggerEvent: 'proposal_accepted',
+          entityRef: `proposal:${prop.id}`,
+          entityLabel: `${prop.proposalNumber} (${prop.customerPartyReference})`,
+          context: { expectedValueToman: prop.totalToman },
+        });
+      }
       return { ok: true, message: 'وضعیت پیشنهاد تغییر یافت.' };
     },
     [proposals, hasPermission, pushToast, updateRepo, today, actorName, makeAudit]
@@ -1794,9 +1826,15 @@ export function useCrmV2() {
         ],
       }));
       pushToast({ tone: 'success', title: `پرونده خدمات ${num} ثبت شد` });
+      ext.triggerAutomationEvent({
+        triggerEvent: 'service_case_created',
+        entityRef: `case:${id}`,
+        entityLabel: `${num}: ${newCase.subject}`,
+        context: { priority: params.priority },
+      });
       return { ok: true, message: 'پرونده خدمات ایجاد شد.', id };
     },
-    [hasPermission, crm.eligibleUsers, user.id, actorName, today, serviceCases.length, activeWorkspaceId, updateRepo, makeAudit, pushToast]
+    [hasPermission, crm.eligibleUsers, user.id, actorName, today, serviceCases.length, activeWorkspaceId, updateRepo, makeAudit, pushToast, ext]
   );
 
   const transitionServiceCaseStatus = useCallback(
@@ -2151,6 +2189,7 @@ export function useCrmV2() {
     togglePermissionFlag,
     createQualificationCriterion,
     exportFullRecoveryJson,
+    ext,
   };
 }
 

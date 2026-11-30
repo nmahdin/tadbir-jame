@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { SavedTableView } from '../../core/types';
 import {
+  canDeleteSavedView,
+  classifyLegacyUnownedSavedViews,
   computePageSelectionState,
   filterAccessibleSavedViews,
   getTableDensityMeta,
@@ -12,7 +14,10 @@ import {
   reconcileSelection,
   resetColumnPreferences,
   resolveDataPresentationState,
+  resolveExportTargetRows,
+  resolveMandatoryColumnIds,
   sanitizeColumnPreferences,
+  sanitizeSavedViewRestore,
   sortTableRows,
   togglePageSelection,
 } from './tableEngine';
@@ -50,6 +55,23 @@ test('density normalization enforces 44 / 56 / 68px row geometry', () => {
   assert.equal(normalizeTableDensity('simple'), 'comfortable');
   assert.equal(normalizeTableDensity('comfortable'), 'comfortable');
   assert.equal(getTableDensityMeta('simple').minRowHeightPx, 68);
+});
+
+test('UX-044: comfortable/simple density must never hide columns (decoupled from complexity)', () => {
+  const columns = [
+    { id: 'name', mandatory: true },
+    { id: 'email', hideInSimple: true },
+    { id: 'status', hideInSimple: true },
+    { id: 'owner', hideInSimple: true },
+  ];
+
+  const compactPrefs = sanitizeColumnPreferences({ columns, density: 'compact' });
+  const normalPrefs = sanitizeColumnPreferences({ columns, density: 'normal' });
+  const comfortablePrefs = sanitizeColumnPreferences({ columns, density: 'comfortable' });
+
+  assert.deepEqual(comfortablePrefs.visibleColumnIds, ['name', 'email', 'status', 'owner']);
+  assert.deepEqual(comfortablePrefs.visibleColumnIds, normalPrefs.visibleColumnIds);
+  assert.deepEqual(comfortablePrefs.visibleColumnIds, compactPrefs.visibleColumnIds);
 });
 
 test('matchesNormalizedQuery handles Persian/Arabic letters and Persian digits', () => {
@@ -121,12 +143,12 @@ test('paginateRows handles 0, 1, 20, 100, 1000 rows and clamps out-of-range page
   assert.equal(thousand.endIndex, 1000);
 });
 
-test('selection reconciliation clears on workspace change, prunes deleted rows, and computes indeterminate page state', () => {
-  const valid = new Set(['rec-1', 'rec-2', 'rec-3']);
+test('UX-047 & UX-049: selection reconciliation prunes filtered-out rows, clears on workspace change or restricted state, and prevents silent export fallback', () => {
+  const filteredVisible = new Set(['rec-1', 'rec-2']);
   assert.deepEqual(
     reconcileSelection({
-      selectedIds: ['rec-1', 'rec-deleted', 'rec-2', 'rec-2'],
-      validRowIds: valid,
+      selectedIds: ['rec-1', 'rec-filtered-out', 'rec-2', 'rec-2'],
+      validRowIds: filteredVisible,
       previousWorkspaceKey: 'ws-a',
       nextWorkspaceKey: 'ws-a',
     }),
@@ -136,12 +158,46 @@ test('selection reconciliation clears on workspace change, prunes deleted rows, 
   assert.deepEqual(
     reconcileSelection({
       selectedIds: ['rec-1', 'rec-2'],
-      validRowIds: valid,
+      validRowIds: filteredVisible,
       previousWorkspaceKey: 'ws-a',
       nextWorkspaceKey: 'ws-b',
     }),
     []
   );
+
+  assert.deepEqual(
+    reconcileSelection({
+      selectedIds: ['rec-1', 'rec-2'],
+      validRowIds: filteredVisible,
+      restricted: true,
+    }),
+    []
+  );
+
+  // Zero silent export fallback between selected and filtered
+  const filteredTarget = resolveExportTargetRows({
+    scope: 'filtered',
+    filteredRows: [{ id: 'a' }, { id: 'b' }],
+    selectedRows: [{ id: 'a' }],
+  });
+  assert.equal(filteredTarget.allowed, true);
+  assert.equal(filteredTarget.rows.length, 2);
+
+  const emptySelectedTarget = resolveExportTargetRows({
+    scope: 'selected',
+    filteredRows: [{ id: 'a' }, { id: 'b' }],
+    selectedRows: [],
+  });
+  assert.equal(emptySelectedTarget.allowed, false);
+  assert.equal(emptySelectedTarget.rows.length, 0);
+
+  const restrictedTarget = resolveExportTargetRows({
+    scope: 'filtered',
+    filteredRows: [{ id: 'a' }],
+    selectedRows: [{ id: 'a' }],
+    restricted: true,
+  });
+  assert.equal(restrictedTarget.allowed, false);
 
   const partial = computePageSelectionState(['rec-1', 'rec-2', 'rec-3'], ['rec-2', 'rec-99']);
   assert.equal(partial.allOnPageSelected, false);
@@ -149,51 +205,85 @@ test('selection reconciliation clears on workspace change, prunes deleted rows, 
   assert.equal(partial.pageSelectedCount, 1);
   assert.equal(partial.totalSelectedCount, 2);
 
-  // Toggle partial -> selects entire page while keeping other page selection
   const afterSelectAll = togglePageSelection(['rec-1', 'rec-2', 'rec-3'], ['rec-2', 'rec-99']);
   assert.deepEqual(afterSelectAll.sort(), ['rec-1', 'rec-2', 'rec-3', 'rec-99']);
 
-  // Toggle full page -> clears only current page, preserves rec-99
   const afterClearPage = togglePageSelection(['rec-1', 'rec-2', 'rec-3'], afterSelectAll);
   assert.deepEqual(afterClearPage, ['rec-99']);
 });
 
-test('column sanitization enforces mandatory column lock and never yields 0 visible columns', () => {
-  const columns = [
-    { id: 'name', mandatory: true },
+test('UX-048: column sanitization locks canonical schema identity column even after reordering', () => {
+  const columnsNoExplicitMandatory = [
+    { id: 'identityName' },
     { id: 'email' },
-    { id: 'status', hideInSimple: true },
+    { id: 'status' },
     { id: 'updated', defaultHidden: true },
   ];
 
+  assert.deepEqual(resolveMandatoryColumnIds(columnsNoExplicitMandatory), ['identityName']);
+
+  // User reorders `status` to index 0 and tries to hide `identityName`
   const sanitized = sanitizeColumnPreferences({
-    columns,
-    columnOrder: ['status', 'ghost_col', 'name'],
-    hiddenColumnIds: ['name', 'email', 'status', 'updated'],
+    columns: columnsNoExplicitMandatory,
+    columnOrder: ['status', 'ghost_col', 'identityName'],
+    hiddenColumnIds: ['identityName', 'email', 'status', 'updated'],
     minVisibleColumns: 1,
   });
 
-  assert.equal(sanitized.visibleColumnIds.includes('name'), true);
-  assert.equal(sanitized.hiddenColumnIds.includes('name'), false);
-  assert.equal(sanitized.visibleColumnIds.length >= 1, true);
-  assert.deepEqual(sanitized.columnOrder, ['status', 'name', 'email', 'updated']);
+  // `identityName` stays locked and cannot be hidden even though `status` is now first in columnOrder
+  assert.equal(sanitized.visibleColumnIds.includes('identityName'), true);
+  assert.equal(sanitized.hiddenColumnIds.includes('identityName'), false);
+  assert.equal(sanitized.hiddenColumnIds.includes('status'), true);
+  assert.deepEqual(sanitized.columnOrder, ['status', 'identityName', 'email', 'updated']);
 
-  const reset = resetColumnPreferences(columns);
-  assert.deepEqual(reset.visibleColumnIds, ['name', 'email', 'status']);
+  const reset = resetColumnPreferences(columnsNoExplicitMandatory);
+  assert.deepEqual(reset.visibleColumnIds, ['identityName', 'email', 'status']);
   assert.deepEqual(reset.hiddenColumnIds, ['updated']);
 });
 
-test('saved views filter by table, workspace, permission, and prune invalid columns', () => {
+test('UX-045 & UX-046: saved views isolate per user, workspace, org, scope; exclude unowned legacy views; sanitize stale sort/group/density on restore', () => {
   const views: SavedTableView[] = [
     {
       id: 'v1',
       tableId: 'crm-customers',
       workspaceId: 'ws-1',
-      name: 'نمای فعال',
+      ownerUserId: 'user-a',
+      organizationId: 'org-1',
+      operationalScope: 'workspace',
+      name: 'نمای فعال کاربر الف',
       visibility: 'personal',
       visibleColumnIds: ['name', 'removed_col'],
       columnOrder: ['name', 'removed_col', 'status'],
-      sortKey: 'name',
+      sortKey: 'removed_sort_col',
+      sortDir: 'desc',
+      groupByKey: 'non_groupable_col',
+      pageSize: 50,
+      density: 'simple',
+    },
+    {
+      id: 'v-other-user',
+      tableId: 'crm-customers',
+      workspaceId: 'ws-1',
+      ownerUserId: 'user-b',
+      organizationId: 'org-1',
+      operationalScope: 'workspace',
+      name: 'نمای خصوصی کاربر ب',
+      visibility: 'personal',
+      visibleColumnIds: ['name'],
+      columnOrder: ['name'],
+      sortKey: null,
+      sortDir: 'asc',
+      groupByKey: null,
+    },
+    {
+      id: 'v-legacy-unowned',
+      tableId: 'crm-customers',
+      workspaceId: 'ws-1',
+      name: 'نمای قدیمی بدون مالک',
+      visibility: 'personal',
+      visibleColumnIds: ['name'],
+      columnOrder: ['name'],
+      sortKey: null,
       sortDir: 'asc',
       groupByKey: null,
     },
@@ -201,6 +291,7 @@ test('saved views filter by table, workspace, permission, and prune invalid colu
       id: 'v2',
       tableId: 'crm-customers',
       workspaceId: 'ws-2',
+      ownerUserId: 'user-a',
       name: 'فضای دیگر',
       visibility: 'personal',
       visibleColumnIds: ['name'],
@@ -213,6 +304,7 @@ test('saved views filter by table, workspace, permission, and prune invalid colu
       id: 'v3',
       tableId: 'crm-customers',
       workspaceId: 'ws-1',
+      ownerUserId: 'user-a',
       name: 'فقط ستون حذف‌شده',
       visibility: 'personal',
       visibleColumnIds: ['removed_only'],
@@ -223,18 +315,56 @@ test('saved views filter by table, workspace, permission, and prune invalid colu
     },
   ];
 
-  const filtered = filterAccessibleSavedViews({
+  // Legacy unowned views are classified explicitly without silent ownership reassignment
+  const classified = classifyLegacyUnownedSavedViews(views);
+  assert.equal(classified.legacyUnowned.length, 1);
+  assert.equal(classified.legacyUnowned[0].id, 'v-legacy-unowned');
+
+  // User A in ws-1 / org-1 sees ONLY v1
+  const filteredUserA = filterAccessibleSavedViews({
     views,
     tableId: 'crm-customers',
     workspaceId: 'ws-1',
+    currentUserId: 'user-a',
+    organizationId: 'org-1',
+    operationalScope: 'workspace',
     availableColumnIds: ['name', 'status'],
-    canUseView: (v) => v.id !== 'blocked',
   });
+  assert.equal(filteredUserA.length, 1);
+  assert.equal(filteredUserA[0].id, 'v1');
+  assert.deepEqual(filteredUserA[0].visibleColumnIds, ['name']);
+  assert.deepEqual(filteredUserA[0].columnOrder, ['name', 'status']);
 
-  assert.equal(filtered.length, 1);
-  assert.equal(filtered[0].id, 'v1');
-  assert.deepEqual(filtered[0].visibleColumnIds, ['name']);
-  assert.deepEqual(filtered[0].columnOrder, ['name', 'status']);
+  // User B in same browser/ws-1 sees ONLY v-other-user and cannot delete User A's view
+  const filteredUserB = filterAccessibleSavedViews({
+    views,
+    tableId: 'crm-customers',
+    workspaceId: 'ws-1',
+    currentUserId: 'user-b',
+    organizationId: 'org-1',
+    operationalScope: 'workspace',
+    availableColumnIds: ['name', 'status'],
+  });
+  assert.equal(filteredUserB.length, 1);
+  assert.equal(filteredUserB[0].id, 'v-other-user');
+  assert.equal(canDeleteSavedView(views[0], 'user-b'), false);
+  assert.equal(canDeleteSavedView(views[0], 'user-a'), true);
+
+  // UX-046: Restoring v1 drops invalid sortKey/groupByKey safely and returns local density
+  const restored = sanitizeSavedViewRestore({
+    view: filteredUserA[0],
+    columns: [{ id: 'name', mandatory: true }, { id: 'status' }],
+    sortableColumnIds: ['name'],
+    groupableColumnIds: ['status'],
+    pageSizeOptions: [10, 20, 50],
+    defaultPageSize: 20,
+    defaultSort: { key: 'name', dir: 'asc' },
+  });
+  assert.equal(restored.sortKey, 'name');
+  assert.equal(restored.sortDir, 'asc');
+  assert.equal(restored.groupByKey, null);
+  assert.equal(restored.pageSize, 50);
+  assert.equal(restored.density, 'simple');
 });
 
 test('grouping & state resolution separate empty_catalog from empty_filtered and initial_loading from refreshing', () => {

@@ -38,13 +38,24 @@ import {
   type CRMSalesTargetScope,
 } from '../types';
 import type { UseCrmV2Return } from '../useCrmV2';
+import {
+  CrmCustomReportBuilderPanel,
+  CrmReportExportAndSharePanel,
+} from './CrmCustomReportsAndSharePanels';
+import {
+  CrmApiWebhooksQueuePanel,
+  CrmAutomationRulesPanel,
+  CrmFormLayoutDesignerPanel,
+  CrmTemplatesManagerPanel,
+} from './CrmAutomationTemplatesLayoutApiPanels';
 
 /* =================================================================================
  * GROUP H — COMPREHENSIVE 19-METRIC REPORTS, ANALYTICS & SALES TARGETS
  * ================================================================================= */
 
 export const CrmReportsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
-  const { crm, targetProgressList } = v2;
+  const { crm, ext, targetProgressList } = v2;
+  const [reportTab, setReportTab] = useState<'overview_reports' | 'custom_builder' | 'export_share'>('overview_reports');
   const [ownerFilter, setOwnerFilter] = useState<string>('');
   const [pipelineFilter, setPipelineFilter] = useState<string>('');
 
@@ -68,6 +79,22 @@ export const CrmReportsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
 
   return (
     <div className="space-y-5">
+      <OceanSegmentedTabs
+        wrap
+        activeId={reportTab}
+        onChange={(id) => setReportTab(id as typeof reportTab)}
+        tabs={[
+          { id: 'overview_reports', label: 'تحلیل عملکرد، پیش‌بینی و اهداف' },
+          { id: 'custom_builder', label: 'گزارش‌ساز سفارشی', count: ext.customReports.length },
+          { id: 'export_share', label: 'خروجی CSV/JSON و اشتراک‌گذاری', count: ext.sharedReportLinks.length },
+        ]}
+      />
+
+      {reportTab === 'custom_builder' && <CrmCustomReportBuilderPanel v2={v2} />}
+      {reportTab === 'export_share' && <CrmReportExportAndSharePanel v2={v2} />}
+
+      {reportTab === 'overview_reports' && (
+        <>
       {/* Custom Report Filters Bar */}
       <OceanPanel className="p-4 flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-3">
@@ -200,6 +227,33 @@ export const CrmReportsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
             {rep.customerRetention.retentionRatePercent !== null
               ? `${toPersianDigits(rep.customerRetention.retentionRatePercent)}٪`
               : '—'}
+          </p>
+        </OceanWidget>
+      </div>
+
+      {/* Extended Commercial, Service CSAT/NPS & Contracts Summary Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <OceanWidget className="p-3">
+          <p className="text-[11px] text-[var(--ocean-ink-muted)]">قراردادهای فعال و در آستانه انقضا</p>
+          <p className="text-[16px] font-bold tabular-nums mt-1">
+            {toPersianDigits(ext.contracts.filter((c) => c.status === 'active').length)} فعال ·{' '}
+            <span className="text-amber-600">
+              {toPersianDigits(ext.contracts.filter((c) => c.status === 'expiring_soon').length)} نزدیک به انقضا
+            </span>
+          </p>
+        </OceanWidget>
+        <OceanWidget className="p-3">
+          <p className="text-[11px] text-[var(--ocean-ink-muted)]">ارزش سفارش‌های فروش ثبت‌شده</p>
+          <p className="text-[16px] font-bold tabular-nums text-[#2563EB] mt-1">
+            {formatToman(ext.salesOrders.reduce((acc, o) => acc + (o.status !== 'cancelled' ? o.totalToman : 0), 0))}
+          </p>
+        </OceanWidget>
+        <OceanWidget className="p-3">
+          <p className="text-[11px] text-[var(--ocean-ink-muted)]">شاخص رضایت خدمات مشتری (CSAT / NPS)</p>
+          <p className="text-[16px] font-bold tabular-nums text-emerald-600 mt-1">
+            {ext.caseSatisfactionSummary.avgCsat !== null
+              ? `CSAT ${toPersianDigits(ext.caseSatisfactionSummary.avgCsat)} از ۵ · NPS ${toPersianDigits(ext.caseSatisfactionSummary.npsScore ?? 0)}`
+              : 'بدون نظر ثبت‌شده'}
           </p>
         </OceanWidget>
       </div>
@@ -394,6 +448,8 @@ export const CrmReportsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
           </table>
         </div>
       </OceanPanel>
+        </>
+      )}
     </div>
   );
 };
@@ -458,16 +514,26 @@ export const CrmAdminSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
   return (
     <div className="space-y-4">
       <OceanSegmentedTabs
+        wrap
         activeId={subTab}
         onChange={setSubTab}
         tabs={[
-          { id: 'settings_rules', label: 'تنظیمات، قواعد تخصیص و معیارها' },
+          { id: 'settings_rules', label: 'تنظیمات و قواعد تخصیص' },
+          { id: 'automation_notifications', label: 'اتوماسیون و اعلان‌ها', count: v2.ext.automationRules.length },
+          { id: 'templates', label: 'قالب‌های پیام و اسناد', count: v2.ext.messageTemplates.length },
+          { id: 'form_layouts', label: 'طراح چیدمان فرم‌ها' },
           { id: 'fields_catalogs', label: 'فیلدهای سفارشی و کاتالوگ‌ها', count: crm.wsCustomFieldDefs.length },
-          { id: 'permissions', label: 'ماتریس مجوزهای CRM (شبیه‌سازی)' },
-          { id: 'import_export', label: 'ورود و برون‌ریزی امن داده' },
-          { id: 'migration_audit', label: 'گزارش مهاجرت v9 و ممیزی', count: crm.wsAuditEvents.length },
+          { id: 'api_webhooks_queue', label: 'API، وب‌هوک و صف پیام' },
+          { id: 'permissions', label: 'مجوزهای CRM' },
+          { id: 'import_export', label: 'ورود و برون‌ریزی' },
+          { id: 'migration_audit', label: 'مهاجرت و ممیزی', count: crm.wsAuditEvents.length },
         ]}
       />
+
+      {subTab === 'automation_notifications' && <CrmAutomationRulesPanel v2={v2} />}
+      {subTab === 'templates' && <CrmTemplatesManagerPanel v2={v2} />}
+      {subTab === 'form_layouts' && <CrmFormLayoutDesignerPanel v2={v2} />}
+      {subTab === 'api_webhooks_queue' && <CrmApiWebhooksQueuePanel v2={v2} />}
 
       {/* Sub-tab 1: Core Settings, Assignment Rules & Qualification Criteria */}
       {subTab === 'settings_rules' && (

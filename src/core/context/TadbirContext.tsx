@@ -842,7 +842,11 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const created: SavedTableView = {
         ...view,
         workspaceId: view.workspaceId ?? activeWorkspaceId,
-        id: `view-${Date.now()}`,
+        ownerUserId: view.ownerUserId ?? DEV_FIXTURE_USER.id,
+        organizationId:
+          view.organizationId !== undefined ? view.organizationId : activeOrganizationId,
+        operationalScope: view.operationalScope ?? 'workspace',
+        id: `view-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       };
       setSavedViews((prev) => {
         const next = [...prev, created];
@@ -856,23 +860,36 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       pushToast({
         tone: 'success',
         title: 'نمای جدول ذخیره شد',
-        description: `نمای «${view.name}» در تنظیمات محلی مرورگر برای فضای کاری فعلی ذخیره شد.`,
+        description: `نمای «${view.name}» در تنظیمات محلی مرورگر برای فضای کاری و کاربر فعلی ذخیره شد.`,
       });
     },
-    [activeWorkspaceId, pushToast]
+    [activeWorkspaceId, activeOrganizationId, pushToast]
   );
 
-  const deleteTableView = useCallback((viewId: string) => {
-    setSavedViews((prev) => {
-      const next = prev.filter((v) => v.id !== viewId);
-      try {
-        localStorage.setItem(SAVED_VIEWS_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, []);
+  const deleteTableView = useCallback(
+    (viewId: string) => {
+      setSavedViews((prev) => {
+        const target = prev.find((v) => v.id === viewId);
+        if (!target) return prev;
+        if (!target.ownerUserId || target.ownerUserId !== DEV_FIXTURE_USER.id) {
+          pushToast({
+            tone: 'warning',
+            title: 'امکان حذف نمای ذخیره‌شده وجود ندارد',
+            description: 'فقط نمای شخصی متعلق به کاربر فعلی قابل حذف است.',
+          });
+          return prev;
+        }
+        const next = prev.filter((v) => v.id !== viewId);
+        try {
+          localStorage.setItem(SAVED_VIEWS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    },
+    [pushToast]
+  );
 
   const runBackendAction = useCallback(
     async <T = unknown,>(params: {

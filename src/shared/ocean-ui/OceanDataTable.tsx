@@ -31,6 +31,7 @@ import {
 import {
   DEFAULT_PAGE_SIZE,
   DEFAULT_PAGE_SIZE_OPTIONS,
+  canDeleteSavedView,
   computePageSelectionState,
   filterAccessibleSavedViews,
   getSavedViewScopeLabelFa,
@@ -40,7 +41,10 @@ import {
   reconcileSelection,
   resetColumnPreferences,
   resolveDataPresentationState,
+  resolveExportTargetRows,
+  resolveMandatoryColumnIds,
   sanitizeColumnPreferences,
+  sanitizeSavedViewRestore,
   sortTableRows,
   togglePageSelection,
   type ActiveFilterChip,
@@ -106,6 +110,7 @@ export interface OceanDataTableProps<T extends { id: string }> {
   pageSizeOptions?: readonly number[];
   enablePagination?: boolean;
   csvFilename?: string;
+  canExport?: boolean;
   footerSummary?: React.ReactNode;
   loading?: boolean;
   refreshing?: boolean;
@@ -162,6 +167,7 @@ export function OceanDataTable<T extends { id: string }>({
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
   enablePagination = true,
   csvFilename,
+  canExport = true,
   footerSummary,
   loading = false,
   refreshing = false,
@@ -183,14 +189,17 @@ export function OceanDataTable<T extends { id: string }>({
   canUseSavedView,
 }: OceanDataTableProps<T>) {
   const {
+    user,
     density: contextDensity,
+    activeOrganizationId,
     activeWorkspaceId,
     savedViews,
     saveTableView,
     deleteTableView,
   } = useTadbir();
 
-  const effectiveDensity = densityOverride ?? contextDensity;
+  const [viewDensityOverride, setViewDensityOverride] = useState<DensityMode | null>(null);
+  const effectiveDensity = densityOverride ?? viewDensityOverride ?? contextDensity;
   const densityMeta = getTableDensityMeta(effectiveDensity);
   const resolvedWorkspaceKey = workspaceKey ?? activeWorkspaceId;
 
@@ -235,28 +244,6 @@ export function OceanDataTable<T extends { id: string }>({
   const configPanelRef = useRef<HTMLDivElement>(null);
   const prevWorkspaceRef = useRef<string>(resolvedWorkspaceKey);
 
-  // Clear selection and reset page when workspace changes, and prune stale IDs when rows change
-  useEffect(() => {
-    const prevWs = prevWorkspaceRef.current;
-    const validIds = rows.map((r) => r.id);
-    if (prevWs !== resolvedWorkspaceKey) {
-      prevWorkspaceRef.current = resolvedWorkspaceKey;
-      setPage(1);
-      if (selectedIds.length > 0) {
-        setSelectedIds([]);
-      }
-      return;
-    }
-    const reconciled = reconcileSelection({
-      selectedIds,
-      validRowIds: validIds,
-    });
-    if (reconciled.length !== selectedIds.length) {
-      setSelectedIds(reconciled);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, resolvedWorkspaceKey]);
-
   // Escape key & outside-click close for view configuration panel
   useEffect(() => {
     if (!configOpen) return;
@@ -280,14 +267,28 @@ export function OceanDataTable<T extends { id: string }>({
 
   const tableSavedViews = useMemo(
     () =>
-      filterAccessibleSavedViews({
-        views: savedViews,
-        tableId,
-        workspaceId: resolvedWorkspaceKey,
-        availableColumnIds: columns.map((c) => c.id),
-        canUseView: canUseSavedView,
-      }),
-    [savedViews, tableId, resolvedWorkspaceKey, columns, canUseSavedView]
+      restricted
+        ? []
+        : filterAccessibleSavedViews({
+            views: savedViews,
+            tableId,
+            workspaceId: resolvedWorkspaceKey,
+            currentUserId: user.id,
+            organizationId: activeOrganizationId,
+            operationalScope: 'workspace',
+            availableColumnIds: columns.map((c) => c.id),
+            canUseView: canUseSavedView,
+          }),
+    [
+      restricted,
+      savedViews,
+      tableId,
+      resolvedWorkspaceKey,
+      user.id,
+      activeOrganizationId,
+      columns,
+      canUseSavedView,
+    ]
   );
 
   const sanitizedCols = useMemo(
@@ -308,16 +309,11 @@ export function OceanDataTable<T extends { id: string }>({
     return sanitizedCols.visibleColumnIds.map((id) => colMap.get(id)!).filter(Boolean);
   }, [columns, sanitizedCols.visibleColumnIds]);
 
-  const mandatorySet = useMemo(() => {
-    const set = new Set(mandatoryColumnIds);
-    for (const c of columns) {
-      if (c.mandatory) set.add(c.id);
-    }
-    if (set.size === 0 && sanitizedCols.columnOrder.length > 0) {
-      set.add(sanitizedCols.columnOrder[0]);
-    }
-    return set;
-  }, [columns, mandatoryColumnIds, sanitizedCols.columnOrder]);
+  // UX-048: Canonical mandatory column resolution independent of columnOrder
+  const mandatorySet = useMemo(
+    () => new Set(resolveMandatoryColumnIds(columns, mandatoryColumnIds)),
+    [columns, mandatoryColumnIds]
+  );
 
   const groupableColumns = useMemo(
     () => columns.filter((c) => typeof c.groupValue === 'function'),
@@ -350,6 +346,34 @@ export function OceanDataTable<T extends { id: string }>({
     }
     return list;
   }, [rows, query, searchPredicate, sortKey, sortDir, columns, nullsLast]);
+
+  // UX-047 & UX-049: Reconcile selection against currently visible/filtered accessible rows,
+  // and clear stale selection & popovers when workspace changes or access becomes restricted/errored.
+  useEffect(() => {
+    const prevWs = prevWorkspaceRef.current;
+    const isBlockedState = restricted || error || unavailable;
+    if (isBlockedState && configOpen) {
+      setConfigOpen(false);
+    }
+    if (prevWs !== resolvedWorkspaceKey) {
+      prevWorkspaceRef.current = resolvedWorkspaceKey;
+      setPage(1);
+      setViewDensityOverride(null);
+      if (selectedIds.length > 0) {
+        setSelectedIds([]);
+      }
+      return;
+    }
+    const reconciled = reconcileSelection({
+      selectedIds,
+      validRowIds: filteredAndSorted.map((r) => r.id),
+      restricted: isBlockedState,
+    });
+    if (reconciled.length !== selectedIds.length) {
+      setSelectedIds(reconciled);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filteredAndSorted, resolvedWorkspaceKey, restricted, error, unavailable]);
 
   // Reset to page 1 when query or sort changes
   useEffect(() => {
@@ -477,46 +501,54 @@ export function OceanDataTable<T extends { id: string }>({
   };
 
   const handleRestoreDefaultView = () => {
-    const defaults = resetColumnPreferences(columns);
+    const defaults = resetColumnPreferences(columns, mandatoryColumnIds);
     setColumnOrder(defaults.columnOrder);
     setHiddenColumnIds(defaults.hiddenColumnIds);
     setSortKey(defaultSort?.key ?? null);
     setSortDir(defaultSort?.dir ?? 'asc');
     setGroupByKey(null);
     setPageSize(defaultPageSize);
+    setViewDensityOverride(null);
     setPage(1);
   };
 
   const applySavedView = (viewId: string) => {
+    if (restricted) return;
     const found = tableSavedViews.find((v) => v.id === viewId);
     if (!found) return;
-    const sanitized = sanitizeColumnPreferences({
+    const restored = sanitizeSavedViewRestore({
+      view: found,
       columns,
-      columnOrder: found.columnOrder,
-      hiddenColumnIds: columns
-        .map((c) => c.id)
-        .filter((id) => !found.visibleColumnIds.includes(id)),
+      sortableColumnIds: columns
+        .filter((c) => c.sortable && typeof c.sortValue === 'function')
+        .map((c) => c.id),
+      groupableColumnIds: groupableColumns.map((c) => c.id),
       mandatoryColumnIds,
       minVisibleColumns,
-      density: effectiveDensity,
+      pageSizeOptions,
+      defaultPageSize,
+      defaultSort,
     });
-    setColumnOrder(sanitized.columnOrder);
-    setHiddenColumnIds(sanitized.hiddenColumnIds);
-    setSortKey(found.sortKey);
-    setSortDir(found.sortDir);
-    setGroupByKey(found.groupByKey);
-    if (found.pageSize && pageSizeOptions.includes(found.pageSize)) {
-      setPageSize(found.pageSize);
-    }
+    setColumnOrder(restored.columns.columnOrder);
+    setHiddenColumnIds(restored.columns.hiddenColumnIds);
+    setSortKey(restored.sortKey);
+    setSortDir(restored.sortDir);
+    setGroupByKey(restored.groupByKey);
+    setPageSize(restored.pageSize);
+    setViewDensityOverride(restored.density);
     setPage(1);
   };
 
   const handleSaveView = () => {
+    if (restricted) return;
     const trimmed = newViewName.trim();
     if (!trimmed) return;
     saveTableView({
       tableId,
       workspaceId: resolvedWorkspaceKey,
+      ownerUserId: user.id,
+      organizationId: activeOrganizationId,
+      operationalScope: 'workspace',
       name: trimmed,
       visibility: 'personal',
       visibleColumnIds: orderedVisibleColumns.map((c) => c.id),
@@ -525,23 +557,36 @@ export function OceanDataTable<T extends { id: string }>({
       sortDir,
       groupByKey,
       pageSize,
+      density: effectiveDensity,
     });
     setNewViewName('');
   };
 
-  const handleExportCsv = (rowsToExport: T[]) => {
+  const handleExportCsv = (scope: 'filtered' | 'selected') => {
     const exportCols = orderedVisibleColumns.filter((c) => c.csvValue);
     if (!exportCols.length) return;
+    const target = resolveExportTargetRows({
+      scope,
+      filteredRows: filteredAndSorted,
+      selectedRows,
+      restricted,
+      canExport,
+    });
+    if (!target.allowed) return;
     const headers = exportCols.map((c) => c.label);
-    const dataRows = rowsToExport.map((row) => exportCols.map((c) => c.csvValue!(row)));
+    const dataRows = target.rows.map((row) => exportCols.map((c) => c.csvValue!(row)));
     triggerCsvDownload(headers, dataRows, csvFilename || `${tableId}-export.csv`);
   };
 
   const toggleRow = (id: string) => {
+    if (restricted) return;
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const hasCsvExport = Boolean(csvFilename && orderedVisibleColumns.some((c) => c.csvValue));
+  const hasCsvExport = Boolean(
+    csvFilename && canExport && !restricted && orderedVisibleColumns.some((c) => c.csvValue)
+  );
+  const canManipulateToolbar = !restricted && !error && !unavailable;
 
   return (
     <div ref={configPanelRef} className="woodsy-card ocean-data-table p-4 sm:p-5 space-y-3.5">
@@ -556,6 +601,7 @@ export function OceanDataTable<T extends { id: string }>({
                 controlSize="sm"
                 leadingIcon={<Search className="w-4 h-4" />}
                 clearable
+                disabled={restricted}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
@@ -563,8 +609,8 @@ export function OceanDataTable<T extends { id: string }>({
               />
             </div>
           )}
-          {filters && <div className="flex items-center flex-wrap gap-2">{filters}</div>}
-          {progressiveFilters && (
+          {filters && !restricted && <div className="flex items-center flex-wrap gap-2">{filters}</div>}
+          {progressiveFilters && !restricted && (
             <OceanProgressiveFilters
               activeCount={activeFilterChips.length}
               onResetFilters={handleResetAllFilters}
@@ -575,7 +621,7 @@ export function OceanDataTable<T extends { id: string }>({
         </div>
 
         <div className="flex items-center flex-wrap gap-2 shrink-0">
-          {viewModes && viewModes.length > 1 && (
+          {viewModes && viewModes.length > 1 && !restricted && (
             <OceanViewSwitcher
               modes={viewModes}
               value={activeViewMode}
@@ -583,30 +629,33 @@ export function OceanDataTable<T extends { id: string }>({
             />
           )}
 
-          {enableViewConfig && groupableColumns.length > 0 && activeViewMode === 'table' && (
-            <div className="flex items-center gap-1.5">
-              <Layers
-                className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)] shrink-0"
-                aria-hidden="true"
-              />
-              <OceanSelect
-                size="sm"
-                fullWidth={false}
-                aria-label="گروه‌بندی جدول"
-                value={groupByKey ?? ''}
-                onChange={(e) => setGroupByKey(e.target.value || null)}
-                options={[
-                  { value: '', label: 'بدون گروه‌بندی' },
-                  ...groupableColumns.map((col) => ({
-                    value: col.id,
-                    label: `گروه‌بندی: ${col.label}`,
-                  })),
-                ]}
-              />
-            </div>
-          )}
+          {enableViewConfig &&
+            canManipulateToolbar &&
+            groupableColumns.length > 0 &&
+            activeViewMode === 'table' && (
+              <div className="flex items-center gap-1.5">
+                <Layers
+                  className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)] shrink-0"
+                  aria-hidden="true"
+                />
+                <OceanSelect
+                  size="sm"
+                  fullWidth={false}
+                  aria-label="گروه‌بندی جدول"
+                  value={groupByKey ?? ''}
+                  onChange={(e) => setGroupByKey(e.target.value || null)}
+                  options={[
+                    { value: '', label: 'بدون گروه‌بندی' },
+                    ...groupableColumns.map((col) => ({
+                      value: col.id,
+                      label: `گروه‌بندی: ${col.label}`,
+                    })),
+                  ]}
+                />
+              </div>
+            )}
 
-          {enableViewConfig && (
+          {enableViewConfig && canManipulateToolbar && (
             <OceanButton
               variant={configOpen ? 'primary' : 'secondary'}
               size="sm"
@@ -622,26 +671,27 @@ export function OceanDataTable<T extends { id: string }>({
             <OceanButton
               variant="secondary"
               size="sm"
+              disabled={filteredAndSorted.length === 0}
               icon={<Download className="w-3.5 h-3.5" />}
-              onClick={() =>
-                handleExportCsv(selectedRows.length > 0 ? selectedRows : filteredAndSorted)
-              }
+              onClick={() => handleExportCsv('filtered')}
             >
-              خروجی CSV
+              خروجی فیلترشده ({toPersianDigits(filteredAndSorted.length)})
             </OceanButton>
           )}
         </div>
       </div>
 
       {/* Active Filter Chips */}
-      <OceanActiveFilterChips
-        chips={combinedFilterChips}
-        onResetAll={combinedFilterChips.length > 0 ? handleResetAllFilters : undefined}
-        hasUnappliedDraft={hasUnappliedFilterDraft}
-      />
+      {!restricted && (
+        <OceanActiveFilterChips
+          chips={combinedFilterChips}
+          onResetAll={combinedFilterChips.length > 0 ? handleResetAllFilters : undefined}
+          hasUnappliedDraft={hasUnappliedFilterDraft}
+        />
+      )}
 
       {/* Saved Views Strip */}
-      {enableViewConfig && tableSavedViews.length > 0 && (
+      {enableViewConfig && !restricted && tableSavedViews.length > 0 && (
         <div className="flex items-center flex-wrap gap-1.5 text-[12px]">
           <span className="text-[var(--ocean-ink-muted)] flex items-center gap-1">
             <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
@@ -662,14 +712,16 @@ export function OceanDataTable<T extends { id: string }>({
               <span className="text-[10.5px] text-[var(--ocean-ink-muted)]">
                 ({getSavedViewScopeLabelFa(v.visibility)})
               </span>
-              <button
-                type="button"
-                onClick={() => deleteTableView(v.id)}
-                aria-label={`حذف نمای ${v.name}`}
-                className="text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-error-fg)] cursor-pointer p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
-              >
-                <Trash2 className="w-3 h-3" aria-hidden="true" />
-              </button>
+              {canDeleteSavedView(v, user.id) && (
+                <button
+                  type="button"
+                  onClick={() => deleteTableView(v.id)}
+                  aria-label={`حذف نمای ${v.name}`}
+                  className="text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-error-fg)] cursor-pointer p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+                >
+                  <Trash2 className="w-3 h-3" aria-hidden="true" />
+                </button>
+              )}
             </span>
           ))}
         </div>
@@ -813,10 +865,11 @@ export function OceanDataTable<T extends { id: string }>({
               <OceanButton
                 variant="secondary"
                 size="sm"
+                disabled={selectedRows.length === 0}
                 icon={<Download className="w-3.5 h-3.5" />}
-                onClick={() => handleExportCsv(selectedRows)}
+                onClick={() => handleExportCsv('selected')}
               >
-                خروجی انتخاب‌شده‌ها
+                خروجی انتخاب‌شده‌ها ({toPersianDigits(selectedRows.length)})
               </OceanButton>
             )}
           </div>

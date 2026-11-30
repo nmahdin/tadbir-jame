@@ -190,8 +190,18 @@ export function reconcileSelection(params: {
   validRowIds: ReadonlySet<string> | readonly string[];
   previousWorkspaceKey?: string | null;
   nextWorkspaceKey?: string | null;
+  restricted?: boolean;
 }): string[] {
-  const { selectedIds, validRowIds, previousWorkspaceKey, nextWorkspaceKey } = params;
+  const {
+    selectedIds,
+    validRowIds,
+    previousWorkspaceKey,
+    nextWorkspaceKey,
+    restricted = false,
+  } = params;
+  if (restricted) {
+    return [];
+  }
   if (
     previousWorkspaceKey !== undefined &&
     nextWorkspaceKey !== undefined &&
@@ -209,6 +219,29 @@ export function reconcileSelection(params: {
     }
   }
   return next;
+}
+
+export function resolveExportTargetRows<T>(params: {
+  scope: 'filtered' | 'selected';
+  filteredRows: readonly T[];
+  selectedRows: readonly T[];
+  restricted?: boolean;
+  canExport?: boolean;
+}): { allowed: boolean; rows: T[]; reason?: string } {
+  const { scope, filteredRows, selectedRows, restricted = false, canExport = true } = params;
+  if (restricted || !canExport) {
+    return { allowed: false, rows: [], reason: 'دسترسی خروجی گرفتن برای نقش فعلی مجاز نیست.' };
+  }
+  if (scope === 'selected') {
+    if (selectedRows.length === 0) {
+      return { allowed: false, rows: [], reason: 'هیچ سطری انتخاب نشده است.' };
+    }
+    return { allowed: true, rows: [...selectedRows] };
+  }
+  if (filteredRows.length === 0) {
+    return { allowed: false, rows: [], reason: 'سطری برای خروجی وجود ندارد.' };
+  }
+  return { allowed: true, rows: [...filteredRows] };
 }
 
 export interface PageSelectionState {
@@ -264,11 +297,42 @@ export interface SanitizedColumnPreferences {
   visibleColumnIds: string[];
 }
 
+/**
+ * UX-048: Resolve canonical mandatory/identity columns from schema order (`columns[0]`),
+ * never from user-reordered `columnOrder[0]`.
+ */
+export function resolveMandatoryColumnIds(
+  columns: readonly ColumnDescriptor[],
+  mandatoryColumnIds: readonly string[] = [],
+  identityColumnIds: readonly string[] = []
+): string[] {
+  const colIds = new Set(columns.map((c) => c.id));
+  const result: string[] = [];
+  const seen = new Set<string>();
+  const addId = (id: string) => {
+    if (colIds.has(id) && !seen.has(id)) {
+      seen.add(id);
+      result.push(id);
+    }
+  };
+
+  for (const id of identityColumnIds) addId(id);
+  for (const id of mandatoryColumnIds) addId(id);
+  for (const col of columns) {
+    if (col.mandatory) addId(col.id);
+  }
+  if (result.length === 0 && columns.length > 0) {
+    addId(columns[0].id);
+  }
+  return result;
+}
+
 export function sanitizeColumnPreferences(params: {
   columns: readonly ColumnDescriptor[];
   columnOrder?: readonly string[];
   hiddenColumnIds?: readonly string[];
   mandatoryColumnIds?: readonly string[];
+  identityColumnIds?: readonly string[];
   minVisibleColumns?: number;
   density?: DensityMode | TableDensity;
 }): SanitizedColumnPreferences {
@@ -277,9 +341,11 @@ export function sanitizeColumnPreferences(params: {
     columnOrder = [],
     hiddenColumnIds = [],
     mandatoryColumnIds = [],
+    identityColumnIds = [],
     minVisibleColumns = 1,
-    density,
   } = params;
+  // UX-044: density strictly controls spacing/readability and must never hide columns.
+  void params.density;
 
   const colMap = new Map(columns.map((c) => [c.id, c]));
   const allIds = columns.map((c) => c.id);
@@ -299,47 +365,26 @@ export function sanitizeColumnPreferences(params: {
     }
   }
 
-  const mandatorySet = new Set<string>(mandatoryColumnIds.filter((id) => colMap.has(id)));
-  for (const col of columns) {
-    if (col.mandatory) mandatorySet.add(col.id);
-  }
-  if (mandatorySet.size === 0 && validOrder.length > 0) {
-    mandatorySet.add(validOrder[0]);
-  }
+  // UX-048: Mandatory identity column stays tied to canonical schema definition, not validOrder[0]
+  const mandatorySet = new Set<string>(
+    resolveMandatoryColumnIds(columns, mandatoryColumnIds, identityColumnIds)
+  );
 
-  const normalizedDensity = normalizeTableDensity(density);
   const hiddenSet = new Set<string>(
     hiddenColumnIds.filter((id) => colMap.has(id) && !mandatorySet.has(id))
   );
 
-  // Respect hideInSimple only when density is simple/comfortable and enough columns remain
-  const effectiveVisibleIds = () =>
-    validOrder.filter((id) => {
-      if (hiddenSet.has(id)) return false;
-      const col = colMap.get(id)!;
-      if (normalizedDensity === 'comfortable' && col.hideInSimple && !mandatorySet.has(id)) {
-        return false;
-      }
-      return true;
-    });
-
-  let visibleColumnIds = effectiveVisibleIds();
+  let visibleColumnIds = validOrder.filter((id) => !hiddenSet.has(id));
   const minRequired = Math.min(Math.max(1, minVisibleColumns), validOrder.length);
 
-  // Restore hidden columns from order if count drops below minRequired
   if (visibleColumnIds.length < minRequired) {
     for (const id of validOrder) {
       if (hiddenSet.has(id)) {
         hiddenSet.delete(id);
-        visibleColumnIds = effectiveVisibleIds();
+        visibleColumnIds = validOrder.filter((x) => !hiddenSet.has(x));
         if (visibleColumnIds.length >= minRequired) break;
       }
     }
-  }
-
-  // Final safeguard if hideInSimple hid too many columns
-  if (visibleColumnIds.length < minRequired) {
-    visibleColumnIds = validOrder.filter((id) => !hiddenSet.has(id));
   }
 
   return {
@@ -349,32 +394,93 @@ export function sanitizeColumnPreferences(params: {
   };
 }
 
-export function resetColumnPreferences(columns: readonly ColumnDescriptor[]): SanitizedColumnPreferences {
+export function resetColumnPreferences(
+  columns: readonly ColumnDescriptor[],
+  mandatoryColumnIds: readonly string[] = []
+): SanitizedColumnPreferences {
+  const mandatorySet = new Set(resolveMandatoryColumnIds(columns, mandatoryColumnIds));
   const defaultHidden = columns
-    .filter((c) => c.defaultHidden && !c.mandatory)
+    .filter((c) => c.defaultHidden && !mandatorySet.has(c.id))
     .map((c) => c.id);
   return sanitizeColumnPreferences({
     columns,
     columnOrder: columns.map((c) => c.id),
     hiddenColumnIds: defaultHidden,
+    mandatoryColumnIds,
   });
+}
+
+export function classifyLegacyUnownedSavedViews(views: readonly SavedTableView[]): {
+  ownedOrScoped: SavedTableView[];
+  legacyUnowned: SavedTableView[];
+} {
+  const ownedOrScoped: SavedTableView[] = [];
+  const legacyUnowned: SavedTableView[] = [];
+  for (const v of views) {
+    const missingWorkspace = !v.workspaceId;
+    const missingPersonalOwner = v.visibility === 'personal' && !v.ownerUserId;
+    if (missingWorkspace || missingPersonalOwner) {
+      legacyUnowned.push(v);
+    } else {
+      ownedOrScoped.push(v);
+    }
+  }
+  return { ownedOrScoped, legacyUnowned };
+}
+
+export function canDeleteSavedView(view: SavedTableView, currentUserId?: string): boolean {
+  if (!currentUserId || !view.ownerUserId) return false;
+  return view.ownerUserId === currentUserId;
 }
 
 export function filterAccessibleSavedViews(params: {
   views: readonly SavedTableView[];
   tableId: string;
   workspaceId?: string;
+  currentUserId?: string;
+  organizationId?: string | null;
+  operationalScope?: SavedTableView['operationalScope'];
   availableColumnIds: readonly string[];
   canUseView?: (view: SavedTableView) => boolean;
 }): SavedTableView[] {
-  const { views, tableId, workspaceId, availableColumnIds, canUseView } = params;
+  const {
+    views,
+    tableId,
+    workspaceId,
+    currentUserId,
+    organizationId,
+    operationalScope,
+    availableColumnIds,
+    canUseView,
+  } = params;
   const colSet = new Set(availableColumnIds);
 
   return views
     .filter((v) => v.tableId === tableId)
     .filter((v) => {
-      if (workspaceId && v.workspaceId && v.workspaceId !== workspaceId) {
+      // UX-045: Strictly isolate workspace & user ownership; never leak unowned legacy views
+      if (!v.workspaceId) return false;
+      if (workspaceId && v.workspaceId !== workspaceId) {
         return false;
+      }
+      if (
+        organizationId !== undefined &&
+        v.organizationId !== undefined &&
+        v.organizationId !== organizationId
+      ) {
+        return false;
+      }
+      if (
+        operationalScope !== undefined &&
+        v.operationalScope !== undefined &&
+        v.operationalScope !== operationalScope
+      ) {
+        return false;
+      }
+      if (v.visibility === 'personal') {
+        if (!currentUserId || !v.ownerUserId || v.ownerUserId !== currentUserId) {
+          return false;
+        }
       }
       if (canUseView && !canUseView(v)) return false;
       return true;
@@ -385,6 +491,87 @@ export function filterAccessibleSavedViews(params: {
       visibleColumnIds: v.visibleColumnIds.filter((id) => colSet.has(id)),
     }))
     .filter((v) => v.visibleColumnIds.length > 0 || availableColumnIds.length === 0);
+}
+
+export interface SanitizedSavedViewRestore {
+  columns: SanitizedColumnPreferences;
+  sortKey: string | null;
+  sortDir: 'asc' | 'desc';
+  groupByKey: string | null;
+  pageSize: number;
+  density: DensityMode | null;
+}
+
+export function sanitizeSavedViewRestore(params: {
+  view: SavedTableView;
+  columns: readonly ColumnDescriptor[];
+  sortableColumnIds: readonly string[];
+  groupableColumnIds: readonly string[];
+  mandatoryColumnIds?: readonly string[];
+  minVisibleColumns?: number;
+  pageSizeOptions: readonly number[];
+  defaultPageSize: number;
+  defaultSort?: { key: string; dir: 'asc' | 'desc' };
+}): SanitizedSavedViewRestore {
+  const {
+    view,
+    columns,
+    sortableColumnIds,
+    groupableColumnIds,
+    mandatoryColumnIds = [],
+    minVisibleColumns = 1,
+    pageSizeOptions,
+    defaultPageSize,
+    defaultSort,
+  } = params;
+
+  const colIds = columns.map((c) => c.id);
+  const sanitizedCols = sanitizeColumnPreferences({
+    columns,
+    columnOrder: view.columnOrder,
+    hiddenColumnIds: colIds.filter((id) => !view.visibleColumnIds.includes(id)),
+    mandatoryColumnIds,
+    minVisibleColumns,
+  });
+
+  const sortableSet = new Set(sortableColumnIds);
+  const groupableSet = new Set(groupableColumnIds);
+
+  const sortKey =
+    view.sortKey && sortableSet.has(view.sortKey)
+      ? view.sortKey
+      : defaultSort && sortableSet.has(defaultSort.key)
+        ? defaultSort.key
+        : null;
+
+  const sortDir: 'asc' | 'desc' =
+    view.sortKey && sortableSet.has(view.sortKey)
+      ? view.sortDir === 'desc'
+        ? 'desc'
+        : 'asc'
+      : defaultSort?.dir ?? 'asc';
+
+  const groupByKey =
+    view.groupByKey && groupableSet.has(view.groupByKey) ? view.groupByKey : null;
+
+  const pageSize =
+    view.pageSize && pageSizeOptions.includes(view.pageSize)
+      ? view.pageSize
+      : defaultPageSize;
+
+  const density: DensityMode | null =
+    view.density === 'simple' || view.density === 'balanced' || view.density === 'professional'
+      ? view.density
+      : null;
+
+  return {
+    columns: sanitizedCols,
+    sortKey,
+    sortDir,
+    groupByKey,
+    pageSize,
+    density,
+  };
 }
 
 export function getSavedViewScopeLabelFa(visibility: SavedTableView['visibility']): string {

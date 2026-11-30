@@ -447,6 +447,9 @@ export interface SavedTableView {
   id: string;
   tableId: string;
   workspaceId?: string;
+  ownerUserId?: string;
+  organizationId?: string | null;
+  operationalScope?: OperationalShell;
   name: string;
   visibility: 'personal' | 'team' | 'workspace_default';
   visibleColumnIds: string[];

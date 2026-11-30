@@ -50,6 +50,12 @@ import { ToggleSwitch } from '../../../../components/ui/ToggleSwitch';
 import { computeWeightedValueToman } from '../../rules';
 import type { CRMLead, CRMLeadPriority, CRMLeadSourceType, CRMOpportunity } from '../../types';
 import {
+  CrmCustomerContractsPanel,
+  CrmProductsAndPricebooksPanel,
+  CrmSalesOrdersPanel,
+} from './CrmSalesCatalogAndContractsSection';
+import { resolveProductPriceToman } from '../extendedEngine';
+import {
   computeProposalItemTotalToman,
   computeProposalTotalsToman,
   type CRMExtendedLeadStage,
@@ -1817,7 +1823,8 @@ export const CrmOpportunitiesSection: React.FC<{
  * ================================================================================= */
 
 export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
-  const { crm } = v2;
+  const { crm, ext } = v2;
+  const [salesSubTab, setSalesSubTab] = useState<'proposals' | 'products' | 'orders' | 'contracts'>('proposals');
   const [selectedPropId, setSelectedPropId] = useState<string>(v2.proposals[0]?.id ?? '');
   const [showBuilder, setShowBuilder] = useState(false);
 
@@ -1826,6 +1833,8 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
   const [pPartyRef, setPPartyRef] = useState('');
   const [pValidUntil, setPValidUntil] = useState('2026-12-30');
   const [pTerms, setPTerms] = useState('پرداخت ۵۰٪ پیش‌پرداخت و ۵۰٪ پس از استقرار نهایی؛ اعتبار پیشنهاد ۳۰ روز کاری.');
+  const [catalogProductId, setCatalogProductId] = useState(ext.products[0]?.id ?? '');
+  const [catalogPricebookId, setCatalogPricebookId] = useState(ext.pricebooks[0]?.id ?? '');
   const [pItems, setPItems] = useState<
     Array<{ description: string; quantity: number; unit: string; unitPriceToman: number; discountToman: number; taxToman: number }>
   >([
@@ -1906,6 +1915,24 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
 
   return (
     <div className="space-y-4">
+      <OceanSegmentedTabs
+        wrap
+        activeId={salesSubTab}
+        onChange={(id) => setSalesSubTab(id as typeof salesSubTab)}
+        tabs={[
+          { id: 'proposals', label: 'پیش‌فاکتور و پیشنهادهای فروش', count: v2.proposals.length },
+          { id: 'products', label: 'محصولات و دفترچه قیمت', count: ext.products.length },
+          { id: 'orders', label: 'سفارش‌های فروش', count: ext.salesOrders.length },
+          { id: 'contracts', label: 'قراردادهای مشتریان', count: ext.contracts.length },
+        ]}
+      />
+
+      {salesSubTab === 'products' && <CrmProductsAndPricebooksPanel v2={v2} />}
+      {salesSubTab === 'orders' && <CrmSalesOrdersPanel v2={v2} />}
+      {salesSubTab === 'contracts' && <CrmCustomerContractsPanel v2={v2} />}
+
+      {salesSubTab === 'proposals' && (
+        <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-[12px] text-[var(--ocean-ink-secondary)]">
           پیشنهادهای فروش با محاسبات عدد صحیح تومان، اسنپ‌شات قفل‌شده پس از تأیید، بازنگری نسخه‌ای (Revision N+1) و درخواست صریح فاکتور مالی.
@@ -1942,21 +1969,69 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[12.5px] font-bold text-[var(--ocean-ink)]">ردیف‌های تجاری (عدد صحیح تومان)</span>
-              <OceanButton
-                size="sm"
-                variant="secondary"
-                onClick={() =>
-                  setPItems((prev) => [
-                    ...prev,
-                    { description: 'خدمات آموزش و استقرار', quantity: 1, unit: 'پکیج', unitPriceToman: 12_000_000, discountToman: 0, taxToman: 1_200_000 },
-                  ])
-                }
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>افزودن ردیف</span>
-              </OceanButton>
+              <div className="flex flex-wrap items-center gap-2">
+                {ext.products.length > 0 && (
+                  <>
+                    <OceanSelect
+                      size="sm"
+                      fullWidth={false}
+                      value={catalogProductId}
+                      onValueChange={setCatalogProductId}
+                      options={ext.products.filter((p) => p.active).map((p) => ({ value: p.id, label: `${p.sku} · ${p.name}` }))}
+                    />
+                    <OceanSelect
+                      size="sm"
+                      fullWidth={false}
+                      value={catalogPricebookId}
+                      onValueChange={setCatalogPricebookId}
+                      options={[
+                        { value: '', label: 'قیمت پایه' },
+                        ...ext.pricebooks.map((pb) => ({ value: pb.id, label: pb.name })),
+                      ]}
+                    />
+                    <OceanButton
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        const prd = ext.products.find((p) => p.id === catalogProductId);
+                        if (!prd) return;
+                        const pb = ext.pricebooks.find((x) => x.id === catalogPricebookId) ?? null;
+                        const unitPrice = resolveProductPriceToman({ product: prd, pricebook: pb });
+                        const taxToman = Math.round((unitPrice * prd.defaultTaxPercent) / 100);
+                        setPItems((prev) => [
+                          ...prev,
+                          {
+                            description: `${prd.name} (${prd.sku})`,
+                            quantity: 1,
+                            unit: prd.unit,
+                            unitPriceToman: unitPrice,
+                            discountToman: 0,
+                            taxToman,
+                          },
+                        ]);
+                      }}
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>افزودن از کاتالوگ</span>
+                    </OceanButton>
+                  </>
+                )}
+                <OceanButton
+                  size="sm"
+                  variant="secondary"
+                  onClick={() =>
+                    setPItems((prev) => [
+                      ...prev,
+                      { description: 'خدمات آموزش و استقرار', quantity: 1, unit: 'پکیج', unitPriceToman: 12_000_000, discountToman: 0, taxToman: 1_200_000 },
+                    ])
+                  }
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>افزودن ردیف دستی</span>
+                </OceanButton>
+              </div>
             </div>
             {pItems.map((it, idx) => (
               <div
@@ -2119,6 +2194,42 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                   <span>ثبت درخواست صریح فاکتور در ماژول مالی</span>
                 </OceanButton>
               )}
+              {(selectedProp.status === 'approved' || selectedProp.status === 'presented' || selectedProp.status === 'accepted') && (
+                <>
+                  <OceanButton
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      const res = ext.createSalesOrderFromProposal(selectedProp.id);
+                      if (res.ok) setSalesSubTab('orders');
+                    }}
+                  >
+                    <span>تبدیل به سفارش فروش</span>
+                  </OceanButton>
+                  <OceanButton
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      const opp = crm.wsOpportunities.find((o) => o.id === selectedProp.opportunityId);
+                      const res = ext.createCustomerContract({
+                        title: `قرارداد ${selectedProp.customerPartyReference}`,
+                        companyId: opp?.companyId ?? null,
+                        contactId: opp?.contactId ?? null,
+                        opportunityId: selectedProp.opportunityId,
+                        proposalId: selectedProp.id,
+                        orderId: null,
+                        startDate: v2.today,
+                        endDate: '2027-12-29',
+                        contractValueToman: selectedProp.totalToman,
+                        termsSummary: selectedProp.commercialTerms,
+                      });
+                      if (res.ok) setSalesSubTab('contracts');
+                    }}
+                  >
+                    <span>ایجاد قرارداد مشتری</span>
+                  </OceanButton>
+                </>
+              )}
             </div>
           </div>
 
@@ -2258,6 +2369,8 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
           </div>
           <p className="text-[12px] text-[var(--ocean-ink-muted)]">شرایط تجاری: {selectedProp.commercialTerms}</p>
         </OceanPanel>
+      )}
+        </>
       )}
     </div>
   );

@@ -76,12 +76,24 @@ export const PageHeader: React.FC<{
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
-}> = ({ eyebrow, title, subtitle, actions }) => (
+  meta?: React.ReactNode;
+  icon?: React.ReactNode;
+  tabs?: React.ReactNode;
+  backTo?: string;
+  backLabel?: string;
+  onBack?: () => void;
+}> = ({ eyebrow, title, subtitle, actions, meta, icon, tabs, backTo, backLabel, onBack }) => (
   <UnifiedPageHeader
     eyebrow={eyebrow}
     title={title}
     subtitle={subtitle}
     actions={actions}
+    meta={meta}
+    icon={icon}
+    tabs={tabs}
+    backTo={backTo}
+    backLabel={backLabel}
+    onBack={onBack}
   />
 );
 

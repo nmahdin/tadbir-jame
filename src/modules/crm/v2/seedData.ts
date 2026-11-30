@@ -1,4 +1,5 @@
 import type { CrmV2Slice } from './types';
+import { createInitialCrmExtendedSlice } from './extendedSeedData';
 
 export function createDefaultCrmPermissionRoles(workspaceId: string): CrmV2Slice['crmPermissionRoles'] {
   const allTrue = {
@@ -1152,5 +1153,6 @@ export function createInitialCrmV2Slice(): CrmV2Slice {
     ],
 
     crmMigrationReport: null,
+    ...createInitialCrmExtendedSlice(),
   };
 }
