@@ -124,12 +124,12 @@ export function SalesReturnModal({ open, onClose, lockedInvoice }: SalesReturnMo
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-[12.5px] tabular-nums">
             {preview?.ok ? (
-              <span className="text-[#171F2E]">
+              <span className="text-[var(--tadbir-text-primary)]">
                 مبلغ کسر از بدهی مشتری:{' '}
-                <strong className="text-[#1D7A56]">{formatToman(preview.totalCreditToman)}</strong>
+                <strong className="text-[var(--tadbir-success-fg)]">{formatToman(preview.totalCreditToman)}</strong>
               </span>
             ) : (
-              <span className="text-[#6F7A90]">تعداد برگشتی اقلام را مشخص کنید</span>
+              <span className="text-[var(--tadbir-text-muted)]">تعداد برگشتی اقلام را مشخص کنید</span>
             )}
           </div>
           <div className="flex items-center gap-2">
@@ -151,13 +151,13 @@ export function SalesReturnModal({ open, onClose, lockedInvoice }: SalesReturnMo
       <div className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">فاکتور مرجع</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">فاکتور مرجع</label>
             {lockedInvoice ? (
-              <div className="h-10 rounded-xl border border-[#DCE2EE] bg-[#F5F7FB] px-3 flex items-center justify-between text-[13px]">
-                <span className="font-mono font-semibold text-[#354B7C]">
+              <div className="h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 flex items-center justify-between text-[13px]">
+                <span className="font-mono font-semibold text-[var(--tadbir-primary-text)]">
                   {lockedInvoice.invoiceNumber}
                 </span>
-                <span className="text-[#535E73] truncate">{lockedInvoice.partyName}</span>
+                <span className="text-[var(--tadbir-text-secondary)] truncate">{lockedInvoice.partyName}</span>
               </div>
             ) : (
               <CustomSelect
@@ -173,7 +173,7 @@ export function SalesReturnModal({ open, onClose, lockedInvoice }: SalesReturnMo
           </div>
 
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">تاریخ برگشت (شمسی)</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">تاریخ برگشت (شمسی)</label>
             <JalaliDatePicker value={returnDate} onChange={setReturnDate} />
           </div>
         </div>
@@ -187,7 +187,7 @@ export function SalesReturnModal({ open, onClose, lockedInvoice }: SalesReturnMo
 
         {/* Line Items Return Selection */}
         {activeInvoice && (
-          <div className="border border-[#E3E7F0] rounded-xl overflow-hidden divide-y divide-[#EDF0F6]">
+          <div className="border border-[var(--tadbir-border-subtle)] rounded-xl overflow-hidden divide-y divide-[var(--tadbir-border-subtle)]">
             {activeInvoice.items.map((line) => {
               const row = rows.find((r) => r.invoiceLineId === line.id) ?? {
                 invoiceLineId: line.id,
@@ -199,36 +199,36 @@ export function SalesReturnModal({ open, onClose, lockedInvoice }: SalesReturnMo
               const maxRet = Math.max(0, line.quantity - alreadyRet);
 
               return (
-                <div key={line.id} className="p-3.5 bg-white space-y-2.5">
+                <div key={line.id} className="p-3.5 bg-[var(--tadbir-surface)] space-y-2.5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <ProductThumb src={line.imageUrl} alt={line.productName} size="sm" />
                       <div className="min-w-0">
-                        <p className="text-[13px] font-semibold text-[#171F2E] truncate">
+                        <p className="text-[13px] font-semibold text-[var(--tadbir-text-primary)] truncate">
                           {line.productName}
                         </p>
-                        <p className="text-[11.5px] text-[#6F7A90] tabular-nums">
+                        <p className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums">
                           تعداد در فاکتور: {formatPersianNumber(line.quantity)} · قابل برگشت:{' '}
-                          <strong className="text-[#354B7C]">{formatPersianNumber(maxRet)}</strong>{' '}
+                          <strong className="text-[var(--tadbir-primary-text)]">{formatPersianNumber(maxRet)}</strong>{' '}
                           · فی: {formatToman(line.unitPrice)}
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[12px] text-[#5B657A]">تعداد برگشتی:</span>
-                      <div className="inline-flex items-center border border-[#DCE2EE] rounded-xl overflow-hidden bg-[#F7F9FC]">
+                      <span className="text-[12px] text-[var(--tadbir-text-secondary)]">تعداد برگشتی:</span>
+                      <div className="inline-flex items-center border border-[var(--tadbir-control-border)] rounded-xl overflow-hidden bg-[var(--tadbir-glass-subtle)]">
                         <button
                           type="button"
                           disabled={row.quantity <= 0}
                           onClick={() =>
                             updateRow(line.id, { quantity: Math.max(0, row.quantity - 1) })
                           }
-                          className="w-8 h-8 flex items-center justify-center text-[#374258] hover:bg-[#EDF1F9] disabled:opacity-40 cursor-pointer"
+                          className="w-8 h-8 flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-glass-subtle)] disabled:opacity-40 cursor-pointer"
                         >
                           −
                         </button>
-                        <span className="w-10 text-center text-[13px] font-semibold tabular-nums text-[#171F2E]">
+                        <span className="w-10 text-center text-[13px] font-semibold tabular-nums text-[var(--tadbir-text-primary)]">
                           {formatPersianNumber(row.quantity)}
                         </span>
                         <button
@@ -237,7 +237,7 @@ export function SalesReturnModal({ open, onClose, lockedInvoice }: SalesReturnMo
                           onClick={() =>
                             updateRow(line.id, { quantity: Math.min(maxRet, row.quantity + 1) })
                           }
-                          className="w-8 h-8 flex items-center justify-center text-[#374258] hover:bg-[#EDF1F9] disabled:opacity-40 cursor-pointer"
+                          className="w-8 h-8 flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-glass-subtle)] disabled:opacity-40 cursor-pointer"
                         >
                           +
                         </button>
@@ -248,7 +248,7 @@ export function SalesReturnModal({ open, onClose, lockedInvoice }: SalesReturnMo
                   {row.quantity > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#F1F4F9]">
                       <div>
-                        <label className="text-[11.5px] text-[#5B657A] block mb-1">
+                        <label className="text-[11.5px] text-[var(--tadbir-text-secondary)] block mb-1">
                           وضعیت سلامت و مقصد کالا
                         </label>
                         <CustomSelect
@@ -272,7 +272,7 @@ export function SalesReturnModal({ open, onClose, lockedInvoice }: SalesReturnMo
                         />
                       </div>
                       <div>
-                        <label className="text-[11.5px] text-[#5B657A] block mb-1">علت برگشت</label>
+                        <label className="text-[11.5px] text-[var(--tadbir-text-secondary)] block mb-1">علت برگشت</label>
                         <input
                           type="text"
                           value={row.reason}
@@ -282,7 +282,7 @@ export function SalesReturnModal({ open, onClose, lockedInvoice }: SalesReturnMo
                               ? 'مثلاً: شکستگی در باربری یا آسیب بسته‌بندی'
                               : 'مثلاً: مازاد سفارش یا تعویض مدل'
                           }
-                          className="w-full h-8.5 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[12.5px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                          className="w-full h-8.5 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[12.5px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -297,28 +297,28 @@ export function SalesReturnModal({ open, onClose, lockedInvoice }: SalesReturnMo
         {preview?.ok && (
           <div className="rounded-xl bg-[#F5F8FD] border border-[#D8E2F2] p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12px]">
             <div className="flex items-center gap-2">
-              <PackageCheck className="w-4 h-4 text-[#1D7A56] shrink-0" />
+              <PackageCheck className="w-4 h-4 text-[var(--tadbir-success-fg)] shrink-0" />
               <div>
-                <span className="text-[#5B657A] block">بازگشت به انبار فروش</span>
-                <strong className="text-[#1D7A56] tabular-nums">
+                <span className="text-[var(--tadbir-text-secondary)] block">بازگشت به انبار فروش</span>
+                <strong className="text-[var(--tadbir-success-fg)] tabular-nums">
                   {formatPersianNumber(preview.healthyUnitsCount)} عدد سالم
                 </strong>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-[#C23B4B] shrink-0" />
+              <ShieldAlert className="w-4 h-4 text-[var(--tadbir-error-fg)] shrink-0" />
               <div>
-                <span className="text-[#5B657A] block">انتقال به قرنطینه کیفیت</span>
-                <strong className="text-[#C23B4B] tabular-nums">
+                <span className="text-[var(--tadbir-text-secondary)] block">انتقال به قرنطینه کیفیت</span>
+                <strong className="text-[var(--tadbir-error-fg)] tabular-nums">
                   {formatPersianNumber(preview.damagedUnitsCount)} عدد آسیب‌دیده
                 </strong>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#354B7C] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0" />
               <div>
-                <span className="text-[#5B657A] block">مانده جدید فاکتور</span>
-                <strong className="text-[#171F2E] tabular-nums">
+                <span className="text-[var(--tadbir-text-secondary)] block">مانده جدید فاکتور</span>
+                <strong className="text-[var(--tadbir-text-primary)] tabular-nums">
                   {formatToman(preview.updatedRemainingAmount)}
                 </strong>
               </div>
@@ -327,13 +327,13 @@ export function SalesReturnModal({ open, onClose, lockedInvoice }: SalesReturnMo
         )}
 
         <div className="space-y-1">
-          <label className="text-[12px] font-medium text-[#374258]">توضیحات تکمیلی سند</label>
+          <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">توضیحات تکمیلی سند</label>
           <input
             type="text"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="شرح تحویل‌گیرنده یا هماهنگی با مشتری..."
-            className="w-full h-9.5 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+            className="w-full h-9.5 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
           />
         </div>
       </div>

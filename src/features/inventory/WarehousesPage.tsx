@@ -184,38 +184,38 @@ export function WarehousesPage() {
       />
 
       {/* KPI Strip */}
-      <div className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]">
+      <div className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">انبارهای فعال سامانه</p>
-          <p className="text-[20px] font-bold text-[#171F2E] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">انبارهای فعال سامانه</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] mt-1 tabular-nums">
             {formatPersianNumber(warehouses.length)} مرکز
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5">
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">
             پیش‌فرض: {warehouses.find((w) => w.isDefault)?.name ?? '—'}
           </p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">کل موجودی فیزیکی</p>
-          <p className="text-[20px] font-bold text-[#171F2E] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">کل موجودی فیزیکی</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] mt-1 tabular-nums">
             {formatPersianNumber(totals.physical)} عدد
           </p>
-          <p className="text-[12px] text-[#1D7A56] mt-0.5 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-success-fg)] mt-0.5 tabular-nums">
             {formatPersianNumber(totals.available)} عدد قابل فروش
           </p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">رزرو و قرنطینه کل</p>
-          <p className="text-[20px] font-bold text-[#A86B14] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">رزرو و قرنطینه کل</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-warning-fg)] mt-1 tabular-nums">
             {formatPersianNumber(totals.reserved)} عدد
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5">اختصاص‌یافته به سفارش یا QC</p>
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">اختصاص‌یافته به سفارش یا QC</p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">ارزش ریالی کل موجودی (WAC)</p>
-          <p className="text-[19px] font-bold text-[#354B7C] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">ارزش ریالی کل موجودی (WAC)</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-primary-text)] mt-1 tabular-nums">
             {formatToman(totals.valuation)}
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5">بر اساس میانگین بهای تمام‌شده</p>
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">بر اساس میانگین بهای تمام‌شده</p>
         </div>
       </div>
 
@@ -229,16 +229,16 @@ export function WarehousesPage() {
               key={wh.id}
               onClick={() => setSelectedWhId(wh.id)}
               className={`woodsy-card p-5 space-y-4 transition-all cursor-pointer ${
-                isSelected ? 'ring-2 ring-[#354B7C]/25 border-[#354B7C]' : 'hover:border-[#B6C4E0]'
+                isSelected ? 'ring-2 ring-[var(--tadbir-primary)]/25 border-[var(--tadbir-primary)]' : 'hover:border-[#B6C4E0]'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <WarehouseIcon className="w-4 h-4 text-[#354B7C] shrink-0" />
-                    <h3 className="text-[14.5px] font-semibold text-[#171F2E] truncate">{wh.name}</h3>
+                    <WarehouseIcon className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0" />
+                    <h3 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)] truncate">{wh.name}</h3>
                   </div>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                     <span className="font-mono" dir="ltr">
                       {wh.code}
                     </span>{' '}
@@ -253,7 +253,7 @@ export function WarehousesPage() {
                       type="button"
                       title="انتخاب به عنوان انبار پیش‌فرض"
                       onClick={() => setDefaultWarehouse(wh.id)}
-                      className="p-1.5 rounded-lg text-[#6F7A90] hover:text-[#354B7C] hover:bg-[#EDF1F9] cursor-pointer"
+                      className="p-1.5 rounded-lg text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-glass-subtle)] cursor-pointer"
                     >
                       <Star className="w-3.5 h-3.5" />
                     </button>
@@ -262,7 +262,7 @@ export function WarehousesPage() {
                     type="button"
                     title="ویرایش انبار"
                     onClick={() => openEditModal(wh)}
-                    className="p-1.5 rounded-lg text-[#5B657A] hover:text-[#171F2E] hover:bg-[#EFF3FA] cursor-pointer"
+                    className="p-1.5 rounded-lg text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-glass-subtle)] cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
@@ -271,7 +271,7 @@ export function WarehousesPage() {
                       type="button"
                       title="حذف انبار"
                       onClick={() => setDeletingWh(wh)}
-                      className="p-1.5 rounded-lg text-[#C23B4B] hover:bg-[#FDF1F2] cursor-pointer"
+                      className="p-1.5 rounded-lg text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -279,7 +279,7 @@ export function WarehousesPage() {
                 </div>
               </div>
 
-              <div className="space-y-1.5 text-[12.5px] text-[#5B657A]">
+              <div className="space-y-1.5 text-[12.5px] text-[var(--tadbir-text-secondary)]">
                 <p className="flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 text-[#7B869B] shrink-0" />
                   <span>مسئول انبار: {wh.managerName}</span>
@@ -293,38 +293,38 @@ export function WarehousesPage() {
               {/* Capacity utilization bar */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[12px] tabular-nums">
-                  <span className="text-[#6F7A90]">اشغال ظرفیت انبار</span>
-                  <span className="font-semibold text-[#171F2E]">
+                  <span className="text-[var(--tadbir-text-muted)]">اشغال ظرفیت انبار</span>
+                  <span className="font-semibold text-[var(--tadbir-text-primary)]">
                     {formatPersianNumber(stat.utilization)}٪ ({formatPersianNumber(stat.physical)} از{' '}
                     {formatPersianNumber(stat.capacity)})
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-[#EDF0F6] overflow-hidden">
+                <div className="h-2 rounded-full bg-[var(--tadbir-surface-subtle)] overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
-                      stat.utilization >= 85 ? 'bg-[#C23B4B]' : 'bg-[#354B7C]'
+                      stat.utilization >= 85 ? 'bg-[#C23B4B]' : 'bg-[var(--tadbir-primary)]'
                     }`}
                     style={{ width: `${stat.utilization}%` }}
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#EDF0F6] grid grid-cols-3 gap-2 text-center text-[12px] tabular-nums">
+              <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] grid grid-cols-3 gap-2 text-center text-[12px] tabular-nums">
                 <div>
-                  <span className="text-[#6F7A90] block">قابل فروش</span>
-                  <strong className="text-[#1D7A56] text-[13.5px]">
+                  <span className="text-[var(--tadbir-text-muted)] block">قابل فروش</span>
+                  <strong className="text-[var(--tadbir-success-fg)] text-[13.5px]">
                     {formatPersianNumber(stat.available)}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6F7A90] block">تنوع کالا</span>
-                  <strong className="text-[#171F2E] text-[13.5px]">
+                  <span className="text-[var(--tadbir-text-muted)] block">تنوع کالا</span>
+                  <strong className="text-[var(--tadbir-text-primary)] text-[13.5px]">
                     {formatPersianNumber(stat.skuCount)} SKU
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6F7A90] block">ارزش موجودی</span>
-                  <strong className="text-[#354B7C] text-[12.5px]">
+                  <span className="text-[var(--tadbir-text-muted)] block">ارزش موجودی</span>
+                  <strong className="text-[var(--tadbir-primary-text)] text-[12.5px]">
                     {formatToman(stat.valuation)}
                   </strong>
                 </div>
@@ -337,13 +337,13 @@ export function WarehousesPage() {
       {/* Selected Warehouse Stock Breakdown Table */}
       {activeStat && (
         <section className="woodsy-card overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#EDF0F6] flex flex-wrap items-center justify-between gap-3">
+          <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-[15px] font-semibold text-[#171F2E] flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#354B7C]" />
+              <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)] flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                 <span>موجودی کالاها در {activeStat.warehouse.name}</span>
               </h2>
-              <p className="text-[12.5px] text-[#6F7A90] mt-0.5 tabular-nums">
+              <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5 tabular-nums">
                 ارزش کل موجودی این انبار: {formatToman(activeStat.valuation)}
               </p>
             </div>
@@ -355,7 +355,7 @@ export function WarehousesPage() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-[13px] min-w-[680px]">
-              <thead className="bg-[#F7F9FC] border-b border-[#E8ECF4] text-[12px] text-[#5B657A]">
+              <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
                 <tr>
                   <th className="py-3 px-4 text-right font-medium">محصول</th>
                   <th className="py-3 px-4 text-center font-medium">فیزیکی</th>
@@ -365,38 +365,38 @@ export function WarehousesPage() {
                   <th className="py-3 px-4 text-left font-medium">مدیریت</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF0F6]">
+              <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {products.map((prod) => {
                   const st = activeStat.stocks.find((s) => s.productId === prod.id);
                   const phys = st?.physicalQty ?? 0;
                   const res = st?.reservedQty ?? 0;
                   const avail = Math.max(0, phys - res);
                   return (
-                    <tr key={prod.id} className="hover:bg-[#FAFBFD]">
+                    <tr key={prod.id} className="hover:bg-[var(--tadbir-glass-subtle)]">
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
                           <ProductThumb src={prod.imageUrl} alt={prod.name} size="sm" />
                           <div className="min-w-0">
-                            <p className="font-medium text-[#171F2E] truncate">{prod.name}</p>
-                            <p className="text-[11.5px] font-mono text-[#6F7A90]">{prod.sku}</p>
+                            <p className="font-medium text-[var(--tadbir-text-primary)] truncate">{prod.name}</p>
+                            <p className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)]">{prod.sku}</p>
                           </div>
                         </div>
                       </td>
                       <td className="py-3 px-4 text-center tabular-nums font-medium">{formatPersianNumber(phys)}</td>
-                      <td className="py-3 px-4 text-center tabular-nums text-[#A86B14]">{formatPersianNumber(res)}</td>
+                      <td className="py-3 px-4 text-center tabular-nums text-[var(--tadbir-warning-fg)]">{formatPersianNumber(res)}</td>
                       <td className="py-3 px-4 text-center">
                         <StatusText
                           tone={avail === 0 ? 'danger' : avail <= 5 ? 'warning' : 'success'}
                           label={`${formatPersianNumber(avail)} عدد`}
                         />
                       </td>
-                      <td className="py-3 px-4 text-left tabular-nums text-[#3A4458] whitespace-nowrap">
+                      <td className="py-3 px-4 text-left tabular-nums text-[var(--tadbir-text-secondary)] whitespace-nowrap">
                         {formatToman(phys * prod.pricing.averageInventoryValuation)}
                       </td>
                       <td className="py-3 px-4 text-left">
                         <Link
                           to={`/products/${prod.id}/edit`}
-                          className="text-[12.5px] font-medium text-[#354B7C] hover:underline"
+                          className="text-[12.5px] font-medium text-[var(--tadbir-primary-text)] hover:underline"
                         >
                           تعدیل موجودی
                         </Link>
@@ -511,8 +511,8 @@ export function WarehousesPage() {
           </div>
         }
       >
-        <p className="text-[13px] text-[#3A4458]">
-          آیا از حذف انبار <strong className="text-[#171F2E]">{deletingWh?.name}</strong> مطمئن هستید؟
+        <p className="text-[13px] text-[var(--tadbir-text-secondary)]">
+          آیا از حذف انبار <strong className="text-[var(--tadbir-text-primary)]">{deletingWh?.name}</strong> مطمئن هستید؟
         </p>
       </Modal>
     </div>

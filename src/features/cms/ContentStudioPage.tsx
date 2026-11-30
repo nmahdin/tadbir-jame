@@ -48,11 +48,11 @@ type StudioTabId = 'pipeline' | 'calendar' | 'asset_kit';
 const STAGE_ORDER: ContentStage[] = ['idea', 'drafting', 'review', 'scheduled', 'published'];
 
 const STAGE_META: Record<ContentStage, { label: string; accent: string }> = {
-  idea: { label: 'ایده و برنامه‌ریزی', accent: 'bg-[#F3F5FA] text-[#4B566B]' },
+  idea: { label: 'ایده و برنامه‌ریزی', accent: 'bg-[#F3F5FA] text-[var(--tadbir-text-secondary)]' },
   drafting: { label: 'نگارش / عکاسی', accent: 'bg-[#EEF3FC] text-[#2D5B9E]' },
-  review: { label: 'بررسی و تأیید', accent: 'bg-[#FDF6E9] text-[#A86B14]' },
-  scheduled: { label: 'زمان‌بندی‌شده', accent: 'bg-[#EDF1F9] text-[#354B7C]' },
-  published: { label: 'منتشرشده', accent: 'bg-[#ECF7F2] text-[#1D7A56]' },
+  review: { label: 'بررسی و تأیید', accent: 'bg-[#FDF6E9] text-[var(--tadbir-warning-fg)]' },
+  scheduled: { label: 'زمان‌بندی‌شده', accent: 'bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-primary-text)]' },
+  published: { label: 'منتشرشده', accent: 'bg-[#ECF7F2] text-[var(--tadbir-success-fg)]' },
 };
 
 const CHANNEL_META: Record<ContentChannel, { label: string; short: string }> = {
@@ -278,34 +278,34 @@ export function ContentStudioPage() {
       />
 
       {/* Studio KPI Strip */}
-      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]">
+      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">محتوای منتشرشده و زمان‌بندی‌شده</p>
-          <p className="text-[19px] font-bold text-[#171F2E] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">محتوای منتشرشده و زمان‌بندی‌شده</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {formatPersianNumber(kpis.published)} منتشرشده · {formatPersianNumber(kpis.scheduled)} در صف
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-0.5">اینستاگرام، تلگرام، ایتا و سایت</p>
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">اینستاگرام، تلگرام، ایتا و سایت</p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">کلیک‌های ثبت‌شده از لینک UTM</p>
-          <p className="text-[19px] font-bold text-[#354B7C] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">کلیک‌های ثبت‌شده از لینک UTM</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
             {formatPersianNumber(kpis.totalClicks)} کلیک
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-0.5">ردیابی کمپین‌های محتوایی</p>
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">ردیابی کمپین‌های محتوایی</p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">سفارش‌های منتسب به محتوا</p>
-          <p className="text-[19px] font-bold text-[#1D7A56] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">سفارش‌های منتسب به محتوا</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1">
             {formatPersianNumber(kpis.totalOrders)} سفارش موفق
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-0.5">تبدیل مستقیم از ریلز، کانال و وبلاگ</p>
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">تبدیل مستقیم از ریلز، کانال و وبلاگ</p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">درآمد منتسب به تولید محتوا</p>
-          <p className="text-[19px] font-bold text-[#171F2E] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">درآمد منتسب به تولید محتوا</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {formatToman(kpis.totalRevenue)}
           </p>
-          <p className="text-[12px] text-[#1D7A56] mt-0.5">اندازه‌گیری‌شده با کد کمپین UTM</p>
+          <p className="text-[12px] text-[var(--tadbir-success-fg)] mt-0.5">اندازه‌گیری‌شده با کد کمپین UTM</p>
         </div>
       </section>
 
@@ -364,34 +364,34 @@ export function ContentStudioPage() {
               const nextStage = STAGE_ORDER[STAGE_ORDER.indexOf(stage) + 1];
               return (
                 <section key={stage} className="woodsy-card p-3.5 space-y-3">
-                  <div className="flex items-center justify-between pb-2.5 border-b border-[#EDF0F6]">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-[var(--tadbir-border-subtle)]">
                     <span className={`px-2.5 py-1 rounded-xl text-[12px] font-semibold ${meta.accent}`}>
                       {meta.label}
                     </span>
-                    <span className="text-[12px] text-[#6F7A90] tabular-nums">
+                    <span className="text-[12px] text-[var(--tadbir-text-muted)] tabular-nums">
                       {formatPersianNumber(stageItems.length)}
                     </span>
                   </div>
 
                   <div className="space-y-3">
                     {stageItems.length === 0 ? (
-                      <p className="text-[12px] text-[#8A94A8] text-center py-6">موردی در این مرحله نیست</p>
+                      <p className="text-[12px] text-[var(--tadbir-text-muted)] text-center py-6">موردی در این مرحله نیست</p>
                     ) : (
                       stageItems.map((item) => {
                         const linked = getLinkedCatalogInfo(item);
                         return (
                           <div
                             key={item.id}
-                            className="rounded-xl border border-[#E5EAF3] bg-[#FAFBFD] p-3 space-y-2.5 hover:border-[#C2CCE0] transition-colors"
+                            className="rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] p-3 space-y-2.5 hover:border-[#C2CCE0] transition-colors"
                           >
                             <div className="flex items-center gap-2.5">
                               <ProgressiveImage
                                 src={item.mediaUrl}
                                 alt={item.title}
-                                containerClassName="w-12 h-12 rounded-xl border border-[#E3E7F0] shrink-0"
+                                containerClassName="w-12 h-12 rounded-xl border border-[var(--tadbir-border-subtle)] shrink-0"
                               />
                               <div className="min-w-0 flex-1">
-                                <p className="text-[11px] font-medium text-[#354B7C] flex items-center gap-1">
+                                <p className="text-[11px] font-medium text-[var(--tadbir-primary-text)] flex items-center gap-1">
                                   {item.channel.startsWith('instagram') ? (
                                     <Instagram className="w-3 h-3" />
                                   ) : item.channel === 'website_blog' ? (
@@ -401,7 +401,7 @@ export function ContentStudioPage() {
                                   )}
                                   <span className="truncate">{CHANNEL_META[item.channel].short}</span>
                                 </p>
-                                <p className="text-[12.5px] font-semibold text-[#171F2E] line-clamp-2 leading-snug mt-0.5">
+                                <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] line-clamp-2 leading-snug mt-0.5">
                                   {item.title}
                                 </p>
                               </div>
@@ -411,17 +411,17 @@ export function ContentStudioPage() {
                               <div
                                 className={`rounded-lg px-2.5 py-1.5 text-[11px] flex items-center justify-between gap-1 ${
                                   linked.isOut
-                                    ? 'bg-[#FDF1F2] text-[#C23B4B] border border-[#F1CDD2]'
+                                    ? 'bg-[var(--tadbir-error-bg)] text-[var(--tadbir-error-fg)] border border-[var(--tadbir-error-border)]'
                                     : linked.isLowOrOut
-                                      ? 'bg-[#FDF6E9] text-[#A86B14] border border-[#EFE0BE]'
-                                      : 'bg-white text-[#4B566B] border border-[#E8ECF4]'
+                                      ? 'bg-[#FDF6E9] text-[var(--tadbir-warning-fg)] border border-[#EFE0BE]'
+                                      : 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-secondary)] border border-[var(--tadbir-border-subtle)]'
                                 }`}
                               >
                                 <span className="truncate flex items-center gap-1">
                                   {linked.isLowOrOut ? (
                                     <AlertTriangle className="w-3 h-3 shrink-0" />
                                   ) : (
-                                    <Package className="w-3 h-3 shrink-0 text-[#354B7C]" />
+                                    <Package className="w-3 h-3 shrink-0 text-[var(--tadbir-primary-text)]" />
                                   )}
                                   {linked.name}
                                 </span>
@@ -433,17 +433,17 @@ export function ContentStudioPage() {
                               </div>
                             )}
 
-                            <div className="flex items-center justify-between text-[11px] text-[#6F7A90]">
+                            <div className="flex items-center justify-between text-[11px] text-[var(--tadbir-text-muted)]">
                               <span className="tabular-nums">{item.scheduledDateJalali}</span>
                               <span>{item.ownerName}</span>
                             </div>
 
-                            <div className="flex items-center justify-between gap-1 pt-2 border-t border-[#EDF0F6]">
+                            <div className="flex items-center justify-between gap-1 pt-2 border-t border-[var(--tadbir-border-subtle)]">
                               <div className="flex items-center gap-1">
                                 <button
                                   type="button"
                                   onClick={() => openEditContent(item)}
-                                  className="p-1.5 rounded-lg text-[#5B657A] hover:bg-white cursor-pointer"
+                                  className="p-1.5 rounded-lg text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface)] cursor-pointer"
                                   title="ویرایش محتوا"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
@@ -451,7 +451,7 @@ export function ContentStudioPage() {
                                 <button
                                   type="button"
                                   onClick={() => deleteContentItem(item.id)}
-                                  className="p-1.5 rounded-lg text-[#C23B4B] hover:bg-[#FDF1F2] cursor-pointer"
+                                  className="p-1.5 rounded-lg text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] cursor-pointer"
                                   title="حذف"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -461,7 +461,7 @@ export function ContentStudioPage() {
                                 <button
                                   type="button"
                                   onClick={() => moveContentItemStage(item.id, nextStage)}
-                                  className="text-[11.5px] font-medium text-[#354B7C] hover:underline flex items-center gap-1 cursor-pointer"
+                                  className="text-[11.5px] font-medium text-[var(--tadbir-primary-text)] hover:underline flex items-center gap-1 cursor-pointer"
                                 >
                                   <span>مرحله بعد</span>
                                   <ArrowLeft className="w-3 h-3" />
@@ -482,12 +482,12 @@ export function ContentStudioPage() {
         {/* VIEW 2: JALALI MULTI-CHANNEL CONTENT CALENDAR */}
         {activeTab === 'calendar' && (
           <section className="woodsy-card p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EDF0F6]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--tadbir-border-subtle)]">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   تقویم محتوایی {JALALI_MONTHS[calMonth - 1]} {toPersianDigits(String(calYear))}
                 </h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   روی هر روز خالی کلیک کنید تا محتوای جدید زمان‌بندی شود یا روی آیتم‌ها برای ویرایش کلیک نمایید.
                 </p>
               </div>
@@ -519,9 +519,9 @@ export function ContentStudioPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-2 text-center text-[12px] font-semibold text-[#5B657A]">
+            <div className="grid grid-cols-7 gap-2 text-center text-[12px] font-semibold text-[var(--tadbir-text-secondary)]">
               {JALALI_WEEKDAYS_SHORT.map((wd) => (
-                <div key={wd} className="py-1.5 bg-[#F7F9FC] rounded-lg">
+                <div key={wd} className="py-1.5 bg-[var(--tadbir-glass-subtle)] rounded-lg">
                   {wd}
                 </div>
               ))}
@@ -530,7 +530,7 @@ export function ContentStudioPage() {
             <div className="grid grid-cols-7 gap-2">
               {calendarCells.map((cell, idx) => {
                 if (cell.day === null) {
-                  return <div key={`blank-${idx}`} className="min-h-[96px] rounded-xl bg-[#FAFBFD]/50" />;
+                  return <div key={`blank-${idx}`} className="min-h-[96px] rounded-xl bg-[var(--tadbir-glass-subtle)]/50" />;
                 }
                 const jalaliStr = `${toPersianDigits(String(calYear))}/${toPersianDigits(
                   String(calMonth).padStart(2, '0')
@@ -541,14 +541,14 @@ export function ContentStudioPage() {
                     key={cell.day}
                     className={`min-h-[104px] rounded-xl border p-2 flex flex-col gap-1.5 transition-colors ${
                       isToday
-                        ? 'border-[#354B7C] bg-[#F4F7FD]'
-                        : 'border-[#E6EAF2] bg-white hover:border-[#C5D0E6]'
+                        ? 'border-[var(--tadbir-primary)] bg-[#F4F7FD]'
+                        : 'border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface)] hover:border-[#C5D0E6]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span
                         className={`text-[12px] font-bold tabular-nums ${
-                          isToday ? 'text-[#354B7C]' : 'text-[#4B566B]'
+                          isToday ? 'text-[var(--tadbir-primary-text)]' : 'text-[var(--tadbir-text-secondary)]'
                         }`}
                       >
                         {toPersianDigits(String(cell.day))}
@@ -557,7 +557,7 @@ export function ContentStudioPage() {
                         type="button"
                         onClick={() => openNewContent(jalaliStr)}
                         aria-label={`افزودن محتوا در روز ${cell.day}`}
-                        className="w-5 h-5 rounded-md text-[#8A94A8] hover:text-[#354B7C] hover:bg-[#EDF1F9] flex items-center justify-center cursor-pointer"
+                        className="w-5 h-5 rounded-md text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-glass-subtle)] flex items-center justify-center cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -589,10 +589,10 @@ export function ContentStudioPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Selector list */}
             <aside className="lg:col-span-4 woodsy-card overflow-hidden">
-              <div className="px-4 py-3.5 border-b border-[#EDF0F6] bg-[#FAFBFD]">
-                <h3 className="text-[14px] font-semibold text-[#171F2E]">انتخاب بسته محتوایی</h3>
+              <div className="px-4 py-3.5 border-b border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)]">
+                <h3 className="text-[14px] font-semibold text-[var(--tadbir-text-primary)]">انتخاب بسته محتوایی</h3>
               </div>
-              <div className="divide-y divide-[#EDF0F6]">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {contentItems.map((it) => {
                   const active = it.id === selectedKitItem.id;
                   return (
@@ -601,17 +601,17 @@ export function ContentStudioPage() {
                       type="button"
                       onClick={() => setSelectedKitId(it.id)}
                       className={`w-full text-right p-3.5 flex items-center gap-3 transition-colors cursor-pointer ${
-                        active ? 'bg-[#EDF1F9]' : 'hover:bg-[#F8FAFD]'
+                        active ? 'bg-[var(--tadbir-glass-subtle)]' : 'hover:bg-[var(--tadbir-surface-hover)]'
                       }`}
                     >
                       <ProgressiveImage
                         src={it.mediaUrl}
                         alt={it.title}
-                        containerClassName="w-11 h-11 rounded-xl border border-[#DCE2EE] shrink-0"
+                        containerClassName="w-11 h-11 rounded-xl border border-[var(--tadbir-control-border)] shrink-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-semibold text-[#171F2E] truncate">{it.title}</p>
-                        <p className="text-[11.5px] text-[#6F7A90]">
+                        <p className="text-[13px] font-semibold text-[var(--tadbir-text-primary)] truncate">{it.title}</p>
+                        <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                           {CHANNEL_META[it.channel].short} · ابعاد {it.aspectRatio}
                         </p>
                       </div>
@@ -623,10 +623,10 @@ export function ContentStudioPage() {
 
             {/* Live Asset Kit Studio */}
             <section className="lg:col-span-8 woodsy-card p-5 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EDF0F6]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--tadbir-border-subtle)]">
                 <div>
-                  <h2 className="text-[15.5px] font-bold text-[#171F2E]">{selectedKitItem.title}</h2>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                  <h2 className="text-[15.5px] font-bold text-[var(--tadbir-text-primary)]">{selectedKitItem.title}</h2>
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                     {CHANNEL_META[selectedKitItem.channel].label} · زمان‌بندی {selectedKitItem.scheduledDateJalali}
                   </p>
                 </div>
@@ -643,13 +643,13 @@ export function ContentStudioPage() {
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
                 {/* Aspect Ratio Frame Preview */}
                 <div className="md:col-span-5 space-y-2.5">
-                  <p className="text-[12px] font-semibold text-[#5B657A] flex items-center gap-1.5">
-                    <Film className="w-3.5 h-3.5 text-[#354B7C]" />
+                  <p className="text-[12px] font-semibold text-[var(--tadbir-text-secondary)] flex items-center gap-1.5">
+                    <Film className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
                     <span>پیش‌نمایش کادربندی استاندارد ({selectedKitItem.aspectRatio})</span>
                   </p>
-                  <div className="rounded-2xl bg-[#F2F5FA] border border-[#DCE2EE] p-4 flex items-center justify-center">
+                  <div className="rounded-2xl bg-[#F2F5FA] border border-[var(--tadbir-control-border)] p-4 flex items-center justify-center">
                     <div
-                      className={`overflow-hidden rounded-xl border border-[#CBD4E6] bg-white shadow-xs ${
+                      className={`overflow-hidden rounded-xl border border-[#CBD4E6] bg-[var(--tadbir-glass-surface)] shadow-xs ${
                         selectedKitItem.aspectRatio === '9:16'
                           ? 'w-40 aspect-[9/16]'
                           : selectedKitItem.aspectRatio === '16:9'
@@ -676,8 +676,8 @@ export function ContentStudioPage() {
                       <div
                         className={`p-3.5 rounded-xl border text-[12.5px] flex items-center justify-between gap-2 ${
                           linked.isOut
-                            ? 'bg-[#FDF1F2] border-[#F1CDD2] text-[#C23B4B]'
-                            : 'bg-[#F5F8FE] border-[#D4DFEE] text-[#283A63]'
+                            ? 'bg-[var(--tadbir-error-bg)] border-[var(--tadbir-error-border)] text-[var(--tadbir-error-fg)]'
+                            : 'bg-[#F5F8FE] border-[#D4DFEE] text-[var(--tadbir-text-primary)]'
                         }`}
                       >
                         <div>
@@ -692,16 +692,16 @@ export function ContentStudioPage() {
                         {linked.isOut ? (
                           <span className="text-[11.5px] font-bold">هشدار ناموجودی!</span>
                         ) : (
-                          <CheckCircle2 className="w-4 h-4 text-[#1D7A56] shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-[var(--tadbir-success-fg)] shrink-0" />
                         )}
                       </div>
                     );
                   })()}
 
                   {/* Caption & Hashtag Bank */}
-                  <div className="p-4 rounded-2xl bg-[#FAFBFD] border border-[#E5EAF3] space-y-2.5">
+                  <div className="p-4 rounded-2xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12.5px] font-semibold text-[#171F2E]">
+                      <span className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)]">
                         متن کپشن و بانک هشتگ آماده انتشار
                       </span>
                       <Button
@@ -718,14 +718,14 @@ export function ContentStudioPage() {
                         کپی کامل
                       </Button>
                     </div>
-                    <p className="text-[13px] text-[#3A4458] leading-relaxed whitespace-pre-line">
+                    <p className="text-[13px] text-[var(--tadbir-text-secondary)] leading-relaxed whitespace-pre-line">
                       {selectedKitItem.caption}
                     </p>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {selectedKitItem.hashtags.map((tag) => (
                         <span
                           key={tag}
-                          className="text-[11.5px] text-[#354B7C] bg-[#EDF1F9] px-2 py-0.5 rounded-lg"
+                          className="text-[11.5px] text-[var(--tadbir-primary-text)] bg-[var(--tadbir-glass-subtle)] px-2 py-0.5 rounded-lg"
                         >
                           {tag}
                         </span>
@@ -734,10 +734,10 @@ export function ContentStudioPage() {
                   </div>
 
                   {/* UTM Link Generator */}
-                  <div className="p-4 rounded-2xl bg-[#FAFBFD] border border-[#E5EAF3] space-y-2.5">
+                  <div className="p-4 rounded-2xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12.5px] font-semibold text-[#171F2E] flex items-center gap-1.5">
-                        <Link2 className="w-4 h-4 text-[#354B7C]" />
+                      <span className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] flex items-center gap-1.5">
+                        <Link2 className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                         <span>لینک ردیابی فروش (UTM Tracking)</span>
                       </span>
                       <Button
@@ -761,7 +761,7 @@ export function ContentStudioPage() {
                     </div>
                     <p
                       dir="ltr"
-                      className="text-[11.5px] font-mono text-[#354B7C] bg-white border border-[#DCE2EE] rounded-xl p-2.5 break-all"
+                      className="text-[11.5px] font-mono text-[var(--tadbir-primary-text)] bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-control-border)] rounded-xl p-2.5 break-all"
                     >
                       {buildUtmTrackingUrl({
                         targetSlug: selectedKitItem.targetSlug,
@@ -771,21 +771,21 @@ export function ContentStudioPage() {
                       })}
                     </p>
                     <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-                      <div className="rounded-xl bg-white border border-[#E8ECF4] p-2">
-                        <p className="text-[11px] text-[#6F7A90]">کلیک</p>
-                        <p className="text-[14px] font-bold text-[#171F2E] tabular-nums">
+                      <div className="rounded-xl bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-border-subtle)] p-2">
+                        <p className="text-[11px] text-[var(--tadbir-text-muted)]">کلیک</p>
+                        <p className="text-[14px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
                           {formatPersianNumber(selectedKitItem.clicksCount)}
                         </p>
                       </div>
-                      <div className="rounded-xl bg-white border border-[#E8ECF4] p-2">
-                        <p className="text-[11px] text-[#6F7A90]">سفارش ثبت‌شده</p>
-                        <p className="text-[14px] font-bold text-[#1D7A56] tabular-nums">
+                      <div className="rounded-xl bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-border-subtle)] p-2">
+                        <p className="text-[11px] text-[var(--tadbir-text-muted)]">سفارش ثبت‌شده</p>
+                        <p className="text-[14px] font-bold text-[var(--tadbir-success-fg)] tabular-nums">
                           {formatPersianNumber(selectedKitItem.attributedOrdersCount)}
                         </p>
                       </div>
-                      <div className="rounded-xl bg-white border border-[#E8ECF4] p-2">
-                        <p className="text-[11px] text-[#6F7A90]">فروش منتسب</p>
-                        <p className="text-[13px] font-bold text-[#354B7C] tabular-nums">
+                      <div className="rounded-xl bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-border-subtle)] p-2">
+                        <p className="text-[11px] text-[var(--tadbir-text-muted)]">فروش منتسب</p>
+                        <p className="text-[13px] font-bold text-[var(--tadbir-primary-text)] tabular-nums">
                           {formatToman(selectedKitItem.attributedRevenueToman, { withUnit: false })}
                         </p>
                       </div>
@@ -881,7 +881,7 @@ export function ContentStudioPage() {
           </div>
 
           {/* Direct Product / Bundle Connection with Live Stock Alert */}
-          <div className="p-4 rounded-2xl bg-[#F7F9FC] border border-[#E5EAF3] space-y-3">
+          <div className="p-4 rounded-2xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="اتصال مستقیم به محصول کاتالوگ">
                 <CustomSelect
@@ -927,10 +927,10 @@ export function ContentStudioPage() {
               <div
                 className={`rounded-xl px-3.5 py-2.5 text-[12px] flex items-center justify-between gap-2 ${
                   draftCatalogInfo.isOut
-                    ? 'bg-[#FDF1F2] border border-[#F1CDD2] text-[#C23B4B]'
+                    ? 'bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] text-[var(--tadbir-error-fg)]'
                     : draftCatalogInfo.isLowOrOut
-                      ? 'bg-[#FDF6E9] border border-[#EFE0BE] text-[#A86B14]'
-                      : 'bg-white border border-[#DCE2EE] text-[#283A63]'
+                      ? 'bg-[#FDF6E9] border border-[#EFE0BE] text-[var(--tadbir-warning-fg)]'
+                      : 'bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] text-[var(--tadbir-text-primary)]'
                 }`}
               >
                 <span className="font-medium">
@@ -945,11 +945,11 @@ export function ContentStudioPage() {
           </div>
 
           {/* Media + Aspect Ratio */}
-          <div className="flex flex-wrap items-center gap-4 p-3.5 rounded-2xl bg-[#FAFBFD] border border-[#E5EAF3]">
+          <div className="flex flex-wrap items-center gap-4 p-3.5 rounded-2xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]">
             <ProgressiveImage
               src={draft.mediaUrl}
               alt="تصویر محتوا"
-              containerClassName="w-20 h-20 rounded-xl border border-[#DCE2EE] shrink-0"
+              containerClassName="w-20 h-20 rounded-xl border border-[var(--tadbir-control-border)] shrink-0"
             />
             <div className="flex-1 min-w-[200px] space-y-2">
               <div className="flex items-center gap-2">
@@ -997,7 +997,7 @@ export function ContentStudioPage() {
               />
             </Field>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11.5px] text-[#6F7A90] flex items-center gap-1">
+              <span className="text-[11.5px] text-[var(--tadbir-text-muted)] flex items-center gap-1">
                 <Hash className="w-3 h-3" /> درج گروه هشتگ آماده:
               </span>
               {HASHTAG_PRESETS.map((preset) => (
@@ -1010,7 +1010,7 @@ export function ContentStudioPage() {
                       hashtagsText: `${d.hashtagsText ? `${d.hashtagsText} ` : ''}${preset.tags.join(' ')}`,
                     }))
                   }
-                  className="text-[11.5px] px-2.5 py-1 rounded-lg bg-[#EDF1F9] text-[#354B7C] hover:bg-[#DFE8F8] cursor-pointer"
+                  className="text-[11.5px] px-2.5 py-1 rounded-lg bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-primary-text)] hover:bg-[#DFE8F8] cursor-pointer"
                 >
                   + {preset.name}
                 </button>
@@ -1019,7 +1019,7 @@ export function ContentStudioPage() {
           </div>
 
           {/* UTM Fields */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-[#EDF0F6]">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-[var(--tadbir-border-subtle)]">
             <Field label="مسیر مقصد سایت">
               <Input
                 dir="ltr"

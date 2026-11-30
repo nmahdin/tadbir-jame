@@ -482,7 +482,7 @@ export function MediaLibraryPage() {
                     e.stopPropagation();
                     openCreateFolderModal(folder.id);
                   }}
-                  className="w-6 h-6 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-[#2563EB] dark:text-blue-300 flex items-center justify-center cursor-pointer"
+                  className="w-6 h-6 rounded-lg hover:bg-[var(--tadbir-surface)] dark:hover:bg-slate-700 text-[#2563EB] dark:text-blue-300 flex items-center justify-center cursor-pointer"
                 >
                   <FolderPlus className="w-3 h-3" />
                 </button>
@@ -497,7 +497,7 @@ export function MediaLibraryPage() {
                         setFolderNameInput(folder.label);
                         setFolderModalOpen(true);
                       }}
-                      className="w-6 h-6 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-[#475569] dark:text-slate-300 flex items-center justify-center cursor-pointer"
+                      className="w-6 h-6 rounded-lg hover:bg-[var(--tadbir-surface)] dark:hover:bg-slate-700 text-[#475569] dark:text-slate-300 flex items-center justify-center cursor-pointer"
                     >
                       <Edit3 className="w-3 h-3" />
                     </button>
@@ -510,7 +510,7 @@ export function MediaLibraryPage() {
                         const res = deleteMediaFolder(folder.id);
                         if (res.ok && activeFolder === folder.id) setActiveFolder(fallbackParent);
                       }}
-                      className="w-6 h-6 rounded-lg hover:bg-[#FFE4E6] dark:hover:bg-rose-500/20 text-[#E11D48] dark:text-rose-400 flex items-center justify-center cursor-pointer"
+                      className="w-6 h-6 rounded-lg hover:bg-[var(--tadbir-error-bg)] text-[#E11D48] dark:text-rose-400 flex items-center justify-center cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
@@ -649,7 +649,7 @@ export function MediaLibraryPage() {
       {/* Full-Width Desktop File Explorer Shell */}
       <div className="woodsy-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[560px]">
         {/* RTL Start Pane: Navigation Tree + Quick Views + Storage Quota */}
-        <aside className="lg:col-span-3 border-b lg:border-b-0 lg:border-l border-[#E6ECF5] dark:border-slate-800 bg-[#FAFBFD] dark:bg-[#0F172A]/60 flex flex-col justify-between">
+        <aside className="lg:col-span-3 border-b lg:border-b-0 lg:border-l border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] flex flex-col justify-between">
           <div className="p-3.5 space-y-5">
             {/* Quick Smart Filters */}
             <div>
@@ -704,7 +704,7 @@ export function MediaLibraryPage() {
                   type="button"
                   aria-label="ایجاد پوشه جدید"
                   onClick={() => openCreateFolderModal(activeFolder === 'all' ? null : activeFolder)}
-                  className="w-6 h-6 rounded-lg text-[#64748B] dark:text-slate-400 hover:bg-[#EBF2FF] hover:text-[#2563EB] dark:hover:bg-blue-500/20 dark:hover:text-blue-300 flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-6 h-6 rounded-lg text-[#64748B] dark:text-slate-400 hover:bg-[var(--tadbir-surface-selected)] hover:text-[#2563EB] dark:hover:bg-blue-500/20 dark:hover:text-blue-300 flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <FolderPlus className="w-3.5 h-3.5" />
                 </button>
@@ -714,7 +714,7 @@ export function MediaLibraryPage() {
           </div>
 
           {/* Storage Breakdown Meter */}
-          <div className="p-3.5 border-t border-[#E6ECF5] dark:border-slate-800 space-y-2.5 bg-white/60 dark:bg-[#0D1526]/70">
+          <div className="p-3.5 border-t border-[var(--tadbir-border-subtle)] space-y-2.5 bg-white/60 dark:bg-[#0D1526]/70">
             <div className="flex items-center justify-between text-[12px]">
               <span className="font-semibold text-[#0F172A] dark:text-slate-100 flex items-center gap-1.5">
                 <HardDrive className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
@@ -751,7 +751,7 @@ export function MediaLibraryPage() {
 
         {/* Main Explorer Canvas */}
         <section
-          className="lg:col-span-9 flex flex-col min-w-0 relative bg-white dark:bg-[#151F33]"
+          className="lg:col-span-9 flex flex-col min-w-0 relative bg-[var(--tadbir-glass-surface)]"
           onDragOver={handleCanvasDragOver}
           onDragLeave={handleCanvasDragLeave}
           onDrop={handleCanvasDrop}
@@ -772,7 +772,7 @@ export function MediaLibraryPage() {
           )}
 
           {/* Explorer Top Address Bar + Command Toolbar */}
-          <div className="px-4 py-3 border-b border-[#E6ECF5] dark:border-slate-800 space-y-3 bg-[#FCFDFE] dark:bg-[#131C30]">
+          <div className="px-4 py-3 border-b border-[var(--tadbir-border-subtle)] space-y-3 bg-[#FCFDFE] dark:bg-[var(--tadbir-glass-surface)]">
             {/* Row 1: Up Button + Breadcrumb Path Bar + View Mode Switcher */}
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -782,7 +782,7 @@ export function MediaLibraryPage() {
                   aria-label="بازگشت یک سطح به بالا"
                   title="بازگشت یک سطح به بالا"
                   onClick={handleNavigateUp}
-                  className="w-8 h-8 rounded-xl border border-[#DCE2EE] dark:border-slate-700 bg-white dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#EBF2FF] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                  className="w-8 h-8 rounded-xl border border-[var(--tadbir-control-border)] bg-white dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                 >
                   <ArrowUp className="w-4 h-4" />
                 </button>
@@ -790,7 +790,7 @@ export function MediaLibraryPage() {
                 {/* Multi-Level Address / Breadcrumb Bar */}
                 <div
                   aria-label="مسیر فعلی فایل منیجر"
-                  className="flex-1 min-w-0 h-8 px-3 rounded-xl bg-[#F4F7FC] dark:bg-[#0E1626] border border-[#E2E8F0] dark:border-slate-700/80 flex items-center gap-1.5 text-[12px] overflow-x-auto no-scrollbar"
+                  className="flex-1 min-w-0 h-8 px-3 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[#E2E8F0] dark:border-slate-700/80 flex items-center gap-1.5 text-[12px] overflow-x-auto no-scrollbar"
                 >
                   <button
                     type="button"
@@ -859,7 +859,7 @@ export function MediaLibraryPage() {
               <div
                 role="group"
                 aria-label="حالت نمایش فایل‌ها"
-                className="inline-flex p-1 bg-[#EFF3FA] dark:bg-[#0E1626] border border-[#E1E7F2] dark:border-slate-700/80 rounded-xl shrink-0"
+                className="inline-flex p-1 bg-[var(--tadbir-glass-subtle)] border border-[#E1E7F2] dark:border-slate-700/80 rounded-xl shrink-0"
               >
                 <button
                   type="button"
@@ -905,7 +905,7 @@ export function MediaLibraryPage() {
 
             {/* Row 2: Select All + Search + Sort + Direction */}
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center gap-2 pl-2.5 border-l border-[#E6ECF5] dark:border-slate-800">
+              <div className="flex items-center gap-2 pl-2.5 border-l border-[var(--tadbir-border-subtle)]">
                 <Checkbox
                   size="sm"
                   checked={allVisibleSelected}
@@ -922,7 +922,7 @@ export function MediaLibraryPage() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="جستجو در نام فایل، متن Alt، برچسب، آپلودکننده یا محصول متصل..."
-                  className="w-full h-9 bg-white dark:bg-[#0E1626] border border-[#DCE2EE] dark:border-slate-700 focus:border-[#2563EB] dark:focus:border-blue-500 rounded-xl pr-9 pl-8 text-[12.5px] text-[#0F172A] dark:text-slate-100 placeholder:text-[#94A3B8] focus:outline-none transition-colors"
+                  className="w-full h-9 bg-white dark:bg-[#0E1626] border border-[var(--tadbir-control-border)] focus:border-[#2563EB] dark:focus:border-blue-500 rounded-xl pr-9 pl-8 text-[12.5px] text-[#0F172A] dark:text-slate-100 placeholder:text-[#94A3B8] focus:outline-none transition-colors"
                 />
                 {query && (
                   <button
@@ -956,7 +956,7 @@ export function MediaLibraryPage() {
                 aria-label={sortDir === 'desc' ? 'مرتب‌سازی نزولی (کلیک برای صعودی)' : 'مرتب‌سازی صعودی (کلیک برای نزولی)'}
                 title={sortDir === 'desc' ? 'نزولی' : 'صعودی'}
                 onClick={() => setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))}
-                className="h-9 px-2.5 rounded-xl bg-white dark:bg-[#0E1626] border border-[#DCE2EE] dark:border-slate-700 text-[#475569] dark:text-slate-300 hover:bg-[#EBF2FF] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 transition-colors flex items-center gap-1.5 text-[12px] font-medium cursor-pointer"
+                className="h-9 px-2.5 rounded-xl bg-white dark:bg-[#0E1626] border border-[var(--tadbir-control-border)] text-[#475569] dark:text-slate-300 hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 transition-colors flex items-center gap-1.5 text-[12px] font-medium cursor-pointer"
               >
                 {sortDir === 'desc' ? (
                   <ArrowDownWideNarrow className="w-4 h-4" />
@@ -1073,7 +1073,7 @@ export function MediaLibraryPage() {
                             className={`p-3 rounded-2xl border text-right flex items-center gap-3 transition-all cursor-pointer ${
                               isDrop
                                 ? 'border-[#2563EB] bg-[#EBF2FF] dark:bg-blue-500/25 ring-2 ring-[#2563EB]/30'
-                                : 'border-[#E6ECF5] dark:border-slate-800 bg-[#FAFBFD] dark:bg-[#111A2B] hover:border-[#93C5FD] hover:bg-[#F3F8FF] dark:hover:border-blue-500/40 dark:hover:bg-blue-500/10'
+                                : 'border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] hover:border-[#93C5FD] hover:bg-[#F3F8FF] dark:hover:border-blue-500/40 dark:hover:bg-blue-500/10'
                             }`}
                           >
                             <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/15 text-[#D97706] dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -1099,7 +1099,7 @@ export function MediaLibraryPage() {
                 {/* Files Area */}
                 {filtered.length === 0 ? (
                   showChildFolderTiles ? (
-                    <div className="rounded-2xl border border-dashed border-[#DCE2EE] dark:border-slate-700/80 bg-[#FAFBFD] dark:bg-[#0F172A]/40 px-4 py-6 text-center space-y-2">
+                    <div className="rounded-2xl border border-dashed border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-4 py-6 text-center space-y-2">
                       <p className="text-[12.5px] font-medium text-[#475569] dark:text-slate-300">
                         فایل مستقیمی در ریشه «{activeFolderLabel}» وجود ندارد؛ می‌توانید یکی از زیرپوشه‌های بالا را باز کنید یا فایل جدید آپلود کنید.
                       </p>
@@ -1131,10 +1131,10 @@ export function MediaLibraryPage() {
                   )
                 ) : viewMode === 'list' ? (
                   /* Detailed Explorer Table View */
-                  <div className="rounded-2xl border border-[#E6ECF5] dark:border-slate-800 overflow-x-auto">
+                  <div className="rounded-2xl border border-[var(--tadbir-border-subtle)] overflow-x-auto">
                     <table className="w-full text-right border-collapse min-w-[720px]">
                       <thead>
-                        <tr className="bg-[#F8FAFC] dark:bg-[#0F172A] border-b border-[#E6ECF5] dark:border-slate-800 text-[11.5px] font-semibold text-[#64748B] dark:text-slate-400">
+                        <tr className="bg-[#F8FAFC] dark:bg-[#0F172A] border-b border-[var(--tadbir-border-subtle)] text-[11.5px] font-semibold text-[#64748B] dark:text-slate-400">
                           <th className="py-2.5 pr-3 pl-2 w-10">
                             <Checkbox
                               size="sm"
@@ -1214,7 +1214,7 @@ export function MediaLibraryPage() {
                               <td className="py-2.5 px-3">
                                 <div className="flex items-center gap-3 min-w-0">
                                   {asset.type === 'image' && asset.url ? (
-                                    <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#E2E8F0] dark:border-slate-700 bg-[#F4F7FC] dark:bg-slate-900 shrink-0">
+                                    <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#E2E8F0] dark:border-slate-700 bg-[var(--tadbir-glass-subtle)] shrink-0">
                                       <ProgressiveImage
                                         src={asset.url}
                                         alt={asset.altText}
@@ -1290,7 +1290,7 @@ export function MediaLibraryPage() {
                                     aria-label={`مشخصات ${asset.name}`}
                                     title="مشخصات و ویرایش"
                                     onClick={() => setInspectAssetId(asset.id)}
-                                    className="w-7 h-7 rounded-lg text-[#475569] dark:text-slate-300 hover:bg-[#EBF2FF] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 flex items-center justify-center transition-colors cursor-pointer"
+                                    className="w-7 h-7 rounded-lg text-[#475569] dark:text-slate-300 hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 flex items-center justify-center transition-colors cursor-pointer"
                                   >
                                     <Info className="w-3.5 h-3.5" />
                                   </button>
@@ -1299,7 +1299,7 @@ export function MediaLibraryPage() {
                                     aria-label={`کپی نشانی ${asset.name}`}
                                     title="کپی نشانی"
                                     onClick={() => handleCopyUrl(asset)}
-                                    className="w-7 h-7 rounded-lg text-[#475569] dark:text-slate-300 hover:bg-[#EBF2FF] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 flex items-center justify-center transition-colors cursor-pointer"
+                                    className="w-7 h-7 rounded-lg text-[#475569] dark:text-slate-300 hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 flex items-center justify-center transition-colors cursor-pointer"
                                   >
                                     <Copy className="w-3.5 h-3.5" />
                                   </button>
@@ -1311,7 +1311,7 @@ export function MediaLibraryPage() {
                                       deleteMediaAsset(asset.id);
                                       setCheckedIds((prev) => prev.filter((x) => x !== asset.id));
                                     }}
-                                    className="w-7 h-7 rounded-lg text-[#E11D48] dark:text-rose-400 hover:bg-[#FFE4E6] dark:hover:bg-rose-500/20 flex items-center justify-center transition-colors cursor-pointer"
+                                    className="w-7 h-7 rounded-lg text-[#E11D48] dark:text-rose-400 hover:bg-[var(--tadbir-error-bg)] flex items-center justify-center transition-colors cursor-pointer"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -1349,7 +1349,7 @@ export function MediaLibraryPage() {
                             className={`relative rounded-2xl border overflow-hidden transition-all group ${
                               isChecked
                                 ? 'border-[#2563EB] ring-2 ring-[#2563EB]/20 bg-[#F5F9FF] dark:bg-blue-500/10'
-                                : 'border-[#E6ECF5] dark:border-slate-800 hover:border-[#93C5FD] dark:hover:border-blue-500/50 bg-white dark:bg-[#111A2B]'
+                                : 'border-[var(--tadbir-border-subtle)] hover:border-[#93C5FD] dark:hover:border-blue-500/50 bg-[var(--tadbir-glass-surface)]'
                             }`}
                           >
                             {/* Top Overlay Controls */}
@@ -1402,7 +1402,7 @@ export function MediaLibraryPage() {
                               className="w-full text-right block cursor-pointer focus:outline-none"
                             >
                               <div
-                                className={`relative bg-[#F4F7FC] dark:bg-[#0D1526] flex items-center justify-center overflow-hidden ${
+                                className={`relative bg-[var(--tadbir-glass-subtle)] flex items-center justify-center overflow-hidden ${
                                   viewMode === 'grid-lg' ? 'aspect-[4/3]' : 'aspect-square'
                                 }`}
                               >
@@ -1455,7 +1455,7 @@ export function MediaLibraryPage() {
           </div>
 
           {/* Explorer Status Bar Footer */}
-          <footer className="px-4 py-2 border-t border-[#E6ECF5] dark:border-slate-800 bg-[#FAFBFD] dark:bg-[#0F172A]/80 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#64748B] dark:text-slate-400">
+          <footer className="px-4 py-2 border-t border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#64748B] dark:text-slate-400">
             <div className="flex flex-wrap items-center gap-3 tabular-nums">
               <span>
                 نمایش <strong className="text-[#0F172A] dark:text-slate-200">{formatPersianNumber(filtered.length)}</strong> از{' '}
@@ -1575,7 +1575,7 @@ export function MediaLibraryPage() {
         }
       >
         {lightboxAsset && (
-          <div className="rounded-2xl overflow-hidden bg-[#F4F7FC] dark:bg-[#0D1526] border border-[#E2E8F0] dark:border-slate-700 max-h-[65vh] flex items-center justify-center p-2">
+          <div className="rounded-2xl overflow-hidden bg-[var(--tadbir-glass-subtle)] border border-[#E2E8F0] dark:border-slate-700 max-h-[65vh] flex items-center justify-center p-2">
             <ProgressiveImage
               src={lightboxAsset.url}
               alt={lightboxAsset.altText}

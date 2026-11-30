@@ -153,7 +153,7 @@ export const HrmPerformanceTab: React.FC<{ hrm: HrmState }> = ({ hrm }) => {
                       onChange={(e) =>
                         setScoresMap((prev) => ({ ...prev, [c.id]: Number(e.target.value) }))
                       }
-                      className="w-20 h-8 rounded-lg border border-[var(--ocean-border)] bg-white dark:bg-slate-900 px-2 text-center text-[12.5px] font-semibold"
+                      className="w-20 h-8 rounded-lg border border-[var(--ocean-border)] bg-[var(--tadbir-glass-surface)] px-2 text-center text-[12.5px] font-semibold"
                     />
                   </div>
                 ))}

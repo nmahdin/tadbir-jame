@@ -218,7 +218,7 @@ export const FinanceAccountingPage: React.FC = () => {
                     value={newCode}
                     onChange={(e) => setNewCode(e.target.value)}
                     placeholder="مثلاً 5501"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                     required
                   />
                 </div>
@@ -230,7 +230,7 @@ export const FinanceAccountingPage: React.FC = () => {
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="مثلاً هزینه خدمات ابری و سرور"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                     required
                   />
                 </div>
@@ -359,7 +359,7 @@ export const FinanceAccountingPage: React.FC = () => {
                         value={reversalReason}
                         onChange={(e) => setReversalReason(e.target.value)}
                         placeholder="دلیل ممیزی برگشت سند را وارد کنید..."
-                        className="flex-1 min-w-[220px] h-9 px-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-white dark:bg-slate-900 text-[12.5px]"
+                        className="flex-1 min-w-[220px] h-9 px-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-[var(--tadbir-glass-surface)] text-[12.5px]"
                       />
                       <Button
                         variant="danger"
@@ -618,7 +618,7 @@ export const FinanceAccountingPage: React.FC = () => {
                           value={reopenReason}
                           onChange={(e) => setReopenReason(e.target.value)}
                           placeholder="دلیل رسمی بازگشایی دوره بسته‌شده..."
-                          className="flex-1 min-w-[200px] h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px]"
+                          className="flex-1 min-w-[200px] h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px]"
                         />
                         <Button
                           variant="primary"
@@ -661,7 +661,7 @@ export const FinanceAccountingPage: React.FC = () => {
                     value={periodName}
                     onChange={(e) => setPeriodName(e.target.value)}
                     placeholder="مثلاً فصل اول ۱۴۰۶"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                     required
                   />
                 </div>
@@ -673,7 +673,7 @@ export const FinanceAccountingPage: React.FC = () => {
                     <input
                       value={periodStart}
                       onChange={(e) => setPeriodStart(e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                       required
                     />
                   </div>
@@ -684,7 +684,7 @@ export const FinanceAccountingPage: React.FC = () => {
                     <input
                       value={periodEnd}
                       onChange={(e) => setPeriodEnd(e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                       required
                     />
                   </div>

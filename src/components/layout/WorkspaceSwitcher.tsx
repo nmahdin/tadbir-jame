@@ -28,7 +28,7 @@ import {
 import type { BillingOwnerType, Workspace } from '../../core/types';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
-import { POPOVER_TRANSITION } from '../ui/motionPresets';
+import { OCEAN_POPOVER_MOTION } from '../ui/motionPresets';
 
 function WorkspaceIcon({
   iconKey,
@@ -367,7 +367,7 @@ export function WorkspaceSwitcher({
               <motion.div
                 ref={menuRef}
                 dir="rtl"
-                {...POPOVER_TRANSITION}
+                {...OCEAN_POPOVER_MOTION}
                 style={{
                   position: 'fixed',
                   top: pos.top,
@@ -376,27 +376,27 @@ export function WorkspaceSwitcher({
                 }}
                 role="dialog"
                 aria-label="تغییر محیط عملیاتی، سازمان و فضای کاری"
-                className="w-[340px] max-w-[calc(100vw-24px)] bg-white/98 dark:bg-[#131F3B]/98 backdrop-blur-xl border border-[#DCE5F5] dark:border-slate-700/80 rounded-[22px] shadow-[0_24px_56px_-14px_rgba(30,58,138,0.24)] dark:shadow-[0_28px_60px_-12px_rgba(0,0,0,0.75)] overflow-hidden"
+                className="w-[340px] max-w-[calc(100vw-24px)] ocean-glass-overlay rounded-[22px] overflow-hidden"
               >
                 {/* Search bar inside switcher */}
-                <div className="p-3 bg-[#F8FAFD] dark:bg-[#0E172C] border-b border-[#E6ECF8] dark:border-slate-800 space-y-2">
+                <div className="p-3 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[12px] font-bold text-[#0F172A] dark:text-slate-100">
+                    <span className="text-[12px] font-bold text-[var(--tadbir-text-primary)]">
                       تغییر محیط و فضای کاری
                     </span>
-                    <span className="text-[11px] text-[#64748B] dark:text-slate-400 tabular-nums">
+                    <span className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums">
                       {toPersianDigits(workspaces.length)} فضا · {toPersianDigits(organizations.length)} سازمان
                     </span>
                   </div>
                   <div className="relative flex items-center">
-                    <Search className="w-3.5 h-3.5 text-[#64748B] absolute right-2.5 pointer-events-none" />
+                    <Search className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)] absolute right-2.5 pointer-events-none" />
                     <input
                       ref={searchInputRef}
                       type="text"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="جستجوی فضای کاری یا سازمان..."
-                      className="w-full h-8.5 pr-8 pl-3 rounded-xl bg-white dark:bg-[#131F3B] border border-[#DCE5F5] dark:border-slate-700 text-[12px] text-[#0F172A] dark:text-slate-100 placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:outline-none"
+                      className="w-full h-8.5 pr-8 pl-3 rounded-xl bg-[var(--tadbir-control-bg)] border border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] text-[12px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -559,7 +559,7 @@ export function WorkspaceSwitcher({
                 </div>
 
                 {/* Footer Quick Actions */}
-                <div className="p-2 bg-[#F8FAFD] dark:bg-[#0E172C] border-t border-[#E6ECF8] dark:border-slate-800 grid grid-cols-2 gap-1.5">
+                <div className="p-2 bg-[var(--tadbir-glass-subtle)] border-t border-[var(--tadbir-border-subtle)] grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -572,9 +572,9 @@ export function WorkspaceSwitcher({
                       setWsError(null);
                       setCreateWsOpen(true);
                     }}
-                    className="h-8.5 px-2.5 rounded-xl bg-white dark:bg-[#17233D] border border-[#D4DFF2] dark:border-slate-700 hover:bg-[#EBF2FF] dark:hover:bg-blue-500/20 text-[11.5px] font-medium text-[#0F172A] dark:text-slate-100 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-8.5 px-2.5 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-secondary-border)] hover:bg-[var(--tadbir-surface-hover)] text-[11.5px] font-medium text-[var(--tadbir-text-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
+                    <Plus className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
                     <span>فضای کاری جدید</span>
                   </button>
                   <button
@@ -584,22 +584,22 @@ export function WorkspaceSwitcher({
                       setOrgError(null);
                       setCreateOrgOpen(true);
                     }}
-                    className="h-8.5 px-2.5 rounded-xl bg-white dark:bg-[#17233D] border border-[#D4DFF2] dark:border-slate-700 hover:bg-[#EBF2FF] dark:hover:bg-blue-500/20 text-[11.5px] font-medium text-[#0F172A] dark:text-slate-100 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-8.5 px-2.5 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-secondary-border)] hover:bg-[var(--tadbir-surface-hover)] text-[11.5px] font-medium text-[var(--tadbir-text-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <Building2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <Building2 className="w-3.5 h-3.5 text-[var(--tadbir-pending-icon)]" />
                     <span>سازمان جدید</span>
                   </button>
                 </div>
 
                 {canAccessPlatform && (
-                  <div className="px-2 pb-2 bg-[#F8FAFD] dark:bg-[#0E172C]">
+                  <div className="px-2 pb-2 bg-[var(--tadbir-glass-subtle)]">
                     <button
                       type="button"
                       onClick={handleSelectPlatform}
                       className={`w-full h-8.5 px-2.5 rounded-xl text-[11.5px] font-medium flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
                         currentEnvironment === 'platform'
                           ? 'bg-amber-600 text-white'
-                          : 'text-amber-800 dark:text-amber-300 bg-amber-50/90 dark:bg-amber-500/12 hover:bg-amber-100/90 dark:hover:bg-amber-500/20'
+                          : 'text-[var(--tadbir-warning-fg)] bg-[var(--tadbir-warning-bg)] hover:opacity-90'
                       }`}
                     >
                       <span className="flex items-center gap-1.5">
@@ -686,7 +686,7 @@ export function WorkspaceSwitcher({
       >
         <form onSubmit={handleCreateWsSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="switcher-ws-owner" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
+            <label htmlFor="switcher-ws-owner" className="block text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
               مالک فضای کاری (حساب شخصی یا سازمان)
             </label>
             <select
@@ -696,7 +696,7 @@ export function WorkspaceSwitcher({
                 setWsOwnerChoice(e.target.value);
                 setWsError(null);
               }}
-              className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#0F172A] border border-[#D4DFF2] dark:border-slate-700 text-[13px] text-[#0F172A] dark:text-slate-100 focus:border-[#2563EB] focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl bg-[var(--tadbir-control-bg)] border border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] text-[13px] text-[var(--tadbir-text-primary)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 focus:outline-none"
             >
               <option value="personal">حساب شخصی ({user.fullName})</option>
               {organizations.map((org) => (
@@ -710,8 +710,8 @@ export function WorkspaceSwitcher({
           <div
             className={`rounded-xl p-3 text-[12px] border flex items-start justify-between gap-3 ${
               !selectedOwnerQuota.canCreateWorkspace
-                ? 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200'
-                : 'bg-[#F8FAFD] dark:bg-[#0F172A] border-[#E6ECF8] dark:border-slate-800 text-[#475569] dark:text-slate-300'
+                ? 'bg-[var(--tadbir-error-bg)] border-[var(--tadbir-error-border)] text-[var(--tadbir-error-fg)]'
+                : 'bg-[var(--tadbir-glass-subtle)] border-[var(--tadbir-border-subtle)] text-[var(--tadbir-text-secondary)]'
             }`}
           >
             <div>
@@ -750,8 +750,8 @@ export function WorkspaceSwitcher({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="switcher-ws-name" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
-              نام فضای کاری <span className="text-rose-500">*</span>
+            <label htmlFor="switcher-ws-name" className="block text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
+              نام فضای کاری <span className="text-[var(--tadbir-error-fg)]">*</span>
             </label>
             <input
               id="switcher-ws-name"
@@ -759,12 +759,12 @@ export function WorkspaceSwitcher({
               value={wsName}
               onChange={(e) => setWsName(e.target.value)}
               placeholder="مثلاً: تیم بازاریابی و محتوا"
-              className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#0F172A] border border-[#D4DFF2] dark:border-slate-700 text-[13px] text-[#0F172A] dark:text-slate-100 focus:border-[#2563EB] focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl bg-[var(--tadbir-control-bg)] border border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 focus:outline-none"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="switcher-ws-desc" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
+            <label htmlFor="switcher-ws-desc" className="block text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
               توضیحات کوتاه
             </label>
             <textarea
@@ -773,12 +773,12 @@ export function WorkspaceSwitcher({
               value={wsDesc}
               onChange={(e) => setWsDesc(e.target.value)}
               placeholder="هدف، تیم و نوع فعالیت این فضای کاری..."
-              className="w-full p-3 rounded-xl bg-white dark:bg-[#0F172A] border border-[#D4DFF2] dark:border-slate-700 text-[13px] text-[#0F172A] dark:text-slate-100 focus:border-[#2563EB] focus:outline-none"
+              className="w-full p-3 rounded-xl bg-[var(--tadbir-control-bg)] border border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 focus:outline-none"
             />
           </div>
 
           {wsError && (
-            <p className="text-[12px] text-rose-600 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/35 px-3 py-2 rounded-xl">
+            <p className="text-[12px] text-[var(--tadbir-error-fg)] bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] px-3 py-2 rounded-xl">
               {wsError}
             </p>
           )}
@@ -809,8 +809,8 @@ export function WorkspaceSwitcher({
       >
         <form onSubmit={handleCreateOrgSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="switcher-org-name" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
-              نام سازمان <span className="text-rose-500">*</span>
+            <label htmlFor="switcher-org-name" className="block text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
+              نام سازمان <span className="text-[var(--tadbir-error-fg)]">*</span>
             </label>
             <input
               id="switcher-org-name"
@@ -818,13 +818,13 @@ export function WorkspaceSwitcher({
               value={orgName}
               onChange={(e) => setOrgName(e.target.value)}
               placeholder="مثلاً: گروه مهندسی آرمان"
-              className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#0F172A] border border-[#D4DFF2] dark:border-slate-700 text-[13px] text-[#0F172A] dark:text-slate-100 focus:border-[#2563EB] focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl bg-[var(--tadbir-control-bg)] border border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 focus:outline-none"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="switcher-org-slug" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
-              شناسه یکتا (Slug) <span className="text-rose-500">*</span>
+            <label htmlFor="switcher-org-slug" className="block text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
+              شناسه یکتا (Slug) <span className="text-[var(--tadbir-error-fg)]">*</span>
             </label>
             <input
               id="switcher-org-slug"
@@ -833,12 +833,12 @@ export function WorkspaceSwitcher({
               value={orgSlug}
               onChange={(e) => setOrgSlug(e.target.value)}
               placeholder="arman-group"
-              className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#0F172A] border border-[#D4DFF2] dark:border-slate-700 text-[13px] font-mono text-[#0F172A] dark:text-slate-100 focus:border-[#2563EB] focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl bg-[var(--tadbir-control-bg)] border border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] text-[13px] font-mono text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 focus:outline-none"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="switcher-org-desc" className="block text-[12.5px] font-medium text-[#334155] dark:text-slate-200">
+            <label htmlFor="switcher-org-desc" className="block text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
               توضیحات کوتاه
             </label>
             <textarea
@@ -847,12 +847,12 @@ export function WorkspaceSwitcher({
               value={orgDesc}
               onChange={(e) => setOrgDesc(e.target.value)}
               placeholder="معرفی کوتاه سازمان..."
-              className="w-full p-3 rounded-xl bg-white dark:bg-[#0F172A] border border-[#D4DFF2] dark:border-slate-700 text-[13px] text-[#0F172A] dark:text-slate-100 focus:border-[#2563EB] focus:outline-none"
+              className="w-full p-3 rounded-xl bg-[var(--tadbir-control-bg)] border border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 focus:outline-none"
             />
           </div>
 
           {orgError && (
-            <p className="text-[12px] text-rose-600 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/35 px-3 py-2 rounded-xl">
+            <p className="text-[12px] text-[var(--tadbir-error-fg)] bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] px-3 py-2 rounded-xl">
               {orgError}
             </p>
           )}

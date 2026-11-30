@@ -87,11 +87,11 @@ export function ProductsPage() {
                 <Link
                   to={`/products/${product.id}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="font-medium text-[#171F2E] dark:text-slate-100 hover:text-[#2563EB] dark:hover:text-blue-400 block truncate"
+                  className="font-medium text-[var(--tadbir-text-primary)] hover:text-[#2563EB] dark:hover:text-blue-400 block truncate"
                 >
                   {product.name}
                 </Link>
-                <p className="text-[11.5px] text-[#6F7A90] dark:text-slate-400 mt-0.5">
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                   {ageRange ? `${ageRange} · ` : ''}
                   {activeVarCount > 0
                     ? `${formatPersianNumber(activeVarCount)} تنوع`
@@ -110,7 +110,7 @@ export function ProductsPage() {
         sortValue: (row) => row.product.sku,
         csvValue: (row) => row.product.sku,
         render: ({ product }) => (
-          <span className="font-mono text-[12.5px] text-[#535E73] whitespace-nowrap">
+          <span className="font-mono text-[12.5px] text-[var(--tadbir-text-secondary)] whitespace-nowrap">
             {product.sku}
           </span>
         ),
@@ -122,7 +122,7 @@ export function ProductsPage() {
         sortValue: (row) => row.product.categoryName,
         csvValue: (row) => row.product.categoryName,
         render: ({ product }) => (
-          <span className="text-[#535E73] whitespace-nowrap">{product.categoryName}</span>
+          <span className="text-[var(--tadbir-text-secondary)] whitespace-nowrap">{product.categoryName}</span>
         ),
       },
       {
@@ -134,11 +134,11 @@ export function ProductsPage() {
         csvValue: (row) => row.product.pricing.retailStandardPrice,
         render: ({ product }) => (
           <div className="tabular-nums whitespace-nowrap">
-            <p className="font-semibold text-[#171F2E]">
+            <p className="font-semibold text-[var(--tadbir-text-primary)]">
               {formatToman(product.pricing.retailStandardPrice)}
             </p>
             {product.pricing.promotionalPrice && (
-              <p className="text-[11.5px] text-[#1D7A56]">
+              <p className="text-[11.5px] text-[var(--tadbir-success-fg)]">
                 ویژه: {formatToman(product.pricing.promotionalPrice)}
               </p>
             )}
@@ -154,7 +154,7 @@ export function ProductsPage() {
         sortValue: (row) => row.product.pricing.lastPurchasePrice,
         csvValue: (row) => row.product.pricing.lastPurchasePrice,
         render: ({ product }) => (
-          <span className="tabular-nums text-[#535E73] whitespace-nowrap">
+          <span className="tabular-nums text-[var(--tadbir-text-secondary)] whitespace-nowrap">
             {formatToman(product.pricing.lastPurchasePrice)}
           </span>
         ),
@@ -170,10 +170,10 @@ export function ProductsPage() {
           const isLow = stock.availableQty <= product.lowStockThreshold;
           return (
             <div className="tabular-nums whitespace-nowrap">
-              <p className={`font-semibold ${isLow ? 'text-[#A86B14]' : 'text-[#171F2E]'}`}>
+              <p className={`font-semibold ${isLow ? 'text-[var(--tadbir-warning-fg)]' : 'text-[var(--tadbir-text-primary)]'}`}>
                 {formatPersianNumber(stock.availableQty)} عدد
               </p>
-              <p className="text-[11px] text-[#6F7A90]">
+              <p className="text-[11px] text-[var(--tadbir-text-muted)]">
                 فیزیکی {formatPersianNumber(stock.physicalQty)} · رزرو{' '}
                 {formatPersianNumber(stock.reservedQty)}
               </p>

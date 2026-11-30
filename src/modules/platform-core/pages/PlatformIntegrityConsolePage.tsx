@@ -202,7 +202,7 @@ export const PlatformIntegrityConsolePage: React.FC = () => {
               <Link
                 key={key}
                 to={MODULE_DIRECT_ROUTES[key] ?? '/'}
-                className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:border-blue-300 dark:hover:border-blue-700 transition-colors flex flex-col justify-between gap-2"
+                className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-[var(--tadbir-glass-surface)] hover:border-blue-300 dark:hover:border-blue-700 transition-colors flex flex-col justify-between gap-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-slate-900 dark:text-white">

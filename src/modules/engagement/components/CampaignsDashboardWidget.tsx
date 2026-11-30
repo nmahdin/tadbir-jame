@@ -154,7 +154,7 @@ export const CampaignsDashboardWidget: React.FC = () => {
 
         <div className="flex items-center gap-2.5 shrink-0">
           {campaignCards.length > 0 && (
-            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F4F7FC] dark:bg-slate-800/70 border border-[#DCE5F5] dark:border-slate-700/70 text-[12px]">
+            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[#DCE5F5] dark:border-slate-700/70 text-[12px]">
               <Target className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
               <span className="text-[#64748B] dark:text-slate-400">میانگین تحقق اهداف:</span>
               <strong className="text-[#0F172A] dark:text-white tabular-nums">
@@ -331,7 +331,7 @@ export const CampaignsDashboardWidget: React.FC = () => {
                 return (
                   <div
                     key={activity.id}
-                    className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-[#E6ECF8] dark:border-slate-800/80"
+                    className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--tadbir-glass-surface)] border border-[#E6ECF8] dark:border-slate-800/80"
                   >
                     <span
                       className={`mt-0.5 w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${

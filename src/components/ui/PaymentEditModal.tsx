@@ -214,20 +214,20 @@ export function PaymentDeleteModal({
               <strong className="tabular-nums">{formatToman(payment.amount)}</strong> به مانده قابل پرداخت سند بازمی‌گردد و تراکنش متناظر از دفتر مالی حذف می‌شود.
             </p>
           </div>
-          <div className="rounded-xl border border-[#E8ECF4] p-3 text-[12.5px] space-y-1.5 bg-[#FAFBFD]">
+          <div className="rounded-xl border border-[var(--tadbir-border)] p-3 text-[12.5px] space-y-1.5 bg-[var(--tadbir-surface-subtle)]">
             <div className="flex justify-between">
-              <span className="text-[#6F7A90]">مبلغ:</span>
-              <span className="font-semibold text-[#171F2E] tabular-nums">
+              <span className="text-[var(--tadbir-text-muted)]">مبلغ:</span>
+              <span className="font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                 {formatToman(payment.amount)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#6F7A90]">حساب مالی:</span>
-              <span className="text-[#171F2E]">{payment.accountName}</span>
+              <span className="text-[var(--tadbir-text-muted)]">حساب مالی:</span>
+              <span className="text-[var(--tadbir-text-primary)]">{payment.accountName}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#6F7A90]">تاریخ / پیگیری:</span>
-              <span className="text-[#171F2E] tabular-nums">
+              <span className="text-[var(--tadbir-text-muted)]">تاریخ / پیگیری:</span>
+              <span className="text-[var(--tadbir-text-primary)] tabular-nums">
                 {payment.dateJalali} · {payment.referenceNumber}
               </span>
             </div>

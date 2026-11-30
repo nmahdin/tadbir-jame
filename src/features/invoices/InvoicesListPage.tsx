@@ -124,7 +124,7 @@ export function InvoicesListPage({
           <Link
             to={`/sales/invoices/${inv.id}`}
             onClick={(e) => e.stopPropagation()}
-            className="font-mono font-semibold text-[#354B7C] dark:text-[#8FB0F0] hover:underline whitespace-nowrap"
+            className="font-mono font-semibold text-[var(--tadbir-primary-text)] hover:underline whitespace-nowrap"
           >
             {inv.invoiceNumber}
           </Link>
@@ -141,11 +141,11 @@ export function InvoicesListPage({
             <Link
               to={`/parties/${inv.partyId}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-medium text-[#171F2E] dark:text-slate-100 hover:text-[#354B7C] dark:hover:text-[#8FB0F0] truncate block"
+              className="font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] dark:hover:text-[#8FB0F0] truncate block"
             >
               {inv.partyName}
             </Link>
-            <p className="text-[11.5px] text-[#6F7A90] dark:text-slate-400 mt-0.5 truncate">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5 truncate">
               {inv.salesChannel === 'wholesale' ? 'عمده‌فروشی' : 'خرده‌فروشی'} · {inv.priceListName}
             </p>
           </div>
@@ -167,7 +167,7 @@ export function InvoicesListPage({
                 : lc.tone === 'warning'
                   ? 'bg-[#C27D1A] dark:bg-amber-400'
                   : lc.tone === 'info'
-                    ? 'bg-[#354B7C] dark:bg-[#6A8CD8]'
+                    ? 'bg-[var(--tadbir-primary)]'
                     : 'bg-[#8A94A8] dark:bg-slate-500';
           return (
             <div className="min-w-[122px]">
@@ -186,7 +186,7 @@ export function InvoicesListPage({
                     }`}
                   />
                 ))}
-                <span className="text-[10.5px] text-[#6F7A90] dark:text-slate-400 tabular-nums mr-1">
+                <span className="text-[10.5px] text-[var(--tadbir-text-muted)] tabular-nums mr-1">
                   {formatPersianNumber(lc.stepIndex)}/۵
                 </span>
               </div>
@@ -202,8 +202,8 @@ export function InvoicesListPage({
         csvValue: (inv) => inv.issueDateJalali,
         render: (inv) => (
           <div className="tabular-nums whitespace-nowrap">
-            <p className="text-[#171F2E] dark:text-slate-100">{inv.issueDateJalali}</p>
-            <p className="text-[11.5px] text-[#6F7A90] dark:text-slate-400">
+            <p className="text-[var(--tadbir-text-primary)]">{inv.issueDateJalali}</p>
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
               {inv.status === 'proforma'
                 ? `اعتبار تا: ${inv.proformaValidUntilJalali ?? inv.dueDateJalali}`
                 : `سررسید: ${inv.dueDateJalali}`}
@@ -218,7 +218,7 @@ export function InvoicesListPage({
         defaultHidden: true,
         csvValue: (inv) => inv.items.length,
         render: (inv) => (
-          <span className="tabular-nums text-[#535E73] dark:text-slate-300">
+          <span className="tabular-nums text-[var(--tadbir-text-secondary)]">
             {formatPersianNumber(inv.items.length)} قلم
           </span>
         ),
@@ -232,16 +232,16 @@ export function InvoicesListPage({
         csvValue: (inv) => inv.netTotal,
         render: (inv) => (
           <div className="tabular-nums whitespace-nowrap">
-            <p className="font-semibold text-[#171F2E] dark:text-slate-100">
+            <p className="font-semibold text-[var(--tadbir-text-primary)]">
               {formatToman(inv.netTotal)}
             </p>
             <p
               className={`text-[11px] mt-0.5 ${
                 inv.status === 'proforma'
-                  ? 'text-[#6F7A90] dark:text-slate-400'
+                  ? 'text-[var(--tadbir-text-muted)]'
                   : inv.remainingAmount > 0
-                    ? 'text-[#A86B14] dark:text-amber-400 font-medium'
-                    : 'text-[#1D7A56] dark:text-emerald-400'
+                    ? 'text-[var(--tadbir-warning-fg)] font-medium'
+                    : 'text-[var(--tadbir-success-fg)]'
               }`}
             >
               {inv.status === 'proforma'
@@ -263,13 +263,13 @@ export function InvoicesListPage({
         csvValue: (inv) => inv.remainingAmount,
         render: (inv) =>
           inv.status === 'proforma' ? (
-            <span className="text-[12px] text-[#6F7A90] dark:text-slate-400">در انتظار تأیید</span>
+            <span className="text-[12px] text-[var(--tadbir-text-muted)]">در انتظار تأیید</span>
           ) : (
             <span
               className={`tabular-nums font-medium whitespace-nowrap ${
                 inv.remainingAmount > 0
-                  ? 'text-[#A86B14] dark:text-amber-400'
-                  : 'text-[#1D7A56] dark:text-emerald-400'
+                  ? 'text-[var(--tadbir-warning-fg)]'
+                  : 'text-[var(--tadbir-success-fg)]'
               }`}
             >
               {inv.remainingAmount > 0 ? formatToman(inv.remainingAmount) : 'تسویه'}
@@ -303,7 +303,7 @@ export function InvoicesListPage({
               <StatusText tone={tone} label={SHIPMENT_STATUS_LABELS[inv.shipment.status]} />
               {inv.shipment.trackingCode && (
                 <p
-                  className="text-[11px] font-mono text-[#6F7A90] dark:text-slate-400 mt-0.5 inline-flex items-center gap-1"
+                  className="text-[11px] font-mono text-[var(--tadbir-text-muted)] mt-0.5 inline-flex items-center gap-1"
                   dir="ltr"
                 >
                   <Truck className="w-3 h-3 shrink-0" />
@@ -339,7 +339,7 @@ export function InvoicesListPage({
             return (
               <div>
                 <StatusText tone={validity.tone} label={validity.statusLabel} />
-                <p className="text-[11px] text-[#6F7A90] dark:text-slate-400 tabular-nums mt-0.5">
+                <p className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums mt-0.5">
                   {validity.isExpired
                     ? `${formatPersianNumber(Math.abs(validity.daysRemaining))} روز گذشته`
                     : `${formatPersianNumber(validity.daysRemaining)} روز مانده`}
@@ -530,7 +530,7 @@ export function InvoicesListPage({
           </div>
         }
         footerSummary={
-          <span className="tabular-nums font-medium text-[#171F2E] dark:text-slate-100">
+          <span className="tabular-nums font-medium text-[var(--tadbir-text-primary)]">
             مجموع مبالغ: {formatToman(filtered.reduce((s, i) => s + i.netTotal, 0))}
           </span>
         }

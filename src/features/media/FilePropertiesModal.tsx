@@ -149,7 +149,7 @@ export function FilePropertiesModal({
                     type="button"
                     aria-label="فایل قبلی"
                     onClick={onPrev}
-                    className="h-8 px-2.5 rounded-xl text-[12px] font-medium text-[#475569] dark:text-slate-300 bg-white dark:bg-slate-800 border border-[#DCE2EE] dark:border-slate-700 hover:bg-[#EBF2FF] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 transition-colors flex items-center gap-1 cursor-pointer"
+                    className="h-8 px-2.5 rounded-xl text-[12px] font-medium text-[#475569] dark:text-slate-300 bg-white dark:bg-slate-800 border border-[var(--tadbir-control-border)] hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
                     <span>قبلی</span>
@@ -158,7 +158,7 @@ export function FilePropertiesModal({
                     type="button"
                     aria-label="فایل بعدی"
                     onClick={onNext}
-                    className="h-8 px-2.5 rounded-xl text-[12px] font-medium text-[#475569] dark:text-slate-300 bg-white dark:bg-slate-800 border border-[#DCE2EE] dark:border-slate-700 hover:bg-[#EBF2FF] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 transition-colors flex items-center gap-1 cursor-pointer"
+                    className="h-8 px-2.5 rounded-xl text-[12px] font-medium text-[#475569] dark:text-slate-300 bg-white dark:bg-slate-800 border border-[var(--tadbir-control-border)] hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     <span>بعدی</span>
                     <ChevronLeft className="w-3.5 h-3.5" />
@@ -186,7 +186,7 @@ export function FilePropertiesModal({
         >
           {/* Left/Start Preview & Technical Info Column */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="relative rounded-2xl overflow-hidden border border-[#DCE2EE] dark:border-slate-700/80 bg-[#F4F7FC] dark:bg-[#0E1626] aspect-[4/3] flex items-center justify-center group">
+            <div className="relative rounded-2xl overflow-hidden border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] aspect-[4/3] flex items-center justify-center group">
               {asset.type === 'image' && asset.url ? (
                 <>
                   <ProgressiveImage
@@ -209,7 +209,7 @@ export function FilePropertiesModal({
                   <div className="w-16 h-16 rounded-2xl bg-[#EBF2FF] dark:bg-blue-500/15 border border-[#BFDBFE] dark:border-blue-500/30 flex items-center justify-center">
                     <FileText className="w-8 h-8" />
                   </div>
-                  <span className="text-[12px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-[#DCE2EE] dark:border-slate-700 text-[#334155] dark:text-slate-200">
+                  <span className="text-[12px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-[var(--tadbir-control-border)] text-[#334155] dark:text-slate-200">
                     {extension}
                   </span>
                 </div>
@@ -240,7 +240,7 @@ export function FilePropertiesModal({
                   dir="ltr"
                   value={fileUrl}
                   aria-label="نشانی مستقیم فایل"
-                  className="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-white dark:bg-[#151F33] border border-[#DCE2EE] dark:border-slate-700 text-[11.5px] font-mono text-[#334155] dark:text-slate-300 focus:outline-none"
+                  className="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-control-border)] text-[11.5px] font-mono text-[#334155] dark:text-slate-300 focus:outline-none"
                 />
                 <Button
                   type="button"
@@ -257,7 +257,7 @@ export function FilePropertiesModal({
                   <a
                     href={asset.url}
                     download={asset.name}
-                    className="flex-1 h-8 rounded-xl bg-white dark:bg-slate-800 border border-[#DCE2EE] dark:border-slate-700 hover:bg-[#EBF2FF] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 text-[#334155] dark:text-slate-200 text-[12px] font-medium flex items-center justify-center gap-1.5 transition-colors"
+                    className="flex-1 h-8 rounded-xl bg-white dark:bg-slate-800 border border-[var(--tadbir-control-border)] hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 text-[#334155] dark:text-slate-200 text-[12px] font-medium flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>دانلود فایل</span>
@@ -266,7 +266,7 @@ export function FilePropertiesModal({
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="flex-1 h-8 rounded-xl bg-white dark:bg-slate-800 border border-[#DCE2EE] dark:border-slate-700 hover:bg-[#EBF2FF] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 text-[#334155] dark:text-slate-200 text-[12px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="flex-1 h-8 rounded-xl bg-white dark:bg-slate-800 border border-[var(--tadbir-control-border)] hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 text-[#334155] dark:text-slate-200 text-[12px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>کپی مسیر مخزن</span>
@@ -276,7 +276,7 @@ export function FilePropertiesModal({
             </div>
 
             {/* Technical Specs Card */}
-            <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-700/80 bg-white dark:bg-[#111A2B] divide-y divide-[#F1F5F9] dark:divide-slate-800 text-[12px]">
+            <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-700/80 bg-[var(--tadbir-glass-surface)] divide-y divide-[#F1F5F9] dark:divide-slate-800 text-[12px]">
               <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <span className="text-[#64748B] dark:text-slate-400 flex items-center gap-1.5">
                   <HardDrive className="w-3.5 h-3.5" />
@@ -360,7 +360,7 @@ export function FilePropertiesModal({
 
             {/* Interactive Tag Chips */}
             <div className="space-y-2">
-              <label className="text-[12.5px] font-medium text-[#3A4458] dark:text-slate-300 flex items-center gap-1.5">
+              <label className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] flex items-center gap-1.5">
                 <Tag className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
                 <span>برچسب‌های جستجو</span>
               </label>
@@ -432,7 +432,7 @@ export function FilePropertiesModal({
                   {asset.linkedEntities.map((ent, idx) => (
                     <li
                       key={idx}
-                      className="px-3 py-2 rounded-xl bg-white dark:bg-[#151F33] border border-[#E2E8F0] dark:border-slate-700/70 text-[12.5px] text-[#1E293B] dark:text-slate-200 flex items-center gap-2"
+                      className="px-3 py-2 rounded-xl bg-[var(--tadbir-glass-surface)] border border-[#E2E8F0] dark:border-slate-700/70 text-[12.5px] text-[#1E293B] dark:text-slate-200 flex items-center gap-2"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] dark:bg-blue-400 shrink-0" />
                       <span className="truncate">{ent}</span>

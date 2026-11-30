@@ -125,18 +125,18 @@ const KANBAN_COLUMNS: Array<{
     status: 'open',
     label: 'باز (در انتظار اقدام)',
     accentDot: 'bg-[#A86B14]',
-    headerBg: 'bg-[#FAFBFD]',
+    headerBg: 'bg-[var(--tadbir-glass-subtle)]',
   },
   {
     status: 'in_progress',
     label: 'در حال انجام',
-    accentDot: 'bg-[#354B7C]',
-    headerBg: 'bg-[#F4F7FC]',
+    accentDot: 'bg-[var(--tadbir-primary)]',
+    headerBg: 'bg-[var(--tadbir-glass-subtle)]',
   },
   {
     status: 'done',
     label: 'تکمیل‌شده',
-    accentDot: 'bg-[#1D7A56]',
+    accentDot: 'bg-[var(--tadbir-success-fg)]',
     headerBg: 'bg-[#F3FAF7]',
   },
 ];
@@ -365,19 +365,19 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
     return (
       <div
         key={task.id}
-        className={`bg-white rounded-xl border p-3.5 space-y-2.5 transition-colors hover:border-[#C7D2E6] ${
-          overdue ? 'border-[#F2C6CC]' : 'border-[#E4E8F1]'
+        className={`bg-[var(--tadbir-glass-surface)] rounded-xl border p-3.5 space-y-2.5 transition-colors hover:border-[var(--tadbir-control-border-hover)] ${
+          overdue ? 'border-[#F2C6CC]' : 'border-[var(--tadbir-border-subtle)]'
         }`}
       >
         <div className="flex items-center justify-between gap-2 text-[11px]">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="font-mono text-[#6F7A90]" dir="ltr">
+            <span className="font-mono text-[var(--tadbir-text-muted)]" dir="ltr">
               {task.code}
             </span>
             {task.category && (
               <>
-                <span className="text-[#CBD3E3]">·</span>
-                <span className="text-[#47536A] truncate">
+                <span className="text-[var(--tadbir-text-disabled)]">·</span>
+                <span className="text-[var(--tadbir-text-secondary)] truncate">
                   {TASK_CATEGORY_LABELS[task.category]}
                 </span>
               </>
@@ -403,29 +403,29 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
           className="text-right w-full group cursor-pointer"
         >
           <h4
-            className={`text-[13.5px] font-bold leading-snug group-hover:text-[#354B7C] transition-colors ${
-              task.status === 'done' ? 'line-through text-[#8A94A8]' : 'text-[#171F2E]'
+            className={`text-[13.5px] font-bold leading-snug group-hover:text-[var(--tadbir-primary-text)] transition-colors ${
+              task.status === 'done' ? 'line-through text-[var(--tadbir-text-muted)]' : 'text-[var(--tadbir-text-primary)]'
             }`}
           >
             {task.title}
           </h4>
-          <p className="text-[12px] text-[#5B657A] mt-1 line-clamp-2">{task.description}</p>
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-1 line-clamp-2">{task.description}</p>
         </button>
 
         {/* Subtask Progress Bar */}
         {progress.total > 0 && (
           <div className="space-y-1 pt-0.5">
-            <div className="flex items-center justify-between text-[11px] text-[#6F7A90] tabular-nums">
+            <div className="flex items-center justify-between text-[11px] text-[var(--tadbir-text-muted)] tabular-nums">
               <span className="inline-flex items-center gap-1">
-                <CheckSquare className="w-3 h-3 text-[#354B7C]" />
+                <CheckSquare className="w-3 h-3 text-[var(--tadbir-primary-text)]" />
                 چک‌لیست: {toPersianDigits(progress.done)} از {toPersianDigits(progress.total)}
               </span>
               <span>{toPersianDigits(progress.percent)}٪</span>
             </div>
-            <div className="w-full h-1.5 bg-[#EDF0F6] rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-[var(--tadbir-surface-subtle)] rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
-                  progress.percent === 100 ? 'bg-[#1D7A56]' : 'bg-[#354B7C]'
+                  progress.percent === 100 ? 'bg-[var(--tadbir-success-fg)]' : 'bg-[var(--tadbir-primary)]'
                 }`}
                 style={{ width: `${progress.percent}%` }}
               />
@@ -435,17 +435,17 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
 
         {/* Meta footer */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F0F2F7] text-[11.5px]">
-          <span className="font-medium text-[#374258] truncate">{task.assigneeName}</span>
+          <span className="font-medium text-[var(--tadbir-text-secondary)] truncate">{task.assigneeName}</span>
           <div className="flex items-center gap-2">
             {overdue && (
-              <span className="inline-flex items-center gap-1 text-[#C23B4B] font-semibold">
+              <span className="inline-flex items-center gap-1 text-[var(--tadbir-error-fg)] font-semibold">
                 <Clock className="w-3 h-3" />
                 تأخیر SLA
               </span>
             )}
             <span
               className={`tabular-nums ${
-                overdue ? 'text-[#C23B4B] font-semibold' : 'text-[#6F7A90]'
+                overdue ? 'text-[var(--tadbir-error-fg)] font-semibold' : 'text-[var(--tadbir-text-muted)]'
               }`}
             >
               {toPersianDigits(task.dueDateJalali)}
@@ -458,7 +458,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
           <div className="flex items-center gap-2 text-[11.5px]">
             <Link
               to={task.linkedRoute}
-              className="inline-flex items-center gap-1 text-[#354B7C] hover:underline truncate max-w-[130px]"
+              className="inline-flex items-center gap-1 text-[var(--tadbir-primary-text)] hover:underline truncate max-w-[130px]"
             >
               <ExternalLink className="w-3 h-3 shrink-0" />
               <span className="truncate">{task.linkedDocLabel}</span>
@@ -467,7 +467,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
               <button
                 type="button"
                 onClick={() => setSelectedTaskId(task.id)}
-                className="inline-flex items-center gap-0.5 text-[#6F7A90] hover:text-[#171F2E] cursor-pointer tabular-nums"
+                className="inline-flex items-center gap-0.5 text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] cursor-pointer tabular-nums"
               >
                 <MessageSquare className="w-3 h-3" />
                 {toPersianDigits(commentsCount)}
@@ -591,15 +591,15 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                     onClick={() => setSeverityFilter(f.id)}
                     className={`px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium transition-colors cursor-pointer ${
                       severityFilter === f.id
-                        ? 'bg-[#354B7C] text-white'
-                        : 'bg-white border border-[#DCE2EE] text-[#47536A] hover:bg-[#F5F7FB]'
+                        ? 'bg-[var(--tadbir-primary)] text-white'
+                        : 'bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-glass-subtle)]'
                     }`}
                   >
                     {f.label}
                   </button>
                 ))}
               </div>
-              <span className="text-[12px] text-[#6F7A90]">
+              <span className="text-[12px] text-[var(--tadbir-text-muted)]">
                 پایش مبتنی بر قوانین کنترل قیمت، تراکنش تکراری، موجودی و سررسیدها
               </span>
             </div>
@@ -615,13 +615,13 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                 {filteredAnomalies.map((anom) => (
                   <div
                     key={anom.id}
-                    className="bg-white rounded-2xl border border-[#E4E8F1] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    className="ocean-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                           anom.severity === 'high'
-                            ? 'bg-[#FFF1F2] text-[#C23B4B] border border-[#F8CFD4]'
+                            ? 'bg-[#FFF1F2] text-[var(--tadbir-error-fg)] border border-[#F8CFD4]'
                             : 'bg-[#FFF9EB] text-[#B87414] border border-[#F3DFB4]'
                         }`}
                       >
@@ -633,20 +633,20 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                             tone={anom.severity === 'high' ? 'danger' : 'warning'}
                             label={anom.severity === 'high' ? 'اولویت بالا' : 'نیاز به بازبینی'}
                           />
-                          <span className="text-[#CBD3E3]">·</span>
-                          <span className="text-[#5B657A]">
+                          <span className="text-[var(--tadbir-text-disabled)]">·</span>
+                          <span className="text-[var(--tadbir-text-secondary)]">
                             {ANOMALY_CATEGORY_LABELS[anom.category]}
                           </span>
-                          <span className="text-[#CBD3E3]">·</span>
-                          <span className="font-mono text-[#6F7A90]" dir="ltr">
+                          <span className="text-[var(--tadbir-text-disabled)]">·</span>
+                          <span className="font-mono text-[var(--tadbir-text-muted)]" dir="ltr">
                             {anom.documentRef}
                           </span>
                         </div>
-                        <h3 className="text-[14.5px] font-bold text-[#171F2E] mt-1">
+                        <h3 className="text-[14.5px] font-bold text-[var(--tadbir-text-primary)] mt-1">
                           {anom.title}
                         </h3>
-                        <p className="text-[12.5px] text-[#5B657A] mt-0.5">{anom.description}</p>
-                        <p className="text-[12px] text-[#354B7C] font-medium mt-1 tabular-nums">
+                        <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] mt-0.5">{anom.description}</p>
+                        <p className="text-[12px] text-[var(--tadbir-primary-text)] font-medium mt-1 tabular-nums">
                           شاخص تشخیص: {toPersianDigits(anom.detectedMetric)}
                         </p>
                       </div>
@@ -698,33 +698,33 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                       }
                       className={`text-right rounded-2xl border p-4 transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-[#EEF2F9] border-[#354B7C] ring-1 ring-[#354B7C]/20'
-                          : 'bg-white border-[#E4E8F1] hover:border-[#C5D0E4]'
+                          ? 'bg-[var(--tadbir-surface-selected)] border-[var(--tadbir-primary)] ring-1 ring-[var(--tadbir-primary)]/20'
+                          : 'bg-[var(--tadbir-surface)] border-[var(--tadbir-border-subtle)] hover:border-[var(--tadbir-control-border-hover)]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[13.5px] font-bold text-[#171F2E] truncate">
+                        <span className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)] truncate">
                           {staff.assigneeName}
                         </span>
-                        <span className="text-[11.5px] font-semibold text-[#354B7C] tabular-nums">
+                        <span className="text-[11.5px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums">
                           {toPersianDigits(staff.completionRatePercent)}٪ تکمیل
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 mt-2 text-[12px] text-[#5B657A] tabular-nums">
+                      <div className="flex items-center gap-3 mt-2 text-[12px] text-[var(--tadbir-text-secondary)] tabular-nums">
                         <span>
-                          فعال: <strong className="text-[#171F2E]">{toPersianDigits(activeCount)}</strong>
+                          فعال: <strong className="text-[var(--tadbir-text-primary)]">{toPersianDigits(activeCount)}</strong>
                         </span>
-                        <span className="text-[#CBD3E3]">·</span>
-                        <span className={staff.overdueCount > 0 ? 'text-[#C23B4B] font-semibold' : ''}>
+                        <span className="text-[var(--tadbir-text-disabled)]">·</span>
+                        <span className={staff.overdueCount > 0 ? 'text-[var(--tadbir-error-fg)] font-semibold' : ''}>
                           معوق: {toPersianDigits(staff.overdueCount)}
                         </span>
-                        <span className="text-[#CBD3E3]">·</span>
+                        <span className="text-[var(--tadbir-text-disabled)]">·</span>
                         <span>تکمیل: {toPersianDigits(staff.doneCount)}</span>
                       </div>
-                      <div className="w-full h-1.5 bg-[#EDF0F6] rounded-full overflow-hidden mt-2.5">
+                      <div className="w-full h-1.5 bg-[var(--tadbir-surface-subtle)] rounded-full overflow-hidden mt-2.5">
                         <div
                           className={`h-full rounded-full ${
-                            staff.overdueCount > 0 ? 'bg-[#C23B4B]' : 'bg-[#354B7C]'
+                            staff.overdueCount > 0 ? 'bg-[#C23B4B]' : 'bg-[var(--tadbir-primary)]'
                           }`}
                           style={{ width: `${staff.completionRatePercent}%` }}
                         />
@@ -736,7 +736,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
             )}
 
             {/* Filters & View Switcher Toolbar */}
-            <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="ocean-panel p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
                 <div className="relative flex-1 min-w-[200px] max-w-xs">
                   <Search className="w-4 h-4 text-[#7D889E] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -745,7 +745,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                     value={taskSearch}
                     onChange={(e) => setTaskSearch(e.target.value)}
                     placeholder="جستجو در عنوان، کد وظیفه یا سند..."
-                    className="w-full h-9 pr-9 pl-3 rounded-lg border border-[#DCE2EE] bg-[#F7F9FC] text-[12.5px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                    className="w-full h-9 pr-9 pl-3 rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] text-[12.5px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
                   />
                 </div>
 
@@ -793,14 +793,14 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <div className="inline-flex p-0.5 rounded-lg bg-[#EEF2F8] border border-[#DCE2EE]">
+                <div className="inline-flex p-0.5 rounded-lg bg-[#EEF2F8] border border-[var(--tadbir-control-border)]">
                   <button
                     type="button"
                     onClick={() => setTaskViewMode('kanban')}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[12px] font-medium cursor-pointer transition-colors ${
                       taskViewMode === 'kanban'
-                        ? 'bg-white text-[#171F2E] shadow-xs'
-                        : 'text-[#5B657A] hover:text-[#171F2E]'
+                        ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] shadow-xs'
+                        : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)]'
                     }`}
                   >
                     <Kanban className="w-3.5 h-3.5" />
@@ -811,8 +811,8 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                     onClick={() => setTaskViewMode('list')}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[12px] font-medium cursor-pointer transition-colors ${
                       taskViewMode === 'list'
-                        ? 'bg-white text-[#171F2E] shadow-xs'
-                        : 'text-[#5B657A] hover:text-[#171F2E]'
+                        ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] shadow-xs'
+                        : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)]'
                     }`}
                   >
                     <LayoutList className="w-3.5 h-3.5" />
@@ -845,16 +845,16 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                   return (
                     <div
                       key={col.status}
-                      className="rounded-2xl border border-[#E4E8F1] bg-[#F7F9FC] overflow-hidden"
+                      className="rounded-2xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] overflow-hidden"
                     >
                       <div
-                        className={`px-4 py-3 border-b border-[#E4E8F1] flex items-center justify-between ${col.headerBg}`}
+                        className={`px-4 py-3 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between ${col.headerBg}`}
                       >
                         <div className="flex items-center gap-2">
                           <span className={`w-2 h-2 rounded-full ${col.accentDot}`} />
-                          <h3 className="text-[13.5px] font-bold text-[#171F2E]">{col.label}</h3>
+                          <h3 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)]">{col.label}</h3>
                         </div>
-                        <span className="text-[12px] font-semibold text-[#5B657A] tabular-nums">
+                        <span className="text-[12px] font-semibold text-[var(--tadbir-text-secondary)] tabular-nums">
                           {toPersianDigits(colTasks.length)}
                         </span>
                       </div>
@@ -880,13 +880,13 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                   return (
                     <div
                       key={task.id}
-                      className={`bg-white rounded-2xl border p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
-                        overdue ? 'border-[#F2C6CC]' : 'border-[#E4E8F1]'
+                      className={`bg-[var(--tadbir-glass-surface)] rounded-2xl border p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                        overdue ? 'border-[#F2C6CC]' : 'border-[var(--tadbir-border-subtle)]'
                       }`}
                     >
                       <div className="space-y-1.5 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
-                          <span className="font-mono text-[#6F7A90]" dir="ltr">
+                          <span className="font-mono text-[var(--tadbir-text-muted)]" dir="ltr">
                             {task.code}
                           </span>
                           <StatusText
@@ -908,7 +908,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                           {overdue && <StatusText tone="danger" label="تأخیر SLA" />}
                           <Link
                             to={task.linkedRoute}
-                            className="inline-flex items-center gap-1 text-[#354B7C] font-medium hover:underline"
+                            className="inline-flex items-center gap-1 text-[var(--tadbir-primary-text)] font-medium hover:underline"
                           >
                             سند مرتبط: {task.linkedDocLabel}
                             <ExternalLink className="w-3 h-3" />
@@ -920,29 +920,29 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                           className="text-right cursor-pointer"
                         >
                           <h3
-                            className={`text-[14.5px] font-bold hover:text-[#354B7C] ${
+                            className={`text-[14.5px] font-bold hover:text-[var(--tadbir-primary-text)] ${
                               task.status === 'done'
-                                ? 'line-through text-[#8A94A8]'
-                                : 'text-[#171F2E]'
+                                ? 'line-through text-[var(--tadbir-text-muted)]'
+                                : 'text-[var(--tadbir-text-primary)]'
                             }`}
                           >
                             {task.title}
                           </h3>
                         </button>
-                        <p className="text-[12.5px] text-[#5B657A]">{task.description}</p>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#6F7A90]">
+                        <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">{task.description}</p>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--tadbir-text-muted)]">
                           <span>
                             مهلت اقدام:{' '}
                             <strong
                               className={`tabular-nums ${
-                                overdue ? 'text-[#C23B4B]' : 'text-[#354B7C]'
+                                overdue ? 'text-[var(--tadbir-error-fg)]' : 'text-[var(--tadbir-primary-text)]'
                               }`}
                             >
                               {toPersianDigits(task.dueDateJalali)}
                             </strong>
                           </span>
                           {progress.total > 0 && (
-                            <span className="tabular-nums text-[#354B7C]">
+                            <span className="tabular-nums text-[var(--tadbir-primary-text)]">
                               چک‌لیست: {toPersianDigits(progress.done)} از{' '}
                               {toPersianDigits(progress.total)}
                             </span>
@@ -992,7 +992,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                           onClick={() => deleteOperationalTask(task.id)}
                           aria-label="حذف وظیفه"
                         >
-                          <Trash2 className="w-4 h-4 text-[#C23B4B]" />
+                          <Trash2 className="w-4 h-4 text-[var(--tadbir-error-fg)]" />
                         </Button>
                       </div>
                     </div>
@@ -1006,12 +1006,12 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
         {/* TAB 3: INTERNAL AUTOMATION ENGINE */}
         {activeTab === 'automation' && (
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="ocean-panel p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-[14.5px] font-semibold text-[#171F2E]">
+                <h2 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">
                   قوانین اتوماسیون داخلی (رویداد ← اقدام خودکار)
                 </h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   با اجرای قوانین فعال، سامانه موجودی انبارها، فاکتورهای سررسیدگذشته و مغایرت‌ها را بررسی کرده و وظایف پیگیری را خودکار ایجاد می‌کند.
                 </p>
               </div>
@@ -1039,12 +1039,12 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
               {automationRules.map((rule) => (
                 <div
                   key={rule.id}
-                  className="bg-white rounded-2xl border border-[#E4E8F1] p-5 flex flex-col justify-between gap-4"
+                  className="ocean-panel p-5 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="text-[15px] font-bold text-[#171F2E]">{rule.name}</h3>
+                        <h3 className="text-[15px] font-bold text-[var(--tadbir-text-primary)]">{rule.name}</h3>
                         <p className="text-[12.5px] text-[#647087] mt-0.5">{rule.description}</p>
                       </div>
                       <ToggleSwitch
@@ -1056,30 +1056,30 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
 
                     <div className="rounded-xl bg-[#F8FAFD] border border-[#EAEEF6] p-3 space-y-1.5 text-[12px]">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[#6F7A90]">شرط محرک (Trigger):</span>
-                        <strong className="text-[#171F2E]">{rule.conditionSummary}</strong>
+                        <span className="text-[var(--tadbir-text-muted)]">شرط محرک (Trigger):</span>
+                        <strong className="text-[var(--tadbir-text-primary)]">{rule.conditionSummary}</strong>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[#6F7A90]">اقدام خودکار (Action):</span>
-                        <strong className="text-[#354B7C]">{rule.actionSummary}</strong>
+                        <span className="text-[var(--tadbir-text-muted)]">اقدام خودکار (Action):</span>
+                        <strong className="text-[var(--tadbir-primary-text)]">{rule.actionSummary}</strong>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[#6F7A90]">مسئول پیش‌فرض:</span>
-                        <strong className="text-[#171F2E]">{rule.defaultAssigneeName}</strong>
+                        <span className="text-[var(--tadbir-text-muted)]">مسئول پیش‌فرض:</span>
+                        <strong className="text-[var(--tadbir-text-primary)]">{rule.defaultAssigneeName}</strong>
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-2.5 border-t border-[#EEF1F7] flex items-center justify-between text-[12px] text-[#6F7A90]">
+                  <div className="pt-2.5 border-t border-[#EEF1F7] flex items-center justify-between text-[12px] text-[var(--tadbir-text-muted)]">
                     <span>
                       دفعات اجرا:{' '}
-                      <strong className="text-[#171F2E] tabular-nums">
+                      <strong className="text-[var(--tadbir-text-primary)] tabular-nums">
                         {toPersianDigits(rule.runsCount)}
                       </strong>
                     </span>
                     <span>
                       آخرین اجرا:{' '}
-                      <strong className="text-[#374258] tabular-nums">
+                      <strong className="text-[var(--tadbir-text-secondary)] tabular-nums">
                         {rule.lastRunJalali ? toPersianDigits(rule.lastRunJalali) : 'هنوز اجرا نشده'}
                       </strong>
                     </span>
@@ -1104,7 +1104,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
               <Button
                 variant="ghost"
                 size="sm"
-                icon={<Trash2 className="w-3.5 h-3.5 text-[#C23B4B]" />}
+                icon={<Trash2 className="w-3.5 h-3.5 text-[var(--tadbir-error-fg)]" />}
                 onClick={() => {
                   deleteOperationalTask(selectedTask.id);
                   setSelectedTaskId(null);
@@ -1122,9 +1122,9 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
         {selectedTask && (
           <div className="space-y-5">
             {/* Inline Reassign & Status Controls */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E4E8F1]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]">
               <div className="space-y-1">
-                <label className="text-[11.5px] font-medium text-[#6F7A90]">مسئول پیگیری</label>
+                <label className="text-[11.5px] font-medium text-[var(--tadbir-text-muted)]">مسئول پیگیری</label>
                 <CustomSelect
                   size="sm"
                   value={selectedTask.assigneeId}
@@ -1141,7 +1141,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11.5px] font-medium text-[#6F7A90]">وضعیت اجرا</label>
+                <label className="text-[11.5px] font-medium text-[var(--tadbir-text-muted)]">وضعیت اجرا</label>
                 <CustomSelect
                   size="sm"
                   value={selectedTask.status}
@@ -1156,13 +1156,13 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11.5px] font-medium text-[#6F7A90]">مهلت و سند مرتبط</label>
-                <div className="h-9 px-2.5 rounded-lg bg-white border border-[#DCE2EE] flex items-center justify-between text-[12px]">
+                <label className="text-[11.5px] font-medium text-[var(--tadbir-text-muted)]">مهلت و سند مرتبط</label>
+                <div className="h-9 px-2.5 rounded-lg bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] flex items-center justify-between text-[12px]">
                   <span
                     className={`tabular-nums font-semibold ${
                       isTaskOverdue(selectedTask, CURRENT_JALALI_TODAY)
-                        ? 'text-[#C23B4B]'
-                        : 'text-[#171F2E]'
+                        ? 'text-[var(--tadbir-error-fg)]'
+                        : 'text-[var(--tadbir-text-primary)]'
                     }`}
                   >
                     {toPersianDigits(selectedTask.dueDateJalali)}
@@ -1170,7 +1170,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                   <Link
                     to={selectedTask.linkedRoute}
                     onClick={() => setSelectedTaskId(null)}
-                    className="text-[#354B7C] hover:underline inline-flex items-center gap-1"
+                    className="text-[var(--tadbir-primary-text)] hover:underline inline-flex items-center gap-1"
                   >
                     {selectedTask.linkedDocLabel}
                     <ExternalLink className="w-3 h-3" />
@@ -1182,25 +1182,25 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
             {/* Interactive Subtask Checklist */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-[13.5px] font-bold text-[#171F2E] inline-flex items-center gap-1.5">
-                  <CheckSquare className="w-4 h-4 text-[#354B7C]" />
+                <h4 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)] inline-flex items-center gap-1.5">
+                  <CheckSquare className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                   چک‌لیست مراحل اجرا
                 </h4>
-                <span className="text-[12px] text-[#6F7A90] tabular-nums">
+                <span className="text-[12px] text-[var(--tadbir-text-muted)] tabular-nums">
                   {toPersianDigits(getTaskSubtaskProgress(selectedTask).percent)}٪ تکمیل‌شده
                 </span>
               </div>
 
               <div className="space-y-2">
                 {(selectedTask.subtasks ?? []).length === 0 ? (
-                  <p className="text-[12.5px] text-[#6F7A90]">
+                  <p className="text-[12.5px] text-[var(--tadbir-text-muted)]">
                     زیرمجموعه‌ای ثبت نشده است. از کادر پایین گام‌های اجرایی را اضافه کنید.
                   </p>
                 ) : (
                   (selectedTask.subtasks ?? []).map((sub) => (
                     <div
                       key={sub.id}
-                      className="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#EAEEF6] bg-white hover:bg-[#FAFBFD]"
+                      className="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#EAEEF6] bg-[var(--tadbir-glass-surface)] hover:bg-[var(--tadbir-glass-subtle)]"
                     >
                       <Checkbox
                         checked={sub.done}
@@ -1208,7 +1208,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                         label={
                           <span
                             className={`text-[13px] ${
-                              sub.done ? 'line-through text-[#8B96AC]' : 'text-[#171F2E]'
+                              sub.done ? 'line-through text-[#8B96AC]' : 'text-[var(--tadbir-text-primary)]'
                             }`}
                           >
                             {sub.title}
@@ -1232,7 +1232,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                     }
                   }}
                   placeholder="افزودن گام جدید به چک‌لیست..."
-                  className="flex-1 h-9 rounded-lg border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[12.5px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                  className="flex-1 h-9 rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[12.5px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
                 />
                 <Button
                   variant="secondary"
@@ -1247,26 +1247,26 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
             </div>
 
             {/* Comments / Follow-up Notes */}
-            <div className="space-y-3 pt-3 border-t border-[#EDF0F6]">
-              <h4 className="text-[13.5px] font-bold text-[#171F2E] inline-flex items-center gap-1.5">
-                <MessageSquare className="w-4 h-4 text-[#354B7C]" />
+            <div className="space-y-3 pt-3 border-t border-[var(--tadbir-border-subtle)]">
+              <h4 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)] inline-flex items-center gap-1.5">
+                <MessageSquare className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                 گزارش پیگیری و یادداشت‌های تیم ({toPersianDigits((selectedTask.comments ?? []).length)})
               </h4>
 
               <div className="space-y-2 max-h-44 overflow-y-auto">
                 {(selectedTask.comments ?? []).length === 0 ? (
-                  <p className="text-[12.5px] text-[#6F7A90]">هنوز یادداشتی ثبت نشده است.</p>
+                  <p className="text-[12.5px] text-[var(--tadbir-text-muted)]">هنوز یادداشتی ثبت نشده است.</p>
                 ) : (
                   (selectedTask.comments ?? []).map((c) => (
                     <div
                       key={c.id}
-                      className="p-3 rounded-xl bg-[#F7F9FC] border border-[#EAEEF6] text-[12.5px]"
+                      className="p-3 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[#EAEEF6] text-[12.5px]"
                     >
-                      <div className="flex items-center justify-between text-[11.5px] text-[#6F7A90] mb-1">
-                        <strong className="text-[#171F2E]">{c.author}</strong>
+                      <div className="flex items-center justify-between text-[11.5px] text-[var(--tadbir-text-muted)] mb-1">
+                        <strong className="text-[var(--tadbir-text-primary)]">{c.author}</strong>
                         <span className="tabular-nums">{toPersianDigits(c.dateJalali)}</span>
                       </div>
-                      <p className="text-[#374258]">{c.text}</p>
+                      <p className="text-[var(--tadbir-text-secondary)]">{c.text}</p>
                     </div>
                   ))
                 )}
@@ -1284,7 +1284,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                     }
                   }}
                   placeholder="ثبت نتیجه تماس یا گزارش پیشرفت کار..."
-                  className="flex-1 h-9 rounded-lg border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[12.5px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                  className="flex-1 h-9 rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[12.5px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
                 />
                 <Button
                   variant="primary"
@@ -1327,8 +1327,8 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
         <div className="space-y-3.5">
           {/* Quick Templates */}
           <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#5B657A]">
-              <Sparkles className="w-3.5 h-3.5 text-[#354B7C]" />
+            <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--tadbir-text-secondary)]">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
               الگوهای سریع (تکمیل خودکار با چک‌لیست):
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -1337,7 +1337,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
                   key={tpl.label}
                   type="button"
                   onClick={() => handleApplyTemplate(tpl)}
-                  className="px-2.5 py-1 rounded-lg border border-[#DCE2EE] bg-[#F7F9FC] hover:border-[#354B7C] hover:text-[#354B7C] text-[11.5px] font-medium text-[#374258] transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] hover:border-[var(--tadbir-primary)] hover:text-[var(--tadbir-primary-text)] text-[11.5px] font-medium text-[var(--tadbir-text-secondary)] transition-colors cursor-pointer"
                 >
                   {tpl.label}
                 </button>
@@ -1346,18 +1346,18 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
           </div>
 
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">عنوان وظیفه</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">عنوان وظیفه</label>
             <input
               type="text"
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
               placeholder="مثلاً: پیگیری تسویه قسط دوم فاکتور فروشگاه رنگین‌کمان"
-              className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+              className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">مسئول اقدام</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">مسئول اقدام</label>
               <CustomSelect
                 value={taskAssigneeId}
                 onChange={setTaskAssigneeId}
@@ -1369,7 +1369,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">اولویت</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">اولویت</label>
               <CustomSelect
                 value={taskPriority}
                 onChange={(v) => setTaskPriority(v as OperationalTaskPriority)}
@@ -1383,11 +1383,11 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">مهلت انجام (شمسی)</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">مهلت انجام (شمسی)</label>
               <JalaliDatePicker value={taskDueDate} onChange={setTaskDueDate} />
             </div>
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">دسته‌بندی</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">دسته‌بندی</label>
               <CustomSelect
                 value={taskCategory}
                 onChange={(v) => setTaskCategory(v as NonNullable<OperationalTask['category']>)}
@@ -1401,7 +1401,7 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
             </div>
           </div>
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">سند مرتبط (اختیاری)</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">سند مرتبط (اختیاری)</label>
             <CustomSelect
               value={taskDocId}
               onChange={setTaskDocId}
@@ -1413,12 +1413,12 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">توضیحات</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">توضیحات</label>
             <textarea
               rows={2}
               value={taskDescription}
               onChange={(e) => setTaskDescription(e.target.value)}
-              className="w-full rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] p-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] p-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
         </div>
@@ -1449,17 +1449,17 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
       >
         <div className="space-y-3.5">
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">نام قانون</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">نام قانون</label>
             <input
               type="text"
               value={ruleName}
               onChange={(e) => setRuleName(e.target.value)}
               placeholder="مثلاً: هشدار خودکار تأمین کالاهای پرفروش"
-              className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+              className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">شرط محرک (Trigger)</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">شرط محرک (Trigger)</label>
             <CustomSelect
               value={ruleTrigger}
               onChange={(v) => setRuleTrigger(v as AutomationTriggerType)}
@@ -1472,16 +1472,16 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">شرح اقدام خودکار</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">شرح اقدام خودکار</label>
             <input
               type="text"
               value={ruleActionSummary}
               onChange={(e) => setRuleActionSummary(e.target.value)}
-              className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+              className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">مسئول پیش‌فرض</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">مسئول پیش‌فرض</label>
             <CustomSelect
               value={ruleAssigneeId}
               onChange={setRuleAssigneeId}
@@ -1493,12 +1493,12 @@ export function OperationsCenterPage({ defaultTab = 'anomalies' }: { defaultTab?
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">توضیحات</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">توضیحات</label>
             <textarea
               rows={2}
               value={ruleDescription}
               onChange={(e) => setRuleDescription(e.target.value)}
-              className="w-full rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] p-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] p-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
         </div>

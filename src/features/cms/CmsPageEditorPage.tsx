@@ -281,7 +281,7 @@ export function CmsPageEditorPage() {
       />
 
       {formErr && (
-        <div className="rounded-2xl bg-[#FDF1F2] border border-[#F1CDD2] px-4 py-3 text-[13px] text-[#C23B4B]">
+        <div className="rounded-2xl bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] px-4 py-3 text-[13px] text-[var(--tadbir-error-fg)]">
           {formErr}
         </div>
       )}
@@ -291,7 +291,7 @@ export function CmsPageEditorPage() {
         <div className="lg:col-span-8 space-y-6 min-w-0">
           {/* Core Details */}
           <section className="woodsy-card p-5 space-y-4">
-            <h2 className="text-[15px] font-semibold text-[#171F2E] pb-3 border-b border-[#EDF0F6]">
+            <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)] pb-3 border-b border-[var(--tadbir-border-subtle)]">
               مشخصات پایه و مسیر صفحه
             </h2>
 
@@ -339,16 +339,16 @@ export function CmsPageEditorPage() {
 
           {/* Block Palette */}
           <section className="woodsy-card p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EDF0F6]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--tadbir-border-subtle)]">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   ویرایشگر بلوکی اختصاصی صفحه (Block Builder)
                 </h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   بلوک‌های مورد نظر را اضافه کنید و ترتیب آن‌ها را با دکمه‌های بالا/پایین تغییر دهید.
                 </p>
               </div>
-              <span className="text-[12px] font-medium text-[#354B7C] tabular-nums">
+              <span className="text-[12px] font-medium text-[var(--tadbir-primary-text)] tabular-nums">
                 {formatPersianNumber(blocks.filter((b) => b.visible).length)} بلوک فعال
               </span>
             </div>
@@ -360,9 +360,9 @@ export function CmsPageEditorPage() {
                   key={bt.type}
                   type="button"
                   onClick={() => addBlock(bt.type)}
-                  className="h-9 px-3 rounded-xl bg-[#F5F7FB] hover:bg-[#E9EFFA] border border-[#DCE3F1] text-[12.5px] font-medium text-[#283A63] flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-9 px-3 rounded-xl bg-[var(--tadbir-glass-subtle)] hover:bg-[#E9EFFA] border border-[#DCE3F1] text-[12.5px] font-medium text-[var(--tadbir-text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#354B7C]" />
+                  <Plus className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
                   {bt.icon}
                   <span>{bt.label}</span>
                 </button>
@@ -372,7 +372,7 @@ export function CmsPageEditorPage() {
             {/* Block Stack */}
             <div className="space-y-3.5 pt-2">
               {blocks.length === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed border-[#D8E0EE] p-8 text-center text-[13px] text-[#6F7A90]">
+                <div className="rounded-2xl border-2 border-dashed border-[#D8E0EE] p-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                   هنوز بلوکی به این صفحه اضافه نشده است. از دکمه‌های بالا یک بلوک اضافه کنید.
                 </div>
               ) : (
@@ -383,22 +383,22 @@ export function CmsPageEditorPage() {
                       key={blk.id}
                       className={`rounded-2xl border transition-all ${
                         blk.visible
-                          ? 'border-[#DCE2EE] bg-white'
-                          : 'border-[#E6EAF2] bg-[#F8F9FC] opacity-70'
+                          ? 'border-[var(--tadbir-control-border)] bg-[var(--tadbir-surface)]'
+                          : 'border-[var(--tadbir-border-subtle)] bg-[#F8F9FC] opacity-70'
                       }`}
                     >
                       {/* Block Header Bar */}
-                      <div className="px-4 py-3 border-b border-[#EDF0F6] bg-[#FAFBFD] rounded-t-2xl flex flex-wrap items-center justify-between gap-2">
+                      <div className="px-4 py-3 border-b border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] rounded-t-2xl flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-6 h-6 rounded-lg bg-[#EDF1F9] text-[#354B7C] text-[11.5px] font-bold flex items-center justify-center tabular-nums shrink-0">
+                          <span className="w-6 h-6 rounded-lg bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-primary-text)] text-[11.5px] font-bold flex items-center justify-center tabular-nums shrink-0">
                             {formatPersianNumber(idx + 1)}
                           </span>
-                          <span className="text-[#354B7C] shrink-0">{meta?.icon}</span>
-                          <span className="text-[13px] font-semibold text-[#171F2E] truncate">
+                          <span className="text-[var(--tadbir-primary-text)] shrink-0">{meta?.icon}</span>
+                          <span className="text-[13px] font-semibold text-[var(--tadbir-text-primary)] truncate">
                             {meta?.label ?? blk.type}
                           </span>
                           {!blk.visible && (
-                            <span className="text-[11px] text-[#8A94A8]">(مخفی در خروجی)</span>
+                            <span className="text-[11px] text-[var(--tadbir-text-muted)]">(مخفی در خروجی)</span>
                           )}
                         </div>
 
@@ -408,7 +408,7 @@ export function CmsPageEditorPage() {
                             disabled={idx === 0}
                             title="جابه‌جایی به بالا"
                             onClick={() => moveBlock(idx, 'up')}
-                            className="p-1.5 rounded-lg text-[#5B657A] hover:bg-[#EAEFF8] disabled:opacity-30 cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--tadbir-text-secondary)] hover:bg-[#EAEFF8] disabled:opacity-30 cursor-pointer"
                           >
                             <ArrowUp className="w-3.5 h-3.5" />
                           </button>
@@ -417,7 +417,7 @@ export function CmsPageEditorPage() {
                             disabled={idx === blocks.length - 1}
                             title="جابه‌جایی به پایین"
                             onClick={() => moveBlock(idx, 'down')}
-                            className="p-1.5 rounded-lg text-[#5B657A] hover:bg-[#EAEFF8] disabled:opacity-30 cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--tadbir-text-secondary)] hover:bg-[#EAEFF8] disabled:opacity-30 cursor-pointer"
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
                           </button>
@@ -425,7 +425,7 @@ export function CmsPageEditorPage() {
                             type="button"
                             title="تکثیر بلوک"
                             onClick={() => duplicateBlock(idx)}
-                            className="p-1.5 rounded-lg text-[#5B657A] hover:bg-[#EAEFF8] cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--tadbir-text-secondary)] hover:bg-[#EAEFF8] cursor-pointer"
                           >
                             <Copy className="w-3.5 h-3.5" />
                           </button>
@@ -433,7 +433,7 @@ export function CmsPageEditorPage() {
                             type="button"
                             title={blk.visible ? 'مخفی کردن بلوک' : 'نمایش بلوک'}
                             onClick={() => updateBlock(blk.id, { visible: !blk.visible })}
-                            className="p-1.5 rounded-lg text-[#5B657A] hover:bg-[#EAEFF8] cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--tadbir-text-secondary)] hover:bg-[#EAEFF8] cursor-pointer"
                           >
                             {blk.visible ? (
                               <Eye className="w-3.5 h-3.5" />
@@ -445,7 +445,7 @@ export function CmsPageEditorPage() {
                             type="button"
                             title="حذف بلوک"
                             onClick={() => removeBlock(blk.id)}
-                            className="p-1.5 rounded-lg text-[#C23B4B] hover:bg-[#FDF1F2] cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -521,15 +521,15 @@ export function CmsPageEditorPage() {
                         )}
 
                         {(blk.type === 'hero' || blk.type === 'gallery') && (
-                          <div className="flex items-center gap-3.5 p-3 rounded-xl bg-[#F7F9FC] border border-[#E5EAF3]">
+                          <div className="flex items-center gap-3.5 p-3 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]">
                             <ProgressiveImage
                               src={blk.imageUrl}
                               alt={blk.heading}
-                              containerClassName="w-20 h-14 rounded-lg border border-[#DCE2EE] shrink-0"
+                              containerClassName="w-20 h-14 rounded-lg border border-[var(--tadbir-control-border)] shrink-0"
                             />
                             <div className="min-w-0 flex-1">
-                              <p className="text-[12px] font-medium text-[#171F2E]">تصویر بلوک</p>
-                              <p className="text-[11px] text-[#6F7A90] font-mono truncate" dir="ltr">
+                              <p className="text-[12px] font-medium text-[var(--tadbir-text-primary)]">تصویر بلوک</p>
+                              <p className="text-[11px] text-[var(--tadbir-text-muted)] font-mono truncate" dir="ltr">
                                 {blk.imageUrl || 'انتخاب نشده'}
                               </p>
                             </div>
@@ -557,8 +557,8 @@ export function CmsPageEditorPage() {
         <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
           {/* Publish Settings */}
           <section className="woodsy-card p-5 space-y-4">
-            <h2 className="text-[14.5px] font-semibold text-[#171F2E] pb-2.5 border-b border-[#EDF0F6] flex items-center gap-2">
-              <Globe className="w-4 h-4 text-[#354B7C]" />
+            <h2 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)] pb-2.5 border-b border-[var(--tadbir-border-subtle)] flex items-center gap-2">
+              <Globe className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
               <span>تنظیمات انتشار و زمان‌بندی</span>
             </h2>
 
@@ -584,12 +584,12 @@ export function CmsPageEditorPage() {
 
           {/* Featured Image */}
           <section className="woodsy-card p-5 space-y-3.5">
-            <h2 className="text-[14.5px] font-semibold text-[#171F2E] pb-2.5 border-b border-[#EDF0F6] flex items-center gap-2">
-              <ImageIcon className="w-4 h-4 text-[#354B7C]" />
+            <h2 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)] pb-2.5 border-b border-[var(--tadbir-border-subtle)] flex items-center gap-2">
+              <ImageIcon className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
               <span>تصویر شاخص صفحه (Featured Image)</span>
             </h2>
 
-            <div className="rounded-2xl overflow-hidden border border-[#E3E7F0] bg-[#F5F7FB] aspect-[16/10]">
+            <div className="rounded-2xl overflow-hidden border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] aspect-[16/10]">
               <ProgressiveImage
                 src={featuredImageUrl}
                 alt={title || 'تصویر شاخص صفحه'}
@@ -623,20 +623,20 @@ export function CmsPageEditorPage() {
 
           {/* Advanced SEO Settings + Live Google SERP Preview */}
           <section className="woodsy-card p-5 space-y-4">
-            <h2 className="text-[14.5px] font-semibold text-[#171F2E] pb-2.5 border-b border-[#EDF0F6] flex items-center gap-2">
-              <Search className="w-4 h-4 text-[#354B7C]" />
+            <h2 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)] pb-2.5 border-b border-[var(--tadbir-border-subtle)] flex items-center gap-2">
+              <Search className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
               <span>تنظیمات پیشرفته سئو (SEO)</span>
             </h2>
 
             {/* Live Google SERP Preview */}
-            <div className="p-3.5 rounded-xl bg-[#FAFBFD] border border-[#E4E9F2] space-y-1">
-              <p className="text-[11px] text-[#1D7A56] font-mono truncate" dir="ltr">
+            <div className="p-3.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[#E4E9F2] space-y-1">
+              <p className="text-[11px] text-[var(--tadbir-success-fg)] font-mono truncate" dir="ltr">
                 https://woodsytoys.ir{slug.startsWith('/') ? slug : `/${slug}`}
               </p>
               <p className="text-[14px] font-semibold text-[#1A4B9C] leading-snug line-clamp-1">
                 {seoTitle || title || 'عنوان سئو صفحه در نتایج جستجو'}
               </p>
-              <p className="text-[12px] text-[#5B657A] leading-relaxed line-clamp-2">
+              <p className="text-[12px] text-[var(--tadbir-text-secondary)] leading-relaxed line-clamp-2">
                 {seoDescription ||
                   summary ||
                   'توضیحات متا (Meta Description) برای افزایش نرخ کلیک کاربران در نتایج گوگل...'}

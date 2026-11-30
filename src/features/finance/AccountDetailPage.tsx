@@ -151,7 +151,7 @@ export function AccountDetailPage() {
         sortable: true,
         sortValue: (t) => t.dateJalali,
         csvValue: (t) => t.dateJalali,
-        render: (t) => <span className="tabular-nums text-[#535E73] whitespace-nowrap">{t.dateJalali}</span>,
+        render: (t) => <span className="tabular-nums text-[var(--tadbir-text-secondary)] whitespace-nowrap">{t.dateJalali}</span>,
       },
       {
         id: 'title',
@@ -164,10 +164,10 @@ export function AccountDetailPage() {
             <span
               className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                 t.type === 'receipt'
-                  ? 'bg-[#ECF7F2] text-[#1D7A56]'
+                  ? 'bg-[#ECF7F2] text-[var(--tadbir-success-fg)]'
                   : t.type === 'payment'
-                    ? 'bg-[#EDF1F9] text-[#354B7C]'
-                    : 'bg-[#FDF6E9] text-[#A86B14]'
+                    ? 'bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-primary-text)]'
+                    : 'bg-[#FDF6E9] text-[var(--tadbir-warning-fg)]'
               }`}
             >
               {t.type === 'receipt' ? (
@@ -177,8 +177,8 @@ export function AccountDetailPage() {
               )}
             </span>
             <div className="min-w-0">
-              <p className="font-medium text-[#171F2E] truncate">{t.title}</p>
-              <p className="text-[11.5px] text-[#6F7A90] truncate">
+              <p className="font-medium text-[var(--tadbir-text-primary)] truncate">{t.title}</p>
+              <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate">
                 {t.partyName}
                 {t.methodLabel ? ` · ${t.methodLabel}` : ''}
               </p>
@@ -193,7 +193,7 @@ export function AccountDetailPage() {
         sortValue: (t) => t.categoryLabel ?? '',
         csvValue: (t) => t.categoryLabel ?? '',
         render: (t) => (
-          <span className="text-[12.5px] text-[#535E73] whitespace-nowrap">
+          <span className="text-[12.5px] text-[var(--tadbir-text-secondary)] whitespace-nowrap">
             {t.categoryLabel || 'عمومی'}
           </span>
         ),
@@ -202,7 +202,7 @@ export function AccountDetailPage() {
         id: 'reference',
         header: 'شماره مرجع',
         csvValue: (t) => t.referenceCode,
-        render: (t) => <span className="font-mono text-[12px] text-[#5B657A]">{t.referenceCode}</span>,
+        render: (t) => <span className="font-mono text-[12px] text-[var(--tadbir-text-secondary)]">{t.referenceCode}</span>,
       },
       {
         id: 'amount',
@@ -214,14 +214,14 @@ export function AccountDetailPage() {
         render: (t) => (
           <span
             className={`font-semibold tabular-nums whitespace-nowrap inline-flex items-center gap-1 ${
-              t.type === 'receipt' ? 'text-[#1D7A56]' : 'text-[#171F2E]'
+              t.type === 'receipt' ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-text-primary)]'
             }`}
           >
             <span dir="ltr">
               {t.type === 'receipt' ? '+' : '−'}
               {formatToman(t.amount, { withUnit: false })}
             </span>
-            <span className="text-[11px] font-normal text-[#6F7A90]">تومان</span>
+            <span className="text-[11px] font-normal text-[var(--tadbir-text-muted)]">تومان</span>
           </span>
         ),
       },
@@ -358,7 +358,7 @@ export function AccountDetailPage() {
             {account.lastReconciledJalali && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums text-[#5B657A]">
+                <span className="tabular-nums text-[var(--tadbir-text-secondary)]">
                   آخرین مغایرت‌گیری: {account.lastReconciledJalali}
                 </span>
               </>
@@ -394,34 +394,34 @@ export function AccountDetailPage() {
 
       {/* Banking Identity Bar + KPI Strip */}
       <section className="woodsy-card overflow-hidden">
-        <div className="px-5 py-3.5 bg-[#F7F9FC] border-b border-[#E8ECF4] flex flex-wrap items-center justify-between gap-4 text-[12.5px]">
+        <div className="px-5 py-3.5 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-4 text-[12.5px]">
           <div className="flex flex-wrap items-center gap-5">
             <div className="flex items-center gap-2">
               {account.type === 'pos' ? (
-                <CreditCard className="w-4 h-4 text-[#354B7C]" />
+                <CreditCard className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
               ) : account.type === 'cash' ? (
-                <Wallet className="w-4 h-4 text-[#354B7C]" />
+                <Wallet className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
               ) : (
-                <Building2 className="w-4 h-4 text-[#354B7C]" />
+                <Building2 className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
               )}
-              <span className="text-[#6F7A90]">شماره حساب:</span>
-              <span className="font-mono font-semibold text-[#171F2E]" dir="ltr">
+              <span className="text-[var(--tadbir-text-muted)]">شماره حساب:</span>
+              <span className="font-mono font-semibold text-[var(--tadbir-text-primary)]" dir="ltr">
                 {account.accountNumber}
               </span>
             </div>
 
             {account.iban && (
               <div className="flex items-center gap-2">
-                <span className="text-[#6F7A90]">شماره شبا:</span>
-                <span className="font-mono font-medium text-[#171F2E]" dir="ltr">
+                <span className="text-[var(--tadbir-text-muted)]">شماره شبا:</span>
+                <span className="font-mono font-medium text-[var(--tadbir-text-primary)]" dir="ltr">
                   {account.iban}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyIban}
-                  className="inline-flex items-center gap-1 text-[11.5px] text-[#354B7C] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11.5px] text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
                 >
-                  {copiedIban ? <Check className="w-3.5 h-3.5 text-[#1D7A56]" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedIban ? <Check className="w-3.5 h-3.5 text-[var(--tadbir-success-fg)]" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedIban ? 'کپی شد' : 'کپی'}</span>
                 </button>
               </div>
@@ -429,8 +429,8 @@ export function AccountDetailPage() {
 
             {account.cardNumber && (
               <div className="flex items-center gap-2">
-                <span className="text-[#6F7A90]">شماره کارت:</span>
-                <span className="font-mono font-medium text-[#171F2E]" dir="ltr">
+                <span className="text-[var(--tadbir-text-muted)]">شماره کارت:</span>
+                <span className="font-mono font-medium text-[var(--tadbir-text-primary)]" dir="ltr">
                   {account.cardNumber}
                 </span>
               </div>
@@ -449,49 +449,49 @@ export function AccountDetailPage() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
           <div className="p-5">
-            <p className="text-[12px] text-[#6F7A90]">موجودی فعلی حساب</p>
-            <p className="text-[20px] font-semibold text-[#171F2E] tabular-nums mt-1">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">موجودی فعلی حساب</p>
+            <p className="text-[20px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
               {formatToman(account.balanceToman)}
             </p>
             {account.openingBalanceToman !== undefined && (
-              <p className="text-[11.5px] text-[#6F7A90] mt-1 tabular-nums">
+              <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
                 مانده ابتدای دوره: {formatToman(account.openingBalanceToman)}
               </p>
             )}
           </div>
 
           <div className="p-5">
-            <p className="text-[12px] text-[#6F7A90]">ورودی کل ماه جاری</p>
-            <p className="text-[19px] font-semibold text-[#1D7A56] tabular-nums mt-1">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">ورودی کل ماه جاری</p>
+            <p className="text-[19px] font-semibold text-[var(--tadbir-success-fg)] tabular-nums mt-1">
               + {formatToman(account.monthlyInflow)}
             </p>
-            <p className="text-[11.5px] text-[#6F7A90] mt-1 tabular-nums">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
               {formatPersianNumber(accountTransactions.filter((t) => t.type === 'receipt').length)} تراکنش واریزی
             </p>
           </div>
 
           <div className="p-5">
-            <p className="text-[12px] text-[#6F7A90]">خروجی کل ماه جاری</p>
-            <p className="text-[19px] font-semibold text-[#354B7C] tabular-nums mt-1">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">خروجی کل ماه جاری</p>
+            <p className="text-[19px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
               − {formatToman(account.monthlyOutflow)}
             </p>
-            <p className="text-[11.5px] text-[#6F7A90] mt-1 tabular-nums">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
               {formatPersianNumber(accountTransactions.filter((t) => t.type !== 'receipt').length)} تراکنش برداشتی
             </p>
           </div>
 
           <div className="p-5">
-            <p className="text-[12px] text-[#6F7A90]">خالص گردش ماه جاری</p>
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">خالص گردش ماه جاری</p>
             <p
               className={`text-[19px] font-semibold tabular-nums mt-1 ${
-                netFlow >= 0 ? 'text-[#1D7A56]' : 'text-[#C23B4B]'
+                netFlow >= 0 ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-error-fg)]'
               }`}
             >
               {netFlow >= 0 ? '+' : '−'} {formatToman(Math.abs(netFlow))}
             </p>
-            <p className="text-[11.5px] text-[#6F7A90] mt-1">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1">
               مجموع واریز منهای برداشت و کارمزد
             </p>
           </div>
@@ -560,7 +560,7 @@ export function AccountDetailPage() {
               </div>
             }
             footerSummary={
-              <span className="tabular-nums font-medium text-[#171F2E]">
+              <span className="tabular-nums font-medium text-[var(--tadbir-text-primary)]">
                 تعداد تراکنش نمایش‌داده‌شده: {formatPersianNumber(filteredStatement.length)}
               </span>
             }
@@ -570,9 +570,9 @@ export function AccountDetailPage() {
         {activeTab === 'analytics' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <section className="lg:col-span-7 woodsy-card p-5">
-              <div className="pb-3 border-b border-[#EDF0F6] mb-4">
-                <h3 className="text-[15px] font-semibold text-[#171F2E]">روند تغییرات موجودی حساب</h3>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+              <div className="pb-3 border-b border-[var(--tadbir-border-subtle)] mb-4">
+                <h3 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">روند تغییرات موجودی حساب</h3>
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   نمایش مانده تجمعی پس از هر تراکنش تسویه‌شده (میلیون تومان)
                 </p>
               </div>
@@ -581,20 +581,20 @@ export function AccountDetailPage() {
                   <AreaChart data={balanceTrend} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="accBalanceGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#354B7C" stopOpacity={0.22} />
-                        <stop offset="100%" stopColor="#354B7C" stopOpacity={0.01} />
+                        <stop offset="0%" stopColor="var(--tadbir-primary)" stopOpacity={0.22} />
+                        <stop offset="100%" stopColor="var(--tadbir-primary)" stopOpacity={0.01} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E8ECF4" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--tadbir-border)" vertical={false} />
                     <XAxis
                       dataKey="label"
-                      tick={{ fill: '#5B657A', fontSize: 11.5, fontFamily: 'Vazirmatn' }}
-                      axisLine={{ stroke: '#E3E7F0' }}
+                      tick={{ fill: 'var(--tadbir-text-muted)', fontSize: 11.5, fontFamily: 'Vazirmatn' }}
+                      axisLine={{ stroke: 'var(--tadbir-border)' }}
                       tickLine={false}
                     />
                     <YAxis
                       tickFormatter={(v: number) => formatPersianNumber(Math.round(v / 1_000_000))}
-                      tick={{ fill: '#6F7A90', fontSize: 11, fontFamily: 'Vazirmatn' }}
+                      tick={{ fill: 'var(--tadbir-text-muted)', fontSize: 11, fontFamily: 'Vazirmatn' }}
                       axisLine={false}
                       tickLine={false}
                       width={38}
@@ -605,10 +605,10 @@ export function AccountDetailPage() {
                         return (
                           <div
                             dir="rtl"
-                            className="bg-white border border-[#DCE2EE] rounded-xl px-3.5 py-2.5 shadow-md text-[12px]"
+                            className="bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-control-border)] rounded-xl px-3.5 py-2.5 shadow-md text-[12px]"
                           >
-                            <p className="text-[#6F7A90]">{label}</p>
-                            <p className="font-semibold text-[#354B7C] tabular-nums mt-0.5">
+                            <p className="text-[var(--tadbir-text-muted)]">{label}</p>
+                            <p className="font-semibold text-[var(--tadbir-primary-text)] tabular-nums mt-0.5">
                               مانده: {formatToman(Number(payload[0]?.value ?? 0))}
                             </p>
                           </div>
@@ -618,7 +618,7 @@ export function AccountDetailPage() {
                     <Area
                       type="monotone"
                       dataKey="balance"
-                      stroke="#354B7C"
+                      stroke="var(--tadbir-primary)"
                       strokeWidth={2.2}
                       fill="url(#accBalanceGrad)"
                     />
@@ -628,33 +628,33 @@ export function AccountDetailPage() {
             </section>
 
             <section className="lg:col-span-5 woodsy-card p-5 space-y-4">
-              <div className="pb-3 border-b border-[#EDF0F6]">
-                <h3 className="text-[15px] font-semibold text-[#171F2E]">تفکیک بر اساس دسته‌بندی</h3>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+              <div className="pb-3 border-b border-[var(--tadbir-border-subtle)]">
+                <h3 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">تفکیک بر اساس دسته‌بندی</h3>
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   سهم ورودی و خروجی هر سرفصل مالی در این حساب
                 </p>
               </div>
 
-              <div className="divide-y divide-[#EDF0F6]">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {categoryBreakdown.length === 0 ? (
-                  <p className="py-8 text-center text-[13px] text-[#6F7A90]">
+                  <p className="py-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                     هنوز تراکنشی برای تحلیل ثبت نشده است.
                   </p>
                 ) : (
                   categoryBreakdown.map((item) => (
                     <div key={item.category} className="py-3 flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-[13px] font-medium text-[#171F2E]">{item.category}</p>
-                        <p className="text-[11.5px] text-[#6F7A90] tabular-nums">
+                        <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">{item.category}</p>
+                        <p className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums">
                           {formatPersianNumber(item.count)} تراکنش
                         </p>
                       </div>
                       <div className="text-left tabular-nums text-[12.5px]">
                         {item.inflow > 0 && (
-                          <p className="text-[#1D7A56] font-medium">+ {formatToman(item.inflow)}</p>
+                          <p className="text-[var(--tadbir-success-fg)] font-medium">+ {formatToman(item.inflow)}</p>
                         )}
                         {item.outflow > 0 && (
-                          <p className="text-[#354B7C] font-medium">− {formatToman(item.outflow)}</p>
+                          <p className="text-[var(--tadbir-primary-text)] font-medium">− {formatToman(item.outflow)}</p>
                         )}
                       </div>
                     </div>
@@ -668,25 +668,25 @@ export function AccountDetailPage() {
         {activeTab === 'details' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <section className="lg:col-span-7 woodsy-card p-5 space-y-4">
-              <h3 className="text-[15px] font-semibold text-[#171F2E] pb-3 border-b border-[#EDF0F6]">
+              <h3 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)] pb-3 border-b border-[var(--tadbir-border-subtle)]">
                 اطلاعات کامل حساب و یادداشت خزانه‌داری
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
-                <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E8ECF4]">
-                  <p className="text-[11.5px] text-[#6F7A90]">بانک / نهاد مالی</p>
-                  <p className="font-medium text-[#171F2E] mt-1">{account.bankName}</p>
+                <div className="p-3.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]">
+                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">بانک / نهاد مالی</p>
+                  <p className="font-medium text-[var(--tadbir-text-primary)] mt-1">{account.bankName}</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E8ECF4]">
-                  <p className="text-[11.5px] text-[#6F7A90]">شعبه</p>
-                  <p className="font-medium text-[#171F2E] mt-1">{account.branchName || '—'}</p>
+                <div className="p-3.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]">
+                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">شعبه</p>
+                  <p className="font-medium text-[var(--tadbir-text-primary)] mt-1">{account.branchName || '—'}</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E8ECF4]">
-                  <p className="text-[11.5px] text-[#6F7A90]">صاحب حساب</p>
-                  <p className="font-medium text-[#171F2E] mt-1">{account.accountHolder || '—'}</p>
+                <div className="p-3.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]">
+                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">صاحب حساب</p>
+                  <p className="font-medium text-[var(--tadbir-text-primary)] mt-1">{account.accountHolder || '—'}</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E8ECF4]">
-                  <p className="text-[11.5px] text-[#6F7A90]">نوع حساب</p>
-                  <p className="font-medium text-[#171F2E] mt-1">
+                <div className="p-3.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]">
+                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">نوع حساب</p>
+                  <p className="font-medium text-[var(--tadbir-text-primary)] mt-1">
                     {account.type === 'bank'
                       ? 'حساب بانکی جاری'
                       : account.type === 'pos'
@@ -717,20 +717,20 @@ export function AccountDetailPage() {
             </section>
 
             <section className="lg:col-span-5 woodsy-card p-5 space-y-4">
-              <h3 className="text-[15px] font-semibold text-[#171F2E] pb-3 border-b border-[#EDF0F6]">
+              <h3 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)] pb-3 border-b border-[var(--tadbir-border-subtle)]">
                 کنترل وضعیت و مغایرت‌گیری
               </h3>
-              <div className="p-4 rounded-xl bg-[#F7F9FC] border border-[#E8ECF4] space-y-2 text-[13px]">
+              <div className="p-4 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] space-y-2 text-[13px]">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#5B657A]">وضعیت فعلی حساب</span>
+                  <span className="text-[var(--tadbir-text-secondary)]">وضعیت فعلی حساب</span>
                   <StatusText
                     tone={account.status === 'restricted' ? 'warning' : 'success'}
                     label={account.status === 'restricted' ? 'محدودشده' : 'فعال'}
                   />
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#5B657A]">آخرین تاریخ مغایرت‌گیری</span>
-                  <span className="font-medium text-[#171F2E] tabular-nums">
+                  <span className="text-[var(--tadbir-text-secondary)]">آخرین تاریخ مغایرت‌گیری</span>
+                  <span className="font-medium text-[var(--tadbir-text-primary)] tabular-nums">
                     {account.lastReconciledJalali || 'ثبت‌نشده'}
                   </span>
                 </div>
@@ -790,7 +790,7 @@ export function AccountDetailPage() {
       >
         <form id="account-transfer-form" onSubmit={handleSubmitTransfer} className="space-y-4">
           {transferError && (
-            <div className="rounded-xl bg-[#FCEEEF] border border-[#F0D4D8] px-3.5 py-2.5 text-[12.5px] text-[#C23B4B]">
+            <div className="rounded-xl bg-[#FCEEEF] border border-[#F0D4D8] px-3.5 py-2.5 text-[12.5px] text-[var(--tadbir-error-fg)]">
               {transferError}
             </div>
           )}
@@ -866,7 +866,7 @@ export function AccountDetailPage() {
       >
         <form id="direct-account-tx-form" onSubmit={handleSubmitDirectTx} className="space-y-4">
           {txError && (
-            <div className="rounded-xl bg-[#FCEEEF] border border-[#F0D4D8] px-3.5 py-2.5 text-[12.5px] text-[#C23B4B]">
+            <div className="rounded-xl bg-[#FCEEEF] border border-[#F0D4D8] px-3.5 py-2.5 text-[12.5px] text-[var(--tadbir-error-fg)]">
               {txError}
             </div>
           )}

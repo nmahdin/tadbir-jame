@@ -41,7 +41,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { ButtonSizeScopeContext } from '../ui/Button';
-import { POPOVER_TRANSITION } from '../ui/motionPresets';
+import { OCEAN_TOOLTIP_MOTION } from '../ui/motionPresets';
 
 interface PageHeaderProps {
   title: string;
@@ -500,7 +500,7 @@ export function PageHeader({
                           setTooltipHovered(false);
                         }
                       }}
-                      className="w-6.5 h-6.5 rounded-lg text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-primary-subtle)] flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
+                      className="w-6.5 h-6.5 rounded-lg text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-primary-subtle)] flex items-center justify-center transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                     >
                       <Info className="w-4 h-4" />
                     </button>
@@ -510,7 +510,7 @@ export function PageHeader({
                         <motion.div
                           id={tooltipId}
                           role="tooltip"
-                          {...POPOVER_TRANSITION}
+                          {...OCEAN_TOOLTIP_MOTION}
                           className="absolute top-full inset-x-0 sm:inset-x-auto sm:right-0 mt-2 z-50 sm:w-80 max-w-full rounded-2xl bg-[#0F172A] dark:bg-[#1E293B] text-white/95 border border-white/15 dark:border-slate-600/80 px-3.5 py-2.5 text-[12px] leading-relaxed shadow-[0_16px_38px_-8px_rgba(15,23,42,0.5)]"
                         >
                           {subtitle}

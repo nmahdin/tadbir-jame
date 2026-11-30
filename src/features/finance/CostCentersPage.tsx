@@ -199,27 +199,27 @@ export function CostCentersPage() {
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[#6F7A90] text-[12.5px]">
+          <div className="flex items-center justify-between text-[var(--tadbir-text-muted)] text-[12.5px]">
             <span>مجموع هزینه‌های تخصیص‌یافته</span>
-            <Wallet className="w-4 h-4 text-[#354B7C]" />
+            <Wallet className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
           </div>
-          <p className="text-[20px] font-bold text-[#171F2E] tabular-nums mt-2">
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-2">
             {formatToman(totals.totalCost)}
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1">
             در قالب {formatPersianNumber(totals.totalVouchers)} سند هزینه و تنخواه
           </p>
         </div>
 
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[#6F7A90] text-[12.5px]">
+          <div className="flex items-center justify-between text-[var(--tadbir-text-muted)] text-[12.5px]">
             <span>بودجه ماهانه مصوب مراکز</span>
-            <Layers className="w-4 h-4 text-[#354B7C]" />
+            <Layers className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
           </div>
-          <p className="text-[20px] font-bold text-[#171F2E] tabular-nums mt-2">
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-2">
             {formatToman(totals.totalBudget)}
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1 tabular-nums">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
             تحقق کلی بودجه:{' '}
             {formatPersianNumber(
               totals.totalBudget > 0 ? Math.round((totals.totalCost / totals.totalBudget) * 100) : 0
@@ -229,14 +229,14 @@ export function CostCentersPage() {
         </div>
 
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[#6F7A90] text-[12.5px]">
+          <div className="flex items-center justify-between text-[var(--tadbir-text-muted)] text-[12.5px]">
             <span>پربازده‌ترین کانال مالی</span>
-            <TrendingUp className="w-4 h-4 text-[#1D7A56]" />
+            <TrendingUp className="w-4 h-4 text-[var(--tadbir-success-fg)]" />
           </div>
-          <p className="text-[17px] font-bold text-[#1D7A56] mt-2 truncate">
+          <p className="text-[17px] font-bold text-[var(--tadbir-success-fg)] mt-2 truncate">
             {totals.bestRoiRow?.costCenter.name ?? '—'}
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1 tabular-nums">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
             نرخ بازگشت هزینه (ROI):{' '}
             {totals.bestRoiRow?.roiPercent !== null && totals.bestRoiRow
               ? `${formatPersianNumber(totals.bestRoiRow.roiPercent)}٪`
@@ -245,14 +245,14 @@ export function CostCentersPage() {
         </div>
 
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[#6F7A90] text-[12.5px]">
+          <div className="flex items-center justify-between text-[var(--tadbir-text-muted)] text-[12.5px]">
             <span>میانگین هزینه به ازای هر مرکز</span>
-            <BarChart3 className="w-4 h-4 text-[#354B7C]" />
+            <BarChart3 className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
           </div>
-          <p className="text-[20px] font-bold text-[#171F2E] tabular-nums mt-2">
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-2">
             {formatToman(Math.round(totals.totalCost / Math.max(1, costCenters.length)))}
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1">
             شامل هزینه‌های مستقیم و تنخواه شعب
           </p>
         </div>
@@ -263,17 +263,17 @@ export function CostCentersPage() {
         {/* Comparison Chart */}
         <div className="xl:col-span-5 woodsy-card p-5 flex flex-col">
           <div className="mb-4">
-            <h2 className="text-[15px] font-semibold text-[#171F2E]">
+            <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
               مقایسه درآمد منتسب در برابر هزینه (میلیون تومان)
             </h2>
-            <p className="text-[12px] text-[#6F7A90] mt-0.5">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
               سنجش بهره‌وری مالی هر بخش نسبت به بودجه و مخارج ثبت‌شده
             </p>
           </div>
           <div className="h-[310px] w-full" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EDF0F6" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--tadbir-border)" vertical={false} />
                 <XAxis
                   dataKey="name"
                   interval={0}
@@ -282,14 +282,14 @@ export function CostCentersPage() {
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: '#6F7A90', fontSize: 11 }}
+                  tick={{ fill: 'var(--tadbir-text-muted)', fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   contentStyle={{
                     borderRadius: '12px',
-                    border: '1px solid #DCE2EE',
+                    border: '1px solid var(--tadbir-glass-border)', backgroundColor: 'var(--tadbir-glass-elevated)', color: 'var(--tadbir-text-primary)',
                     fontSize: '12px',
                     direction: 'rtl',
                   }}
@@ -299,7 +299,7 @@ export function CostCentersPage() {
                   ]}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="درآمد" fill="#354B7C" radius={[6, 6, 0, 0]} maxBarSize={26} />
+                <Bar dataKey="درآمد" fill="var(--tadbir-primary)" radius={[6, 6, 0, 0]} maxBarSize={26} />
                 <Bar dataKey="هزینه" fill="#D97706" radius={[6, 6, 0, 0]} maxBarSize={26} />
               </BarChart>
             </ResponsiveContainer>
@@ -318,22 +318,22 @@ export function CostCentersPage() {
               <div
                 key={cc.id}
                 className={`woodsy-card p-4 flex flex-col justify-between gap-3 transition-all ${
-                  isSelected ? 'ring-2 ring-[#354B7C]/30 border-[#354B7C]' : ''
+                  isSelected ? 'ring-2 ring-[var(--tadbir-primary)]/30 border-[var(--tadbir-primary)]' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono text-[#6F7A90]">{cc.code}</span>
+                      <span className="text-[11px] font-mono text-[var(--tadbir-text-muted)]">{cc.code}</span>
                       <StatusText
                         tone={cc.active ? 'success' : 'neutral'}
                         label={cc.active ? 'فعال' : 'غیرفعال'}
                       />
                     </div>
-                    <h3 className="text-[14.5px] font-semibold text-[#171F2E] mt-1 truncate">
+                    <h3 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)] mt-1 truncate">
                       {cc.name}
                     </h3>
-                    <p className="text-[11.5px] text-[#6F7A90]">
+                    <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                       {CHANNEL_TYPE_LABELS[cc.channelType]} · مسئول: {cc.managerName}
                     </p>
                   </div>
@@ -341,30 +341,30 @@ export function CostCentersPage() {
                     type="button"
                     onClick={() => openEditModal(cc)}
                     aria-label={`ویرایش ${cc.name}`}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6F7A90] hover:text-[#171F2E] hover:bg-[#EFF3FA] transition-colors cursor-pointer shrink-0"
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-glass-subtle)] transition-colors cursor-pointer shrink-0"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5 text-[12px] bg-[#FAFBFD] border border-[#EDF0F6] rounded-xl p-3">
+                <div className="grid grid-cols-2 gap-2.5 text-[12px] bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] rounded-xl p-3">
                   <div>
-                    <p className="text-[#6F7A90]">هزینه کل (مستقیم + تنخواه)</p>
-                    <p className="font-bold text-[#171F2E] tabular-nums mt-0.5">
+                    <p className="text-[var(--tadbir-text-muted)]">هزینه کل (مستقیم + تنخواه)</p>
+                    <p className="font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-0.5">
                       {formatToman(row.totalCostToman)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#6F7A90]">درآمد منتسب کانال</p>
-                    <p className="font-bold text-[#354B7C] tabular-nums mt-0.5">
+                    <p className="text-[var(--tadbir-text-muted)]">درآمد منتسب کانال</p>
+                    <p className="font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-0.5">
                       {formatToman(row.allocatedRevenueToman)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#6F7A90]">سهم خالص کانال</p>
+                    <p className="text-[var(--tadbir-text-muted)]">سهم خالص کانال</p>
                     <p
                       className={`font-semibold tabular-nums mt-0.5 ${
-                        row.netContributionToman >= 0 ? 'text-[#1D7A56]' : 'text-[#C23B4B]'
+                        row.netContributionToman >= 0 ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-error-fg)]'
                       }`}
                     >
                       {row.netContributionToman >= 0 ? '+' : '−'}
@@ -372,8 +372,8 @@ export function CostCentersPage() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#6F7A90]">بازدهی (ROI)</p>
-                    <p className="font-semibold text-[#171F2E] tabular-nums mt-0.5">
+                    <p className="text-[var(--tadbir-text-muted)]">بازدهی (ROI)</p>
+                    <p className="font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-0.5">
                       {row.roiPercent !== null ? `${formatPersianNumber(row.roiPercent)}٪` : 'بدون هزینه'}
                     </p>
                   </div>
@@ -381,19 +381,19 @@ export function CostCentersPage() {
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-[11.5px]">
-                    <span className="text-[#6F7A90]">مصرف بودجه ماهانه ({formatToman(cc.monthlyBudgetToman)})</span>
+                    <span className="text-[var(--tadbir-text-muted)]">مصرف بودجه ماهانه ({formatToman(cc.monthlyBudgetToman)})</span>
                     <span
                       className={`font-semibold tabular-nums ${
-                        isOverBudget ? 'text-[#C23B4B]' : 'text-[#354B7C]'
+                        isOverBudget ? 'text-[var(--tadbir-error-fg)]' : 'text-[var(--tadbir-primary-text)]'
                       }`}
                     >
                       {formatPersianNumber(row.budgetUtilizationPercent)}٪
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-[#EDF0F6] overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-[var(--tadbir-surface-subtle)] overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
-                        isOverBudget ? 'bg-[#C23B4B]' : 'bg-[#354B7C]'
+                        isOverBudget ? 'bg-[#C23B4B]' : 'bg-[var(--tadbir-primary)]'
                       }`}
                       style={{ width: `${barWidth}%` }}
                     />
@@ -404,7 +404,7 @@ export function CostCentersPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedCenterId(isSelected ? 'all' : cc.id)}
-                    className="text-[12px] font-medium text-[#354B7C] hover:underline cursor-pointer"
+                    className="text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
                   >
                     {isSelected
                       ? 'نمایش اسناد همه مراکز'
@@ -424,12 +424,12 @@ export function CostCentersPage() {
 
       {/* Allocated Expense & Petty Cash Ledger */}
       <div className="woodsy-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#EDF0F6] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-[15px] font-semibold text-[#171F2E]">
+            <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
               ریز اسناد هزینه و تنخواه به تفکیک مرکز هزینه
             </h2>
-            <p className="text-[12px] text-[#6F7A90] mt-0.5">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
               {formatPersianNumber(allocatedVouchers.length)} سند ثبت‌شده در مراکز هزینه
             </p>
           </div>
@@ -444,7 +444,7 @@ export function CostCentersPage() {
         </div>
 
         {filtersOpen && (
-          <div className="px-5 py-3.5 bg-[#FAFBFD] border-b border-[#EDF0F6] flex flex-wrap items-center gap-3">
+          <div className="px-5 py-3.5 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center gap-3">
             <div className="w-56">
               <CustomSelect
                 size="sm"
@@ -476,7 +476,7 @@ export function CostCentersPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-right border-collapse">
             <thead>
-              <tr className="bg-[#FAFBFD] border-b border-[#EDF0F6] text-[12px] text-[#6F7A90]">
+              <tr className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-muted)]">
                 <th className="py-3 px-4 font-medium">تاریخ</th>
                 <th className="py-3 px-4 font-medium">مرکز هزینه</th>
                 <th className="py-3 px-4 font-medium">شرح سند</th>
@@ -485,28 +485,28 @@ export function CostCentersPage() {
                 <th className="py-3 px-4 font-medium text-left">مبلغ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF0F6] text-[13px]">
+            <tbody className="divide-y divide-[var(--tadbir-border-subtle)] text-[13px]">
               {allocatedVouchers.map((row) => (
                 <tr key={row.id} className="hover:bg-[#F9FAFD] transition-colors">
-                  <td className="py-3 px-4 tabular-nums text-[#535E73] whitespace-nowrap">
+                  <td className="py-3 px-4 tabular-nums text-[var(--tadbir-text-secondary)] whitespace-nowrap">
                     {row.dateJalali}
                   </td>
-                  <td className="py-3 px-4 font-medium text-[#354B7C] whitespace-nowrap">
+                  <td className="py-3 px-4 font-medium text-[var(--tadbir-primary-text)] whitespace-nowrap">
                     {row.costCenterName}
                   </td>
-                  <td className="py-3 px-4 text-[#171F2E]">{row.title}</td>
-                  <td className="py-3 px-4 text-[12px] text-[#6F7A90] whitespace-nowrap">
+                  <td className="py-3 px-4 text-[var(--tadbir-text-primary)]">{row.title}</td>
+                  <td className="py-3 px-4 text-[12px] text-[var(--tadbir-text-muted)] whitespace-nowrap">
                     {row.sourceLabel}
                   </td>
-                  <td className="py-3 px-4 text-[#535E73]">{row.partyName}</td>
-                  <td className="py-3 px-4 text-left font-semibold tabular-nums text-[#171F2E] whitespace-nowrap">
+                  <td className="py-3 px-4 text-[var(--tadbir-text-secondary)]">{row.partyName}</td>
+                  <td className="py-3 px-4 text-left font-semibold tabular-nums text-[var(--tadbir-text-primary)] whitespace-nowrap">
                     {formatToman(row.amount)}
                   </td>
                 </tr>
               ))}
               {allocatedVouchers.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[13px] text-[#6F7A90]">
+                  <td colSpan={6} className="py-10 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                     سندی مطابق با فیلتر انتخابی یافت نشد.
                   </td>
                 </tr>

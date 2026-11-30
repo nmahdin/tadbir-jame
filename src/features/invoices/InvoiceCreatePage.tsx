@@ -830,22 +830,22 @@ export function InvoiceCreatePage() {
 
       {/* Issued Edit Mode Guidance Strip */}
       {editingIssuedInvoice && (
-        <div className="woodsy-card border-[#D6DFEE] bg-[#F4F7FC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="woodsy-card border-[#D6DFEE] bg-[var(--tadbir-glass-subtle)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-[#354B7C] mt-0.5 shrink-0" />
-            <div className="text-[12.5px] text-[#47536A] leading-relaxed">
-              <strong className="text-[#171F2E]">
+            <Info className="w-4 h-4 text-[var(--tadbir-primary-text)] mt-0.5 shrink-0" />
+            <div className="text-[12.5px] text-[var(--tadbir-text-secondary)] leading-relaxed">
+              <strong className="text-[var(--tadbir-text-primary)]">
                 تعدیل هوشمند انبار و حسابداری فعال است:
               </strong>{' '}
               مابه‌التفاوت تعداد کالاها در انبار و تغییر مانده حساب{' '}
-              <strong className="text-[#171F2E]">{editingIssuedInvoice.partyName}</strong> به‌صورت خودکار ثبت می‌شود و{' '}
-              <strong className="tabular-nums text-[#1D7A56]">
+              <strong className="text-[var(--tadbir-text-primary)]">{editingIssuedInvoice.partyName}</strong> به‌صورت خودکار ثبت می‌شود و{' '}
+              <strong className="tabular-nums text-[var(--tadbir-success-fg)]">
                 {formatToman(editingIssuedInvoice.paidAmount)}
               </strong>{' '}
               دریافتی قبلی این فاکتور حفظ خواهد شد.
             </div>
           </div>
-          <span className="text-[11.5px] font-mono text-[#354B7C] shrink-0">
+          <span className="text-[11.5px] font-mono text-[var(--tadbir-primary-text)] shrink-0">
             {editingIssuedInvoice.invoiceNumber}
           </span>
         </div>
@@ -855,17 +855,17 @@ export function InvoiceCreatePage() {
       {issuedInvoice && (
         <div className="woodsy-card border-[#C4E2D5] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-[#1D7A56] mt-0.5 shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[var(--tadbir-success-fg)] mt-0.5 shrink-0" />
             <div>
-              <h2 className="text-[15px] font-semibold text-[#171F2E]">
+              <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                 فاکتور {issuedInvoice.invoiceNumber} با موفقیت صادر شد (حالت شبیه‌سازی)
               </h2>
-              <p className="text-[13px] text-[#5B657A] mt-0.5">
-                جمع کل: <strong className="tabular-nums text-[#171F2E]">{formatToman(issuedInvoice.netTotal)}</strong>
+              <p className="text-[13px] text-[var(--tadbir-text-secondary)] mt-0.5">
+                جمع کل: <strong className="tabular-nums text-[var(--tadbir-text-primary)]">{formatToman(issuedInvoice.netTotal)}</strong>
                 {' · '}
-                پرداخت‌شده: <strong className="tabular-nums text-[#1D7A56]">{formatToman(issuedInvoice.paidAmount)}</strong>
+                پرداخت‌شده: <strong className="tabular-nums text-[var(--tadbir-success-fg)]">{formatToman(issuedInvoice.paidAmount)}</strong>
                 {' · '}
-                مانده: <strong className="tabular-nums text-[#A86B14]">{formatToman(issuedInvoice.remainingAmount)}</strong>
+                مانده: <strong className="tabular-nums text-[var(--tadbir-warning-fg)]">{formatToman(issuedInvoice.remainingAmount)}</strong>
               </p>
             </div>
           </div>
@@ -909,12 +909,12 @@ export function InvoiceCreatePage() {
         <div className="space-y-5 min-w-0">
           {/* Section 1: Channel, Customer & Logistics Header */}
           <section className="woodsy-card p-5 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EDF0F6]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--tadbir-border-subtle)]">
               <div>
-                <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+                <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                   مشخصات فروش و طرف حساب
                 </h2>
-                <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                   تغییر نوع فروش یا مشتری، قیمت‌های خودکار اقلام را به‌روزرسانی می‌کند.
                 </p>
               </div>
@@ -923,7 +923,7 @@ export function InvoiceCreatePage() {
               <div
                 role="radiogroup"
                 aria-label="نوع فروش"
-                className="inline-flex p-1 bg-[#EEF2F8] rounded-xl border border-[#DCE2EE] shrink-0 self-start sm:self-auto"
+                className="inline-flex p-1 bg-[#EEF2F8] rounded-xl border border-[var(--tadbir-control-border)] shrink-0 self-start sm:self-auto"
               >
                 <button
                   type="button"
@@ -933,15 +933,15 @@ export function InvoiceCreatePage() {
                   onClick={() => handleChannelChange('retail')}
                   className={`relative h-8 px-3.5 rounded-lg text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer disabled:cursor-not-allowed ${
                     salesChannel === 'retail'
-                      ? 'text-[#171F2E]'
-                      : 'text-[#5B657A] hover:text-[#171F2E]'
+                      ? 'text-[var(--tadbir-text-primary)]'
+                      : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)]'
                   }`}
                 >
                   {salesChannel === 'retail' && (
                     <motion.span
                       layoutId="salesChannelIndicator"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 bg-white rounded-lg shadow-[0_1px_3px_rgba(23,31,46,0.08)]"
+                      className="absolute inset-0 bg-[var(--tadbir-surface)] rounded-lg shadow-[0_1px_3px_rgba(23,31,46,0.08)]"
                       aria-hidden="true"
                     />
                   )}
@@ -955,15 +955,15 @@ export function InvoiceCreatePage() {
                   onClick={() => handleChannelChange('wholesale')}
                   className={`relative h-8 px-3.5 rounded-lg text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer disabled:cursor-not-allowed ${
                     salesChannel === 'wholesale'
-                      ? 'text-[#171F2E]'
-                      : 'text-[#5B657A] hover:text-[#171F2E]'
+                      ? 'text-[var(--tadbir-text-primary)]'
+                      : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)]'
                   }`}
                 >
                   {salesChannel === 'wholesale' && (
                     <motion.span
                       layoutId="salesChannelIndicator"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 bg-white rounded-lg shadow-[0_1px_3px_rgba(23,31,46,0.08)]"
+                      className="absolute inset-0 bg-[var(--tadbir-surface)] rounded-lg shadow-[0_1px_3px_rgba(23,31,46,0.08)]"
                       aria-hidden="true"
                     />
                   )}
@@ -976,14 +976,14 @@ export function InvoiceCreatePage() {
               {/* Customer Combobox */}
               <div className="md:col-span-7 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[13px] font-medium text-[#171F2E]">
-                    مشتری / فروشگاه همکار <span className="text-[#C23B4B]">*</span>
+                  <label className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">
+                    مشتری / فروشگاه همکار <span className="text-[var(--tadbir-error-fg)]">*</span>
                   </label>
                   {!isLockedIssued && (
                     <button
                       type="button"
                       onClick={() => setQuickCustomerOpen(true)}
-                      className="inline-flex items-center gap-1 text-[12px] font-medium text-[#354B7C] hover:text-[#283A63] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:text-[var(--tadbir-text-primary)] hover:underline cursor-pointer"
                     >
                       <UserPlus className="w-3.5 h-3.5" />
                       <span>افزودن سریع مشتری</span>
@@ -1019,17 +1019,17 @@ export function InvoiceCreatePage() {
                   renderOption={(party) => (
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[13.5px] font-medium text-[#171F2E] truncate">
+                        <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)] truncate">
                           {party.name}
                         </p>
-                        <p className="text-[12px] text-[#6F7A90] mt-0.5 truncate">
+                        <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5 truncate">
                           {party.categoryLabel} · {party.city} · {party.priceListName}
                         </p>
                       </div>
                       <div className="text-left shrink-0">
-                        <p className="text-[12px] text-[#5B657A] tabular-nums">{party.phone}</p>
+                        <p className="text-[12px] text-[var(--tadbir-text-secondary)] tabular-nums">{party.phone}</p>
                         {party.balanceToman > 0 && (
-                          <p className="text-[11.5px] text-[#A86B14] tabular-nums">
+                          <p className="text-[11.5px] text-[var(--tadbir-warning-fg)] tabular-nums">
                             مانده: {formatToman(party.balanceToman)}
                           </p>
                         )}
@@ -1058,7 +1058,7 @@ export function InvoiceCreatePage() {
             </div>
 
             {/* Dates + Default Pricing Mode Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[#EDF0F6]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[var(--tadbir-border-subtle)]">
               <Field label="نوع قیمت‌گذاری پیش‌فرض فاکتور" htmlFor="inv-pricing-mode">
                 <CustomSelect
                   value={defaultPricingMode}
@@ -1090,22 +1090,22 @@ export function InvoiceCreatePage() {
 
             {/* Selected Customer Context Strip (Clean Flat Bar — No Nested Cards) */}
             {selectedParty && (
-              <div className="pt-3.5 border-t border-[#EDF0F6] flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[12.5px] text-[#5B657A]">
+              <div className="pt-3.5 border-t border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[12.5px] text-[var(--tadbir-text-secondary)]">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span>
                     لیست قیمت:{' '}
-                    <strong className="font-medium text-[#171F2E]">{selectedParty.priceListName}</strong>
+                    <strong className="font-medium text-[var(--tadbir-text-primary)]">{selectedParty.priceListName}</strong>
                   </span>
-                  <span className="text-[#CBD3E3]">·</span>
+                  <span className="text-[var(--tadbir-text-disabled)]">·</span>
                   <span>
-                    تلفن: <span className="tabular-nums text-[#171F2E]">{selectedParty.phone}</span>
+                    تلفن: <span className="tabular-nums text-[var(--tadbir-text-primary)]">{selectedParty.phone}</span>
                   </span>
-                  <span className="text-[#CBD3E3]">·</span>
+                  <span className="text-[var(--tadbir-text-disabled)]">·</span>
                   <span>
                     مانده حساب فعلی:{' '}
                     <strong
                       className={`tabular-nums font-medium ${
-                        selectedParty.balanceToman > 0 ? 'text-[#A86B14]' : 'text-[#1D7A56]'
+                        selectedParty.balanceToman > 0 ? 'text-[var(--tadbir-warning-fg)]' : 'text-[var(--tadbir-success-fg)]'
                       }`}
                     >
                       {selectedParty.balanceToman > 0
@@ -1116,7 +1116,7 @@ export function InvoiceCreatePage() {
                 </div>
                 <Link
                   to={`/parties/${selectedParty.id}`}
-                  className="text-[12px] font-medium text-[#354B7C] hover:underline"
+                  className="text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:underline"
                 >
                   مشاهده پروفایل و گردش حساب مشتری
                 </Link>
@@ -1126,16 +1126,16 @@ export function InvoiceCreatePage() {
 
           {/* Section 2: Product Autocomplete & Line Items Table */}
           <section className="woodsy-card overflow-hidden">
-            <div className="p-5 border-b border-[#EDF0F6] space-y-3">
+            <div className="p-5 border-b border-[var(--tadbir-border-subtle)] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[15.5px] font-semibold text-[#171F2E]">اقلام فاکتور</h2>
-                  <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+                  <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">اقلام فاکتور</h2>
+                  <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                     جستجو با نام کالا یا کد SKU — قیمت هر ردیف به صورت خودکار و شفاف محاسبه می‌شود.
                   </p>
                 </div>
                 {!permissions.canOverrideInvoicePrice && !isLockedIssued && (
-                  <span className="inline-flex items-center gap-1.5 text-[12px] text-[#6F7A90]">
+                  <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--tadbir-text-muted)]">
                     <Lock className="w-3.5 h-3.5" />
                     <span>ویرایش دستی قیمت برای نقش فعلی غیرفعال است</span>
                   </span>
@@ -1182,10 +1182,10 @@ export function InvoiceCreatePage() {
                         <div className="flex items-center gap-3 min-w-0">
                           <ProductThumb src={product.imageUrl} alt={product.name} size="sm" />
                           <div className="min-w-0">
-                            <p className="text-[13.5px] font-medium text-[#171F2E] truncate">
+                            <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)] truncate">
                               {product.name}
                             </p>
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-[#6F7A90] mt-0.5">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                               <span className="font-mono">{product.sku}</span>
                               <span aria-hidden="true">·</span>
                               <span className="text-[#2563EB] font-medium">
@@ -1197,7 +1197,7 @@ export function InvoiceCreatePage() {
                               <span
                                 className={
                                   whStock.availableQty <= product.lowStockThreshold
-                                    ? 'text-[#A86B14]'
+                                    ? 'text-[var(--tadbir-warning-fg)]'
                                     : ''
                                 }
                               >
@@ -1212,10 +1212,10 @@ export function InvoiceCreatePage() {
                         </div>
 
                         <div className="text-left shrink-0">
-                          <p className="text-[13.5px] font-semibold text-[#171F2E] tabular-nums">
+                          <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                             {formatToman(resolved.unitPrice)}
                           </p>
-                          <p className="text-[11.5px] text-[#354B7C] mt-0.5">
+                          <p className="text-[11.5px] text-[var(--tadbir-primary-text)] mt-0.5">
                             {resolved.sourceLabel}
                           </p>
                         </div>
@@ -1250,9 +1250,9 @@ export function InvoiceCreatePage() {
                 }
               />
             ) : (
-              <div className="divide-y divide-[#EDF0F6]">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {/* Desktop Column Header */}
-                <div className="hidden md:grid md:grid-cols-[minmax(0,1fr)_104px_118px_132px_104px] gap-3 px-5 py-2.5 bg-[#F7F9FC] text-[12px] font-medium text-[#5B657A]">
+                <div className="hidden md:grid md:grid-cols-[minmax(0,1fr)_104px_118px_132px_104px] gap-3 px-5 py-2.5 bg-[var(--tadbir-glass-subtle)] text-[12px] font-medium text-[var(--tadbir-text-secondary)]">
                   <div>کالا و توضیح قیمت اعمال‌شده</div>
                   <div className="text-center">تعداد</div>
                   <div className="text-left">قیمت واحد</div>
@@ -1282,7 +1282,7 @@ export function InvoiceCreatePage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6, transition: { duration: 0.14 } }}
                       transition={{ duration: 0.22, ease: SILK_EASE }}
-                      className="px-4 sm:px-5 py-4 space-y-3 hover:bg-[#FAFBFD] transition-colors"
+                      className="px-4 sm:px-5 py-4 space-y-3 hover:bg-[var(--tadbir-glass-subtle)] transition-colors"
                     >
                       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_104px_118px_132px_104px] gap-3 items-start">
                         {/* Product Info + Variant + Price Explanation */}
@@ -1290,7 +1290,7 @@ export function InvoiceCreatePage() {
                           <ProductThumb src={line.imageUrl} alt={line.productName} size="md" />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-2">
-                              <p className="text-[13.5px] font-medium text-[#171F2E] leading-snug">
+                              <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)] leading-snug">
                                 {line.productName}
                               </p>
                               {!isLockedIssued && (
@@ -1298,19 +1298,19 @@ export function InvoiceCreatePage() {
                                   type="button"
                                   onClick={() => handleRemoveLine(line.id)}
                                   aria-label={`حذف ${line.productName}`}
-                                  className="md:hidden text-[#8B96AC] hover:text-[#C23B4B] p-1 cursor-pointer"
+                                  className="md:hidden text-[#8B96AC] hover:text-[var(--tadbir-error-fg)] p-1 cursor-pointer"
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>
                               )}
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-[#6F7A90] mt-1">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-[var(--tadbir-text-muted)] mt-1">
                               <span className="font-mono">{line.sku}</span>
                               <span aria-hidden="true">·</span>
                               <span
                                 className={
-                                  isShortage ? 'text-[#C23B4B] font-medium' : 'text-[#1D7A56]'
+                                  isShortage ? 'text-[var(--tadbir-error-fg)] font-medium' : 'text-[var(--tadbir-success-fg)]'
                                 }
                               >
                                 قابل فروش: {formatPersianNumber(effectiveAvailableQty)} عدد
@@ -1361,7 +1361,7 @@ export function InvoiceCreatePage() {
                                     )}
                                   </>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#283A63]">
+                                  <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--tadbir-text-primary)]">
                                     {line.variantColorHex && (
                                       <span
                                         className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
@@ -1395,11 +1395,11 @@ export function InvoiceCreatePage() {
                                   />
                                 </div>
                               )}
-                              <div className="flex items-start gap-1.5 text-[11.5px] text-[#283A63]">
+                              <div className="flex items-start gap-1.5 text-[11.5px] text-[var(--tadbir-text-primary)]">
                                 <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                                 <span className="leading-relaxed">
                                   <span className="font-medium">{line.priceSourceLabel}:</span>{' '}
-                                  <span className="text-[#5B657A]">{line.priceExplanation}</span>
+                                  <span className="text-[var(--tadbir-text-secondary)]">{line.priceExplanation}</span>
                                 </span>
                               </div>
                             </div>
@@ -1408,14 +1408,14 @@ export function InvoiceCreatePage() {
 
                         {/* Quantity Control */}
                         <div className="flex md:justify-center items-center gap-1.5">
-                          <span className="md:hidden text-[12px] text-[#6F7A90] ml-auto">تعداد:</span>
-                          <div className="inline-flex items-center border border-[#DCE2EE] rounded-lg bg-white overflow-hidden">
+                          <span className="md:hidden text-[12px] text-[var(--tadbir-text-muted)] ml-auto">تعداد:</span>
+                          <div className="inline-flex items-center border border-[var(--tadbir-control-border)] rounded-lg bg-[var(--tadbir-surface)] overflow-hidden">
                             <button
                               type="button"
                               disabled={isLockedIssued || line.quantity <= 1}
                               aria-label={`کاهش تعداد ${line.productName}`}
                               onClick={() => handleUpdateQuantity(line.id, line.quantity - 1)}
-                              className="w-7 h-9 flex items-center justify-center text-[#33405A] hover:bg-[#EFF3FA] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                              className="w-7 h-9 flex items-center justify-center text-[#33405A] hover:bg-[var(--tadbir-glass-subtle)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
@@ -1430,14 +1430,14 @@ export function InvoiceCreatePage() {
                                 const parsed = parseIntegerInput(e.target.value);
                                 if (parsed >= 1) handleUpdateQuantity(line.id, parsed);
                               }}
-                              className="w-10 h-9 text-center text-[13px] font-medium tabular-nums text-[#171F2E] border-x border-[#E3E7F0] focus:outline-none focus:bg-[#F7F9FC] disabled:bg-[#EFF3FA]"
+                              className="w-10 h-9 text-center text-[13px] font-medium tabular-nums text-[var(--tadbir-text-primary)] border-x border-[var(--tadbir-border-subtle)] focus:outline-none focus:bg-[var(--tadbir-glass-subtle)] disabled:bg-[var(--tadbir-glass-subtle)]"
                             />
                             <button
                               type="button"
                               disabled={isLockedIssued}
                               aria-label={`افزایش تعداد ${line.productName}`}
                               onClick={() => handleUpdateQuantity(line.id, line.quantity + 1)}
-                              className="w-7 h-9 flex items-center justify-center text-[#33405A] hover:bg-[#EFF3FA] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                              className="w-7 h-9 flex items-center justify-center text-[#33405A] hover:bg-[var(--tadbir-glass-subtle)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -1446,7 +1446,7 @@ export function InvoiceCreatePage() {
 
                         {/* Unit Price (Permission-Aware) */}
                         <div className="space-y-1">
-                          <span className="md:hidden text-[12px] text-[#6F7A90] block">قیمت واحد:</span>
+                          <span className="md:hidden text-[12px] text-[var(--tadbir-text-muted)] block">قیمت واحد:</span>
                           <CurrencyInput
                             value={line.unitPrice}
                             onChange={(val) => handleOverrideUnitPrice(line.id, val)}
@@ -1459,7 +1459,7 @@ export function InvoiceCreatePage() {
                             <button
                               type="button"
                               onClick={() => handleResetUnitPrice(line.id)}
-                              className="inline-flex items-center gap-1 text-[11.5px] text-[#354B7C] hover:underline cursor-pointer"
+                              className="inline-flex items-center gap-1 text-[11.5px] text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
                             >
                               <RotateCcw className="w-3 h-3" />
                               <span>بازگشت به خودکار</span>
@@ -1469,7 +1469,7 @@ export function InvoiceCreatePage() {
 
                         {/* Item-Level Discount */}
                         <div className="space-y-1">
-                          <span className="md:hidden text-[12px] text-[#6F7A90] block">تخفیف ردیف:</span>
+                          <span className="md:hidden text-[12px] text-[var(--tadbir-text-muted)] block">تخفیف ردیف:</span>
                           <div className="flex items-center gap-1">
                             <input
                               type="text"
@@ -1490,7 +1490,7 @@ export function InvoiceCreatePage() {
                                   parseIntegerInput(e.target.value)
                                 )
                               }
-                              className="w-full min-w-0 h-9 px-2 text-left tabular-nums text-[13px] bg-white border border-[#DCE2EE] rounded-lg focus:border-[#354B7C] focus:outline-none disabled:bg-[#EFF3FA]"
+                              className="w-full min-w-0 h-9 px-2 text-left tabular-nums text-[13px] bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] rounded-lg focus:border-[var(--tadbir-primary)] focus:outline-none disabled:bg-[var(--tadbir-glass-subtle)]"
                             />
                             <button
                               type="button"
@@ -1503,13 +1503,13 @@ export function InvoiceCreatePage() {
                                   0
                                 )
                               }
-                              className="h-9 px-2 rounded-lg border border-[#DCE2EE] bg-[#F7F9FC] hover:bg-[#EDF0F6] text-[11.5px] font-medium text-[#33405A] shrink-0 cursor-pointer disabled:opacity-50"
+                              className="h-9 px-2 rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] hover:bg-[var(--tadbir-surface-subtle)] text-[11.5px] font-medium text-[#33405A] shrink-0 cursor-pointer disabled:opacity-50"
                             >
                               {line.discountMode === 'percent' ? '٪' : 'تومان'}
                             </button>
                           </div>
                           {calc.discountAmount > 0 && (
-                            <p className="text-[11px] text-[#A86B14] text-left tabular-nums">
+                            <p className="text-[11px] text-[var(--tadbir-warning-fg)] text-left tabular-nums">
                               − {formatToman(calc.discountAmount)}
                             </p>
                           )}
@@ -1517,8 +1517,8 @@ export function InvoiceCreatePage() {
 
                         {/* Line Net Total + Remove */}
                         <div className="flex md:flex-col items-center md:items-end justify-between gap-1.5 pt-1">
-                          <span className="md:hidden text-[12px] text-[#6F7A90]">جمع ردیف:</span>
-                          <span className="text-[13.5px] font-semibold text-[#171F2E] tabular-nums whitespace-nowrap">
+                          <span className="md:hidden text-[12px] text-[var(--tadbir-text-muted)]">جمع ردیف:</span>
+                          <span className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums whitespace-nowrap">
                             {formatToman(calc.netTotal, { withUnit: false })}
                           </span>
                           {!isLockedIssued && (
@@ -1526,7 +1526,7 @@ export function InvoiceCreatePage() {
                               type="button"
                               onClick={() => handleRemoveLine(line.id)}
                               aria-label={`حذف ${line.productName}`}
-                              className="hidden md:inline-flex text-[#8B96AC] hover:text-[#C23B4B] p-1 rounded transition-colors cursor-pointer"
+                              className="hidden md:inline-flex text-[#8B96AC] hover:text-[var(--tadbir-error-fg)] p-1 rounded transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1535,9 +1535,9 @@ export function InvoiceCreatePage() {
                       </div>
 
                       {/* Subtle Per-Line Warehouse Selector & Shortage Notice */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 text-[12px] text-[#6F7A90]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 text-[12px] text-[var(--tadbir-text-muted)]">
                         <div className="flex flex-wrap items-center gap-2 min-w-0 w-full sm:w-auto">
-                          <WarehouseIcon className="w-3.5 h-3.5 text-[#7A859C] shrink-0" />
+                          <WarehouseIcon className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)] shrink-0" />
                           <span className="shrink-0">انبار ارسال ردیف:</span>
                           <div className="w-full sm:w-56">
                             <CustomSelect
@@ -1558,7 +1558,7 @@ export function InvoiceCreatePage() {
                         </div>
 
                         {isShortage && (
-                          <span className="inline-flex items-center gap-1 text-[#C23B4B] font-medium">
+                          <span className="inline-flex items-center gap-1 text-[var(--tadbir-error-fg)] font-medium">
                             <AlertTriangle className="w-3.5 h-3.5" />
                             <span>
                               کسری {formatPersianNumber(line.quantity - effectiveAvailableQty)} عدد
@@ -1596,7 +1596,7 @@ export function InvoiceCreatePage() {
           {issuedInvoice && (
             <section className="woodsy-card p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">سوابق پرداخت این فاکتور</h2>
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">سوابق پرداخت این فاکتور</h2>
                 {issuedInvoice.remainingAmount > 0 && (
                   <Button
                     variant="subtle"
@@ -1610,25 +1610,25 @@ export function InvoiceCreatePage() {
               </div>
 
               {issuedInvoice.payments.length === 0 ? (
-                <p className="text-[13px] text-[#6F7A90] py-2">
+                <p className="text-[13px] text-[var(--tadbir-text-muted)] py-2">
                   هنوز دریافتی برای این فاکتور ثبت نشده است. فاکتور می‌تواند به صورت نسیه یا پرداخت‌نشده باقی بماند.
                 </p>
               ) : (
-                <div className="divide-y divide-[#EDF0F6] border border-[#E3E7F0] rounded-lg">
+                <div className="divide-y divide-[var(--tadbir-border-subtle)] border border-[var(--tadbir-border-subtle)] rounded-lg">
                   {issuedInvoice.payments.map((pay) => (
                     <div
                       key={pay.id}
                       className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[13px]"
                     >
                       <div>
-                        <p className="font-medium text-[#171F2E]">
+                        <p className="font-medium text-[var(--tadbir-text-primary)]">
                           {pay.methodLabel} · {pay.accountName}
                         </p>
-                        <p className="text-[12px] text-[#6F7A90] mt-0.5 tabular-nums">
+                        <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5 tabular-nums">
                           {pay.dateJalali} · کد پیگیری: <span className="font-mono">{pay.referenceNumber}</span>
                         </p>
                       </div>
-                      <span className="font-semibold text-[#1D7A56] tabular-nums">
+                      <span className="font-semibold text-[var(--tadbir-success-fg)] tabular-nums">
                         {formatToman(pay.amount)}
                       </span>
                     </div>
@@ -1642,9 +1642,9 @@ export function InvoiceCreatePage() {
         {/* STICKY SUMMARY SIDEBAR (~30%) */}
         <aside className="lg:sticky lg:top-[84px] space-y-4">
           <div className="woodsy-card p-5 space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EDF0F6]">
-              <h2 className="text-[15.5px] font-semibold text-[#171F2E]">خلاصه مالی فاکتور</h2>
-              <span className="text-[12px] text-[#6F7A90] tabular-nums">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--tadbir-border-subtle)]">
+              <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">خلاصه مالی فاکتور</h2>
+              <span className="text-[12px] text-[var(--tadbir-text-muted)] tabular-nums">
                 {formatPersianNumber(items.length)} ردیف · {formatPersianNumber(totals.totalQuantity)} عدد
               </span>
             </div>
@@ -1672,9 +1672,9 @@ export function InvoiceCreatePage() {
                       invoiceDiscountMode === 'percent' ? Math.min(100, raw) : raw
                     );
                   }}
-                  className="w-full h-9 px-3 text-left tabular-nums text-[13.5px] bg-white border border-[#DCE2EE] rounded-lg focus:border-[#354B7C] focus:outline-none disabled:bg-[#EFF3FA]"
+                  className="w-full h-9 px-3 text-left tabular-nums text-[13.5px] bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] rounded-lg focus:border-[var(--tadbir-primary)] focus:outline-none disabled:bg-[var(--tadbir-glass-subtle)]"
                 />
-                <div className="inline-flex border border-[#DCE2EE] rounded-xl overflow-hidden shrink-0">
+                <div className="inline-flex border border-[var(--tadbir-control-border)] rounded-xl overflow-hidden shrink-0">
                   <button
                     type="button"
                     disabled={isLockedIssued}
@@ -1684,8 +1684,8 @@ export function InvoiceCreatePage() {
                     }}
                     className={`h-9 px-2.5 text-[12px] font-medium cursor-pointer disabled:cursor-not-allowed ${
                       invoiceDiscountMode === 'amount'
-                        ? 'bg-[#354B7C] text-white'
-                        : 'bg-[#F7F9FC] text-[#535E73] hover:bg-[#EDF0F6]'
+                        ? 'bg-[var(--tadbir-primary)] text-white'
+                        : 'bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-subtle)]'
                     }`}
                   >
                     تومان
@@ -1699,8 +1699,8 @@ export function InvoiceCreatePage() {
                     }}
                     className={`h-9 px-2.5 text-[12px] font-medium cursor-pointer disabled:cursor-not-allowed ${
                       invoiceDiscountMode === 'percent'
-                        ? 'bg-[#354B7C] text-white'
-                        : 'bg-[#F7F9FC] text-[#535E73] hover:bg-[#EDF0F6]'
+                        ? 'bg-[var(--tadbir-primary)] text-white'
+                        : 'bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-subtle)]'
                     }`}
                   >
                     ٪
@@ -1711,18 +1711,18 @@ export function InvoiceCreatePage() {
 
             {/* Totals Breakdown */}
             <div className="space-y-2.5 text-[13.5px] pt-1">
-              <div className="flex items-center justify-between text-[#5B657A]">
+              <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)]">
                 <span>جمع ناخالص اقلام</span>
-                <span className="tabular-nums font-medium text-[#171F2E]">
+                <span className="tabular-nums font-medium text-[var(--tadbir-text-primary)]">
                   {formatToman(totals.subtotal)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-[#5B657A]">
+              <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)]">
                 <span>تخفیف ردیف‌ها</span>
                 <span
                   className={`tabular-nums ${
-                    totals.itemDiscountsTotal > 0 ? 'text-[#A86B14]' : 'text-[#7A859C]'
+                    totals.itemDiscountsTotal > 0 ? 'text-[var(--tadbir-warning-fg)]' : 'text-[var(--tadbir-text-muted)]'
                   }`}
                 >
                   {totals.itemDiscountsTotal > 0
@@ -1731,11 +1731,11 @@ export function InvoiceCreatePage() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-[#5B657A]">
+              <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)]">
                 <span>تخفیف کلی فاکتور</span>
                 <span
                   className={`tabular-nums ${
-                    totals.invoiceDiscountAmount > 0 ? 'text-[#A86B14]' : 'text-[#7A859C]'
+                    totals.invoiceDiscountAmount > 0 ? 'text-[var(--tadbir-warning-fg)]' : 'text-[var(--tadbir-text-muted)]'
                   }`}
                 >
                   {totals.invoiceDiscountAmount > 0
@@ -1744,22 +1744,22 @@ export function InvoiceCreatePage() {
                 </span>
               </div>
 
-              <div className="pt-3 mt-1 border-t border-[#E3E7F0] flex items-baseline justify-between">
-                <span className="text-[14px] font-semibold text-[#171F2E]">مبلغ قابل پرداخت</span>
-                <span className="text-[19px] font-bold text-[#354B7C] tabular-nums">
+              <div className="pt-3 mt-1 border-t border-[var(--tadbir-border-subtle)] flex items-baseline justify-between">
+                <span className="text-[14px] font-semibold text-[var(--tadbir-text-primary)]">مبلغ قابل پرداخت</span>
+                <span className="text-[19px] font-bold text-[var(--tadbir-primary-text)] tabular-nums">
                   {formatToman(totals.netTotal)}
                 </span>
               </div>
 
               {(issuedInvoice || editingIssuedInvoice) && (
-                <div className="pt-2.5 border-t border-[#EDF0F6] space-y-1.5 text-[13px]">
-                  <div className="flex justify-between text-[#1D7A56]">
+                <div className="pt-2.5 border-t border-[var(--tadbir-border-subtle)] space-y-1.5 text-[13px]">
+                  <div className="flex justify-between text-[var(--tadbir-success-fg)]">
                     <span>مبلغ دریافت‌شده</span>
                     <span className="tabular-nums font-medium">
                       {formatToman((issuedInvoice ?? editingIssuedInvoice)!.paidAmount)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-[#A86B14] font-medium">
+                  <div className="flex justify-between text-[var(--tadbir-warning-fg)] font-medium">
                     <span>مانده قابل تسویه (پس از ذخیره)</span>
                     <span className="tabular-nums">
                       {formatToman(
@@ -1776,10 +1776,10 @@ export function InvoiceCreatePage() {
 
             {/* Formal Proforma Validity Date Setting */}
             {!isEditingIssued && !issuedInvoice && (
-              <div className="rounded-xl border border-[#E3E7F0] bg-[#F7F9FC] p-3.5 space-y-2.5">
+              <div className="rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#171F2E]">
-                    <Clock className="w-3.5 h-3.5 text-[#354B7C]" />
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--tadbir-text-primary)]">
+                    <Clock className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
                     تاریخ اعتبار پیش‌فاکتور رسمی
                   </span>
                   <div className="flex items-center gap-1">
@@ -1788,7 +1788,7 @@ export function InvoiceCreatePage() {
                         key={d}
                         type="button"
                         onClick={() => setProformaValidUntilJalali(addJalaliDays(issueDateJalali, d))}
-                        className="px-1.5 py-0.5 rounded-md text-[11px] font-medium bg-white border border-[#DCE2EE] text-[#47536A] hover:bg-[#EBF2FF] hover:text-[#1D4ED8] transition-colors cursor-pointer"
+                        className="px-1.5 py-0.5 rounded-md text-[11px] font-medium bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] transition-colors cursor-pointer"
                       >
                         {formatPersianNumber(d)} روز
                       </button>
@@ -1890,8 +1890,8 @@ export function InvoiceCreatePage() {
           </div>
 
           {/* Business Rules Transparency Note */}
-          <div className="px-4 py-3 text-[12px] text-[#5B657A] leading-relaxed border border-[#E3E7F0] rounded-xl bg-[#FAFBFD]">
-            <p className="font-medium text-[#171F2E] mb-1">قواعد عملیاتی فاکتور</p>
+          <div className="px-4 py-3 text-[12px] text-[var(--tadbir-text-secondary)] leading-relaxed border border-[var(--tadbir-border-subtle)] rounded-xl bg-[var(--tadbir-glass-subtle)]">
+            <p className="font-medium text-[var(--tadbir-text-primary)] mb-1">قواعد عملیاتی فاکتور</p>
             <p>
               ذخیره پیش‌نویس تغییری در موجودی انبار ایجاد نمی‌کند. پس از صدور، قیمت‌های این فاکتور
               ثابت می‌ماند و ثبت پرداخت (جزئی یا کامل) به صورت مستقل انجام می‌شود.

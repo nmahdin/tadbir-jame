@@ -154,15 +154,15 @@ export function SettlementPlanCard({
 
   return (
     <section className="woodsy-card overflow-hidden">
-      <div className="px-5 py-4 border-b border-[#EDF0F6] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-5 py-4 border-b border-[var(--tadbir-border)] flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#354B7C]" />
-            <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+            <Layers className="w-4 h-4 text-[var(--tadbir-primary)]" />
+            <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
               برنامه تسویه چندمرحله‌ای
             </h2>
           </div>
-          <p className="text-[12.5px] text-[#6F7A90] mt-0.5 tabular-nums">
+          <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5 tabular-nums">
             {hasPlan
               ? `${formatPersianNumber(summary.completedStagesCount)} از ${formatPersianNumber(summary.totalStagesCount)} مرحله تسویه شده · تطبیق خودکار با پرداخت‌های ثبت‌شده`
               : 'هنوز جدول اقساط یا مراحل تسویه برای این سند تعریف نشده است.'}
@@ -180,12 +180,12 @@ export function SettlementPlanCard({
       </div>
 
       {!hasPlan ? (
-        <div className="p-5 bg-[#FAFBFD] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 bg-[var(--tadbir-surface-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-[13.5px] font-medium text-[#171F2E]">
+            <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">
               تسویه این سند را به چند مرحله با سررسید مشخص تقسیم کنید
             </p>
-            <p className="text-[12.5px] text-[#6F7A90]">
+            <p className="text-[12.5px] text-[var(--tadbir-text-muted)]">
               پرداخت‌های ثبت‌شده به صورت خودکار و به ترتیب سررسید (FIFO) روی مراحل اعمال می‌شوند.
             </p>
           </div>
@@ -228,32 +228,32 @@ export function SettlementPlanCard({
         <div className="p-5 space-y-4">
           {/* Overall Stage Progress */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
-            <div className="flex items-center gap-3 text-[#5B657A] tabular-nums">
+            <div className="flex items-center gap-3 text-[var(--tadbir-text-secondary)] tabular-nums">
               <span>
-                جمع کل: <strong className="text-[#171F2E]">{formatToman(totalAmount)}</strong>
+                جمع کل: <strong className="text-[var(--tadbir-text-primary)]">{formatToman(totalAmount)}</strong>
               </span>
               <span aria-hidden="true">·</span>
               <span>
                 تسویه‌شده:{' '}
-                <strong className="text-[#1D7A56]">{formatToman(summary.totalPaid)}</strong>
+                <strong className="text-[var(--tadbir-success-fg)]">{formatToman(summary.totalPaid)}</strong>
               </span>
               <span aria-hidden="true">·</span>
               <span>
                 مانده:{' '}
-                <strong className={summary.totalRemaining > 0 ? 'text-[#C23B4B]' : 'text-[#1D7A56]'}>
+                <strong className={summary.totalRemaining > 0 ? 'text-[#C23B4B]' : 'text-[var(--tadbir-success-fg)]'}>
                   {formatToman(summary.totalRemaining)}
                 </strong>
               </span>
             </div>
-            <span className="font-semibold text-[#354B7C] tabular-nums">
+            <span className="font-semibold text-[var(--tadbir-primary)] tabular-nums">
               {formatPersianNumber(summary.progressPercent)}٪ تکمیل‌شده
             </span>
           </div>
 
-          <div className="w-full h-2 bg-[#EDF0F6] rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-[var(--tadbir-surface-subtle)] rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-300 ${
-                summary.progressPercent >= 100 ? 'bg-[#1D7A56]' : 'bg-[#354B7C]'
+                summary.progressPercent >= 100 ? 'bg-[var(--tadbir-success-fg)]' : 'bg-[var(--tadbir-primary)]'
               }`}
               style={{ width: `${summary.progressPercent}%` }}
             />
@@ -273,7 +273,7 @@ export function SettlementPlanCard({
                       ? 'bg-[#F8FCF9] border-[#D6EBE0]'
                       : isOverdue
                         ? 'bg-[#FFF9FA] border-[#F0D4D8]'
-                        : 'bg-[#FAFBFD] border-[#E3E7F0]'
+                        : 'bg-[var(--tadbir-surface-subtle)] border-[var(--tadbir-border)]'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -281,12 +281,12 @@ export function SettlementPlanCard({
                       <div
                         className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-semibold shrink-0 mt-0.5 tabular-nums ${
                           isDone
-                            ? 'bg-[#1D7A56] text-white'
+                            ? 'bg-[var(--tadbir-success-fg)] text-white'
                             : isOverdue
                               ? 'bg-[#C23B4B] text-white'
                               : isPartial
                                 ? 'bg-[#A86B14] text-white'
-                                : 'bg-[#E9EEF7] text-[#354B7C]'
+                                : 'bg-[var(--tadbir-surface-selected)] text-[var(--tadbir-primary)]'
                         }`}
                       >
                         {isDone ? (
@@ -297,7 +297,7 @@ export function SettlementPlanCard({
                       </div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-[13.5px] font-semibold text-[#171F2E]">{stg.title}</p>
+                          <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)]">{stg.title}</p>
                           <StatusText
                             tone={
                               isDone
@@ -319,14 +319,14 @@ export function SettlementPlanCard({
                             }
                           />
                         </div>
-                        <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#6F7A90] mt-1 tabular-nums">
+                        <div className="flex flex-wrap items-center gap-3 text-[12px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
                           <span className="inline-flex items-center gap-1">
                             <CalendarClock className="w-3.5 h-3.5" />
                             سررسید: {stg.dueDateJalali}
                           </span>
                           <span>مبلغ برنامه: {formatToman(stg.plannedAmount)}</span>
                           {stg.paidAmount > 0 && !isDone && (
-                            <span className="text-[#1D7A56]">
+                            <span className="text-[var(--tadbir-success-fg)]">
                               تخصیص‌یافته: {formatToman(stg.paidAmount)}
                             </span>
                           )}
@@ -336,12 +336,12 @@ export function SettlementPlanCard({
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                       <div className="text-left tabular-nums">
-                        <p className="text-[11px] text-[#6F7A90]">
+                        <p className="text-[11px] text-[var(--tadbir-text-muted)]">
                           {isDone ? 'تسویه‌شده' : 'مانده این مرحله'}
                         </p>
                         <p
                           className={`text-[14px] font-semibold ${
-                            isDone ? 'text-[#1D7A56]' : 'text-[#171F2E]'
+                            isDone ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-text-primary)]'
                           }`}
                         >
                           {isDone
@@ -364,8 +364,8 @@ export function SettlementPlanCard({
                   </div>
 
                   {!isDone && stg.paidAmount > 0 && (
-                    <div className="mt-3 pt-2 border-t border-[#E8ECF4]/70">
-                      <div className="w-full h-1.5 bg-[#E9EEF7] rounded-full overflow-hidden">
+                    <div className="mt-3 pt-2 border-t border-[var(--tadbir-border)]/70">
+                      <div className="w-full h-1.5 bg-[var(--tadbir-surface-selected)] rounded-full overflow-hidden">
                         <div
                           className="h-full bg-[#A86B14] rounded-full"
                           style={{ width: `${stg.progressPercent}%` }}
@@ -400,8 +400,8 @@ export function SettlementPlanCard({
       >
         <form id="settlement-plan-form" onSubmit={handleSave} className="space-y-4">
           {/* Presets Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F7F9FC] border border-[#E3E7F0] rounded-xl p-3">
-            <span className="text-[12.5px] font-medium text-[#5B657A]">تقسیم سریع خودکار:</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)] rounded-xl p-3">
+            <span className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">تقسیم سریع خودکار:</span>
             <div className="flex flex-wrap items-center gap-2">
               {[2, 3, 4].map((cnt) => (
                 <Button
@@ -430,7 +430,7 @@ export function SettlementPlanCard({
             {draftStages.map((stg, idx) => (
               <div
                 key={stg.id}
-                className="grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-xl border border-[#E3E7F0] bg-white items-end"
+                className="grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-xl border border-[var(--tadbir-border)] bg-[var(--tadbir-glass-surface)] items-end"
               >
                 <div className="md:col-span-5">
                   <Field
@@ -504,7 +504,7 @@ export function SettlementPlanCard({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EDF0F6]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--tadbir-border)]">
             <Button
               type="button"
               variant="subtle"
@@ -516,9 +516,9 @@ export function SettlementPlanCard({
             </Button>
 
             <div className="flex flex-wrap items-center gap-3 text-[12.5px] tabular-nums">
-              <span className="text-[#5B657A]">
+              <span className="text-[var(--tadbir-text-secondary)]">
                 جمع مراحل:{' '}
-                <strong className={diffFromTotal === 0 ? 'text-[#1D7A56]' : 'text-[#C23B4B]'}>
+                <strong className={diffFromTotal === 0 ? 'text-[var(--tadbir-success-fg)]' : 'text-[#C23B4B]'}>
                   {formatToman(plannedSum)}
                 </strong>
               </span>

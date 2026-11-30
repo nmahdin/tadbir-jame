@@ -114,20 +114,20 @@ export function QuickPurchaseModal({ open, onClose, product }: QuickPurchaseModa
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Selected Product Summary */}
-        <div className="p-3.5 rounded-2xl bg-[#F7F9FC] border border-[#E3E7F0] flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <ProductThumb src={product.imageUrl} alt={product.name} size="md" />
             <div className="min-w-0">
-              <p className="text-[13.5px] font-semibold text-[#171F2E] truncate">{product.name}</p>
-              <p className="text-[12px] text-[#6F7A90] mt-0.5 tabular-nums">
+              <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)] truncate">{product.name}</p>
+              <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5 tabular-nums">
                 <span className="font-mono">{product.sku}</span> · آخرین قیمت خرید:{' '}
                 {formatToman(product.pricing.lastPurchasePrice)}
               </p>
             </div>
           </div>
           <div className="text-left shrink-0">
-            <p className="text-[11.5px] text-[#6F7A90]">موجودی فعلی انبار انتخابی</p>
-            <p className="text-[13.5px] font-semibold text-[#354B7C] tabular-nums">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">موجودی فعلی انبار انتخابی</p>
+            <p className="text-[13.5px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums">
               {formatPersianNumber(currentWhStock.physicalQty)} →{' '}
               {formatPersianNumber(currentWhStock.physicalQty + Math.max(0, quantity))} عدد
             </p>
@@ -135,7 +135,7 @@ export function QuickPurchaseModal({ open, onClose, product }: QuickPurchaseModa
         </div>
 
         {error && (
-          <p role="alert" className="text-[12.5px] text-[#C23B4B] bg-[#FDF1F2] border border-[#F1CDD2] rounded-xl px-3.5 py-2.5">
+          <p role="alert" className="text-[12.5px] text-[var(--tadbir-error-fg)] bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] rounded-xl px-3.5 py-2.5">
             {error}
           </p>
         )}
@@ -228,14 +228,14 @@ export function QuickPurchaseModal({ open, onClose, product }: QuickPurchaseModa
         </Field>
 
         {/* Summary Box */}
-        <div className="p-4 rounded-2xl bg-[#EDF1F9] border border-[#DCE4F2] flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-[var(--tadbir-glass-subtle)] border border-[#DCE4F2] flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[12px] text-[#535E73]">مبلغ کل خرید این قلم</p>
-            <p className="text-[18px] font-bold text-[#283A63] tabular-nums">
+            <p className="text-[12px] text-[var(--tadbir-text-secondary)]">مبلغ کل خرید این قلم</p>
+            <p className="text-[18px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
               {formatToman(lineTotal)}
             </p>
           </div>
-          <div className="text-left text-[12.5px] text-[#535E73] tabular-nums">
+          <div className="text-left text-[12.5px] text-[var(--tadbir-text-secondary)] tabular-nums">
             <p>مانده بستانکاری تأمین‌کننده: {formatToman(Math.max(0, lineTotal - paidAmount))}</p>
           </div>
         </div>

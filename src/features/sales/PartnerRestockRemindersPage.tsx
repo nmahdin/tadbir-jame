@@ -88,7 +88,7 @@ export function PartnerRestockRemindersPage() {
 
       {filtersOpen && (
         <div className="woodsy-card p-4 flex flex-wrap items-center gap-3">
-          <span className="text-[12.5px] font-medium text-[#535E73]">فیلتر وضعیت دوره خرید:</span>
+          <span className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">فیلتر وضعیت دوره خرید:</span>
           <div className="w-56">
             <CustomSelect
               size="sm"
@@ -109,53 +109,53 @@ export function PartnerRestockRemindersPage() {
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[12.5px] text-[#6F7A90]">
+          <div className="flex items-center justify-between text-[12.5px] text-[var(--tadbir-text-muted)]">
             <span>موارد گذشته از چرخه خرید</span>
-            <AlertTriangle className="w-4 h-4 text-[#C23B4B]" />
+            <AlertTriangle className="w-4 h-4 text-[var(--tadbir-error-fg)]" />
           </div>
-          <p className="text-[20px] font-bold text-[#C23B4B] tabular-nums mt-2">
+          <p className="text-[20px] font-bold text-[var(--tadbir-error-fg)] tabular-nums mt-2">
             {formatPersianNumber(kpis.overdueCount)} مورد
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1">
             نیازمند تماس فوری کارشناس فروش عمده
           </p>
         </div>
 
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[12.5px] text-[#6F7A90]">
+          <div className="flex items-center justify-between text-[12.5px] text-[var(--tadbir-text-muted)]">
             <span>نزدیک به سررسید سفارش مجدد</span>
-            <Clock className="w-4 h-4 text-[#A86B14]" />
+            <Clock className="w-4 h-4 text-[var(--tadbir-warning-fg)]" />
           </div>
-          <p className="text-[20px] font-bold text-[#A86B14] tabular-nums mt-2">
+          <p className="text-[20px] font-bold text-[var(--tadbir-warning-fg)] tabular-nums mt-2">
             {formatPersianNumber(kpis.dueSoonCount)} مورد
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1">
             کمتر از ۷ روز تا موعد معمول سفارش بعدی
           </p>
         </div>
 
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[12.5px] text-[#6F7A90]">
+          <div className="flex items-center justify-between text-[12.5px] text-[var(--tadbir-text-muted)]">
             <span>ارزش بالقوه سفارش‌های قابل بازیابی</span>
-            <TrendingUp className="w-4 h-4 text-[#1D7A56]" />
+            <TrendingUp className="w-4 h-4 text-[var(--tadbir-success-fg)]" />
           </div>
-          <p className="text-[20px] font-bold text-[#1D7A56] tabular-nums mt-2">
+          <p className="text-[20px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-2">
             {formatToman(kpis.opportunityValue)}
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1">
             برآورد بر اساس تیراژ معمول سفارش هر همکار
           </p>
         </div>
 
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[12.5px] text-[#6F7A90]">
+          <div className="flex items-center justify-between text-[12.5px] text-[var(--tadbir-text-muted)]">
             <span>تأخیردارهای بدون وظیفه پیگیری</span>
-            <BellRing className="w-4 h-4 text-[#354B7C]" />
+            <BellRing className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
           </div>
-          <p className="text-[20px] font-bold text-[#171F2E] tabular-nums mt-2">
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-2">
             {formatPersianNumber(kpis.overdueWithoutTaskCount)} مورد
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1">
             قابل تبدیل یک‌کلیکی به وظیفه در مرکز عملیات
           </p>
         </div>
@@ -183,7 +183,7 @@ export function PartnerRestockRemindersPage() {
               ? 'bg-[#C23B4B]'
               : item.urgency === 'due_soon'
                 ? 'bg-[#D97706]'
-                : 'bg-[#1D7A56]';
+                : 'bg-[var(--tadbir-success-fg)]';
 
           return (
             <div key={cadence.id} className="woodsy-card p-5 space-y-4">
@@ -194,20 +194,20 @@ export function PartnerRestockRemindersPage() {
                     <div className="flex flex-wrap items-center gap-2.5">
                       <Link
                         to={`/parties/${cadence.partnerId}`}
-                        className="text-[15.5px] font-bold text-[#171F2E] hover:text-[#354B7C]"
+                        className="text-[15.5px] font-bold text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)]"
                       >
                         {cadence.partnerName}
                       </Link>
                       <StatusText tone={tone} label={statusLabel} />
                     </div>
-                    <p className="text-[13.5px] font-medium text-[#354B7C]">
+                    <p className="text-[13.5px] font-medium text-[var(--tadbir-primary-text)]">
                       {cadence.productName}{' '}
-                      <span className="text-[11.5px] font-mono text-[#6F7A90]">({cadence.sku})</span>
+                      <span className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)]">({cadence.sku})</span>
                     </p>
-                    <p className="text-[12px] text-[#6F7A90]">
-                      کارشناس فروش عمده: <span className="text-[#171F2E] font-medium">{cadence.salesRepName}</span> ·
+                    <p className="text-[12px] text-[var(--tadbir-text-muted)]">
+                      کارشناس فروش عمده: <span className="text-[var(--tadbir-text-primary)] font-medium">{cadence.salesRepName}</span> ·
                       آخرین خرید: <span className="tabular-nums">{cadence.lastOrderDateJalali}</span> · تیراژ معمول:{' '}
-                      <span className="tabular-nums font-medium text-[#171F2E]">
+                      <span className="tabular-nums font-medium text-[var(--tadbir-text-primary)]">
                         {formatPersianNumber(cadence.typicalQty)} عدد
                       </span>
                     </p>
@@ -215,9 +215,9 @@ export function PartnerRestockRemindersPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <div className="text-left pl-3 border-l border-[#E6EAF2]">
-                    <p className="text-[11px] text-[#6F7A90]">ارزش برآوردی سفارش مجدد</p>
-                    <p className="text-[14.5px] font-bold text-[#171F2E] tabular-nums">
+                  <div className="text-left pl-3 border-l border-[var(--tadbir-border-subtle)]">
+                    <p className="text-[11px] text-[var(--tadbir-text-muted)]">ارزش برآوردی سفارش مجدد</p>
+                    <p className="text-[14.5px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
                       {formatToman(item.estimatedOrderValueToman)}
                     </p>
                   </div>
@@ -227,7 +227,7 @@ export function PartnerRestockRemindersPage() {
                       <Button
                         variant="subtle"
                         size="sm"
-                        icon={<CheckCircle2 className="w-4 h-4 text-[#1D7A56]" />}
+                        icon={<CheckCircle2 className="w-4 h-4 text-[var(--tadbir-success-fg)]" />}
                       >
                         وظیفه پیگیری باز است
                       </Button>
@@ -252,15 +252,15 @@ export function PartnerRestockRemindersPage() {
               </div>
 
               {/* Cycle Progress Bar */}
-              <div className="bg-[#FAFBFD] border border-[#EDF0F6] rounded-xl p-3.5 space-y-2">
+              <div className="bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] rounded-xl p-3.5 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                  <span className="text-[#535E73]">
+                  <span className="text-[var(--tadbir-text-secondary)]">
                     چرخه معمول سفارش این همکار:{' '}
-                    <strong className="text-[#171F2E] tabular-nums">
+                    <strong className="text-[var(--tadbir-text-primary)] tabular-nums">
                       هر {formatPersianNumber(cadence.averageCycleDays)} روز یک‌بار
                     </strong>
                   </span>
-                  <span className="tabular-nums font-semibold text-[#171F2E]">
+                  <span className="tabular-nums font-semibold text-[var(--tadbir-text-primary)]">
                     {formatPersianNumber(item.daysSinceLastOrder)} روز از آخرین خرید گذشته (
                     {formatPersianNumber(item.cycleProgressPercent)}٪ چرخه)
                   </span>

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { useFloatingPosition } from './useFloatingPosition';
+import { getOceanAnchoredPopoverMotion } from './motionPresets';
 
 export interface ComboboxProps<T> {
   items: T[];
@@ -175,18 +176,7 @@ export function Combobox<T>({
                 id={listboxId}
                 role="listbox"
                 dir="rtl"
-                initial={{
-                  opacity: 0,
-                  y: coords.placement === 'top' ? 6 : -6,
-                  scale: 0.99,
-                }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{
-                  opacity: 0,
-                  y: coords.placement === 'top' ? 4 : -4,
-                  scale: 0.99,
-                }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                {...getOceanAnchoredPopoverMotion(coords.placement)}
                 style={{
                   position: 'fixed',
                   top: coords.top,
@@ -195,7 +185,7 @@ export function Combobox<T>({
                   width: coords.width,
                   zIndex: 9999,
                 }}
-                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] rounded-[16px] shadow-[0_22px_48px_-12px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] overflow-hidden"
+                className="ocean-glass-overlay rounded-[16px] overflow-hidden"
               >
                 <div
                   className="overflow-y-auto divide-y divide-[var(--tadbir-border-subtle)] p-1.5 space-y-0.5"
@@ -238,7 +228,7 @@ export function Combobox<T>({
                 </div>
 
                 {footerAction && (
-                  <div className="border-t border-[var(--tadbir-border)] bg-[var(--tadbir-surface-subtle)] p-2">
+                  <div className="border-t border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] p-2">
                     <button
                       type="button"
                       onMouseDown={(e) => {

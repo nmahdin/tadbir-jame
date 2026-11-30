@@ -110,7 +110,7 @@ export function QuickCreateCustomerModal({
       }
     >
       <form id="quick-customer-form" onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-2 p-1 bg-[#EFF3FA] rounded-xl">
+        <div className="grid grid-cols-2 gap-2 p-1 bg-[var(--tadbir-glass-subtle)] rounded-xl">
           <button
             type="button"
             onClick={() => {
@@ -119,8 +119,8 @@ export function QuickCreateCustomerModal({
             }}
             className={`h-9 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
               type === 'retail_customer'
-                ? 'bg-white text-[#171F2E] shadow-xs'
-                : 'text-[#5B657A] hover:text-[#171F2E]'
+                ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] shadow-xs'
+                : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)]'
             }`}
           >
             مشتری خرده‌فروشی
@@ -133,8 +133,8 @@ export function QuickCreateCustomerModal({
             }}
             className={`h-9 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
               type === 'partner_store'
-                ? 'bg-white text-[#171F2E] shadow-xs'
-                : 'text-[#5B657A] hover:text-[#171F2E]'
+                ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] shadow-xs'
+                : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)]'
             }`}
           >
             فروشگاه همکار / عمده
@@ -282,35 +282,35 @@ export function InvoiceReviewModal({
     >
       <div className="space-y-5">
         {/* Header Metadata */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-4 border-b border-[#E3E7F0]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-4 border-b border-[var(--tadbir-border-subtle)]">
           <div>
-            <p className="text-[12px] text-[#6F7A90]">خریدار</p>
-            <p className="text-[13.5px] font-semibold text-[#171F2E] mt-0.5">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">خریدار</p>
+            <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)] mt-0.5">
               {party?.name ?? '—'}
             </p>
           </div>
           <div>
-            <p className="text-[12px] text-[#6F7A90]">نوع فروش</p>
-            <p className="text-[13.5px] font-medium text-[#171F2E] mt-0.5">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">نوع فروش</p>
+            <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)] mt-0.5">
               {salesChannel === 'wholesale' ? 'عمده‌فروشی / همکار' : 'خرده‌فروشی'}
             </p>
           </div>
           <div>
-            <p className="text-[12px] text-[#6F7A90]">انبار مبدأ پیش‌فرض</p>
-            <p className="text-[13.5px] font-medium text-[#171F2E] mt-0.5">{warehouseName}</p>
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">انبار مبدأ پیش‌فرض</p>
+            <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)] mt-0.5">{warehouseName}</p>
           </div>
           <div>
-            <p className="text-[12px] text-[#6F7A90]">تاریخ صدور / سررسید</p>
-            <p className="text-[13px] font-medium text-[#171F2E] mt-0.5 tabular-nums">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">تاریخ صدور / سررسید</p>
+            <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)] mt-0.5 tabular-nums">
               {issueDateJalali} · {dueDateJalali}
             </p>
           </div>
         </div>
 
         {/* Line Items Summary Table */}
-        <div className="border border-[#E3E7F0] rounded-xl overflow-hidden">
+        <div className="border border-[var(--tadbir-border-subtle)] rounded-xl overflow-hidden">
           <table className="w-full text-[13px]">
-            <thead className="bg-[#F7F9FC] border-b border-[#E3E7F0] text-[#5B657A]">
+            <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[var(--tadbir-text-secondary)]">
               <tr>
                 <th className="py-2.5 px-3 text-right font-medium">شرح کالا و منبع قیمت</th>
                 <th className="py-2.5 px-3 text-center font-medium">تعداد</th>
@@ -318,7 +318,7 @@ export function InvoiceReviewModal({
                 <th className="py-2.5 px-3 text-left font-medium">جمع ردیف</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF0F6]">
+            <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
               {items.map((item) => {
                 const gross = item.quantity * item.unitPrice;
                 const disc =
@@ -328,9 +328,9 @@ export function InvoiceReviewModal({
                 return (
                   <tr key={item.id}>
                     <td className="py-2.5 px-3">
-                      <p className="font-medium text-[#171F2E]">{item.productName}</p>
+                      <p className="font-medium text-[var(--tadbir-text-primary)]">{item.productName}</p>
                       {item.variantId && (
-                        <p className="text-[11.5px] text-[#283A63] mt-0.5 inline-flex items-center gap-1.5">
+                        <p className="text-[11.5px] text-[var(--tadbir-text-primary)] mt-0.5 inline-flex items-center gap-1.5">
                           {item.variantColorHex && (
                             <span
                               className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
@@ -344,7 +344,7 @@ export function InvoiceReviewModal({
                           </span>
                         </p>
                       )}
-                      <p className="text-[11.5px] text-[#6F7A90] mt-0.5">
+                      <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                         {item.priceSourceLabel}
                         {disc > 0 && ` · تخفیف ردیف: ${formatToman(disc)}`}
                       </p>
@@ -366,47 +366,47 @@ export function InvoiceReviewModal({
         </div>
 
         {/* Totals */}
-        <div className="bg-[#F7F9FC] border border-[#E3E7F0] rounded-lg p-4 space-y-2 text-[13.5px]">
-          <div className="flex justify-between text-[#5B657A]">
+        <div className="bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] rounded-lg p-4 space-y-2 text-[13.5px]">
+          <div className="flex justify-between text-[var(--tadbir-text-secondary)]">
             <span>جمع ناخالص اقلام ({formatPersianNumber(totals.totalQuantity)} عدد)</span>
             <span className="tabular-nums">{formatToman(totals.subtotal)}</span>
           </div>
           {totals.itemDiscountsTotal > 0 && (
-            <div className="flex justify-between text-[#A86B14]">
+            <div className="flex justify-between text-[var(--tadbir-warning-fg)]">
               <span>مجموع تخفیف ردیف‌ها</span>
               <span className="tabular-nums">− {formatToman(totals.itemDiscountsTotal)}</span>
             </div>
           )}
           {totals.invoiceDiscountAmount > 0 && (
-            <div className="flex justify-between text-[#A86B14]">
+            <div className="flex justify-between text-[var(--tadbir-warning-fg)]">
               <span>تخفیف کلی فاکتور</span>
               <span className="tabular-nums">− {formatToman(totals.invoiceDiscountAmount)}</span>
             </div>
           )}
-          <div className="pt-2.5 mt-1 border-t border-[#DCE2EE] flex justify-between text-[15px] font-semibold text-[#171F2E]">
+          <div className="pt-2.5 mt-1 border-t border-[var(--tadbir-control-border)] flex justify-between text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
             <span>مبلغ نهایی قابل پرداخت</span>
-            <span className="tabular-nums text-[#354B7C]">{formatToman(totals.netTotal)}</span>
+            <span className="tabular-nums text-[var(--tadbir-primary-text)]">{formatToman(totals.netTotal)}</span>
           </div>
         </div>
 
         {notes.trim() && (
-          <div className="text-[12.5px] text-[#5B657A] bg-[#FAFBFD] border border-[#E3E7F0] rounded-lg px-3.5 py-2.5">
-            <span className="font-medium text-[#171F2E]">یادداشت سفارش: </span>
+          <div className="text-[12.5px] text-[var(--tadbir-text-secondary)] bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] rounded-lg px-3.5 py-2.5">
+            <span className="font-medium text-[var(--tadbir-text-primary)]">یادداشت سفارش: </span>
             {notes}
           </div>
         )}
 
         {/* Explicit Separation of Invoice Issuance, Stock Movement & Payment */}
-        <div className="border border-[#E3E7F0] rounded-lg p-4 space-y-3">
+        <div className="border border-[var(--tadbir-border-subtle)] rounded-lg p-4 space-y-3">
           <div className="flex items-start gap-2.5">
-            <PackageCheck className="w-4 h-4 text-[#354B7C] mt-0.5 shrink-0" />
+            <PackageCheck className="w-4 h-4 text-[var(--tadbir-primary-text)] mt-0.5 shrink-0" />
             <div className="flex-1">
               <Checkbox
                 checked={deductStockOnIssue}
                 onChange={onChangeDeductStock}
                 label="رزرو خودکار موجودی انبار هم‌زمان با صدور فاکتور"
               />
-              <p className="text-[12px] text-[#6F7A90] mt-1 leading-relaxed">
+              <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1 leading-relaxed">
                 صدور فاکتور، خروج انبار و دریافت وجه عملیات مستقل هستند. پس از صدور، فاکتور با
                 وضعیت «پرداخت‌نشده» ثبت می‌شود و قیمت ردیف‌ها برای تاریخچه قفل خواهد شد.
               </p>
@@ -414,7 +414,7 @@ export function InvoiceReviewModal({
           </div>
 
           {hasStockShortage && (
-            <div className="flex items-start gap-2 text-[12.5px] text-[#A86B14] bg-[#FDF8EE] border border-[#EEDCB8] rounded-lg px-3 py-2">
+            <div className="flex items-start gap-2 text-[12.5px] text-[var(--tadbir-warning-fg)] bg-[#FDF8EE] border border-[#EEDCB8] rounded-lg px-3 py-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>
                 تعداد درخواستی در برخی ردیف‌ها از موجودی قابل فروش انبار انتخاب‌شده بیشتر است.
@@ -531,9 +531,9 @@ export function RecordPaymentModal({
       }
     >
       <form id="record-payment-form" onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex items-center justify-between bg-[#F7F9FC] border border-[#E3E7F0] rounded-lg px-3.5 py-2.5 text-[13px]">
-          <span className="text-[#5B657A]">مانده فعلی فاکتور</span>
-          <span className="font-semibold text-[#171F2E] tabular-nums">
+        <div className="flex items-center justify-between bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] rounded-lg px-3.5 py-2.5 text-[13px]">
+          <span className="text-[var(--tadbir-text-secondary)]">مانده فعلی فاکتور</span>
+          <span className="font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
             {formatToman(invoice.remainingAmount)}
           </span>
         </div>
@@ -559,15 +559,15 @@ export function RecordPaymentModal({
               <button
                 type="button"
                 onClick={() => setAmount(invoice.remainingAmount)}
-                className="text-[#354B7C] hover:underline cursor-pointer"
+                className="text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
               >
                 تسویه کامل ({formatToman(invoice.remainingAmount)})
               </button>
-              <span className="text-[#CBD3E3]">·</span>
+              <span className="text-[var(--tadbir-text-disabled)]">·</span>
               <button
                 type="button"
                 onClick={() => setAmount(Math.round(invoice.remainingAmount / 2))}
-                className="text-[#354B7C] hover:underline cursor-pointer"
+                className="text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
               >
                 ۵۰٪ مبلغ ({formatToman(Math.round(invoice.remainingAmount / 2))})
               </button>

@@ -200,7 +200,7 @@ export const FinancePayablesPage: React.FC = () => {
                   value={allocAmt}
                   onChange={(e) => setAllocAmt(e.target.value)}
                   placeholder="مبلغ تخصیص"
-                  className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                  className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                 />
                 <Button
                   variant="primary"
@@ -260,7 +260,7 @@ export const FinancePayablesPage: React.FC = () => {
                       min={1}
                       value={payAmount}
                       onChange={(e) => setPayAmount(e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                       required
                     />
                   </div>
@@ -270,7 +270,7 @@ export const FinancePayablesPage: React.FC = () => {
                       value={payRef}
                       onChange={(e) => setPayRef(e.target.value)}
                       placeholder="SATNA-102"
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                     />
                   </div>
                 </div>

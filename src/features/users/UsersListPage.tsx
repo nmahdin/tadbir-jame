@@ -120,18 +120,18 @@ export function UsersListPage() {
         csvValue: (u) => `${u.fullName} (${u.code})`,
         render: (u) => (
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-9 h-9 rounded-full bg-[#E9EEF7] text-[#354B7C] text-[12px] font-bold flex items-center justify-center shrink-0">
+            <span className="w-9 h-9 rounded-full bg-[#E9EEF7] text-[var(--tadbir-primary-text)] text-[12px] font-bold flex items-center justify-center shrink-0">
               {u.avatarInitials}
             </span>
             <div className="min-w-0">
               <Link
                 to={`/settings/staff/${u.id}`}
                 onClick={(e) => e.stopPropagation()}
-                className="font-semibold text-[#171F2E] hover:text-[#354B7C] truncate block"
+                className="font-semibold text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] truncate block"
               >
                 {u.fullName}
               </Link>
-              <p className="text-[11.5px] text-[#6F7A90] font-mono mt-0.5">
+              <p className="text-[11.5px] text-[var(--tadbir-text-muted)] font-mono mt-0.5">
                 {u.code} · {u.email}
               </p>
             </div>
@@ -153,7 +153,7 @@ export function UsersListPage() {
               ariaLabel={`تغییر نقش ${u.fullName}`}
               onChange={(nextRoleId) => assignUserRole(u.id, nextRoleId, true)}
             />
-            <p className="text-[11px] text-[#6F7A90] truncate">
+            <p className="text-[11px] text-[var(--tadbir-text-muted)] truncate">
               {u.department} · {u.branchName}
             </p>
           </div>
@@ -165,10 +165,10 @@ export function UsersListPage() {
         csvValue: (u) => `${u.twoFactorEnabled ? '2FA فعال' : '2FA غیرفعال'} (${u.sessions.length})`,
         render: (u) => (
           <div className="text-[12px] tabular-nums">
-            <p className={u.twoFactorEnabled ? 'text-[#1D7A56] font-medium' : 'text-[#A86B14]'}>
+            <p className={u.twoFactorEnabled ? 'text-[var(--tadbir-success-fg)] font-medium' : 'text-[var(--tadbir-warning-fg)]'}>
               {u.twoFactorEnabled ? 'تأیید دو مرحله‌ای فعال' : 'بدون تأیید دو مرحله‌ای'}
             </p>
-            <p className="text-[11.5px] text-[#6F7A90]">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
               {formatPersianNumber(u.sessions.length)} نشست فعال
             </p>
           </div>
@@ -181,7 +181,7 @@ export function UsersListPage() {
         sortValue: (u) => u.lastActiveJalali,
         csvValue: (u) => u.lastActiveJalali,
         render: (u) => (
-          <span className="text-[12.5px] text-[#5B657A] tabular-nums whitespace-nowrap">
+          <span className="text-[12.5px] text-[var(--tadbir-text-secondary)] tabular-nums whitespace-nowrap">
             {u.lastActiveJalali}
           </span>
         ),
@@ -242,43 +242,43 @@ export function UsersListPage() {
       />
 
       {/* KPI Strip */}
-      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]">
+      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-5">
-          <div className="flex items-center justify-between text-[#5B657A] text-[12.5px]">
+          <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)] text-[12.5px]">
             <span>کل کاربران سامانه</span>
-            <Users className="w-4 h-4 text-[#354B7C]" />
+            <Users className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
           </div>
-          <p className="text-[20px] font-semibold text-[#171F2E] tabular-nums mt-1.5">
+          <p className="text-[20px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
             {formatPersianNumber(stats.total)} نفر
           </p>
         </div>
 
         <div className="p-5">
-          <div className="flex items-center justify-between text-[#5B657A] text-[12.5px]">
+          <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)] text-[12.5px]">
             <span>حساب‌های فعال</span>
-            <UserCheck className="w-4 h-4 text-[#1D7A56]" />
+            <UserCheck className="w-4 h-4 text-[var(--tadbir-success-fg)]" />
           </div>
-          <p className="text-[20px] font-semibold text-[#1D7A56] tabular-nums mt-1.5">
+          <p className="text-[20px] font-semibold text-[var(--tadbir-success-fg)] tabular-nums mt-1.5">
             {formatPersianNumber(stats.active)} کاربر فعال
           </p>
         </div>
 
         <div className="p-5">
-          <div className="flex items-center justify-between text-[#5B657A] text-[12.5px]">
+          <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)] text-[12.5px]">
             <span>مجهز به ورود دو مرحله‌ای</span>
-            <ShieldCheck className="w-4 h-4 text-[#354B7C]" />
+            <ShieldCheck className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
           </div>
-          <p className="text-[20px] font-semibold text-[#171F2E] tabular-nums mt-1.5">
+          <p className="text-[20px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
             {formatPersianNumber(stats.with2fa)} از {formatPersianNumber(stats.total)}
           </p>
         </div>
 
         <div className="p-5">
-          <div className="flex items-center justify-between text-[#5B657A] text-[12.5px]">
+          <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)] text-[12.5px]">
             <span>نشست‌های باز هم‌زمان</span>
-            <CheckCircle2 className="w-4 h-4 text-[#354B7C]" />
+            <CheckCircle2 className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
           </div>
-          <p className="text-[20px] font-semibold text-[#354B7C] tabular-nums mt-1.5">
+          <p className="text-[20px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums mt-1.5">
             {formatPersianNumber(stats.sessions)} دستگاه
           </p>
         </div>
@@ -354,7 +354,7 @@ export function UsersListPage() {
             </div>
           }
           footerSummary={
-            <span className="tabular-nums text-[#5B657A]">
+            <span className="tabular-nums text-[var(--tadbir-text-secondary)]">
               نمایش {formatPersianNumber(filtered.length)} کاربر از {formatPersianNumber(staffUsers.length)}
             </span>
           }
@@ -381,7 +381,7 @@ export function UsersListPage() {
       >
         <form id="create-staff-form" onSubmit={handleCreate} className="space-y-4">
           {error && (
-            <div className="rounded-xl bg-[#FCEEEF] border border-[#F0D4D8] px-3.5 py-2.5 text-[12.5px] text-[#C23B4B]">
+            <div className="rounded-xl bg-[#FCEEEF] border border-[#F0D4D8] px-3.5 py-2.5 text-[12.5px] text-[var(--tadbir-error-fg)]">
               {error}
             </div>
           )}

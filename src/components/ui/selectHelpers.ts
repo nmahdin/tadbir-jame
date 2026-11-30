@@ -105,3 +105,30 @@ export function clampFloatingPanelWidth(
   const maxAllowed = Math.max(120, viewportWidth - margin * 2);
   return Math.min(desiredWidth, maxAllowed);
 }
+
+export const DEFAULT_REQUIRED_SELECT_MESSAGE = 'انتخاب این مورد الزامی است.';
+
+/**
+ * Pure validation helper for UI-032 required selector constraint enforcement.
+ * - Optional selectors never fail required validation.
+ * - Disabled required selectors are exempt from submission blocking (matches HTML5 constraint validation).
+ * - Never auto-selects an option; empty/whitespace values fail with the configured Persian message.
+ */
+export function evaluateRequiredSelectValidity(params: {
+  required?: boolean;
+  disabled?: boolean;
+  value: string;
+  requiredMessage?: string;
+}): { valid: boolean; message: string | null } {
+  if (!params.required || params.disabled) {
+    return { valid: true, message: null };
+  }
+  const normalized = params.value.trim();
+  if (normalized.length === 0) {
+    return {
+      valid: false,
+      message: params.requiredMessage?.trim() || DEFAULT_REQUIRED_SELECT_MESSAGE,
+    };
+  }
+  return { valid: true, message: null };
+}

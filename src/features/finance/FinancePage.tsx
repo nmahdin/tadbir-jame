@@ -243,7 +243,7 @@ export function FinancePage({
         sortValue: (tr) => tr.dateJalali,
         csvValue: (tr) => tr.dateJalali,
         render: (tr) => (
-          <span className="tabular-nums text-[#535E73] whitespace-nowrap">{tr.dateJalali}</span>
+          <span className="tabular-nums text-[var(--tadbir-text-secondary)] whitespace-nowrap">{tr.dateJalali}</span>
         ),
       },
       {
@@ -257,10 +257,10 @@ export function FinancePage({
             <span
               className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                 tr.type === 'receipt'
-                  ? 'bg-[#ECF7F2] text-[#1D7A56]'
+                  ? 'bg-[#ECF7F2] text-[var(--tadbir-success-fg)]'
                   : tr.type === 'payment'
-                    ? 'bg-[#EDF1F9] text-[#354B7C]'
-                    : 'bg-[#FDF6E9] text-[#A86B14]'
+                    ? 'bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-primary-text)]'
+                    : 'bg-[#FDF6E9] text-[var(--tadbir-warning-fg)]'
               }`}
             >
               {tr.type === 'receipt' ? (
@@ -270,8 +270,8 @@ export function FinancePage({
               )}
             </span>
             <div className="min-w-0">
-              <p className="font-medium text-[#171F2E] truncate">{tr.title}</p>
-              <p className="text-[11.5px] text-[#6F7A90] truncate">
+              <p className="font-medium text-[var(--tadbir-text-primary)] truncate">{tr.title}</p>
+              <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate">
                 {tr.partyName}
                 {tr.relatedDocNumber ? ` · سند ${tr.relatedDocNumber}` : ''}
               </p>
@@ -287,8 +287,8 @@ export function FinancePage({
         csvValue: (tr) => `${tr.categoryLabel ?? ''} - ${tr.methodLabel ?? ''}`,
         render: (tr) => (
           <div className="min-w-0">
-            <p className="text-[12.5px] text-[#171F2E] truncate">{tr.categoryLabel || 'عمومی'}</p>
-            <p className="text-[11px] text-[#6F7A90] truncate">{tr.methodLabel || 'انتقال بانکی'}</p>
+            <p className="text-[12.5px] text-[var(--tadbir-text-primary)] truncate">{tr.categoryLabel || 'عمومی'}</p>
+            <p className="text-[11px] text-[var(--tadbir-text-muted)] truncate">{tr.methodLabel || 'انتقال بانکی'}</p>
           </div>
         ),
       },
@@ -303,12 +303,12 @@ export function FinancePage({
             <Link
               to={`/finance/accounts/${tr.accountId}`}
               onClick={(e) => e.stopPropagation()}
-              className="text-[#354B7C] hover:underline text-[12.5px]"
+              className="text-[var(--tadbir-primary-text)] hover:underline text-[12.5px]"
             >
               {tr.accountName}
             </Link>
           ) : (
-            <span className="text-[#535E73] text-[12.5px]">{tr.accountName}</span>
+            <span className="text-[var(--tadbir-text-secondary)] text-[12.5px]">{tr.accountName}</span>
           ),
       },
       {
@@ -317,7 +317,7 @@ export function FinancePage({
         defaultHidden: true,
         csvValue: (tr) => tr.referenceCode,
         render: (tr) => (
-          <span className="font-mono text-[12px] text-[#5B657A]">{tr.referenceCode}</span>
+          <span className="font-mono text-[12px] text-[var(--tadbir-text-secondary)]">{tr.referenceCode}</span>
         ),
       },
       {
@@ -327,7 +327,7 @@ export function FinancePage({
         align: 'left',
         csvValue: (tr) => tr.feeToman ?? 0,
         render: (tr) => (
-          <span className="tabular-nums text-[12px] text-[#6F7A90]">
+          <span className="tabular-nums text-[12px] text-[var(--tadbir-text-muted)]">
             {tr.feeToman ? formatToman(tr.feeToman) : '۰'}
           </span>
         ),
@@ -342,14 +342,14 @@ export function FinancePage({
         render: (tr) => (
           <span
             className={`font-semibold tabular-nums whitespace-nowrap inline-flex items-center gap-1 ${
-              tr.type === 'receipt' ? 'text-[#1D7A56]' : 'text-[#171F2E]'
+              tr.type === 'receipt' ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-text-primary)]'
             }`}
           >
             <span dir="ltr">
               {tr.type === 'receipt' ? '+' : '−'}
               {formatToman(tr.amount, { withUnit: false })}
             </span>
-            <span className="text-[11.5px] font-normal text-[#6F7A90]">تومان</span>
+            <span className="text-[11.5px] font-normal text-[var(--tadbir-text-muted)]">تومان</span>
           </span>
         ),
       },
@@ -447,44 +447,44 @@ export function FinancePage({
 
       {/* Rich Cashflow KPI Strip — displayed ONLY on the main Financial Transactions page */}
       {filterType === 'all' && (
-        <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]">
+        <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
           <div className="p-5">
-            <p className="text-[12.5px] text-[#5B657A]">موجودی کل حساب‌ها و صندوق</p>
-            <p className="text-[20px] font-semibold text-[#171F2E] tabular-nums mt-1.5">
+            <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">موجودی کل حساب‌ها و صندوق</p>
+            <p className="text-[20px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
               {formatToman(summary.totalBalance)}
             </p>
-            <p className="text-[12px] text-[#6F7A90] mt-1 tabular-nums">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
               در {formatPersianNumber(financialAccounts.length)} حساب فعال · کارمزدها:{' '}
               {formatToman(summary.totalFees)}
             </p>
           </div>
 
           <div className="p-5">
-            <p className="text-[12.5px] text-[#5B657A]">مجموع دریافتی‌های دوره</p>
-            <p className="text-[20px] font-semibold text-[#1D7A56] tabular-nums mt-1.5">
+            <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">مجموع دریافتی‌های دوره</p>
+            <p className="text-[20px] font-semibold text-[var(--tadbir-success-fg)] tabular-nums mt-1.5">
               + {formatToman(summary.receipts)}
             </p>
-            <p className="text-[12px] text-[#6F7A90] mt-1">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1">
               واریزی فاکتورهای فروش و درگاه آنلاین
             </p>
           </div>
 
           <div className="p-5">
-            <p className="text-[12.5px] text-[#5B657A]">پرداختی به تأمین‌کنندگان</p>
-            <p className="text-[20px] font-semibold text-[#354B7C] tabular-nums mt-1.5">
+            <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">پرداختی به تأمین‌کنندگان</p>
+            <p className="text-[20px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums mt-1.5">
               − {formatToman(summary.payments)}
             </p>
-            <p className="text-[12px] text-[#6F7A90] mt-1">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1">
               تسویه خریدهای مواد اولیه و کارگاه‌ها
             </p>
           </div>
 
           <div className="p-5">
-            <p className="text-[12.5px] text-[#5B657A]">هزینه‌های عملیاتی</p>
-            <p className="text-[20px] font-semibold text-[#A86B14] tabular-nums mt-1.5">
+            <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">هزینه‌های عملیاتی</p>
+            <p className="text-[20px] font-semibold text-[var(--tadbir-warning-fg)] tabular-nums mt-1.5">
               − {formatToman(summary.expenses)}
             </p>
-            <p className="text-[12px] text-[#6F7A90] mt-1">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1">
               بسته‌بندی، ارسال و عملیات روزمره انبار
             </p>
           </div>
@@ -496,13 +496,13 @@ export function FinancePage({
         <section className="woodsy-card p-4 bg-[#FFFDF8] border-[#EEDCB8]">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5">
-              <Clock className="w-4 h-4 text-[#A86B14] shrink-0 mt-0.5" />
+              <Clock className="w-4 h-4 text-[var(--tadbir-warning-fg)] shrink-0 mt-0.5" />
               <div>
-                <p className="text-[13.5px] font-semibold text-[#171F2E]">
+                <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)]">
                   {formatPersianNumber(summary.pendingList.length)} تراکنش در صف تأیید و مغایرت‌گیری
                   بانکی
                 </p>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   با تأیید هر تراکنش، مبلغ آن به‌صورت خودکار در موجودی حساب مالی مرتبط اعمال می‌شود.
                 </p>
               </div>
@@ -513,7 +513,7 @@ export function FinancePage({
                   key={tx.id}
                   variant="secondary"
                   size="sm"
-                  icon={<CheckCircle2 className="w-3.5 h-3.5 text-[#1D7A56]" />}
+                  icon={<CheckCircle2 className="w-3.5 h-3.5 text-[var(--tadbir-success-fg)]" />}
                   onClick={() => settleTransaction(tx.id)}
                 >
                   تأیید {tx.referenceCode} ({formatToman(tx.amount)})
@@ -528,14 +528,14 @@ export function FinancePage({
       {(filterType === 'all' || filterType === 'accounts') && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <section className="lg:col-span-7 woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6] flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Wallet className="w-4 h-4 text-[#354B7C]" />
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">حساب‌های بانکی و صندوق</h2>
+                <Wallet className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">حساب‌های بانکی و صندوق</h2>
               </div>
-              <span className="text-[12px] text-[#6F7A90]">برای صورت‌حساب کامل روی حساب کلیک کنید</span>
+              <span className="text-[12px] text-[var(--tadbir-text-muted)]">برای صورت‌حساب کامل روی حساب کلیک کنید</span>
             </div>
-            <div className="divide-y divide-[#EDF0F6]">
+            <div className="divide-y divide-[var(--tadbir-border-subtle)]">
               {financialAccounts.map((acc) => {
                 const totalFlow = acc.monthlyInflow + acc.monthlyOutflow || 1;
                 const inflowPct = Math.round((acc.monthlyInflow / totalFlow) * 100);
@@ -543,11 +543,11 @@ export function FinancePage({
                   <Link
                     key={acc.id}
                     to={`/finance/accounts/${acc.id}`}
-                    className="block px-5 py-3.5 hover:bg-[#F8FAFD] transition-colors group"
+                    className="block px-5 py-3.5 hover:bg-[var(--tadbir-surface-hover)] transition-colors group"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-9 h-9 rounded-xl bg-[#EDF1F9] text-[#354B7C] flex items-center justify-center shrink-0">
+                        <span className="w-9 h-9 rounded-xl bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-primary-text)] flex items-center justify-center shrink-0">
                           {acc.type === 'pos' ? (
                             <CreditCard className="w-4 h-4" />
                           ) : (
@@ -556,35 +556,35 @@ export function FinancePage({
                         </span>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="text-[13.5px] font-medium text-[#171F2E] group-hover:text-[#354B7C] truncate">
+                            <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)] group-hover:text-[var(--tadbir-primary-text)] truncate">
                               {acc.name}
                             </p>
-                            <ArrowLeft className="w-3.5 h-3.5 text-[#8A94A8] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                            <ArrowLeft className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                           </div>
-                          <p className="text-[11.5px] text-[#6F7A90] font-mono mt-0.5">
+                          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] font-mono mt-0.5">
                             {acc.accountNumber}
                             {acc.lastReconciledJalali ? ` · مغایرت‌گیری ${acc.lastReconciledJalali}` : ''}
                           </p>
                         </div>
                       </div>
                       <div className="text-left shrink-0 tabular-nums">
-                        <p className="text-[14.5px] font-semibold text-[#171F2E]">
+                        <p className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">
                           {formatToman(acc.balanceToman)}
                         </p>
-                        <p className="text-[11.5px] text-[#1D7A56]">
+                        <p className="text-[11.5px] text-[var(--tadbir-success-fg)]">
                           ورودی ماه: {formatToman(acc.monthlyInflow)}
                         </p>
                       </div>
                     </div>
                     <div className="mt-2.5 flex items-center gap-2">
-                      <div className="flex-1 h-1.5 bg-[#EDF0F6] rounded-full overflow-hidden flex">
-                        <div className="bg-[#1D7A56] h-full" style={{ width: `${inflowPct}%` }} />
+                      <div className="flex-1 h-1.5 bg-[var(--tadbir-surface-subtle)] rounded-full overflow-hidden flex">
+                        <div className="bg-[var(--tadbir-success-fg)] h-full" style={{ width: `${inflowPct}%` }} />
                         <div
-                          className="bg-[#354B7C]/50 h-full"
+                          className="bg-[var(--tadbir-primary)]/50 h-full"
                           style={{ width: `${100 - inflowPct}%` }}
                         />
                       </div>
-                      <span className="text-[11px] text-[#6F7A90] tabular-nums shrink-0">
+                      <span className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums shrink-0">
                         {formatPersianNumber(inflowPct)}٪ ورودی
                       </span>
                     </div>
@@ -596,27 +596,27 @@ export function FinancePage({
 
           <section className="lg:col-span-5 woodsy-card p-5 flex flex-col justify-between gap-4">
             <div>
-              <div className="pb-3 border-b border-[#EDF0F6] mb-3">
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">
+              <div className="pb-3 border-b border-[var(--tadbir-border-subtle)] mb-3">
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   مقایسه ورودی و خروجی حساب‌ها
                 </h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   توزیع جریان نقدی ماه جاری بین حساب‌های اصلی (میلیون تومان)
                 </p>
               </div>
               <div className="h-[190px]" dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={accountChartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E8ECF4" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--tadbir-border)" vertical={false} />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: '#5B657A', fontSize: 11.5, fontFamily: 'Vazirmatn' }}
-                      axisLine={{ stroke: '#E3E7F0' }}
+                      tick={{ fill: 'var(--tadbir-text-muted)', fontSize: 11.5, fontFamily: 'Vazirmatn' }}
+                      axisLine={{ stroke: 'var(--tadbir-border)' }}
                       tickLine={false}
                     />
                     <YAxis
                       tickFormatter={(v: number) => formatPersianNumber(Math.round(v / 1_000_000))}
-                      tick={{ fill: '#6F7A90', fontSize: 11, fontFamily: 'Vazirmatn' }}
+                      tick={{ fill: 'var(--tadbir-text-muted)', fontSize: 11, fontFamily: 'Vazirmatn' }}
                       axisLine={false}
                       tickLine={false}
                       width={36}
@@ -627,13 +627,13 @@ export function FinancePage({
                         return (
                           <div
                             dir="rtl"
-                            className="bg-white border border-[#DCE2EE] rounded-xl px-3.5 py-2.5 shadow-md text-[12px] space-y-1"
+                            className="bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-control-border)] rounded-xl px-3.5 py-2.5 shadow-md text-[12px] space-y-1"
                           >
-                            <p className="font-semibold text-[#171F2E]">{label}</p>
-                            <p className="text-[#1D7A56] tabular-nums">
+                            <p className="font-semibold text-[var(--tadbir-text-primary)]">{label}</p>
+                            <p className="text-[var(--tadbir-success-fg)] tabular-nums">
                               ورودی: {formatToman(Number(payload[0]?.value ?? 0))}
                             </p>
-                            <p className="text-[#354B7C] tabular-nums">
+                            <p className="text-[var(--tadbir-primary-text)] tabular-nums">
                               خروجی: {formatToman(Number(payload[1]?.value ?? 0))}
                             </p>
                           </div>
@@ -650,7 +650,7 @@ export function FinancePage({
                     <Bar
                       dataKey="outflow"
                       name="خروجی"
-                      fill="#354B7C"
+                      fill="var(--tadbir-primary)"
                       radius={[6, 6, 0, 0]}
                       maxBarSize={24}
                     />
@@ -660,13 +660,13 @@ export function FinancePage({
             </div>
 
             {/* Payment Method Distribution */}
-            <div className="pt-3 border-t border-[#EDF0F6] space-y-2">
-              <p className="text-[12px] font-semibold text-[#171F2E]">توزیع بر اساس روش پرداخت</p>
+            <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] space-y-2">
+              <p className="text-[12px] font-semibold text-[var(--tadbir-text-primary)]">توزیع بر اساس روش پرداخت</p>
               <div className="space-y-1.5">
                 {methodBreakdown.map((m) => (
                   <div key={m.label} className="flex items-center justify-between text-[12px] gap-2">
-                    <span className="text-[#5B657A] truncate">{m.label}</span>
-                    <span className="tabular-nums text-[#171F2E] font-medium shrink-0">
+                    <span className="text-[var(--tadbir-text-secondary)] truncate">{m.label}</span>
+                    <span className="tabular-nums text-[var(--tadbir-text-primary)] font-medium shrink-0">
                       {formatPersianNumber(m.percent)}٪ · {formatToman(m.amount)}
                     </span>
                   </div>
@@ -786,7 +786,7 @@ export function FinancePage({
                 </div>
               }
               footerSummary={
-                <span className="tabular-nums font-medium text-[#171F2E]">
+                <span className="tabular-nums font-medium text-[var(--tadbir-text-primary)]">
                   جمع فیلترشده: {formatToman(filtered.reduce((s, r) => s + r.amount, 0))}
                 </span>
               }
@@ -832,26 +832,26 @@ export function FinancePage({
         {selectedTx && (
           <div className="space-y-5 text-[13px]">
             {/* Amount Breakdown Card */}
-            <div className="p-4 rounded-2xl bg-[#F7F9FC] border border-[#E3E7F0] grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="p-4 rounded-2xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <p className="text-[11.5px] text-[#6F7A90]">مبلغ اصلی تراکنش</p>
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">مبلغ اصلی تراکنش</p>
                 <p
                   className={`text-[18px] font-bold tabular-nums mt-0.5 ${
-                    selectedTx.type === 'receipt' ? 'text-[#1D7A56]' : 'text-[#171F2E]'
+                    selectedTx.type === 'receipt' ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-text-primary)]'
                   }`}
                 >
                   {selectedTx.type === 'receipt' ? '+' : '−'} {formatToman(selectedTx.amount)}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#6F7A90]">کارمزد بانکی / درگاه</p>
-                <p className="text-[15px] font-semibold text-[#535E73] tabular-nums mt-0.5">
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">کارمزد بانکی / درگاه</p>
+                <p className="text-[15px] font-semibold text-[var(--tadbir-text-secondary)] tabular-nums mt-0.5">
                   {selectedTx.feeToman ? formatToman(selectedTx.feeToman) : '۰ تومان'}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#6F7A90]">اثر خالص بر مانده حساب</p>
-                <p className="text-[15px] font-semibold text-[#354B7C] tabular-nums mt-0.5">
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">اثر خالص بر مانده حساب</p>
+                <p className="text-[15px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums mt-0.5">
                   {selectedTx.type === 'receipt' ? '+' : '−'}{' '}
                   {formatToman(
                     selectedTx.amount + (selectedTx.type === 'receipt' ? 0 : selectedTx.feeToman ?? 0)
@@ -863,11 +863,11 @@ export function FinancePage({
             {/* Metadata Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <p className="text-[11.5px] text-[#6F7A90]">شرح تراکنش</p>
-                <p className="font-medium text-[#171F2E] mt-0.5">{selectedTx.title}</p>
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">شرح تراکنش</p>
+                <p className="font-medium text-[var(--tadbir-text-primary)] mt-0.5">{selectedTx.title}</p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#6F7A90]">وضعیت تسویه</p>
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">وضعیت تسویه</p>
                 <div className="mt-0.5">
                   <StatusText
                     tone={selectedTx.status === 'settled' ? 'success' : 'warning'}
@@ -876,44 +876,44 @@ export function FinancePage({
                 </div>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#6F7A90]">طرف حساب / ذینفع</p>
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">طرف حساب / ذینفع</p>
                 {selectedTx.partyId ? (
                   <Link
                     to={`/parties/${selectedTx.partyId}`}
                     onClick={() => setSelectedTx(null)}
-                    className="font-medium text-[#354B7C] hover:underline mt-0.5 inline-flex items-center gap-1"
+                    className="font-medium text-[var(--tadbir-primary-text)] hover:underline mt-0.5 inline-flex items-center gap-1"
                   >
                     <span>{selectedTx.partyName}</span>
                     <ExternalLink className="w-3 h-3" />
                   </Link>
                 ) : (
-                  <p className="font-medium text-[#171F2E] mt-0.5">{selectedTx.partyName}</p>
+                  <p className="font-medium text-[var(--tadbir-text-primary)] mt-0.5">{selectedTx.partyName}</p>
                 )}
               </div>
               <div>
-                <p className="text-[11.5px] text-[#6F7A90]">حساب بانکی / صندوق</p>
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">حساب بانکی / صندوق</p>
                 {selectedTx.accountId ? (
                   <Link
                     to={`/finance/accounts/${selectedTx.accountId}`}
                     onClick={() => setSelectedTx(null)}
-                    className="font-medium text-[#354B7C] hover:underline mt-0.5 inline-flex items-center gap-1"
+                    className="font-medium text-[var(--tadbir-primary-text)] hover:underline mt-0.5 inline-flex items-center gap-1"
                   >
                     <span>{selectedTx.accountName}</span>
                     <ExternalLink className="w-3 h-3" />
                   </Link>
                 ) : (
-                  <p className="font-medium text-[#171F2E] mt-0.5">{selectedTx.accountName}</p>
+                  <p className="font-medium text-[var(--tadbir-text-primary)] mt-0.5">{selectedTx.accountName}</p>
                 )}
               </div>
               <div>
-                <p className="text-[11.5px] text-[#6F7A90]">روش پرداخت و دسته‌بندی</p>
-                <p className="font-medium text-[#171F2E] mt-0.5">
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">روش پرداخت و دسته‌بندی</p>
+                <p className="font-medium text-[var(--tadbir-text-primary)] mt-0.5">
                   {selectedTx.methodLabel || 'انتقال بانکی'} · {selectedTx.categoryLabel || 'عمومی'}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#6F7A90]">تاریخ و ثبت‌کننده</p>
-                <p className="font-medium text-[#171F2E] tabular-nums mt-0.5">
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">تاریخ و ثبت‌کننده</p>
+                <p className="font-medium text-[var(--tadbir-text-primary)] tabular-nums mt-0.5">
                   {selectedTx.dateJalali} · {selectedTx.recordedBy || 'سعید محمدی'}
                 </p>
               </div>
@@ -922,8 +922,8 @@ export function FinancePage({
             {resolvedRelatedDocUrl(selectedTx) && (
               <div className="p-3.5 rounded-xl bg-[#EEF3FB] border border-[#D4E0F4] flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[12px] text-[#5B657A]">سند متصل به این تراکنش</p>
-                  <p className="font-mono font-semibold text-[#354B7C] mt-0.5">
+                  <p className="text-[12px] text-[var(--tadbir-text-secondary)]">سند متصل به این تراکنش</p>
+                  <p className="font-mono font-semibold text-[var(--tadbir-primary-text)] mt-0.5">
                     {selectedTx.relatedDocNumber || selectedTx.referenceCode}
                   </p>
                 </div>
@@ -939,9 +939,9 @@ export function FinancePage({
             )}
 
             {selectedTx.notes && (
-              <div className="p-3.5 rounded-xl bg-[#FAFBFD] border border-[#E8ECF4]">
-                <p className="text-[11.5px] text-[#6F7A90] mb-1">یادداشت و توضیحات حسابداری</p>
-                <p className="text-[#171F2E] leading-relaxed">{selectedTx.notes}</p>
+              <div className="p-3.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]">
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mb-1">یادداشت و توضیحات حسابداری</p>
+                <p className="text-[var(--tadbir-text-primary)] leading-relaxed">{selectedTx.notes}</p>
               </div>
             )}
           </div>
@@ -973,7 +973,7 @@ export function FinancePage({
       >
         <form id="finance-transfer-form" onSubmit={handleTransferSubmit} className="space-y-4">
           {transferErr && (
-            <p className="text-[12.5px] text-[#C23B4B] bg-[#FDF1F2] border border-[#F1CDD2] rounded-xl px-3 py-2">
+            <p className="text-[12.5px] text-[var(--tadbir-error-fg)] bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] rounded-xl px-3 py-2">
               {transferErr}
             </p>
           )}
@@ -1031,7 +1031,7 @@ export function FinancePage({
       >
         <form onSubmit={handleCreateTransaction} className="space-y-4">
           {formError && (
-            <p className="text-[12.5px] text-[#C23B4B] bg-[#FDF1F2] border border-[#F1CDD2] rounded-xl px-3 py-2">
+            <p className="text-[12.5px] text-[var(--tadbir-error-fg)] bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] rounded-xl px-3 py-2">
               {formError}
             </p>
           )}

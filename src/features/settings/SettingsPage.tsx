@@ -191,39 +191,39 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
             return (
               <div key={r.id} className="woodsy-card p-5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-[14.5px] font-semibold text-[#171F2E]">{r.name}</h3>
-                  <span className="text-[12px] font-medium text-[#354B7C] tabular-nums">
+                  <h3 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">{r.name}</h3>
+                  <span className="text-[12px] font-medium text-[var(--tadbir-primary-text)] tabular-nums">
                     {formatPersianNumber(count)} عضو
                   </span>
                 </div>
-                <p className="text-[12.5px] text-[#5B657A] leading-relaxed">{r.desc}</p>
+                <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] leading-relaxed">{r.desc}</p>
               </div>
             );
           })}
         </div>
 
         <div className="woodsy-card overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#EDF0F6] flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#354B7C]" />
+          <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
             <div>
-              <h2 className="text-[15px] font-semibold text-[#171F2E]">
+              <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                 ماتریس مجوزهای نشست فعال ({permissions.roleName})
               </h2>
-              <p className="text-[12px] text-[#6F7A90] mt-0.5">
+              <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                 برای مشاهده اثر واقعی مجوزها (مانند قفل ویرایش قیمت در فاکتور)، کلیدهای زیر را تغییر دهید.
               </p>
             </div>
           </div>
 
-          <div className="divide-y divide-[#EDF0F6]">
+          <div className="divide-y divide-[var(--tadbir-border-subtle)]">
             {permissionList.map((item) => (
               <div
                 key={item.key}
-                className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[#FAFBFD] transition-colors"
+                className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[var(--tadbir-glass-subtle)] transition-colors"
               >
                 <div>
-                  <p className="text-[13.5px] font-medium text-[#171F2E]">{item.title}</p>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">{item.desc}</p>
+                  <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">{item.title}</p>
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">{item.desc}</p>
                 </div>
                 <ToggleSwitch
                   checked={Boolean(permissions[item.key])}
@@ -291,8 +291,8 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
         {activeTab === 'brand' && (
           <div className="woodsy-card p-6 space-y-5">
             <div>
-              <h2 className="text-[15.5px] font-semibold text-[#171F2E]">اطلاعات حقوقی و برند</h2>
-              <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+              <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">اطلاعات حقوقی و برند</h2>
+              <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                 این مشخصات در سربرگ فاکتورهای چاپی، رسیدها و فروشگاه عمومی woodsytoys.ir نمایش داده می‌شوند.
               </p>
             </div>
@@ -371,10 +371,10 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
         {activeTab === 'billing' && (
           <div className="woodsy-card p-6 space-y-5">
             <div>
-              <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+              <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                 سیاست صدور فاکتور، واحد پول و تسویه چندمرحله‌ای
               </h2>
-              <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+              <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                 پیش‌فرض‌های شماره‌گذاری اسناد، سررسید تسویه و قوانین قفل قیمت هنگام صدور.
               </p>
             </div>
@@ -421,18 +421,18 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
               </Field>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#F7F9FC] border border-[#E3E7F0] text-[13px] text-[#535E73] leading-relaxed">
+            <div className="p-4 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] text-[13px] text-[var(--tadbir-text-secondary)] leading-relaxed">
               سیاست ارزی یکپارچه: تمامی محاسبات و نمایش‌ها با عدد صحیح بر مبنای{' '}
-              <strong className="text-[#171F2E]">تومان (IRT)</strong> انجام می‌شود تا هیچ خطای گردکردن یا اختلاط ریال و تومان رخ ندهد.
+              <strong className="text-[var(--tadbir-text-primary)]">تومان (IRT)</strong> انجام می‌شود تا هیچ خطای گردکردن یا اختلاط ریال و تومان رخ ندهد.
             </div>
 
-            <div className="divide-y divide-[#EDF0F6] border-t border-[#EDF0F6]">
+            <div className="divide-y divide-[var(--tadbir-border-subtle)] border-t border-[var(--tadbir-border-subtle)]">
               <div className="py-3.5 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-[13.5px] font-medium text-[#171F2E]">
+                  <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">
                     قفل خودکار اسنپ‌شات قیمت‌ها پس از صدور فاکتور
                   </p>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                     تغییر آینده قیمت محصولات هرگز بر فاکتورهای صادرشده قبلی اثر نمی‌گذارد.
                   </p>
                 </div>
@@ -445,10 +445,10 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
 
               <div className="py-3.5 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-[13.5px] font-medium text-[#171F2E]">
+                  <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">
                     رزرو خودکار موجودی انبار هنگام صدور فاکتور فروش
                   </p>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                     گزینه پیش‌فرض رزرو انبار در فرم بازبینی صدور فاکتور فعال باشد.
                   </p>
                 </div>
@@ -465,10 +465,10 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
         {activeTab === 'inventory' && (
           <div className="woodsy-card p-6 space-y-5">
             <div>
-              <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+              <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                 پیکربندی انبارداری، آستانه کمبود و روش‌های ارسال
               </h2>
-              <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+              <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                 انتخاب انبار پیش‌فرض سفارش‌های آنلاین و فعال‌سازی سرویس‌های ارسال قابل انتخاب در فروشگاه.
               </p>
             </div>
@@ -496,7 +496,7 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
             </div>
 
             <div className="space-y-2.5 pt-2">
-              <p className="text-[13px] font-semibold text-[#171F2E]">روش‌های ارسال فعال</p>
+              <p className="text-[13px] font-semibold text-[var(--tadbir-text-primary)]">روش‌های ارسال فعال</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {ALL_SHIPPING_METHODS.map((method) => {
                   const enabled = draft.enabledShippingMethods.includes(method);
@@ -505,8 +505,8 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
                       key={method}
                       className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 transition-colors ${
                         enabled
-                          ? 'bg-[#EEF3FB] border-[#C5D3EE] text-[#171F2E]'
-                          : 'bg-white border-[#E3E7F0] text-[#5B657A]'
+                          ? 'bg-[#EEF3FB] border-[#C5D3EE] text-[var(--tadbir-text-primary)]'
+                          : 'bg-[var(--tadbir-surface)] border-[var(--tadbir-border-subtle)] text-[var(--tadbir-text-secondary)]'
                       }`}
                     >
                       <span className="text-[13px] font-medium">{method}</span>
@@ -530,15 +530,15 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
 
         {activeTab === 'notifications' && (
           <div className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6]">
-              <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)]">
+              <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                 اعلان‌های هوشمند و یادآورهای عملیاتی
               </h2>
-              <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+              <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                 کنترل هشدارهای خودکار تیم فروش، انبار و واحد خزانه‌داری.
               </p>
             </div>
-            <div className="divide-y divide-[#EDF0F6]">
+            <div className="divide-y divide-[var(--tadbir-border-subtle)]">
               {[
                 {
                   key: 'notifyLowStock' as const,
@@ -563,11 +563,11 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
               ].map((item) => (
                 <div
                   key={item.key}
-                  className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#FAFBFD] transition-colors"
+                  className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-[var(--tadbir-glass-subtle)] transition-colors"
                 >
                   <div>
-                    <p className="text-[13.5px] font-medium text-[#171F2E]">{item.title}</p>
-                    <p className="text-[12px] text-[#6F7A90] mt-0.5">{item.desc}</p>
+                    <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">{item.title}</p>
+                    <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">{item.desc}</p>
                   </div>
                   <ToggleSwitch
                     checked={draft[item.key]}
@@ -583,12 +583,12 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
         {activeTab === 'integrations' && (
           <div className="space-y-5">
             <div className="woodsy-card p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EDF0F6]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--tadbir-border-subtle)]">
                 <div>
-                  <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+                  <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                     اتصال به بک‌اند Laravel Modular Monolith
                   </h2>
-                  <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+                  <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                     آماده برای اتصال مستقیم به سرویس REST API دامنه اصلی وودزی تویز
                   </p>
                 </div>
@@ -596,13 +596,13 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
-                <div className="p-4 bg-[#F7F9FC] border border-[#E3E7F0] rounded-xl">
-                  <p className="text-[11.5px] text-[#6F7A90]">دامنه فروشگاه عمومی</p>
-                  <p className="font-mono font-semibold text-[#171F2E] mt-1">woodsytoys.ir</p>
+                <div className="p-4 bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] rounded-xl">
+                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">دامنه فروشگاه عمومی</p>
+                  <p className="font-mono font-semibold text-[var(--tadbir-text-primary)] mt-1">woodsytoys.ir</p>
                 </div>
-                <div className="p-4 bg-[#F7F9FC] border border-[#E3E7F0] rounded-xl">
-                  <p className="text-[11.5px] text-[#6F7A90]">آدرس پایه Admin API</p>
-                  <p className="font-mono font-semibold text-[#354B7C] mt-1" dir="ltr">
+                <div className="p-4 bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] rounded-xl">
+                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">آدرس پایه Admin API</p>
+                  <p className="font-mono font-semibold text-[var(--tadbir-primary-text)] mt-1" dir="ltr">
                     {ADMIN_API_CONFIG.baseUrl}
                   </p>
                 </div>
@@ -633,19 +633,19 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
               </div>
 
               {apiTestResult && (
-                <div className="rounded-xl bg-[#EEF8F3] border border-[#CBE7D8] px-4 py-3 text-[12.5px] text-[#1D7A56] flex items-center gap-2">
+                <div className="rounded-xl bg-[#EEF8F3] border border-[#CBE7D8] px-4 py-3 text-[12.5px] text-[var(--tadbir-success-fg)] flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{apiTestResult}</span>
                 </div>
               )}
 
-              <div className="divide-y divide-[#EDF0F6] pt-2 border-t border-[#EDF0F6]">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)] pt-2 border-t border-[var(--tadbir-border-subtle)]">
                 <div className="py-3.5 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-[13.5px] font-medium text-[#171F2E]">
+                    <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">
                       فعال‌سازی Webhook لحظه‌ای برای تغییرات موجودی
                     </p>
-                    <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                    <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                       ارسال رویداد به فروشگاه عمومی بلافاصله پس از ثبت خرید یا انتقال انبار.
                     </p>
                   </div>
@@ -658,10 +658,10 @@ export function SettingsPage({ section }: { section: 'roles' | 'business' }) {
 
                 <div className="py-3.5 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-[13.5px] font-medium text-[#C23B4B]">
+                    <p className="text-[13.5px] font-medium text-[var(--tadbir-error-fg)]">
                       حالت نگهداری موقت فروشگاه عمومی (Maintenance Mode)
                     </p>
-                    <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                    <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                       نمایش صفحه «در حال به‌روزرسانی» برای مشتریان فروشگاه در زمان انبارگردانی.
                     </p>
                   </div>

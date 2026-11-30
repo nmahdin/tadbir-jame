@@ -24,21 +24,21 @@ export function CategoriesPage() {
           </Link>
         }
       />
-      <div className="woodsy-card divide-y divide-[#EDF0F6]">
+      <div className="woodsy-card divide-y divide-[var(--tadbir-border-subtle)]">
         {categories.map((cat) => {
           const count = products.filter((p) => p.categoryId === cat.id).length;
           return (
             <div
               key={cat.id}
-              className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAFBFD] transition-colors"
+              className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--tadbir-glass-subtle)] transition-colors"
             >
               <div>
-                <p className="text-[14.5px] font-semibold text-[#171F2E]">{cat.name}</p>
-                <p className="text-[12.5px] text-[#5B657A] mt-0.5">{cat.description}</p>
+                <p className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">{cat.name}</p>
+                <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] mt-0.5">{cat.description}</p>
               </div>
-              <div className="text-left text-[12.5px] text-[#5B657A] tabular-nums shrink-0">
-                <p className="font-medium text-[#171F2E]">{formatPersianNumber(count)} محصول</p>
-                <p className="text-[#6F7A90]">رده سنی: {cat.ageRange}</p>
+              <div className="text-left text-[12.5px] text-[var(--tadbir-text-secondary)] tabular-nums shrink-0">
+                <p className="font-medium text-[var(--tadbir-text-primary)]">{formatPersianNumber(count)} محصول</p>
+                <p className="text-[var(--tadbir-text-muted)]">رده سنی: {cat.ageRange}</p>
               </div>
             </div>
           );
@@ -73,22 +73,22 @@ export function PurchasingPage({ mode }: { mode: 'orders' | 'invoices' }) {
       />
 
       {/* Summary Strip */}
-      <div className="woodsy-card grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-[#EDF0F6]">
+      <div className="woodsy-card grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-4">
-          <p className="text-[12px] text-[#6F7A90]">مجموع فاکتورهای خرید ثبت‌شده</p>
-          <p className="text-[19px] font-semibold text-[#171F2E] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">مجموع فاکتورهای خرید ثبت‌شده</p>
+          <p className="text-[19px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {formatToman(totalPurchaseAmount)}
           </p>
         </div>
         <div className="p-4">
-          <p className="text-[12px] text-[#6F7A90]">جمع پرداخت‌شده به تأمین‌کنندگان</p>
-          <p className="text-[19px] font-semibold text-[#1D7A56] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">جمع پرداخت‌شده به تأمین‌کنندگان</p>
+          <p className="text-[19px] font-semibold text-[var(--tadbir-success-fg)] tabular-nums mt-1">
             {formatToman(totalPaid)}
           </p>
         </div>
         <div className="p-4">
-          <p className="text-[12px] text-[#6F7A90]">کل اقلام خریداری‌شده</p>
-          <p className="text-[19px] font-semibold text-[#354B7C] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">کل اقلام خریداری‌شده</p>
+          <p className="text-[19px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
             {formatPersianNumber(totalUnits)} عدد ({formatPersianNumber(purchaseInvoices.length)} سند)
           </p>
         </div>
@@ -97,7 +97,7 @@ export function PurchasingPage({ mode }: { mode: 'orders' | 'invoices' }) {
       {/* Purchase Invoices Table */}
       <div className="woodsy-card overflow-x-auto">
         <table className="w-full text-[13px]">
-          <thead className="bg-[#F7F9FC] border-b border-[#E3E7F0] text-[12px] text-[#5B657A]">
+          <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
             <tr>
               <th className="py-3 px-4 text-right font-medium">شماره سند</th>
               <th className="py-3 px-4 text-right font-medium">تأمین‌کننده</th>
@@ -109,7 +109,7 @@ export function PurchasingPage({ mode }: { mode: 'orders' | 'invoices' }) {
               <th className="py-3 px-4 text-left font-medium">عملیات</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EDF0F6]">
+          <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
             {purchaseInvoices.map((inv) => {
               const totalQty = inv.items.reduce((s, i) => s + i.quantity, 0);
               const stageCount = inv.settlementPlan?.length ?? 0;
@@ -123,16 +123,16 @@ export function PurchasingPage({ mode }: { mode: 'orders' | 'invoices' }) {
                   : 0;
               const remaining = Math.max(0, inv.totalAmount - inv.paidAmount);
               return (
-                <tr key={inv.id} className="h-[58px] hover:bg-[#FAFBFD] transition-colors">
+                <tr key={inv.id} className="h-[58px] hover:bg-[var(--tadbir-glass-subtle)] transition-colors">
                   <td className="px-4 whitespace-nowrap">
                     <Link
                       to={`/purchasing/invoices/${inv.id}`}
-                      className="font-mono font-semibold text-[#354B7C] hover:underline"
+                      className="font-mono font-semibold text-[var(--tadbir-primary-text)] hover:underline"
                     >
                       {inv.purchaseNumber}
                     </Link>
                     {stageCount > 0 && (
-                      <p className="text-[11px] text-[#354B7C] tabular-nums mt-0.5">
+                      <p className="text-[11px] text-[var(--tadbir-primary-text)] tabular-nums mt-0.5">
                         تسویه {formatPersianNumber(settledStagesCount)} از {formatPersianNumber(stageCount)} مرحله
                       </p>
                     )}
@@ -140,32 +140,32 @@ export function PurchasingPage({ mode }: { mode: 'orders' | 'invoices' }) {
                   <td className="px-4">
                     <Link
                       to={`/parties/${inv.supplierId}`}
-                      className="font-medium text-[#171F2E] hover:text-[#354B7C] hover:underline"
+                      className="font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] hover:underline"
                     >
                       {inv.supplierName}
                     </Link>
                   </td>
-                  <td className="px-4 text-[#5B657A]">
+                  <td className="px-4 text-[var(--tadbir-text-secondary)]">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {inv.items.slice(0, 2).map((item, idx) => (
                         <Link
                           key={`${item.productId}-${idx}`}
                           to={`/products/${item.productId}`}
-                          className="hover:text-[#354B7C] hover:underline"
+                          className="hover:text-[var(--tadbir-primary-text)] hover:underline"
                         >
                           {item.productName} ({formatPersianNumber(item.quantity)})
                           {idx < Math.min(inv.items.length, 2) - 1 ? '، ' : ''}
                         </Link>
                       ))}
                       {inv.items.length > 2 && (
-                        <span className="text-[11.5px] text-[#6F7A90]">
+                        <span className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                           +{formatPersianNumber(inv.items.length - 2)} قلم دیگر
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="px-4 text-[#5B657A] whitespace-nowrap">{inv.warehouseName}</td>
-                  <td className="px-4 tabular-nums text-[#5B657A] whitespace-nowrap">
+                  <td className="px-4 text-[var(--tadbir-text-secondary)] whitespace-nowrap">{inv.warehouseName}</td>
+                  <td className="px-4 tabular-nums text-[var(--tadbir-text-secondary)] whitespace-nowrap">
                     {inv.dateJalali}
                   </td>
                   <td className="px-4 whitespace-nowrap">
@@ -186,16 +186,16 @@ export function PurchasingPage({ mode }: { mode: 'orders' | 'invoices' }) {
                       }
                     />
                     {remaining > 0 && (
-                      <p className="text-[11px] text-[#6F7A90] tabular-nums mt-0.5">
+                      <p className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums mt-0.5">
                         مانده: {formatToman(remaining)}
                       </p>
                     )}
                   </td>
                   <td className="px-4 text-left whitespace-nowrap">
-                    <div className="font-semibold text-[#171F2E] tabular-nums">
+                    <div className="font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                       {formatToman(inv.totalAmount)}
                     </div>
-                    <div className="text-[11.5px] text-[#6F7A90] tabular-nums">
+                    <div className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums">
                       {formatPersianNumber(totalQty)} عدد
                     </div>
                   </td>
@@ -213,9 +213,9 @@ export function PurchasingPage({ mode }: { mode: 'orders' | 'invoices' }) {
         </table>
       </div>
 
-      <div className="woodsy-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px] text-[#5B657A]">
+      <div className="woodsy-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px] text-[var(--tadbir-text-secondary)]">
         <div className="flex items-center gap-2.5">
-          <ShoppingBag className="w-4 h-4 text-[#354B7C] shrink-0" />
+          <ShoppingBag className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0" />
           <span>
             با ثبت خرید جدید، موجودی فیزیکی انبار مقصد، میانگین موزون ارزش کالا و مانده حساب تأمین‌کننده به‌صورت خودکار به‌روزرسانی می‌شود.
           </span>
@@ -293,36 +293,36 @@ export function ReportsPage({ section }: { section: 'sales' | 'inventory' | 'fin
         }
       />
 
-      <div className="woodsy-card grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-[#EDF0F6]">
+      <div className="woodsy-card grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-5">
-          <p className="text-[12.5px] text-[#6F7A90]">فروش عمده صادرشده</p>
-          <p className="text-[20px] font-semibold text-[#171F2E] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-muted)]">فروش عمده صادرشده</p>
+          <p className="text-[20px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
             {formatToman(wholesaleSum)}
           </p>
         </div>
         <div className="p-5">
-          <p className="text-[12.5px] text-[#6F7A90]">فروش خرده‌فروشی صادرشده</p>
-          <p className="text-[20px] font-semibold text-[#171F2E] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-muted)]">فروش خرده‌فروشی صادرشده</p>
+          <p className="text-[20px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
             {formatToman(retailSum)}
           </p>
         </div>
         <div className="p-5">
-          <p className="text-[12.5px] text-[#6F7A90]">ارزش تقریبی موجودی انبارها (بهای میانگین)</p>
-          <p className="text-[20px] font-semibold text-[#354B7C] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-muted)]">ارزش تقریبی موجودی انبارها (بهای میانگین)</p>
+          <p className="text-[20px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums mt-1.5">
             {formatToman(inventoryValuation)}
           </p>
         </div>
       </div>
 
       <div className="woodsy-card p-5 space-y-3 text-[13.5px]">
-        <h2 className="text-[15px] font-semibold text-[#171F2E]">خلاصه جریان نقدی دوره</h2>
-        <div className="flex flex-wrap gap-8 text-[#5B657A] tabular-nums">
+        <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">خلاصه جریان نقدی دوره</h2>
+        <div className="flex flex-wrap gap-8 text-[var(--tadbir-text-secondary)] tabular-nums">
           <span>
-            مجموع ورودی نقدی: <strong className="text-[#1D7A56]">{formatToman(totalReceipts)}</strong>
+            مجموع ورودی نقدی: <strong className="text-[var(--tadbir-success-fg)]">{formatToman(totalReceipts)}</strong>
           </span>
           <span>
             مجموع پرداخت و هزینه‌ها:{' '}
-            <strong className="text-[#171F2E]">{formatToman(totalOutflows)}</strong>
+            <strong className="text-[var(--tadbir-text-primary)]">{formatToman(totalOutflows)}</strong>
           </span>
         </div>
       </div>
@@ -348,14 +348,14 @@ export function SettingsPage({ section }: { section: 'staff' | 'roles' | 'busine
 
       {section === 'roles' ? (
         <div className="woodsy-card p-5 space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-[#EDF0F6]">
-            <ShieldCheck className="w-4 h-4 text-[#354B7C]" />
-            <h2 className="text-[15px] font-semibold text-[#171F2E]">
+          <div className="flex items-center gap-2 pb-3 border-b border-[var(--tadbir-border-subtle)]">
+            <ShieldCheck className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+            <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
               شبیه‌سازی مجوزهای نقش فعال ({permissions.roleName})
             </h2>
           </div>
 
-          <div className="divide-y divide-[#EDF0F6]">
+          <div className="divide-y divide-[var(--tadbir-border-subtle)]">
             {[
               {
                 key: 'canOverrideInvoicePrice' as const,
@@ -384,8 +384,8 @@ export function SettingsPage({ section }: { section: 'staff' | 'roles' | 'busine
                 className="py-3.5 flex items-center justify-between gap-4 cursor-pointer"
               >
                 <div>
-                  <p className="text-[13.5px] font-medium text-[#171F2E]">{item.title}</p>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">{item.desc}</p>
+                  <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">{item.title}</p>
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">{item.desc}</p>
                 </div>
                 <span onClick={(e) => e.stopPropagation()}>
                   <Checkbox
@@ -399,7 +399,7 @@ export function SettingsPage({ section }: { section: 'staff' | 'roles' | 'busine
           </div>
         </div>
       ) : section === 'staff' ? (
-        <div className="woodsy-card divide-y divide-[#EDF0F6]">
+        <div className="woodsy-card divide-y divide-[var(--tadbir-border-subtle)]">
           {[
             { name: 'سعید محمدی', role: 'مدیر عملیات و فروش', branch: 'دفتر مرکزی تهران', active: true },
             { name: 'مهسا شریفی', role: 'سرپرست فروشگاه غرب', branch: 'شعبه شهرک غرب', active: true },
@@ -408,8 +408,8 @@ export function SettingsPage({ section }: { section: 'staff' | 'roles' | 'busine
           ].map((st) => (
             <div key={st.name} className="px-5 py-3.5 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[13.5px] font-medium text-[#171F2E]">{st.name}</p>
-                <p className="text-[12px] text-[#6F7A90]">
+                <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">{st.name}</p>
+                <p className="text-[12px] text-[var(--tadbir-text-muted)]">
                   {st.role} · {st.branch}
                 </p>
               </div>
@@ -420,18 +420,18 @@ export function SettingsPage({ section }: { section: 'staff' | 'roles' | 'busine
       ) : (
         <div className="woodsy-card p-5 space-y-4 text-[13px]">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 bg-[#F7F9FC] border border-[#E3E7F0] rounded-xl">
-              <p className="text-[12px] text-[#6F7A90]">دامنه فروشگاه عمومی</p>
-              <p className="font-mono font-medium text-[#171F2E] mt-1">woodsytoys.ir</p>
+            <div className="p-4 bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] rounded-xl">
+              <p className="text-[12px] text-[var(--tadbir-text-muted)]">دامنه فروشگاه عمومی</p>
+              <p className="font-mono font-medium text-[var(--tadbir-text-primary)] mt-1">woodsytoys.ir</p>
             </div>
-            <div className="p-4 bg-[#F7F9FC] border border-[#E3E7F0] rounded-xl">
-              <p className="text-[12px] text-[#6F7A90]">آدرس پایه API آینده (Laravel Modular Monolith)</p>
-              <p className="font-mono font-medium text-[#354B7C] mt-1" dir="ltr">
+            <div className="p-4 bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] rounded-xl">
+              <p className="text-[12px] text-[var(--tadbir-text-muted)]">آدرس پایه API آینده (Laravel Modular Monolith)</p>
+              <p className="font-mono font-medium text-[var(--tadbir-primary-text)] mt-1" dir="ltr">
                 {ADMIN_API_CONFIG.baseUrl}
               </p>
             </div>
           </div>
-          <p className="text-[#5B657A] leading-relaxed">
+          <p className="text-[var(--tadbir-text-secondary)] leading-relaxed">
             سیاست ارزی فعلی: نمایش و محاسبه یکپارچه با عدد صحیح بر مبنای{' '}
             <strong>تومان (IRT)</strong> و قابل تبدیل از طریق لایه سیاست ارزی برای ذخیره‌سازی آتی
             بک‌اند بدون ترکیب ریال و تومان در محاسبات.

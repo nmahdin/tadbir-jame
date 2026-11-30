@@ -365,6 +365,7 @@ export interface SelectProps {
   disabled?: boolean;
   hasError?: boolean;
   required?: boolean;
+  requiredMessage?: string;
   loading?: boolean;
   clearable?: boolean;
   errorMessage?: string;
@@ -375,6 +376,7 @@ export interface SelectProps {
   searchable?: boolean;
   'aria-label'?: string;
   'aria-describedby'?: string;
+  'data-testid'?: string;
 }
 
 export function Select({
@@ -390,6 +392,7 @@ export function Select({
   disabled = false,
   hasError = false,
   required = false,
+  requiredMessage,
   loading = false,
   clearable = false,
   errorMessage,
@@ -400,6 +403,7 @@ export function Select({
   searchable,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
+  'data-testid': dataTestId,
 }: SelectProps) {
   const parsedOptions = useMemo<CustomSelectOption[]>(() => {
     if (options) return options;
@@ -443,6 +447,7 @@ export function Select({
       disabled={disabled}
       hasError={hasError}
       required={required}
+      requiredMessage={requiredMessage}
       loading={loading}
       clearable={clearable}
       errorMessage={errorMessage}
@@ -453,6 +458,7 @@ export function Select({
       searchable={searchable}
       ariaLabel={ariaLabel}
       ariaDescribedBy={ariaDescribedBy}
+      data-testid={dataTestId}
       onChange={(next) => {
         onValueChange?.(next);
         onChange?.({ target: { value: next } });

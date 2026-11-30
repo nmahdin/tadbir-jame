@@ -323,7 +323,7 @@ export function InvoiceDetailPage() {
             {invoice.priceSnapshotLocked && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 text-[#354B7C]">
+                <span className="inline-flex items-center gap-1 text-[var(--tadbir-primary-text)]">
                   <Lock className="w-3 h-3" />
                   قیمت‌ها ثبت‌شده
                 </span>
@@ -332,8 +332,8 @@ export function InvoiceDetailPage() {
             {isIssued && invoice.shipment && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 text-[#47536A]">
-                  <Truck className="w-3.5 h-3.5 text-[#354B7C]" />
+                <span className="inline-flex items-center gap-1 text-[var(--tadbir-text-secondary)]">
+                  <Truck className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
                   {SHIPMENT_STATUS_LABELS[invoice.shipment.status]}
                 </span>
               </>
@@ -411,18 +411,18 @@ export function InvoiceDetailPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#171F2E] dark:text-slate-100">
-                <Sparkles className="w-4 h-4 text-[#354B7C] dark:text-[#8FB0F0]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--tadbir-text-primary)]">
+                <Sparkles className="w-4 h-4 text-[var(--tadbir-primary-text)]" aria-hidden="true" />
                 <span>وضعیت هوشمند چرخه سند</span>
               </span>
-              <span className="text-[#CBD3E3] dark:text-slate-600" aria-hidden="true">·</span>
+              <span className="text-[var(--tadbir-text-disabled)]" aria-hidden="true">·</span>
               <StatusText tone={lifecycle.tone} label={lifecycle.label} />
-              <span className="text-[#CBD3E3] dark:text-slate-600" aria-hidden="true">·</span>
-              <span className="text-[12px] font-medium text-[#5B657A] dark:text-slate-400 tabular-nums">
+              <span className="text-[var(--tadbir-text-disabled)]" aria-hidden="true">·</span>
+              <span className="text-[12px] font-medium text-[var(--tadbir-text-secondary)] tabular-nums">
                 گام {formatPersianNumber(lifecycle.stepIndex)} از {formatPersianNumber(lifecycle.totalSteps)}
               </span>
             </div>
-            <p className="text-[12.5px] text-[#5B657A] dark:text-slate-400 leading-relaxed">
+            <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] leading-relaxed">
               {lifecycle.explanation}
             </p>
           </div>
@@ -452,10 +452,10 @@ export function InvoiceDetailPage() {
                 key={step.index}
                 className={`px-3 py-2.5 rounded-xl border transition-colors ${
                   isCompleted
-                    ? 'bg-[#F2FAF6] dark:bg-emerald-500/10 border-[#C7E7D8] dark:border-emerald-500/30 text-[#1D7A56] dark:text-emerald-300'
+                    ? 'bg-[#F2FAF6] dark:bg-emerald-500/10 border-[#C7E7D8] dark:border-emerald-500/30 text-[var(--tadbir-success-fg)]'
                     : isCurrent
-                      ? 'bg-[#EEF3FC] dark:bg-[#4663A2]/20 border-[#354B7C] dark:border-[#6B8BD6] text-[#171F2E] dark:text-slate-100'
-                      : 'bg-[#FAFBFD] dark:bg-[#0F172A]/70 border-[#E6EAF3] dark:border-slate-800 text-[#7A859C] dark:text-slate-500'
+                      ? 'bg-[#EEF3FC] dark:bg-[#4663A2]/20 border-[var(--tadbir-primary)] dark:border-[#6B8BD6] text-[var(--tadbir-text-primary)]'
+                      : 'bg-[var(--tadbir-glass-subtle)] border-[var(--tadbir-border-subtle)] text-[var(--tadbir-text-muted)]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -465,7 +465,7 @@ export function InvoiceDetailPage() {
                   {isCompleted ? (
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   ) : isCurrent ? (
-                    <span className="w-2 h-2 rounded-full bg-[#354B7C] dark:bg-[#8FB0F0]" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--tadbir-primary)]" />
                   ) : (
                     <span className="w-2 h-2 rounded-full bg-[#D2D9E6] dark:bg-slate-700" />
                   )}
@@ -483,7 +483,7 @@ export function InvoiceDetailPage() {
           className={`rounded-2xl border p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print ${
             proformaValidity.isExpired
               ? 'bg-[#FFF5F5] dark:bg-rose-950/30 border-[#F4C8CE] dark:border-rose-900/60'
-              : 'bg-[#F4F7FC] dark:bg-[#151F33] border-[#D6DFEE] dark:border-slate-700/80'
+              : 'bg-[var(--tadbir-glass-subtle)] border-[#D6DFEE] dark:border-slate-700/80'
           }`}
         >
           <div className="space-y-1.5 min-w-0">
@@ -491,29 +491,29 @@ export function InvoiceDetailPage() {
               <Clock
                 className={`w-4 h-4 shrink-0 ${
                   proformaValidity.isExpired
-                    ? 'text-[#C23B4B] dark:text-rose-400'
-                    : 'text-[#354B7C] dark:text-[#8FB0F0]'
+                    ? 'text-[var(--tadbir-error-fg)]'
+                    : 'text-[var(--tadbir-primary-text)]'
                 }`}
               />
-              <h2 className="text-[14.5px] font-bold text-[#171F2E] dark:text-slate-100">
+              <h2 className="text-[14.5px] font-bold text-[var(--tadbir-text-primary)]">
                 پیش‌فاکتور رسمی فروش — بدون کسر موجودی انبار تا زمان تأیید نهایی
               </h2>
             </div>
-            <p className="text-[12.5px] text-[#47536A] dark:text-slate-300 leading-relaxed">
+            <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] leading-relaxed">
               تاریخ اعتبار این پیش‌فاکتور تا{' '}
-              <strong className="text-[#171F2E] dark:text-slate-100 tabular-nums">
+              <strong className="text-[var(--tadbir-text-primary)] tabular-nums">
                 {invoice.proformaValidUntilJalali ?? 'ثبت‌نشده'}
               </strong>{' '}
               است (
               {proformaValidity.isExpired ? (
-                <span className="text-[#C23B4B] dark:text-rose-400 font-semibold">
+                <span className="text-[var(--tadbir-error-fg)] font-semibold">
                   {formatPersianNumber(Math.abs(proformaValidity.daysRemaining))} روز از اعتبار آن
                   گذشته است
                 </span>
               ) : proformaValidity.daysRemaining === 0 ? (
-                <span className="text-[#A86B14] dark:text-amber-400 font-semibold">امروز آخرین روز اعتبار است</span>
+                <span className="text-[var(--tadbir-warning-fg)] font-semibold">امروز آخرین روز اعتبار است</span>
               ) : (
-                <span className="text-[#1D7A56] dark:text-emerald-400 font-semibold">
+                <span className="text-[var(--tadbir-success-fg)] font-semibold">
                   {formatPersianNumber(proformaValidity.daysRemaining)} روز باقی‌مانده
                 </span>
               )}
@@ -522,7 +522,7 @@ export function InvoiceDetailPage() {
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <code
                 dir="ltr"
-                className="text-[11.5px] px-2.5 py-1 rounded-lg bg-white dark:bg-[#0F172A] border border-[#DCE2EE] dark:border-slate-700 text-[#354B7C] dark:text-[#8FB0F0] font-mono truncate max-w-full"
+                className="text-[11.5px] px-2.5 py-1 rounded-lg bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-control-border)] text-[var(--tadbir-primary-text)] font-mono truncate max-w-full"
               >
                 {shareUrl}
               </code>
@@ -551,27 +551,27 @@ export function InvoiceDetailPage() {
       )}
 
       {/* Top Metadata Strip */}
-      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4] dark:divide-slate-800/80">
+      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-5">
-          <p className="text-[12px] text-[#6F7A90] dark:text-slate-400">طرف حساب / خریدار</p>
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">طرف حساب / خریدار</p>
           <Link
             to={`/parties/${invoice.partyId}`}
-            className="text-[15px] font-semibold text-[#354B7C] dark:text-[#8FB0F0] hover:underline mt-1 inline-flex items-center gap-1.5"
+            className="text-[15px] font-semibold text-[var(--tadbir-primary-text)] hover:underline mt-1 inline-flex items-center gap-1.5"
           >
             <User className="w-4 h-4 shrink-0" />
             <span>{invoice.partyName}</span>
           </Link>
-          <p className="text-[12px] text-[#5B657A] dark:text-slate-400 mt-1 tabular-nums">{invoice.partyPhone}</p>
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-1 tabular-nums">{invoice.partyPhone}</p>
         </div>
 
         <div className="p-5">
-          <p className="text-[12px] text-[#6F7A90] dark:text-slate-400">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">
             {isProforma ? 'تاریخ صدور و اعتبار پیش‌فاکتور' : 'تاریخ صدور و سررسید'}
           </p>
-          <p className="text-[14.5px] font-semibold text-[#171F2E] dark:text-slate-100 tabular-nums mt-1">
+          <p className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {invoice.issueDateJalali}
           </p>
-          <p className="text-[12px] text-[#5B657A] dark:text-slate-400 mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-1 tabular-nums">
             {isProforma
               ? `اعتبار تا: ${invoice.proformaValidUntilJalali ?? invoice.dueDateJalali}`
               : `سررسید تسویه: ${invoice.dueDateJalali}`}
@@ -579,12 +579,12 @@ export function InvoiceDetailPage() {
         </div>
 
         <div className="p-5">
-          <p className="text-[12px] text-[#6F7A90] dark:text-slate-400">انبار ارسال و وضعیت موجودی</p>
-          <p className="text-[14.5px] font-semibold text-[#171F2E] dark:text-slate-100 mt-1 inline-flex items-center gap-1.5">
-            <Warehouse className="w-4 h-4 text-[#5B657A] dark:text-slate-400" />
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">انبار ارسال و وضعیت موجودی</p>
+          <p className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)] mt-1 inline-flex items-center gap-1.5">
+            <Warehouse className="w-4 h-4 text-[var(--tadbir-text-secondary)]" />
             <span>{invoice.warehouseName}</span>
           </p>
-          <p className="text-[12px] text-[#5B657A] dark:text-slate-400 mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-1">
             {invoice.stockDeducted
               ? 'موجودی از انبار کسر شده است'
               : isProforma
@@ -594,18 +594,18 @@ export function InvoiceDetailPage() {
         </div>
 
         <div className="p-5">
-          <p className="text-[12px] text-[#6F7A90] dark:text-slate-400">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">
             {isProforma
               ? 'مبلغ کل پیش‌فاکتور'
               : `وضعیت تسویه مالی (${formatPersianNumber(paidPercent)}٪)`}
           </p>
-          <p className="text-[17px] font-semibold text-[#171F2E] dark:text-slate-100 tabular-nums mt-1">
+          <p className="text-[17px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {formatToman(invoice.netTotal)}
           </p>
-          <div className="w-full h-1.5 bg-[#EDF0F6] dark:bg-slate-800 rounded-full overflow-hidden mt-2">
+          <div className="w-full h-1.5 bg-[var(--tadbir-surface-subtle)] dark:bg-slate-800 rounded-full overflow-hidden mt-2">
             <div
               className={`h-full rounded-full transition-all duration-300 ${
-                paidPercent >= 100 ? 'bg-[#1D7A56] dark:bg-emerald-400' : 'bg-[#354B7C] dark:bg-[#7CA0E8]'
+                paidPercent >= 100 ? 'bg-[var(--tadbir-success-fg)] dark:bg-emerald-400' : 'bg-[var(--tadbir-primary)]'
               }`}
               style={{ width: `${paidPercent}%` }}
             />
@@ -618,12 +618,12 @@ export function InvoiceDetailPage() {
         <div className="lg:col-span-8 space-y-6">
           {/* Line Items Table */}
           <section className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6] dark:border-slate-800/80 flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between">
               <div>
-                <h2 className="text-[15.5px] font-semibold text-[#171F2E] dark:text-slate-100">
+                <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                   {isProforma ? 'اقلام پیش‌فاکتور رسمی' : 'اقلام فاکتور'}
                 </h2>
-                <p className="text-[12.5px] text-[#6F7A90] dark:text-slate-400 mt-0.5 tabular-nums">
+                <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5 tabular-nums">
                   {formatPersianNumber(invoice.items.length)} ردیف کالا · مجموع{' '}
                   {formatPersianNumber(invoice.items.reduce((s, i) => s + i.quantity, 0))} عدد · لیست
                   قیمت: {invoice.priceListName}
@@ -633,7 +633,7 @@ export function InvoiceDetailPage() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-[13px]">
-                <thead className="bg-[#F7F9FC] dark:bg-[#111A2B]/90 border-b border-[#E3E7F0] dark:border-slate-800 text-[12px] text-[#5B657A] dark:text-slate-400">
+                <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
                   <tr>
                     <th className="py-3 px-4 text-right font-medium">محصول و منبع قیمت</th>
                     <th className="py-3 px-4 text-center font-medium">تعداد</th>
@@ -642,23 +642,23 @@ export function InvoiceDetailPage() {
                     <th className="py-3 px-4 text-left font-medium">جمع خالص</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF0F6] dark:divide-slate-800/70">
+                <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
                   {invoice.items.map((line) => {
                     const calc = calculateLineItem(line);
                     return (
-                      <tr key={line.id} className="hover:bg-[#F8FAFD] dark:hover:bg-slate-800/35 transition-colors">
+                      <tr key={line.id} className="hover:bg-[var(--tadbir-surface-hover)] transition-colors">
                         <td className="py-3.5 px-4">
                           <div className="flex items-start gap-3">
                             <ProductThumb src={line.imageUrl} alt={line.productName} size="sm" />
                             <div className="min-w-0">
                               <Link
                                 to={`/products/${line.productId}`}
-                                className="font-medium text-[#171F2E] dark:text-slate-100 hover:text-[#354B7C] dark:hover:text-[#8FB0F0]"
+                                className="font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] dark:hover:text-[#8FB0F0]"
                               >
                                 {line.productName}
                               </Link>
                               {line.variantId && (
-                                <p className="text-[12px] text-[#283A63] dark:text-slate-300 mt-0.5 inline-flex items-center gap-1.5">
+                                <p className="text-[12px] text-[var(--tadbir-text-primary)] dark:text-slate-300 mt-0.5 inline-flex items-center gap-1.5">
                                   {line.variantColorHex && (
                                     <span
                                       className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
@@ -672,10 +672,10 @@ export function InvoiceDetailPage() {
                                   </span>
                                 </p>
                               )}
-                              <p className="text-[11.5px] text-[#6F7A90] dark:text-slate-400 font-mono mt-0.5">
+                              <p className="text-[11.5px] text-[var(--tadbir-text-muted)] font-mono mt-0.5">
                                 {line.sku}
                               </p>
-                              <p className="text-[11.5px] text-[#354B7C] dark:text-[#8FB0F0] mt-1 inline-flex items-center gap-1">
+                              <p className="text-[11.5px] text-[var(--tadbir-primary-text)] mt-1 inline-flex items-center gap-1">
                                 <Info className="w-3 h-3 shrink-0" />
                                 <span>
                                   {line.priceSourceLabel}: {line.priceExplanation}
@@ -684,16 +684,16 @@ export function InvoiceDetailPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-center tabular-nums font-medium text-[#171F2E] dark:text-slate-100">
+                        <td className="py-3.5 px-4 text-center tabular-nums font-medium text-[var(--tadbir-text-primary)]">
                           {formatPersianNumber(line.quantity)}
                         </td>
-                        <td className="py-3.5 px-4 text-left tabular-nums text-[#171F2E] dark:text-slate-200 whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-left tabular-nums text-[var(--tadbir-text-primary)] whitespace-nowrap">
                           {formatToman(line.unitPrice)}
                         </td>
-                        <td className="py-3.5 px-4 text-left tabular-nums text-[#A86B14] dark:text-amber-400 whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-left tabular-nums text-[var(--tadbir-warning-fg)] whitespace-nowrap">
                           {calc.discountAmount > 0 ? `− ${formatToman(calc.discountAmount)}` : '—'}
                         </td>
-                        <td className="py-3.5 px-4 text-left tabular-nums font-semibold text-[#171F2E] dark:text-slate-100 whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-left tabular-nums font-semibold text-[var(--tadbir-text-primary)] whitespace-nowrap">
                           {formatToman(calc.netTotal)}
                         </td>
                       </tr>
@@ -707,16 +707,16 @@ export function InvoiceDetailPage() {
           {/* Shipment, Carrier & Tracking Management Card (Issued Invoices) */}
           {isIssued && (
             <section className="woodsy-card overflow-hidden no-print">
-              <div className="px-5 py-4 border-b border-[#EDF0F6] dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+              <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#EEF2F9] dark:bg-[#4663A2]/25 text-[#354B7C] dark:text-[#8FB0F0] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--tadbir-surface-selected)] dark:bg-[#4663A2]/25 text-[var(--tadbir-primary-text)] flex items-center justify-center shrink-0">
                     <Truck className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <h2 className="text-[15.5px] font-semibold text-[#171F2E] dark:text-slate-100">
+                    <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                       رهگیری ارسال، باربری و کد پیگیری پستی
                     </h2>
-                    <p className="text-[12px] text-[#6F7A90] dark:text-slate-400 mt-0.5">
+                    <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                       وضعیت بسته‌بندی، تحویل به باربری و کد رهگیری مرسوله را مستقیماً روی فاکتور ثبت کنید.
                     </p>
                   </div>
@@ -759,10 +759,10 @@ export function InvoiceDetailPage() {
                         }}
                         className={`p-3 rounded-xl border text-right transition-all cursor-pointer ${
                           isCurrent
-                            ? 'bg-[#EEF2F9] dark:bg-[#4663A2]/25 border-[#354B7C] dark:border-[#6B8BD6] text-[#171F2E] dark:text-slate-100'
+                            ? 'bg-[var(--tadbir-surface-selected)] dark:bg-[#4663A2]/25 border-[var(--tadbir-primary)] dark:border-[#6B8BD6] text-[var(--tadbir-text-primary)]'
                             : isCompleted
-                              ? 'bg-[#F4FBF8] dark:bg-emerald-500/10 border-[#C9E7DA] dark:border-emerald-500/30 text-[#1D7A56] dark:text-emerald-300'
-                              : 'bg-[#FAFBFD] dark:bg-[#0F172A]/70 border-[#E4E8F1] dark:border-slate-800 text-[#6F7A90] dark:text-slate-400 hover:border-[#CBD3E3] dark:hover:border-slate-700'
+                              ? 'bg-[#F4FBF8] dark:bg-emerald-500/10 border-[#C9E7DA] dark:border-emerald-500/30 text-[var(--tadbir-success-fg)]'
+                              : 'bg-[var(--tadbir-glass-subtle)] border-[var(--tadbir-border-subtle)] text-[var(--tadbir-text-muted)] hover:border-[#CBD3E3] dark:hover:border-slate-700'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -773,8 +773,8 @@ export function InvoiceDetailPage() {
                             <CheckCircle2
                               className={`w-4 h-4 shrink-0 ${
                                 isCurrent
-                                  ? 'text-[#354B7C] dark:text-[#8FB0F0]'
-                                  : 'text-[#1D7A56] dark:text-emerald-400'
+                                  ? 'text-[var(--tadbir-primary-text)]'
+                                  : 'text-[var(--tadbir-success-fg)]'
                               }`}
                             />
                           ) : (
@@ -828,7 +828,7 @@ export function InvoiceDetailPage() {
                         aria-label="کپی کد پیگیری"
                       >
                         {copiedTracking ? (
-                          <Check className="w-4 h-4 text-[#1D7A56]" />
+                          <Check className="w-4 h-4 text-[var(--tadbir-success-fg)]" />
                         ) : (
                           <Copy className="w-4 h-4" />
                         )}
@@ -865,13 +865,13 @@ export function InvoiceDetailPage() {
                   </Field>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#EDF0F6] dark:border-slate-800/80">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[var(--tadbir-border-subtle)]">
                   <input
                     type="text"
                     value={shipNotes}
                     onChange={(e) => setShipNotes(e.target.value)}
                     placeholder="یادداشت بسته‌بندی یا شماره تماس راننده باربری..."
-                    className="flex-1 h-9 rounded-lg border border-[#DCE2EE] dark:border-slate-700/80 bg-[#F7F9FC] dark:bg-[#0F172A] px-3 text-[12.5px] text-[#171F2E] dark:text-slate-100 placeholder:text-[#8A94A8] dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#111A2B] focus:border-[#354B7C] dark:focus:border-[#6B8BD6] focus:outline-none"
+                    className="flex-1 h-9 rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[12.5px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] dark:placeholder:text-slate-500 focus:bg-[var(--tadbir-control-bg)] dark:focus:bg-[#111A2B] focus:border-[var(--tadbir-primary)] dark:focus:border-[#6B8BD6] focus:outline-none"
                   />
                   <Button
                     variant="primary"
@@ -889,23 +889,23 @@ export function InvoiceDetailPage() {
           {/* Linked Sales Returns Summary Card (when returns exist for this invoice) */}
           {linkedReturns.length > 0 && (
             <section className="woodsy-card overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#EDF0F6] dark:border-slate-800/80 flex items-center justify-between gap-3">
+              <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-[#171F2E] dark:text-slate-100">
+                  <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                     اسناد برگشت از فروش ثبت‌شده ({formatPersianNumber(linkedReturns.length)})
                   </h2>
-                  <p className="text-[12px] text-[#6F7A90] dark:text-slate-400 mt-0.5">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                     مبلغ مرجوعی از بدهی مشتری کسر و اقلام به انبار فروش یا قرنطینه هدایت شده‌اند.
                   </p>
                 </div>
                 <Link
                   to="/sales/returns"
-                  className="text-[12.5px] font-medium text-[#354B7C] dark:text-[#8FB0F0] hover:underline"
+                  className="text-[12.5px] font-medium text-[var(--tadbir-primary-text)] hover:underline"
                 >
                   مشاهده همه مرجوعی‌ها
                 </Link>
               </div>
-              <div className="divide-y divide-[#EDF0F6] dark:divide-slate-800/70">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {linkedReturns.map((ret) => (
                   <div
                     key={ret.id}
@@ -913,29 +913,29 @@ export function InvoiceDetailPage() {
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-                        <span className="font-mono font-semibold text-[#354B7C] dark:text-[#8FB0F0]" dir="ltr">
+                        <span className="font-mono font-semibold text-[var(--tadbir-primary-text)]" dir="ltr">
                           {ret.returnNumber}
                         </span>
-                        <span className="text-[#CBD3E3] dark:text-slate-600">·</span>
-                        <span className="text-[#6F7A90] dark:text-slate-400 tabular-nums">{ret.returnDateJalali}</span>
+                        <span className="text-[var(--tadbir-text-disabled)]">·</span>
+                        <span className="text-[var(--tadbir-text-muted)] tabular-nums">{ret.returnDateJalali}</span>
                         {ret.healthyUnitsCount > 0 && (
-                          <span className="text-[11.5px] text-[#1D7A56] dark:text-emerald-400 font-medium">
+                          <span className="text-[11.5px] text-[var(--tadbir-success-fg)] font-medium">
                             {formatPersianNumber(ret.healthyUnitsCount)} عدد سالم ← انبار
                           </span>
                         )}
                         {ret.damagedUnitsCount > 0 && (
                           <Link
                             to="/inventory/quality"
-                            className="inline-flex items-center gap-1 text-[11.5px] text-[#C23B4B] dark:text-rose-400 font-medium hover:underline"
+                            className="inline-flex items-center gap-1 text-[11.5px] text-[var(--tadbir-error-fg)] font-medium hover:underline"
                           >
                             <ShieldAlert className="w-3.5 h-3.5" />
                             {formatPersianNumber(ret.damagedUnitsCount)} عدد آسیب‌دیده ← قرنطینه
                           </Link>
                         )}
                       </div>
-                      {ret.note && <p className="text-[12px] text-[#5B657A] dark:text-slate-400">{ret.note}</p>}
+                      {ret.note && <p className="text-[12px] text-[var(--tadbir-text-secondary)]">{ret.note}</p>}
                     </div>
-                    <span className="text-[13.5px] font-semibold text-[#C23B4B] dark:text-rose-400 tabular-nums shrink-0">
+                    <span className="text-[13.5px] font-semibold text-[var(--tadbir-error-fg)] tabular-nums shrink-0">
                       − {formatToman(ret.totalCreditToman)}
                     </span>
                   </div>
@@ -961,12 +961,12 @@ export function InvoiceDetailPage() {
           {/* Payment History Ledger */}
           {!isProforma && (
             <section className="woodsy-card overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#EDF0F6] dark:border-slate-800/80 flex items-center justify-between gap-3">
+              <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-[15.5px] font-semibold text-[#171F2E] dark:text-slate-100">
+                  <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                     سوابق دریافتی‌ها و تسویه
                   </h2>
-                  <p className="text-[12.5px] text-[#6F7A90] dark:text-slate-400 mt-0.5">
+                  <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                     پرداخت‌های ثبت‌شده مستقل از صدور فاکتور
                   </p>
                 </div>
@@ -983,31 +983,31 @@ export function InvoiceDetailPage() {
               </div>
 
               {invoice.payments.length === 0 ? (
-                <div className="px-5 py-8 text-center text-[13px] text-[#6F7A90] dark:text-slate-400">
+                <div className="px-5 py-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                   هنوز پرداختی برای این فاکتور ثبت نشده است.
                 </div>
               ) : (
-                <div className="divide-y divide-[#EDF0F6] dark:divide-slate-800/70">
+                <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                   {invoice.payments.map((pay) => (
                     <div
                       key={pay.id}
-                      className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F8FAFD] dark:hover:bg-slate-800/35"
+                      className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--tadbir-surface-hover)]"
                     >
                       <div className="min-w-0">
-                        <p className="text-[13.5px] font-medium text-[#171F2E] dark:text-slate-100">
+                        <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">
                           {pay.methodLabel} · {pay.accountName}
                         </p>
-                        <p className="text-[12px] text-[#6F7A90] dark:text-slate-400 mt-0.5 tabular-nums">
+                        <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5 tabular-nums">
                           تاریخ: {pay.dateJalali} · کد پیگیری:{' '}
                           <span className="font-mono">{pay.referenceNumber || '—'}</span>
                           {pay.note ? ` · ${pay.note}` : ''}
                         </p>
                       </div>
                       <div className="flex items-center gap-2.5 shrink-0 no-print">
-                        <span className="text-[14px] font-semibold text-[#1D7A56] dark:text-emerald-400 tabular-nums whitespace-nowrap">
+                        <span className="text-[14px] font-semibold text-[var(--tadbir-success-fg)] tabular-nums whitespace-nowrap">
                           + {formatToman(pay.amount)}
                         </span>
-                        <div className="flex items-center gap-1 border-r border-[#E8ECF4] dark:border-slate-800 pr-2.5">
+                        <div className="flex items-center gap-1 border-r border-[var(--tadbir-border-subtle)] pr-2.5">
                           <button
                             type="button"
                             disabled={!canEditPayments}
@@ -1018,7 +1018,7 @@ export function InvoiceDetailPage() {
                             }
                             aria-label={`ویرایش پرداخت ${pay.referenceNumber}`}
                             onClick={() => setEditingPayment(pay)}
-                            className="p-1.5 rounded-lg text-[#5B657A] dark:text-slate-400 hover:text-[#354B7C] dark:hover:text-[#8FB0F0] hover:bg-[#EDF1F9] dark:hover:bg-slate-800 disabled:opacity-35 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-primary-text)] dark:hover:text-[#8FB0F0] hover:bg-[var(--tadbir-glass-subtle)] dark:hover:bg-slate-800 disabled:opacity-35 transition-colors cursor-pointer"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
@@ -1032,7 +1032,7 @@ export function InvoiceDetailPage() {
                             }
                             aria-label={`حذف پرداخت ${pay.referenceNumber}`}
                             onClick={() => setDeletingPayment(pay)}
-                            className="p-1.5 rounded-lg text-[#C23B4B] dark:text-rose-400 hover:bg-[#FDF1F2] dark:hover:bg-rose-500/15 disabled:opacity-35 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] dark:hover:bg-rose-500/15 disabled:opacity-35 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1049,26 +1049,26 @@ export function InvoiceDetailPage() {
         {/* Left Column: Financial Summary, Notes, Attached Files */}
         <div className="lg:col-span-4 space-y-6">
           <section className="woodsy-card p-5 space-y-4">
-            <h2 className="text-[15.5px] font-semibold text-[#171F2E] dark:text-slate-100 pb-3 border-b border-[#EDF0F6] dark:border-slate-800/80">
+            <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)] pb-3 border-b border-[var(--tadbir-border-subtle)]">
               خلاصه مالی سند
             </h2>
 
             <div className="space-y-2.5 text-[13px]">
-              <div className="flex items-center justify-between text-[#535E73] dark:text-slate-300">
+              <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)]">
                 <span>جمع ناخالص اقلام</span>
                 <span className="tabular-nums">{formatToman(invoice.subtotal)}</span>
               </div>
-              <div className="flex items-center justify-between text-[#535E73] dark:text-slate-300">
+              <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)]">
                 <span>مجموع تخفیف ردیف‌ها</span>
-                <span className="tabular-nums text-[#A86B14] dark:text-amber-400">
+                <span className="tabular-nums text-[var(--tadbir-warning-fg)]">
                   {invoice.itemDiscountsTotal > 0
                     ? `− ${formatToman(invoice.itemDiscountsTotal)}`
                     : '۰ تومان'}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[#535E73] dark:text-slate-300">
+              <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)]">
                 <span>تخفیف کلی فاکتور</span>
-                <span className="tabular-nums text-[#A86B14] dark:text-amber-400">
+                <span className="tabular-nums text-[var(--tadbir-warning-fg)]">
                   {invoice.invoiceDiscountAmount > 0
                     ? `− ${formatToman(invoice.invoiceDiscountAmount)}`
                     : '۰ تومان'}
@@ -1076,7 +1076,7 @@ export function InvoiceDetailPage() {
               </div>
 
               {(invoice.returnedTotalToman ?? 0) > 0 && (
-                <div className="flex items-center justify-between text-[#C23B4B] dark:text-rose-400">
+                <div className="flex items-center justify-between text-[var(--tadbir-error-fg)]">
                   <span>کسر بابت برگشت از فروش</span>
                   <span className="tabular-nums font-medium">
                     − {formatToman(invoice.returnedTotalToman ?? 0)}
@@ -1084,20 +1084,20 @@ export function InvoiceDetailPage() {
                 </div>
               )}
 
-              <div className="pt-3 border-t border-[#E3E7F0] dark:border-slate-800 flex items-center justify-between">
-                <span className="font-semibold text-[#171F2E] dark:text-slate-100">
+              <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] flex items-center justify-between">
+                <span className="font-semibold text-[var(--tadbir-text-primary)]">
                   {(invoice.returnedTotalToman ?? 0) > 0
                     ? 'خالص نهایی پس از مرجوعی'
                     : 'مبلغ قابل پرداخت'}
                 </span>
-                <span className="text-[17px] font-bold text-[#354B7C] dark:text-[#8FB0F0] tabular-nums">
+                <span className="text-[17px] font-bold text-[var(--tadbir-primary-text)] tabular-nums">
                   {formatToman(effectiveNetAfterReturns)}
                 </span>
               </div>
 
               {!isProforma && (
                 <>
-                  <div className="flex items-center justify-between text-[#1D7A56] dark:text-emerald-400">
+                  <div className="flex items-center justify-between text-[var(--tadbir-success-fg)]">
                     <span>جمع پرداخت‌شده</span>
                     <span className="tabular-nums font-medium">
                       {formatToman(invoice.paidAmount)}
@@ -1105,12 +1105,12 @@ export function InvoiceDetailPage() {
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-[#535E73] dark:text-slate-300">مانده قابل دریافت</span>
+                    <span className="text-[var(--tadbir-text-secondary)]">مانده قابل دریافت</span>
                     <span
                       className={`tabular-nums font-semibold ${
                         invoice.remainingAmount > 0
-                          ? 'text-[#C23B4B] dark:text-rose-400'
-                          : 'text-[#1D7A56] dark:text-emerald-400'
+                          ? 'text-[var(--tadbir-error-fg)]'
+                          : 'text-[var(--tadbir-success-fg)]'
                       }`}
                     >
                       {formatToman(invoice.remainingAmount)}
@@ -1122,24 +1122,24 @@ export function InvoiceDetailPage() {
           </section>
 
           <section className="woodsy-card p-5 space-y-2">
-            <h3 className="text-[14px] font-semibold text-[#171F2E] dark:text-slate-100">یادداشت و جزئیات ثبت</h3>
-            <p className="text-[13px] text-[#535E73] dark:text-slate-300 leading-relaxed">
+            <h3 className="text-[14px] font-semibold text-[var(--tadbir-text-primary)]">یادداشت و جزئیات ثبت</h3>
+            <p className="text-[13px] text-[var(--tadbir-text-secondary)] leading-relaxed">
               {invoice.notes || 'یادداشتی برای این فاکتور ثبت نشده است.'}
             </p>
-            <p className="text-[12px] text-[#6F7A90] dark:text-slate-400 pt-2 border-t border-[#EDF0F6] dark:border-slate-800/80">
-              ثبت‌کننده سند: <strong className="text-[#171F2E] dark:text-slate-100">{invoice.createdBy}</strong>
+            <p className="text-[12px] text-[var(--tadbir-text-muted)] pt-2 border-t border-[var(--tadbir-border-subtle)]">
+              ثبت‌کننده سند: <strong className="text-[var(--tadbir-text-primary)]">{invoice.createdBy}</strong>
             </p>
           </section>
 
           <section className="woodsy-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-[14px] font-semibold text-[#171F2E] dark:text-slate-100">پیوست‌ها و رسیدها</h3>
-              <Link to="/media" className="text-[12px] text-[#354B7C] dark:text-[#8FB0F0] hover:underline">
+              <h3 className="text-[14px] font-semibold text-[var(--tadbir-text-primary)]">پیوست‌ها و رسیدها</h3>
+              <Link to="/media" className="text-[12px] text-[var(--tadbir-primary-text)] hover:underline">
                 مدیریت فایل‌ها
               </Link>
             </div>
             {attachedFiles.length === 0 ? (
-              <p className="text-[12.5px] text-[#6F7A90] dark:text-slate-400">
+              <p className="text-[12.5px] text-[var(--tadbir-text-muted)]">
                 رسید یا فایل پیوستی برای این فاکتور ثبت نشده است.
               </p>
             ) : (
@@ -1147,14 +1147,14 @@ export function InvoiceDetailPage() {
                 {attachedFiles.map((file) => (
                   <div
                     key={file.id}
-                    className="p-2.5 rounded-xl bg-[#F7F9FC] dark:bg-[#0F172A] border border-[#E8ECF4] dark:border-slate-800 flex items-center gap-2.5"
+                    className="p-2.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] flex items-center gap-2.5"
                   >
-                    <FileText className="w-4 h-4 text-[#354B7C] dark:text-[#8FB0F0] shrink-0" />
+                    <FileText className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[12.5px] font-medium text-[#171F2E] dark:text-slate-100 truncate">
+                      <p className="text-[12.5px] font-medium text-[var(--tadbir-text-primary)] truncate">
                         {file.name}
                       </p>
-                      <p className="text-[11.5px] text-[#6F7A90] dark:text-slate-400">{file.altText}</p>
+                      <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">{file.altText}</p>
                     </div>
                   </div>
                 ))}

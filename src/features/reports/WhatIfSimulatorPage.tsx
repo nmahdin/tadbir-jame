@@ -189,7 +189,7 @@ export function WhatIfSimulatorPage() {
       {/* Safe Preview Notice */}
       <div className="rounded-2xl bg-[#EEF2FA] border border-[#D4DFF2] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 text-[13px] text-[#283B66]">
-          <ShieldCheck className="w-4 h-4 text-[#354B7C] shrink-0" />
+          <ShieldCheck className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0" />
           <span>
             <strong>حالت پیش‌نمایش امن فعال است:</strong> تمام محاسبات زیر صرفاً شبیه‌سازی بوده و تا زمان تأیید صریح شما هیچ تغییری در قیمت‌ها، انبار یا حساب‌های مالی اعمال نمی‌شود.
           </span>
@@ -226,16 +226,16 @@ export function WhatIfSimulatorPage() {
         {activeTab === 'price' && priceSim && selectedPriceProduct && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Controls */}
-            <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E4E8F1] p-5 space-y-5">
+            <div className="lg:col-span-5 ocean-panel p-5 space-y-5">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">پارامترهای سناریو قیمت</h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">پارامترهای سناریو قیمت</h2>
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   محصول و درصد افزایش یا کاهش قیمت را تنظیم کنید.
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[12.5px] font-medium text-[#374258]">انتخاب محصول</label>
+                <label className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">انتخاب محصول</label>
                 <CustomSelect
                   value={priceProductId}
                   onChange={setPriceProductId}
@@ -246,10 +246,10 @@ export function WhatIfSimulatorPage() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[12.5px]">
-                  <span className="font-medium text-[#374258]">درصد تغییر قیمت فروش</span>
+                  <span className="font-medium text-[var(--tadbir-text-secondary)]">درصد تغییر قیمت فروش</span>
                   <span
                     className={`font-bold tabular-nums ${
-                      priceChangePct >= 0 ? 'text-[#1E7A56]' : 'text-[#C23B4B]'
+                      priceChangePct >= 0 ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-error-fg)]'
                     }`}
                   >
                     {priceChangePct > 0 ? `+${toPersianDigits(priceChangePct)}٪` : `${toPersianDigits(priceChangePct)}٪`}
@@ -262,7 +262,7 @@ export function WhatIfSimulatorPage() {
                   step={1}
                   value={priceChangePct}
                   onChange={(e) => setPriceChangePct(Number(e.target.value))}
-                  className="w-full accent-[#354B7C] cursor-pointer"
+                  className="w-full accent-[var(--tadbir-primary)] cursor-pointer"
                 />
                 <div className="flex justify-between text-[11px] text-[#838EA3] tabular-nums">
                   <span>۳۰٪−</span>
@@ -275,7 +275,7 @@ export function WhatIfSimulatorPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-[12px] font-medium text-[#374258]">
+                  <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">
                     فروش ماهانه پایه (عدد)
                   </label>
                   <input
@@ -284,11 +284,11 @@ export function WhatIfSimulatorPage() {
                     max={500}
                     value={monthlyUnitsBaseline}
                     onChange={(e) => setMonthlyUnitsBaseline(Math.max(1, Number(e.target.value) || 1))}
-                    className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] tabular-nums focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                    className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] tabular-nums focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[12px] font-medium text-[#374258]">حساسیت تقاضا</label>
+                  <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">حساسیت تقاضا</label>
                   <CustomSelect
                     value={String(elasticity)}
                     onChange={(v) => setElasticity(Number(v))}
@@ -327,47 +327,47 @@ export function WhatIfSimulatorPage() {
             {/* Live Preview */}
             <div className="lg:col-span-7 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                  <p className="text-[12px] text-[#6F7A90]">قیمت پیش‌بینی‌شده</p>
-                  <p className="text-[19px] font-bold text-[#171F2E] tabular-nums mt-1">
+                <div className="ocean-panel p-4">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">قیمت پیش‌بینی‌شده</p>
+                  <p className="text-[19px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
                     {formatToman(priceSim.simulatedPrice)}
                   </p>
-                  <p className="text-[11px] text-[#7A8599] mt-1 tabular-nums">
+                  <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
                     فعلی: {formatToman(priceSim.currentPrice)}
                   </p>
                 </div>
-                <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                  <p className="text-[12px] text-[#6F7A90]">حاشیه سود جدید</p>
-                  <p className="text-[19px] font-bold text-[#354B7C] tabular-nums mt-1">
+                <div className="ocean-panel p-4">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">حاشیه سود جدید</p>
+                  <p className="text-[19px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
                     {toPersianDigits(priceSim.simulatedMarginPercent)}٪
                   </p>
                   <p
                     className={`text-[11px] font-medium mt-1 tabular-nums ${
-                      priceSim.marginDeltaPoints >= 0 ? 'text-[#1E7A56]' : 'text-[#C23B4B]'
+                      priceSim.marginDeltaPoints >= 0 ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-error-fg)]'
                     }`}
                   >
                     {priceSim.marginDeltaPoints >= 0 ? '+' : ''}
                     {toPersianDigits(priceSim.marginDeltaPoints)} واحد درصد نسبت به {toPersianDigits(priceSim.currentMarginPercent)}٪
                   </p>
                 </div>
-                <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                  <p className="text-[12px] text-[#6F7A90]">تغییر سود ماهانه</p>
+                <div className="ocean-panel p-4">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">تغییر سود ماهانه</p>
                   <p
                     className={`text-[19px] font-bold tabular-nums mt-1 ${
-                      priceSim.monthlyProfitDelta >= 0 ? 'text-[#1E7A56]' : 'text-[#C23B4B]'
+                      priceSim.monthlyProfitDelta >= 0 ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-error-fg)]'
                     }`}
                   >
                     {priceSim.monthlyProfitDelta >= 0 ? '+' : ''}
                     {formatToman(priceSim.monthlyProfitDelta)}
                   </p>
-                  <p className="text-[11px] text-[#7A8599] mt-1">
+                  <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">
                     حجم فروش تخمینی: {formatPersianNumber(priceSim.projectedMonthlyUnits)} عدد
                   </p>
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#E4E8F1] p-5">
-                <h3 className="text-[14px] font-semibold text-[#171F2E] mb-3">
+              <div className="ocean-panel p-5">
+                <h3 className="text-[14px] font-semibold text-[var(--tadbir-text-primary)] mb-3">
                   مقایسه سود ماهانه (وضعیت فعلی در برابر سناریو شبیه‌سازی)
                 </h3>
                 <div className="h-[210px] w-full" dir="ltr">
@@ -389,7 +389,7 @@ export function WhatIfSimulatorPage() {
                       <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#47536A' }} axisLine={false} tickLine={false} />
                       <YAxis
                         tickFormatter={(v: number) => formatCompactToman(v)}
-                        tick={{ fontSize: 11, fill: '#6F7A90' }}
+                        tick={{ fontSize: 11, fill: 'var(--tadbir-text-muted)' }}
                         axisLine={false}
                         tickLine={false}
                         width={64}
@@ -403,7 +403,7 @@ export function WhatIfSimulatorPage() {
                           textAlign: 'right',
                         }}
                       />
-                      <Bar dataKey="profit" fill="#354B7C" radius={[8, 8, 0, 0]} maxBarSize={68} />
+                      <Bar dataKey="profit" fill="var(--tadbir-primary)" radius={[8, 8, 0, 0]} maxBarSize={68} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -414,18 +414,18 @@ export function WhatIfSimulatorPage() {
 
         {activeTab === 'bulk_purchase' && bulkSim && selectedBulkProduct && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E4E8F1] p-5 space-y-4">
+            <div className="lg:col-span-5 ocean-panel p-5 space-y-4">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   پارامترهای خرید عمده پیشنهادی
                 </h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   برآورد نیاز نقدینگی، اثر بر میانگین بهای تمام‌شده و نقطه سر‌به‌سر فروش
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[12.5px] font-medium text-[#374258]">کالای هدف خرید</label>
+                <label className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">کالای هدف خرید</label>
                 <CustomSelect
                   value={bulkProductId}
                   onChange={(v) => {
@@ -439,18 +439,18 @@ export function WhatIfSimulatorPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-[12px] font-medium text-[#374258]">تعداد سفارش (عدد)</label>
+                  <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">تعداد سفارش (عدد)</label>
                   <input
                     type="number"
                     min={1}
                     max={5000}
                     value={bulkQty}
                     onChange={(e) => setBulkQty(Math.max(1, Number(e.target.value) || 1))}
-                    className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] tabular-nums focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                    className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] tabular-nums focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[12px] font-medium text-[#374258]">
+                  <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">
                     بهای خرید واحد (تومان)
                   </label>
                   <input
@@ -459,15 +459,15 @@ export function WhatIfSimulatorPage() {
                     step={10000}
                     value={effectiveBulkUnitCost}
                     onChange={(e) => setBulkUnitCost(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] tabular-nums focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                    className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] tabular-nums focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <div className="flex justify-between text-[12.5px]">
-                  <span className="font-medium text-[#374258]">درصد پیش‌پرداخت نقدی</span>
-                  <strong className="text-[#354B7C] tabular-nums">
+                  <span className="font-medium text-[var(--tadbir-text-secondary)]">درصد پیش‌پرداخت نقدی</span>
+                  <strong className="text-[var(--tadbir-primary-text)] tabular-nums">
                     {toPersianDigits(upfrontPercent)}٪
                   </strong>
                 </div>
@@ -478,7 +478,7 @@ export function WhatIfSimulatorPage() {
                   step={5}
                   value={upfrontPercent}
                   onChange={(e) => setUpfrontPercent(Number(e.target.value))}
-                  className="w-full accent-[#354B7C] cursor-pointer"
+                  className="w-full accent-[var(--tadbir-primary)] cursor-pointer"
                 />
               </div>
 
@@ -493,39 +493,39 @@ export function WhatIfSimulatorPage() {
 
             <div className="lg:col-span-7 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                  <p className="text-[12px] text-[#6F7A90]">ارزش کل سفارش خرید</p>
-                  <p className="text-[20px] font-bold text-[#171F2E] tabular-nums mt-1">
+                <div className="ocean-panel p-4">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">ارزش کل سفارش خرید</p>
+                  <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
                     {formatToman(bulkSim.totalPurchaseCost)}
                   </p>
-                  <p className="text-[11px] text-[#7A8599] mt-1">
+                  <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">
                     تعهد مدت‌دار: {formatToman(bulkSim.deferredPayable)}
                   </p>
                 </div>
-                <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                  <p className="text-[12px] text-[#6F7A90]">نقدینگی فوری موردنیاز</p>
-                  <p className="text-[20px] font-bold text-[#354B7C] tabular-nums mt-1">
+                <div className="ocean-panel p-4">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">نقدینگی فوری موردنیاز</p>
+                  <p className="text-[20px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
                     {formatToman(bulkSim.immediateCashNeeded)}
                   </p>
-                  <p className="text-[11px] text-[#7A8599] mt-1">
+                  <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">
                     مانده نقدینگی پس از پرداخت: {formatToman(bulkSim.postPurchaseLiquidCash)}
                   </p>
                 </div>
-                <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                  <p className="text-[12px] text-[#6F7A90]">میانگین جدید بهای تمام‌شده (WAC)</p>
-                  <p className="text-[20px] font-bold text-[#171F2E] tabular-nums mt-1">
+                <div className="ocean-panel p-4">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">میانگین جدید بهای تمام‌شده (WAC)</p>
+                  <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
                     {formatToman(bulkSim.newWeightedAverageCost)}
                   </p>
-                  <p className="text-[11px] text-[#7A8599] mt-1">
+                  <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">
                     بهای میانگین فعلی: {formatToman(selectedBulkProduct.pricing.averageInventoryValuation)}
                   </p>
                 </div>
-                <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                  <p className="text-[12px] text-[#6F7A90]">نقطه سربه‌سر فروش (تعداد)</p>
-                  <p className="text-[20px] font-bold text-[#1E7A56] tabular-nums mt-1">
+                <div className="ocean-panel p-4">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">نقطه سربه‌سر فروش (تعداد)</p>
+                  <p className="text-[20px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1">
                     {formatPersianNumber(bulkSim.breakEvenUnitsAtRetail)} عدد
                   </p>
-                  <p className="text-[11px] text-[#7A8599] mt-1">
+                  <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">
                     برای بازگشت کامل سرمایه خرید با نرخ خرده‌فروشی
                   </p>
                 </div>
@@ -561,18 +561,18 @@ export function WhatIfSimulatorPage() {
 
         {activeTab === 'partner_discount' && partnerSim && selectedDiscountProduct && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E4E8F1] p-5 space-y-4">
+            <div className="lg:col-span-5 ocean-panel p-5 space-y-4">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   پارامترهای تخفیف سفارش همکار
                 </h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   قبل از توافق تخفیف ویژه با فروشگاه همکار، سود دقیق سفارش را بسنجید.
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[12.5px] font-medium text-[#374258]">فروشگاه همکار</label>
+                <label className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">فروشگاه همکار</label>
                 <CustomSelect
                   value={partnerId}
                   onChange={setPartnerId}
@@ -585,7 +585,7 @@ export function WhatIfSimulatorPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[12.5px] font-medium text-[#374258]">محصول سفارش</label>
+                <label className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">محصول سفارش</label>
                 <CustomSelect
                   value={discountProductId}
                   onChange={setDiscountProductId}
@@ -596,18 +596,18 @@ export function WhatIfSimulatorPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-[12px] font-medium text-[#374258]">تعداد سفارش</label>
+                  <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">تعداد سفارش</label>
                   <input
                     type="number"
                     min={1}
                     max={1000}
                     value={discountQty}
                     onChange={(e) => setDiscountQty(Math.max(1, Number(e.target.value) || 1))}
-                    className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] tabular-nums focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                    className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] tabular-nums focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[12px] font-medium text-[#374258]">درصد تخفیف ویژه</label>
+                  <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">درصد تخفیف ویژه</label>
                   <input
                     type="number"
                     min={0}
@@ -616,7 +616,7 @@ export function WhatIfSimulatorPage() {
                     onChange={(e) =>
                       setPartnerDiscountPct(Math.min(60, Math.max(0, Number(e.target.value) || 0)))
                     }
-                    className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] tabular-nums focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                    className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] tabular-nums focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
                   />
                 </div>
               </div>
@@ -624,38 +624,38 @@ export function WhatIfSimulatorPage() {
 
             <div className="lg:col-span-7 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                  <p className="text-[12px] text-[#6F7A90]">مبلغ خالص فاکتور همکار</p>
-                  <p className="text-[19px] font-bold text-[#171F2E] tabular-nums mt-1">
+                <div className="ocean-panel p-4">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">مبلغ خالص فاکتور همکار</p>
+                  <p className="text-[19px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
                     {formatToman(partnerSim.netOrderRevenue)}
                   </p>
-                  <p className="text-[11px] text-[#7A8599] mt-1">
+                  <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">
                     میزان تخفیف: {formatToman(partnerSim.discountAmount)}
                   </p>
                 </div>
-                <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                  <p className="text-[12px] text-[#6F7A90]">سود ناخالص این سفارش</p>
+                <div className="ocean-panel p-4">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">سود ناخالص این سفارش</p>
                   <p
                     className={`text-[19px] font-bold tabular-nums mt-1 ${
-                      partnerSim.netGrossProfit >= 0 ? 'text-[#1E7A56]' : 'text-[#C23B4B]'
+                      partnerSim.netGrossProfit >= 0 ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-error-fg)]'
                     }`}
                   >
                     {formatToman(partnerSim.netGrossProfit)}
                   </p>
-                  <p className="text-[11px] text-[#7A8599] mt-1">
+                  <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">
                     بهای تمام‌شده: {formatToman(partnerSim.totalCogs)}
                   </p>
                 </div>
-                <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                  <p className="text-[12px] text-[#6F7A90]">حاشیه سود نهایی سفارش</p>
+                <div className="ocean-panel p-4">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">حاشیه سود نهایی سفارش</p>
                   <p
                     className={`text-[19px] font-bold tabular-nums mt-1 ${
-                      partnerSim.isBelowSafeMargin ? 'text-[#C23B4B]' : 'text-[#354B7C]'
+                      partnerSim.isBelowSafeMargin ? 'text-[var(--tadbir-error-fg)]' : 'text-[var(--tadbir-primary-text)]'
                     }`}
                   >
                     {toPersianDigits(partnerSim.marginPercent)}٪
                   </p>
-                  <p className="text-[11px] text-[#7A8599] mt-1">کف امن پیشنهادی: ۱۸٪</p>
+                  <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">کف امن پیشنهادی: ۱۸٪</p>
                 </div>
               </div>
 
@@ -706,19 +706,19 @@ export function WhatIfSimulatorPage() {
         }
       >
         {selectedPriceProduct && priceSim && (
-          <div className="space-y-3 text-[13px] text-[#374258]">
+          <div className="space-y-3 text-[13px] text-[var(--tadbir-text-secondary)]">
             <p>
               آیا مایلید قیمت خرده‌فروشی <strong>{selectedPriceProduct.name}</strong> از{' '}
               <span className="tabular-nums font-medium">
                 {formatToman(priceSim.currentPrice)}
               </span>{' '}
               به{' '}
-              <strong className="text-[#354B7C] tabular-nums">
+              <strong className="text-[var(--tadbir-primary-text)] tabular-nums">
                 {formatToman(priceSim.simulatedPrice)}
               </strong>{' '}
               تغییر یابد؟
             </p>
-            <p className="text-[12px] text-[#6F7A90]">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">
               تغییر قیمت به‌صورت خودکار در تاریخچه نسخه‌های محصول نیز ثبت خواهد شد و قابل بازگردانی است.
             </p>
           </div>

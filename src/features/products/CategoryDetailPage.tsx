@@ -159,8 +159,8 @@ export function CategoryDetailPage() {
 
       {/* Hero Info + SEO Card */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-white border border-[#E3E8F2] rounded-2xl p-5 flex flex-col sm:flex-row gap-5">
-          <div className="w-28 h-28 rounded-2xl overflow-hidden border border-[#DCE2EE] bg-[#F5F7FB] shrink-0">
+        <div className="lg:col-span-7 ocean-panel p-5 flex flex-col sm:flex-row gap-5">
+          <div className="w-28 h-28 rounded-2xl overflow-hidden border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] shrink-0">
             <ProgressiveImage
               src={category.imageUrl || PRODUCT_IMAGES.rainbow}
               alt={category.name}
@@ -170,26 +170,26 @@ export function CategoryDetailPage() {
           <div className="flex-1 min-w-0 space-y-2.5">
             <div className="flex flex-wrap items-center gap-3">
               <StatusText tone={isActive ? 'success' : 'neutral'} label={isActive ? 'فعال در کاتالوگ' : 'غیرفعال'} />
-              <span className="text-[12px] font-mono text-[#6F7A90]" dir="ltr">
+              <span className="text-[12px] font-mono text-[var(--tadbir-text-muted)]" dir="ltr">
                 woodsytoys.ir/category/{category.slug}
               </span>
             </div>
             <p className="text-[13.5px] text-[#3F4A5E] leading-relaxed">
               {category.description || 'توضیحی برای این دسته‌بندی ثبت نشده است.'}
             </p>
-            <div className="flex flex-wrap items-center gap-4 pt-1 text-[12.5px] text-[#5B657A]">
-              <span>رده سنی: <strong className="text-[#171F2E]">{category.ageRange}</strong></span>
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-[12.5px] text-[var(--tadbir-text-secondary)]">
+              <span>رده سنی: <strong className="text-[var(--tadbir-text-primary)]">{category.ageRange}</strong></span>
               {parentCategory && (
                 <span>
                   دسته والد:{' '}
-                  <Link to={`/categories/${parentCategory.id}`} className="text-[#354B7C] font-medium hover:underline">
+                  <Link to={`/categories/${parentCategory.id}`} className="text-[var(--tadbir-primary-text)] font-medium hover:underline">
                     {parentCategory.name}
                   </Link>
                 </span>
               )}
               {subCategories.length > 0 && (
                 <span>
-                  زیرمجموعه‌ها: <strong className="text-[#171F2E] tabular-nums">{formatPersianNumber(subCategories.length)}</strong>
+                  زیرمجموعه‌ها: <strong className="text-[var(--tadbir-text-primary)] tabular-nums">{formatPersianNumber(subCategories.length)}</strong>
                 </span>
               )}
             </div>
@@ -197,19 +197,19 @@ export function CategoryDetailPage() {
         </div>
 
         {/* SEO Preview Box */}
-        <div className="lg:col-span-5 bg-white border border-[#E3E8F2] rounded-2xl p-5">
-          <div className="flex items-center gap-2 text-[13px] font-semibold text-[#171F2E] mb-3">
-            <Globe className="w-4 h-4 text-[#354B7C]" />
+        <div className="lg:col-span-5 ocean-panel p-5">
+          <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--tadbir-text-primary)] mb-3">
+            <Globe className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
             <span>پیش‌نمایش سئو در گوگل</span>
           </div>
-          <div className="rounded-xl border border-[#EDF1F7] bg-[#FAFBFD] p-3.5 space-y-1">
-            <p className="text-[11.5px] text-[#1D7A56] font-mono truncate" dir="ltr">
+          <div className="rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] p-3.5 space-y-1">
+            <p className="text-[11.5px] text-[var(--tadbir-success-fg)] font-mono truncate" dir="ltr">
               https://woodsytoys.ir/category/{category.slug}
             </p>
             <p className="text-[14px] font-semibold text-[#1A4D99] leading-snug">
               {category.seoTitle || `${category.name} | فروشگاه اسباب‌بازی چوبی وودزی تویز`}
             </p>
-            <p className="text-[12px] text-[#5B657A] leading-relaxed line-clamp-2">
+            <p className="text-[12px] text-[var(--tadbir-text-secondary)] leading-relaxed line-clamp-2">
               {category.seoDescription || category.description || 'مجموعه کامل اسباب‌بازی‌های چوبی دست‌ساز و استاندارد.'}
             </p>
           </div>
@@ -218,39 +218,39 @@ export function CategoryDetailPage() {
 
       {/* KPI Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">تعداد محصولات این دسته</p>
-          <p className="text-[22px] font-bold text-[#171F2E] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">تعداد محصولات این دسته</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {formatPersianNumber(categoryProducts.length)} محصول
           </p>
         </div>
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">مجموع موجودی قابل فروش (کل انبارها)</p>
-          <p className="text-[22px] font-bold text-[#354B7C] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">مجموع موجودی قابل فروش (کل انبارها)</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
             {formatPersianNumber(metrics.totalAvailableStock)} عدد
           </p>
         </div>
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">درآمد فروش ثبت‌شده این دسته</p>
-          <p className="text-[22px] font-bold text-[#1D7A56] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">درآمد فروش ثبت‌شده این دسته</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1">
             {formatToman(metrics.totalRevenue)}
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-0.5 tabular-nums">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5 tabular-nums">
             {formatPersianNumber(metrics.totalUnitsSold)} عدد فروش در فاکتورهای صادرشده
           </p>
         </div>
       </section>
 
       {/* Products in Category Table */}
-      <section className="bg-white border border-[#E3E8F2] rounded-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#EDF1F7] flex items-center justify-between">
+      <section className="ocean-panel overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Package className="w-4 h-4 text-[#354B7C]" />
-            <h2 className="text-[15px] font-bold text-[#171F2E]">
+            <Package className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+            <h2 className="text-[15px] font-bold text-[var(--tadbir-text-primary)]">
               محصولات زیرمجموعه «{category.name}»
             </h2>
           </div>
-          <span className="text-[12px] text-[#6F7A90] tabular-nums">
+          <span className="text-[12px] text-[var(--tadbir-text-muted)] tabular-nums">
             {formatPersianNumber(categoryProducts.length)} کالا
           </span>
         </div>
@@ -270,7 +270,7 @@ export function CategoryDetailPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-right">
-              <thead className="bg-[#F7F9FC] text-[12px] text-[#5B657A] border-b border-[#E8ECF4]">
+              <thead className="bg-[var(--tadbir-glass-subtle)] text-[12px] text-[var(--tadbir-text-secondary)] border-b border-[var(--tadbir-border-subtle)]">
                 <tr>
                   <th className="py-3 px-4 font-medium">کالا</th>
                   <th className="py-3 px-4 font-medium">قیمت خرده‌فروشی</th>
@@ -286,7 +286,7 @@ export function CategoryDetailPage() {
                     <tr key={prod.id} className="hover:bg-[#F9FBFE] transition-colors">
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#E3E8F2] bg-[#F5F7FB] shrink-0">
+                          <div className="w-10 h-10 rounded-xl overflow-hidden border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] shrink-0">
                             <ProgressiveImage
                               src={prod.imageUrl}
                               alt={prod.name}
@@ -296,23 +296,23 @@ export function CategoryDetailPage() {
                           <div>
                             <Link
                               to={`/products/${prod.id}`}
-                              className="font-medium text-[#171F2E] hover:text-[#354B7C] block"
+                              className="font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] block"
                             >
                               {prod.name}
                             </Link>
-                            <span className="text-[11.5px] font-mono text-[#7A859C]">{prod.sku}</span>
+                            <span className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)]">{prod.sku}</span>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-4 font-semibold text-[#171F2E] tabular-nums">
+                      <td className="py-3 px-4 font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                         {formatToman(prod.pricing.retailStandardPrice)}
                       </td>
                       <td className="py-3 px-4 tabular-nums">
                         <span
                           className={`font-semibold ${
                             stockSummary.availableQty <= prod.lowStockThreshold
-                              ? 'text-[#C23B4B]'
-                              : 'text-[#171F2E]'
+                              ? 'text-[var(--tadbir-error-fg)]'
+                              : 'text-[var(--tadbir-text-primary)]'
                           }`}
                         >
                           {formatPersianNumber(stockSummary.availableQty)} عدد
@@ -340,14 +340,14 @@ export function CategoryDetailPage() {
                         <div className="inline-flex items-center gap-2">
                           <Link
                             to={`/products/${prod.id}`}
-                            className="text-[12.5px] font-medium text-[#354B7C] hover:underline"
+                            className="text-[12.5px] font-medium text-[var(--tadbir-primary-text)] hover:underline"
                           >
                             مشاهده
                           </Link>
-                          <span className="text-[#CBD3E3]">|</span>
+                          <span className="text-[var(--tadbir-text-disabled)]">|</span>
                           <Link
                             to={`/products/${prod.id}/edit`}
-                            className="text-[12.5px] font-medium text-[#5B657A] hover:text-[#171F2E]"
+                            className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)]"
                           >
                             ویرایش
                           </Link>
@@ -396,11 +396,11 @@ export function CategoryDetailPage() {
               <Input value={ageRange} onChange={(e) => setAgeRange(e.target.value)} />
             </Field>
           </div>
-          <div className="flex items-center gap-4 p-3 rounded-xl border border-[#E3E8F2] bg-[#FAFBFD]">
-            <div className="w-14 h-14 rounded-xl overflow-hidden border border-[#DCE2EE] shrink-0">
+          <div className="flex items-center gap-4 p-3 rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)]">
+            <div className="w-14 h-14 rounded-xl overflow-hidden border border-[var(--tadbir-control-border)] shrink-0">
               <ProgressiveImage src={imageUrl} alt={name} className="w-full h-full object-cover" />
             </div>
-            <div className="flex-1 min-w-0 text-[12px] text-[#6F7A90] truncate" dir="ltr">
+            <div className="flex-1 min-w-0 text-[12px] text-[var(--tadbir-text-muted)] truncate" dir="ltr">
               {imageUrl}
             </div>
             <Button type="button" variant="secondary" size="sm" onClick={() => setMediaOpen(true)}>
@@ -419,10 +419,10 @@ export function CategoryDetailPage() {
               <Input value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} />
             </Field>
           </div>
-          <div className="flex items-center justify-between pt-2 border-t border-[#EDF1F7]">
+          <div className="flex items-center justify-between pt-2 border-t border-[var(--tadbir-border-subtle)]">
             <div className="flex items-center gap-2.5">
               <ToggleSwitch checked={active} onChange={setActive} ariaLabel="فعال بودن دسته" />
-              <span className="text-[13px] font-medium text-[#171F2E]">
+              <span className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">
                 {active ? 'فعال' : 'غیرفعال'}
               </span>
             </div>

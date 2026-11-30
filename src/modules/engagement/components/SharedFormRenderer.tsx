@@ -345,7 +345,7 @@ export const SharedFormRenderer: React.FC<SharedFormRendererProps> = ({
                   className={`px-3 py-1.5 rounded-xl text-[12.5px] border transition-colors cursor-pointer ${
                     selected
                       ? 'bg-[#2563EB] text-white border-[#2563EB] font-semibold'
-                      : 'bg-[var(--ocean-surface)] text-[var(--ocean-ink-secondary)] border-[var(--ocean-border)] hover:bg-[#EBF2FF] dark:hover:bg-white/10'
+                      : 'bg-[var(--ocean-surface)] text-[var(--ocean-ink-secondary)] border-[var(--ocean-border)] hover:bg-[var(--tadbir-surface-selected)] dark:hover:bg-white/10'
                   }`}
                 >
                   {opt}
@@ -369,7 +369,7 @@ export const SharedFormRenderer: React.FC<SharedFormRendererProps> = ({
                   className={`h-9 px-4 rounded-xl text-[12.5px] border transition-colors cursor-pointer ${
                     selected
                       ? 'bg-[#2563EB] text-white border-[#2563EB] font-semibold'
-                      : 'bg-[var(--ocean-surface)] text-[var(--ocean-ink-secondary)] border-[var(--ocean-border)] hover:bg-[#EBF2FF] dark:hover:bg-white/10'
+                      : 'bg-[var(--ocean-surface)] text-[var(--ocean-ink-secondary)] border-[var(--ocean-border)] hover:bg-[var(--tadbir-surface-selected)] dark:hover:bg-white/10'
                   }`}
                 >
                   {opt}
@@ -407,7 +407,7 @@ export const SharedFormRenderer: React.FC<SharedFormRendererProps> = ({
                     className={`px-3 py-1.5 rounded-xl text-[12.5px] border transition-colors cursor-pointer flex items-center gap-1.5 ${
                       selected
                         ? 'bg-[#2563EB] text-white border-[#2563EB] font-semibold'
-                        : 'bg-[var(--ocean-surface)] text-[var(--ocean-ink-secondary)] border-[var(--ocean-border)] hover:bg-[#EBF2FF] dark:hover:bg-white/10'
+                        : 'bg-[var(--ocean-surface)] text-[var(--ocean-ink-secondary)] border-[var(--ocean-border)] hover:bg-[var(--tadbir-surface-selected)] dark:hover:bg-white/10'
                     }`}
                   >
                     {field.type === 'ranking' && selected && (
@@ -450,7 +450,7 @@ export const SharedFormRenderer: React.FC<SharedFormRendererProps> = ({
                   className={`w-9 h-9 rounded-xl text-[12.5px] font-semibold tabular-nums border transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                      : 'bg-[var(--ocean-surface)] text-[var(--ocean-ink-secondary)] border-[var(--ocean-border)] hover:bg-[#EBF2FF] dark:hover:bg-white/10'
+                      : 'bg-[var(--ocean-surface)] text-[var(--ocean-ink-secondary)] border-[var(--ocean-border)] hover:bg-[var(--tadbir-surface-selected)] dark:hover:bg-white/10'
                   }`}
                 >
                   {toPersianDigits(n)}

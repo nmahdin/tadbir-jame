@@ -71,44 +71,44 @@ export function ReorderPlannerPage() {
       />
 
       {/* KPI Summary Strip */}
-      <div className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]">
+      <div className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">کالاهای وضعیت بحرانی</p>
-          <p className="text-[20px] font-bold text-[#C23B4B] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">کالاهای وضعیت بحرانی</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-error-fg)] mt-1 tabular-nums">
             {formatPersianNumber(kpis.critical)} کالا
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5">کمتر از نصف موجودی اطمینان</p>
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">کمتر از نصف موجودی اطمینان</p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">رسیده به نقطه سفارش مجدد</p>
-          <p className="text-[20px] font-bold text-[#A86B14] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">رسیده به نقطه سفارش مجدد</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-warning-fg)] mt-1 tabular-nums">
             {formatPersianNumber(kpis.reorderNow)} کالا
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5">پیشنهاد ثبت خرید در این هفته</p>
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">پیشنهاد ثبت خرید در این هفته</p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">مجموع تیراژ پیشنهادی خرید</p>
-          <p className="text-[20px] font-bold text-[#171F2E] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">مجموع تیراژ پیشنهادی خرید</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] mt-1 tabular-nums">
             {formatPersianNumber(kpis.totalQty)} عدد
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5">
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">
             پوشش {formatPersianNumber(targetCoverDays)} روز فروش
           </p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">بودجه برآوردی تأمین پیشنهادی</p>
-          <p className="text-[19px] font-bold text-[#354B7C] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">بودجه برآوردی تأمین پیشنهادی</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-primary-text)] mt-1 tabular-nums">
             {formatToman(kpis.totalBudget)}
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5">بر اساس بهترین نرخ تأمین‌کننده</p>
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">بر اساس بهترین نرخ تأمین‌کننده</p>
         </div>
       </div>
 
       {/* Planning Controls */}
       <div className="woodsy-card p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-[13px] font-medium text-[#171F2E] inline-flex items-center gap-1.5">
-            <SlidersHorizontal className="w-4 h-4 text-[#354B7C]" />
+          <span className="text-[13px] font-medium text-[var(--tadbir-text-primary)] inline-flex items-center gap-1.5">
+            <SlidersHorizontal className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
             پارامترهای محاسبه:
           </span>
           <CustomSelect
@@ -154,7 +154,7 @@ export function ReorderPlannerPage() {
       <div className="woodsy-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-[13px] min-w-[920px]">
-            <thead className="bg-[#F7F9FC] border-b border-[#E8ECF4] text-[12px] text-[#5B657A]">
+            <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
               <tr>
                 <th className="py-3 px-4 text-right font-medium">محصول و تأمین‌کننده پیشنهادی</th>
                 <th className="py-3 px-4 text-center font-medium">موجودی قابل فروش</th>
@@ -166,25 +166,25 @@ export function ReorderPlannerPage() {
                 <th className="py-3 px-4 text-left font-medium">ثبت خرید</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF0F6]">
+            <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
               {filtered.map((row) => {
                 const meta = URGENCY_META[row.urgency];
                 const buyUrl = `/purchasing/new?product=${row.productId}${
                   row.preferredSupplierId ? `&supplier=${row.preferredSupplierId}` : ''
                 }`;
                 return (
-                  <tr key={row.productId} className="hover:bg-[#FAFBFD]">
+                  <tr key={row.productId} className="hover:bg-[var(--tadbir-glass-subtle)]">
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
                         <ProductThumb src={row.imageUrl} alt={row.name} size="sm" />
                         <div className="min-w-0">
                           <Link
                             to={`/products/${row.productId}`}
-                            className="font-semibold text-[#171F2E] hover:text-[#354B7C] block truncate max-w-[230px]"
+                            className="font-semibold text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] block truncate max-w-[230px]"
                           >
                             {row.name}
                           </Link>
-                          <p className="text-[11.5px] text-[#6F7A90]">
+                          <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                             {row.preferredSupplierName} ·{' '}
                             <span className="font-mono">{row.sku}</span>
                           </p>
@@ -192,29 +192,29 @@ export function ReorderPlannerPage() {
                       </div>
                     </td>
                     <td className="py-3.5 px-4 text-center tabular-nums">
-                      <span className="font-bold text-[#171F2E]">
+                      <span className="font-bold text-[var(--tadbir-text-primary)]">
                         {formatPersianNumber(row.availableQty)}
                       </span>
-                      <span className="block text-[11px] text-[#6F7A90]">
+                      <span className="block text-[11px] text-[var(--tadbir-text-muted)]">
                         رزرو: {formatPersianNumber(row.reservedQty)}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-center tabular-nums font-semibold text-[#354B7C]">
+                    <td className="py-3.5 px-4 text-center tabular-nums font-semibold text-[var(--tadbir-primary-text)]">
                       {formatPersianNumber(row.reorderPoint)} عدد
-                      <span className="block text-[11px] font-normal text-[#6F7A90]">
+                      <span className="block text-[11px] font-normal text-[var(--tadbir-text-muted)]">
                         اطمینان: {formatPersianNumber(row.safetyStock)}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-center tabular-nums text-[#5B657A]">
+                    <td className="py-3.5 px-4 text-center tabular-nums text-[var(--tadbir-text-secondary)]">
                       <span>{formatPersianNumber(row.dailyVelocity)} عدد/روز</span>
-                      <span className="block text-[11px] text-[#6F7A90]">
+                      <span className="block text-[11px] text-[var(--tadbir-text-muted)]">
                         تحویل: {formatPersianNumber(row.leadTimeDays)} روز
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-center tabular-nums">
                       <span
                         className={`font-semibold inline-flex items-center gap-1 ${
-                          row.daysOfCover <= row.leadTimeDays ? 'text-[#C23B4B]' : 'text-[#171F2E]'
+                          row.daysOfCover <= row.leadTimeDays ? 'text-[var(--tadbir-error-fg)]' : 'text-[var(--tadbir-text-primary)]'
                         }`}
                       >
                         {row.daysOfCover <= row.leadTimeDays && (
@@ -229,15 +229,15 @@ export function ReorderPlannerPage() {
                     <td className="py-3.5 px-4 text-left tabular-nums whitespace-nowrap">
                       {row.recommendedOrderQty > 0 ? (
                         <>
-                          <p className="font-bold text-[#171F2E]">
+                          <p className="font-bold text-[var(--tadbir-text-primary)]">
                             {formatPersianNumber(row.recommendedOrderQty)} عدد
                           </p>
-                          <p className="text-[11.5px] text-[#6F7A90]">
+                          <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                             {formatToman(row.estimatedOrderBudget)}
                           </p>
                         </>
                       ) : (
-                        <span className="text-[#8A94A8]">فعلاً نیاز نیست</span>
+                        <span className="text-[var(--tadbir-text-muted)]">فعلاً نیاز نیست</span>
                       )}
                     </td>
                     <td className="py-3.5 px-4 text-left whitespace-nowrap">

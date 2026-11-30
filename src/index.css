@@ -128,6 +128,27 @@
   --tadbir-space-10: 40px;
   --tadbir-space-12: 48px;
 
+  /* 5. Canonical Ocean Motion Tokens (TADBIR-UX-P05) */
+  --tadbir-motion-hover: 120ms;
+  --tadbir-motion-control: 140ms;
+  --tadbir-motion-select: 150ms;
+  --tadbir-motion-tooltip: 120ms;
+  --tadbir-motion-tab: 160ms;
+  --tadbir-motion-toast: 180ms;
+  --tadbir-motion-dialog: 200ms;
+  --tadbir-motion-drawer: 220ms;
+  --tadbir-motion-sidebar: 220ms;
+  --tadbir-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --tadbir-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --tadbir-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* 6. Unified Ocean Glassmorphism Tokens (Light) */
+  --tadbir-glass-surface: rgba(255, 255, 255, 0.78);
+  --tadbir-glass-elevated: rgba(255, 255, 255, 0.88);
+  --tadbir-glass-subtle: rgba(248, 250, 253, 0.72);
+  --tadbir-glass-border: rgba(210, 224, 246, 0.82);
+  --tadbir-glass-highlight: rgba(255, 255, 255, 0.82);
+
   /* Legacy Compatibility Aliases (--app-*) */
   --app-canvas: var(--tadbir-canvas);
   --app-surface: var(--tadbir-surface);
@@ -240,6 +261,13 @@
   --tadbir-disabled-bg: #16223D;
   --tadbir-disabled-border: #253454;
   --tadbir-disabled-icon: #7C8DA6;
+
+  /* 6. Unified Ocean Glassmorphism Tokens (Dark Deep Ocean Navy) */
+  --tadbir-glass-surface: rgba(19, 31, 59, 0.74);
+  --tadbir-glass-elevated: rgba(21, 35, 68, 0.86);
+  --tadbir-glass-subtle: rgba(24, 38, 71, 0.66);
+  --tadbir-glass-border: rgba(96, 165, 250, 0.18);
+  --tadbir-glass-highlight: rgba(255, 255, 255, 0.08);
 }
 
 @layer base {
@@ -254,16 +282,18 @@
 
   body {
     background-image:
-      radial-gradient(circle at 88% 4%, rgba(37, 99, 235, 0.055), transparent 38%),
-      radial-gradient(circle at 12% 90%, rgba(99, 102, 241, 0.04), transparent 42%);
+      radial-gradient(circle at 86% 6%, rgba(37, 99, 235, 0.09), transparent 40%),
+      radial-gradient(circle at 18% 42%, rgba(14, 165, 233, 0.065), transparent 44%),
+      radial-gradient(circle at 14% 90%, rgba(99, 102, 241, 0.06), transparent 44%);
     background-attachment: fixed;
   }
 
   .dark body {
     background-color: var(--tadbir-canvas);
     background-image:
-      radial-gradient(circle at 88% 4%, rgba(37, 99, 235, 0.13), transparent 40%),
-      radial-gradient(circle at 12% 90%, rgba(79, 70, 229, 0.09), transparent 45%);
+      radial-gradient(circle at 86% 6%, rgba(37, 99, 235, 0.2), transparent 42%),
+      radial-gradient(circle at 18% 44%, rgba(14, 165, 233, 0.11), transparent 44%),
+      radial-gradient(circle at 14% 90%, rgba(79, 70, 229, 0.14), transparent 46%);
   }
 
   code,
@@ -284,87 +314,117 @@
    ============================================================================ */
 
 .floating-sidebar-rich {
-  background: color-mix(in srgb, var(--tadbir-surface) 96%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--tadbir-border);
+  background: var(--tadbir-glass-elevated);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  border: 1px solid var(--tadbir-glass-border);
   box-shadow:
-    0 12px 32px -16px rgba(30, 58, 138, 0.12),
-    0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    0 14px 36px -16px rgba(30, 58, 138, 0.14),
+    0 2px 8px -2px rgba(15, 23, 42, 0.045),
+    inset 0 1px 0 var(--tadbir-glass-highlight);
 }
 
 .dark .floating-sidebar-rich {
-  background: color-mix(in srgb, var(--tadbir-surface) 96%, #0B1120);
-  border-color: var(--tadbir-border);
+  background: var(--tadbir-glass-elevated);
+  border-color: var(--tadbir-glass-border);
   box-shadow:
-    0 20px 44px -18px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    0 22px 48px -18px rgba(0, 0, 0, 0.66),
+    inset 0 1px 0 var(--tadbir-glass-highlight);
 }
 
 .floating-glass-header {
-  background: color-mix(in srgb, var(--tadbir-surface) 90%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--tadbir-border);
+  background: var(--tadbir-glass-surface);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--tadbir-glass-border);
   box-shadow:
-    0 10px 28px -14px rgba(30, 58, 138, 0.11),
-    0 1px 3px rgba(15, 23, 42, 0.04);
+    0 12px 32px -14px rgba(30, 58, 138, 0.13),
+    0 1px 4px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 var(--tadbir-glass-highlight);
 }
 
 .dark .floating-glass-header {
-  background: color-mix(in srgb, var(--tadbir-surface) 90%, transparent);
-  border-color: var(--tadbir-border);
+  background: var(--tadbir-glass-surface);
+  border-color: var(--tadbir-glass-border);
   box-shadow:
-    0 14px 34px -16px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    0 16px 38px -16px rgba(0, 0, 0, 0.66),
+    inset 0 1px 0 var(--tadbir-glass-highlight);
+}
+
+/* Canonical frosted glass overlay for modals, drawers, popovers, dropdowns & toasts */
+.ocean-glass-overlay {
+  background: var(--tadbir-glass-elevated);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--tadbir-glass-border);
+  box-shadow:
+    0 24px 56px -14px rgba(15, 23, 42, 0.2),
+    0 4px 14px -4px rgba(30, 58, 138, 0.08),
+    inset 0 1px 0 var(--tadbir-glass-highlight);
+}
+
+.dark .ocean-glass-overlay {
+  background: var(--tadbir-glass-elevated);
+  border-color: var(--tadbir-glass-border);
+  box-shadow:
+    0 28px 66px -14px rgba(0, 0, 0, 0.74),
+    inset 0 1px 0 var(--tadbir-glass-highlight);
 }
 
 /* ============================================================================
-   Cards & Bento Containers (100% Unified Across All Modules)
+   Cards & Bento Containers (Unified Ocean Glassmorphism Across All Modules)
    ============================================================================ */
 
 .woodsy-card,
 .ocean-widget {
-  background-color: var(--tadbir-surface);
-  border: 1px solid var(--tadbir-border);
+  background-color: var(--tadbir-glass-surface);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  border: 1px solid var(--tadbir-glass-border);
   border-radius: 22px;
   box-shadow:
-    0 8px 24px -14px rgba(30, 58, 138, 0.08),
-    0 1px 3px rgba(15, 23, 42, 0.03);
+    0 10px 28px -16px rgba(30, 58, 138, 0.11),
+    0 1px 3px rgba(15, 23, 42, 0.03),
+    inset 0 1px 0 var(--tadbir-glass-highlight);
 }
 
 .dark .woodsy-card,
 .dark .ocean-widget {
-  background-color: var(--tadbir-surface);
-  border-color: var(--tadbir-border);
+  background-color: var(--tadbir-glass-surface);
+  border-color: var(--tadbir-glass-border);
   box-shadow:
-    0 14px 32px -16px rgba(0, 0, 0, 0.52),
-    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    0 16px 36px -16px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 var(--tadbir-glass-highlight);
 }
 
-/* Top-level panels on canvas match card elevation; nested panels become calm subtle inset boxes */
+/* Top-level panels on canvas match frosted glass card elevation; nested panels become calm inset glass */
 .ocean-panel {
-  background-color: var(--tadbir-surface);
-  border: 1px solid var(--tadbir-border);
+  background-color: var(--tadbir-glass-surface);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  border: 1px solid var(--tadbir-glass-border);
   border-radius: 20px;
   box-shadow:
-    0 6px 20px -14px rgba(30, 58, 138, 0.07),
-    0 1px 2px rgba(15, 23, 42, 0.025);
+    0 8px 24px -14px rgba(30, 58, 138, 0.09),
+    0 1px 2px rgba(15, 23, 42, 0.025),
+    inset 0 1px 0 var(--tadbir-glass-highlight);
 }
 
 .dark .ocean-panel {
-  background-color: var(--tadbir-surface);
-  border-color: var(--tadbir-border);
+  background-color: var(--tadbir-glass-surface);
+  border-color: var(--tadbir-glass-border);
   box-shadow:
-    0 12px 26px -16px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    0 14px 30px -16px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 var(--tadbir-glass-highlight);
 }
 
 .woodsy-card .ocean-panel,
 .ocean-widget .ocean-panel,
 .ocean-panel .ocean-panel,
 [role="dialog"] .ocean-panel {
-  background-color: var(--tadbir-surface-subtle);
+  background-color: var(--tadbir-glass-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-color: var(--tadbir-border-subtle);
   border-radius: 16px;
   box-shadow: none;
@@ -374,7 +434,7 @@
 .dark .ocean-widget .ocean-panel,
 .dark .ocean-panel .ocean-panel,
 .dark [role="dialog"] .ocean-panel {
-  background-color: var(--tadbir-surface-subtle);
+  background-color: var(--tadbir-glass-subtle);
   border-color: var(--tadbir-border-subtle);
   box-shadow: none;
 }
@@ -446,7 +506,7 @@
   color: var(--tadbir-primary-fg);
   border: 1px solid transparent;
   box-shadow: 0 2px 6px -2px rgba(37, 99, 235, 0.28);
-  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color var(--tadbir-motion-control) var(--tadbir-ease-standard), box-shadow var(--tadbir-motion-control) var(--tadbir-ease-standard);
 }
 
 .btn-brand-primary:hover,
@@ -484,7 +544,7 @@
   color: var(--tadbir-secondary-fg);
   border: 1px solid var(--tadbir-secondary-border);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
-  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color var(--tadbir-motion-control) var(--tadbir-ease-standard), color var(--tadbir-motion-control) var(--tadbir-ease-standard), border-color var(--tadbir-motion-control) var(--tadbir-ease-standard), box-shadow var(--tadbir-motion-control) var(--tadbir-ease-standard);
 }
 
 .ocean-btn-secondary:hover {
@@ -620,8 +680,11 @@
 
   .woodsy-card,
   .ocean-widget,
-  .ocean-panel {
+  .ocean-panel,
+  .ocean-glass-overlay {
     background: #FFFFFF !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border: 1px solid #CBD5E1 !important;
     box-shadow: none !important;
     border-radius: 10px !important;
@@ -675,13 +738,34 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --tadbir-motion-hover: 0ms;
+    --tadbir-motion-control: 0ms;
+    --tadbir-motion-select: 0ms;
+    --tadbir-motion-tooltip: 0ms;
+    --tadbir-motion-tab: 0ms;
+    --tadbir-motion-toast: 0ms;
+    --tadbir-motion-dialog: 0ms;
+    --tadbir-motion-drawer: 0ms;
+    --tadbir-motion-sidebar: 0ms;
+  }
+
   .btn-brand-primary,
   .ocean-btn-primary,
-  .ocean-btn-secondary,
+  .ocean-btn-secondary {
+    transition: none !important;
+  }
+
   .woodsy-skeleton,
   .ocean-skeleton {
-    transition: none !important;
     animation: none !important;
+    background-image: none !important;
+    background-color: #E8EEF9;
+  }
+
+  .dark .woodsy-skeleton,
+  .dark .ocean-skeleton {
+    background-color: #1A2948;
   }
 }
 

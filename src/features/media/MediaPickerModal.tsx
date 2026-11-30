@@ -104,13 +104,13 @@ export function MediaPickerModal({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="جستجو بر اساس نام فایل یا توضیح تصویر..."
-            className="w-full h-10 bg-[#F7F9FC] border border-[#DCE2EE] rounded-xl pr-10 pl-4 text-[13px] text-[#171F2E] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+            className="w-full h-10 bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-control-border)] rounded-xl pr-10 pl-4 text-[13px] text-[var(--tadbir-text-primary)] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
           />
         </div>
 
         {imageAssets.length === 0 ? (
-          <div className="py-10 text-center text-[13px] text-[#6F7A90] flex flex-col items-center gap-2">
-            <ImagePlus className="w-6 h-6 text-[#8A94A8]" />
+          <div className="py-10 text-center text-[13px] text-[var(--tadbir-text-muted)] flex flex-col items-center gap-2">
+            <ImagePlus className="w-6 h-6 text-[var(--tadbir-text-muted)]" />
             <span>تصویری با این جستجو پیدا نشد.</span>
           </div>
         ) : (
@@ -127,27 +127,27 @@ export function MediaPickerModal({
                   }}
                   className={`group text-right rounded-2xl border overflow-hidden transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-[#354B7C] ring-2 ring-[#354B7C]/20 bg-[#EDF1F9]/40'
-                      : 'border-[#E3E7F0] hover:border-[#B6C4E0] bg-white'
+                      ? 'border-[var(--tadbir-primary)] ring-2 ring-[var(--tadbir-primary)]/20 bg-[var(--tadbir-glass-subtle)]/40'
+                      : 'border-[var(--tadbir-border-subtle)] hover:border-[#B6C4E0] bg-[var(--tadbir-surface)]'
                   }`}
                 >
-                  <div className="aspect-square bg-[#F5F7FB] relative overflow-hidden">
+                  <div className="aspect-square bg-[var(--tadbir-glass-subtle)] relative overflow-hidden">
                     <ProgressiveImage
                       src={asset.url}
                       alt={asset.altText}
                       className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.04]"
                     />
                     {isSelected && (
-                      <span className="absolute top-2 left-2 w-6 h-6 rounded-full bg-[#354B7C] text-white flex items-center justify-center shadow-sm">
+                      <span className="absolute top-2 left-2 w-6 h-6 rounded-full bg-[var(--tadbir-primary)] text-white flex items-center justify-center shadow-sm">
                         <Check className="w-3.5 h-3.5" />
                       </span>
                     )}
                   </div>
                   <div className="p-2.5">
-                    <p className="text-[12px] font-medium text-[#171F2E] truncate" dir="ltr">
+                    <p className="text-[12px] font-medium text-[var(--tadbir-text-primary)] truncate" dir="ltr">
                       {asset.name}
                     </p>
-                    <p className="text-[11px] text-[#6F7A90] truncate mt-0.5">{asset.altText}</p>
+                    <p className="text-[11px] text-[var(--tadbir-text-muted)] truncate mt-0.5">{asset.altText}</p>
                   </div>
                 </button>
               );

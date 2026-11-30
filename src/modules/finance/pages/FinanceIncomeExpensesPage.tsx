@@ -241,7 +241,7 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
                     value={expDesc}
                     onChange={(e) => setExpDesc(e.target.value)}
                     placeholder="مثلاً خرید اشتراک ابزار طراحی"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                     required
                   />
                 </div>
@@ -253,7 +253,7 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
                       min={1}
                       value={expAmt}
                       onChange={(e) => setExpAmt(e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                       required
                     />
                   </div>
@@ -303,7 +303,7 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
                     value={expAttach}
                     onChange={(e) => setExpAttach(e.target.value)}
                     placeholder="مثلاً invoice-scan-1405.pdf"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px]"
+                    className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px]"
                   />
                 </div>
                 <Checkbox
@@ -387,7 +387,7 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
                   value={incDesc}
                   onChange={(e) => setIncDesc(e.target.value)}
                   placeholder="شرح درآمد (مثلاً حمایت مالی رویداد یا کارگاه)"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                   required
                 />
                 <input
@@ -396,7 +396,7 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
                   value={incAmt}
                   onChange={(e) => setIncAmt(e.target.value)}
                   placeholder="مبلغ درآمد (تومان)"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                   required
                 />
                 <CustomSelect
@@ -499,7 +499,7 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
                 <input
                   value={nextClockDate}
                   onChange={(e) => setNextClockDate(e.target.value)}
-                  className="h-9 w-36 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                  className="h-9 w-36 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                 />
                 <Button
                   variant="primary"
@@ -557,7 +557,7 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
                   value={recName}
                   onChange={(e) => setRecName(e.target.value)}
                   placeholder="عنوان قاعده (مثلاً اشتراک ماهانه سرور ابری)"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                   required
                 />
                 <div className="grid grid-cols-2 gap-2.5">
@@ -585,7 +585,7 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
                     value={recDue}
                     onChange={(e) => setRecDue(e.target.value)}
                     placeholder="2026-12-01"
-                    className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                    className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                     required
                   />
                   <input
@@ -594,7 +594,7 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
                     value={recAmt}
                     onChange={(e) => setRecAmt(e.target.value)}
                     placeholder="مبلغ (تومان)"
-                    className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                    className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                     required
                   />
                 </div>

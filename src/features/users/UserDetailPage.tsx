@@ -133,7 +133,7 @@ export function UserDetailPage() {
               label={user.status === 'active' ? 'حساب فعال' : 'حساب غیرفعال'}
             />
             <span aria-hidden="true">·</span>
-            <span className="font-mono text-[#5B657A]">{user.code}</span>
+            <span className="font-mono text-[var(--tadbir-text-secondary)]">{user.code}</span>
           </span>
         }
         backTo="/settings/staff"
@@ -168,60 +168,60 @@ export function UserDetailPage() {
 
       {/* Profile Header + KPI Strip */}
       <section className="woodsy-card overflow-hidden">
-        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EDF0F6] dark:border-slate-800">
+        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--tadbir-border-subtle)]">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-[#2563EB] text-white text-[18px] font-bold flex items-center justify-center shrink-0">
               {user.avatarInitials}
             </div>
             <div>
-              <h2 className="text-[16px] font-semibold text-[#171F2E] dark:text-slate-100">
+              <h2 className="text-[16px] font-semibold text-[var(--tadbir-text-primary)]">
                 {user.fullName}
               </h2>
-              <div className="flex flex-wrap items-center gap-4 text-[12.5px] text-[#5B657A] dark:text-slate-400 mt-1">
+              <div className="flex flex-wrap items-center gap-4 text-[12.5px] text-[var(--tadbir-text-secondary)] mt-1">
                 <span className="inline-flex items-center gap-1.5" dir="ltr">
-                  <Mail className="w-3.5 h-3.5 text-[#6F7A90]" />
+                  <Mail className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)]" />
                   {user.email}
                 </span>
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
-                  <Phone className="w-3.5 h-3.5 text-[#6F7A90]" />
+                  <Phone className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)]" />
                   {user.phone}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Building2 className="w-3.5 h-3.5 text-[#6F7A90]" />
+                  <Building2 className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)]" />
                   {user.branchName}
                 </span>
               </div>
             </div>
           </div>
-          <div className="text-left text-[12px] text-[#6F7A90] dark:text-slate-400 tabular-nums">
+          <div className="text-left text-[12px] text-[var(--tadbir-text-muted)] tabular-nums">
             <p>تاریخ عضویت: {user.joinedAtJalali}</p>
-            <p className="mt-0.5 text-[#171F2E] dark:text-slate-200 font-medium">
+            <p className="mt-0.5 text-[var(--tadbir-text-primary)] font-medium">
               آخرین فعالیت: {user.lastActiveJalali}
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4] dark:divide-slate-800">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
           <div className="p-4">
-            <p className="text-[12px] text-[#6F7A90] dark:text-slate-400">نقش سازمانی فعلی</p>
-            <p className="text-[16px] font-semibold text-[#171F2E] dark:text-slate-100 mt-1 truncate">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">نقش سازمانی فعلی</p>
+            <p className="text-[16px] font-semibold text-[var(--tadbir-text-primary)] mt-1 truncate">
               {assignedRole?.name ?? user.roleTitle}
             </p>
             {assignedRole && (
-              <p className="text-[11.5px] text-[#6F7A90] dark:text-slate-400 font-mono mt-0.5" dir="ltr">
+              <p className="text-[11.5px] text-[var(--tadbir-text-muted)] font-mono mt-0.5" dir="ltr">
                 {assignedRole.code}
               </p>
             )}
           </div>
           <div className="p-4">
-            <p className="text-[12px] text-[#6F7A90] dark:text-slate-400">عملیات ثبت‌شده در تاریخچه</p>
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">عملیات ثبت‌شده در تاریخچه</p>
             <p className="text-[17px] font-semibold text-[#2563EB] dark:text-blue-400 tabular-nums mt-1">
               {formatPersianNumber(userLogs.length)} رویداد ثبت‌شده
             </p>
           </div>
           <div className="p-4">
-            <p className="text-[12px] text-[#6F7A90] dark:text-slate-400">نشست‌های فعال هم‌زمان</p>
-            <p className="text-[17px] font-semibold text-[#1D7A56] dark:text-emerald-400 tabular-nums mt-1">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">نشست‌های فعال هم‌زمان</p>
+            <p className="text-[17px] font-semibold text-[var(--tadbir-success-fg)] tabular-nums mt-1">
               {formatPersianNumber(user.sessions.length)} دستگاه متصل
             </p>
           </div>
@@ -246,14 +246,14 @@ export function UserDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Role Assignment Card (Assigned Defined Roles — No Per-User Matrix) */}
             <section className="lg:col-span-8 woodsy-card overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#EDF0F6] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <ShieldCheck className="w-4.5 h-4.5 text-[#2563EB] dark:text-blue-400 shrink-0" />
                   <div>
-                    <h3 className="text-[15px] font-semibold text-[#171F2E] dark:text-slate-100">
+                    <h3 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                       انتساب نقش سازمانی به کاربر
                     </h3>
-                    <p className="text-[12px] text-[#6F7A90] dark:text-slate-400 mt-0.5">
+                    <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                       یکی از نقش‌های تعریف‌شده سامانه را برای این کاربر انتخاب کنید. دسترسی‌های کاربر مستقیماً از نقش انتخاب‌شده پیروی می‌کند.
                     </p>
                   </div>
@@ -286,7 +286,7 @@ export function UserDetailPage() {
                         className={`text-right p-4 rounded-2xl border transition-colors cursor-pointer flex flex-col justify-between gap-2.5 ${
                           isAssigned
                             ? 'border-[#2563EB] bg-[#EFF6FF]/85 dark:bg-blue-500/15 dark:border-blue-400/70'
-                            : 'border-[#E2E8F0] dark:border-slate-700/80 bg-white dark:bg-[#111A2B] hover:bg-[#F5F8FE] dark:hover:bg-slate-800/70'
+                            : 'border-[#E2E8F0] dark:border-slate-700/80 bg-[var(--tadbir-glass-surface)] hover:bg-[#F5F8FE] dark:hover:bg-slate-800/70'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -309,7 +309,7 @@ export function UserDetailPage() {
                             </span>
                           )}
                         </div>
-                        <p className="text-[12px] text-[#5B657A] dark:text-slate-400 leading-relaxed line-clamp-2">
+                        <p className="text-[12px] text-[var(--tadbir-text-secondary)] leading-relaxed line-clamp-2">
                           {role.description}
                         </p>
                         <div className="flex items-center justify-between text-[11px] text-[#64748B] dark:text-slate-400 pt-1 border-t border-[#EDF1F8] dark:border-slate-800/80">
@@ -327,7 +327,7 @@ export function UserDetailPage() {
 
                 {/* Read-only summary of capabilities inherited from the assigned role */}
                 {assignedRole && (
-                  <div className="rounded-2xl bg-[#F8FAFD] dark:bg-[#0E1629] border border-[#E6ECF5] dark:border-slate-800 p-4 space-y-2.5">
+                  <div className="rounded-2xl bg-[#F8FAFD] dark:bg-[#0E1629] border border-[var(--tadbir-border-subtle)] p-4 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[12.5px] font-semibold text-[#0F172A] dark:text-slate-100">
                         دسترسی‌های ارث‌بری‌شده از نقش «{assignedRole.name}»
@@ -358,10 +358,10 @@ export function UserDetailPage() {
             </section>
 
             <section className="lg:col-span-4 woodsy-card p-5 space-y-3">
-              <h3 className="text-[14.5px] font-semibold text-[#171F2E] dark:text-slate-100 pb-2.5 border-b border-[#EDF0F6] dark:border-slate-800">
+              <h3 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)] pb-2.5 border-b border-[var(--tadbir-border-subtle)]">
                 شرح مسئولیت و یادداشت
               </h3>
-              <p className="text-[13px] text-[#535E73] dark:text-slate-300 leading-relaxed">
+              <p className="text-[13px] text-[var(--tadbir-text-secondary)] leading-relaxed">
                 {user.notes || 'یادداشتی برای این کاربر ثبت نشده است.'}
               </p>
             </section>
@@ -370,35 +370,35 @@ export function UserDetailPage() {
 
         {activeTab === 'activity' && (
           <section className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6] dark:border-slate-800 flex items-center gap-2">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center gap-2">
               <Activity className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
-              <h3 className="text-[15px] font-semibold text-[#171F2E] dark:text-slate-100">
+              <h3 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                 فهرست عملیات ثبت‌شده توسط {user.fullName}
               </h3>
             </div>
             {userLogs.length === 0 ? (
-              <div className="p-8 text-center text-[13px] text-[#6F7A90] dark:text-slate-400">
+              <div className="p-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                 هنوز رویداد عملیاتی برای این کاربر در سامانه ثبت نشده است.
               </div>
             ) : (
-              <div className="divide-y divide-[#EDF0F6] dark:divide-slate-800">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {userLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#FAFBFD] dark:hover:bg-slate-800/40"
+                    className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[var(--tadbir-glass-subtle)] dark:hover:bg-slate-800/40"
                   >
                     <div>
-                      <p className="text-[13.5px] font-medium text-[#171F2E] dark:text-slate-100">
+                      <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">
                         {log.actionTitle}
                       </p>
-                      <p className="text-[12px] text-[#6F7A90] dark:text-slate-400 mt-0.5">
+                      <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                         مرجع سند:{' '}
                         <span className="font-mono text-[#2563EB] dark:text-blue-300">
                           {log.entityRef}
                         </span>
                       </p>
                     </div>
-                    <span className="text-[12px] text-[#6F7A90] dark:text-slate-400 tabular-nums whitespace-nowrap">
+                    <span className="text-[12px] text-[var(--tadbir-text-muted)] tabular-nums whitespace-nowrap">
                       {log.timestampJalali}
                     </span>
                   </div>
@@ -411,18 +411,18 @@ export function UserDetailPage() {
         {activeTab === 'security' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <section className="lg:col-span-7 woodsy-card overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#EDF0F6] dark:border-slate-800 flex items-center gap-2">
+              <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center gap-2">
                 <MonitorSmartphone className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
-                <h3 className="text-[15px] font-semibold text-[#171F2E] dark:text-slate-100">
+                <h3 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   نشست‌های فعال متصل
                 </h3>
               </div>
               {user.sessions.length === 0 ? (
-                <div className="p-8 text-center text-[13px] text-[#6F7A90] dark:text-slate-400">
+                <div className="p-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                   هیچ نشست فعالی برای این کاربر باز نیست.
                 </div>
               ) : (
-                <div className="divide-y divide-[#EDF0F6] dark:divide-slate-800">
+                <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                   {user.sessions.map((ses) => (
                     <div
                       key={ses.id}
@@ -430,12 +430,12 @@ export function UserDetailPage() {
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <p className="text-[13.5px] font-medium text-[#171F2E] dark:text-slate-100">
+                          <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">
                             {ses.device}
                           </p>
                           {ses.current && <StatusText tone="success" label="نشست فعلی" />}
                         </div>
-                        <p className="text-[12px] text-[#6F7A90] dark:text-slate-400 mt-1 tabular-nums">
+                        <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
                           {ses.location} · IP:{' '}
                           <span className="font-mono" dir="ltr">
                             {ses.ipAddress}
@@ -458,18 +458,18 @@ export function UserDetailPage() {
             </section>
 
             <section className="lg:col-span-5 woodsy-card p-5 space-y-4">
-              <div className="flex items-center gap-2 pb-3 border-b border-[#EDF0F6] dark:border-slate-800">
+              <div className="flex items-center gap-2 pb-3 border-b border-[var(--tadbir-border-subtle)]">
                 <KeyRound className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
-                <h3 className="text-[15px] font-semibold text-[#171F2E] dark:text-slate-100">
+                <h3 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   سیاست امنیتی ورود
                 </h3>
               </div>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[13.5px] font-medium text-[#171F2E] dark:text-slate-100">
+                  <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">
                     احراز هویت دو مرحله‌ای (2FA)
                   </p>
-                  <p className="text-[12px] text-[#6F7A90] dark:text-slate-400 mt-0.5 leading-relaxed">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5 leading-relaxed">
                     درخواست کد یک‌بارمصرف هنگام ورود از مرورگر یا دستگاه جدید.
                   </p>
                 </div>

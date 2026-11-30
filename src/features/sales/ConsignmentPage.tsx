@@ -151,7 +151,7 @@ export function ConsignmentPage() {
 
       {filtersOpen && (
         <div className="woodsy-card p-4 flex flex-wrap items-center gap-3">
-          <span className="text-[12.5px] text-[#535E73] font-medium">وضعیت پرونده امانی:</span>
+          <span className="text-[12.5px] text-[var(--tadbir-text-secondary)] font-medium">وضعیت پرونده امانی:</span>
           <div className="w-52">
             <CustomSelect
               size="sm"
@@ -172,53 +172,53 @@ export function ConsignmentPage() {
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[12.5px] text-[#6F7A90]">
+          <div className="flex items-center justify-between text-[12.5px] text-[var(--tadbir-text-muted)]">
             <span>موجودی امانی نزد همکاران</span>
-            <Package className="w-4 h-4 text-[#354B7C]" />
+            <Package className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
           </div>
-          <p className="text-[20px] font-bold text-[#171F2E] tabular-nums mt-2">
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-2">
             {formatPersianNumber(kpis.onHandQty)} عدد
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1">
             خارج‌شده از انبار و در قفسه فروشگاه‌های همکار
           </p>
         </div>
 
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[12.5px] text-[#6F7A90]">
+          <div className="flex items-center justify-between text-[12.5px] text-[var(--tadbir-text-muted)]">
             <span>ارزش کالای امانی در دست همکاران</span>
-            <Store className="w-4 h-4 text-[#354B7C]" />
+            <Store className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
           </div>
-          <p className="text-[20px] font-bold text-[#171F2E] tabular-nums mt-2">
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-2">
             {formatToman(kpis.onHandValue)}
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1">
             سرمایه در گردش امانی به نرخ همکاری
           </p>
         </div>
 
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[12.5px] text-[#6F7A90]">
+          <div className="flex items-center justify-between text-[12.5px] text-[var(--tadbir-text-muted)]">
             <span>فروش گزارش‌شده در انتظار فاکتور</span>
-            <FileCheck2 className="w-4 h-4 text-[#A86B14]" />
+            <FileCheck2 className="w-4 h-4 text-[var(--tadbir-warning-fg)]" />
           </div>
-          <p className="text-[20px] font-bold text-[#A86B14] tabular-nums mt-2">
+          <p className="text-[20px] font-bold text-[var(--tadbir-warning-fg)] tabular-nums mt-2">
             {formatPersianNumber(kpis.unsettledQty)} عدد
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1">
             آماده صدور فاکتور تسویه ماهانه بدون کسر مجدد انبار
           </p>
         </div>
 
         <div className="woodsy-card p-4">
-          <div className="flex items-center justify-between text-[12.5px] text-[#6F7A90]">
+          <div className="flex items-center justify-between text-[12.5px] text-[var(--tadbir-text-muted)]">
             <span>خالص قابل صدور فاکتور ماهانه</span>
-            <Wallet className="w-4 h-4 text-[#1D7A56]" />
+            <Wallet className="w-4 h-4 text-[var(--tadbir-success-fg)]" />
           </div>
-          <p className="text-[20px] font-bold text-[#1D7A56] tabular-nums mt-2">
+          <p className="text-[20px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-2">
             {formatToman(kpis.unsettledNet)}
           </p>
-          <p className="text-[11.5px] text-[#6F7A90] mt-1">
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1">
             پس از کسر کارمزد فروش امانی همکاران
           </p>
         </div>
@@ -244,31 +244,31 @@ export function ConsignmentPage() {
           return (
             <div key={placement.id} className="woodsy-card overflow-hidden">
               {/* Placement Header */}
-              <div className="px-5 py-4 bg-[#FAFBFD] border-b border-[#EDF0F6] flex flex-wrap items-center justify-between gap-4">
+              <div className="px-5 py-4 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-mono text-[12px] text-[#6F7A90]">{placement.code}</span>
+                    <span className="font-mono text-[12px] text-[var(--tadbir-text-muted)]">{placement.code}</span>
                     <Link
                       to={`/parties/${placement.partnerId}`}
-                      className="text-[15.5px] font-bold text-[#171F2E] hover:text-[#354B7C]"
+                      className="text-[15.5px] font-bold text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)]"
                     >
                       {placement.partnerName}
                     </Link>
                     <StatusText tone={statusTone} label={statusLabel} />
                   </div>
-                  <p className="text-[12px] text-[#6F7A90]">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">
                     انبار مبدأ: {placement.warehouseName} · تحویل امانی: {placement.placedDateJalali} · آخرین گزارش:{' '}
                     {placement.lastReportDateJalali} · کارمزد همکار:{' '}
-                    <span className="font-semibold text-[#171F2E] tabular-nums">
+                    <span className="font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                       {formatPersianNumber(placement.commissionPercent)}٪
                     </span>
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="text-left pl-2 border-l border-[#E6EAF2]">
-                    <p className="text-[11px] text-[#6F7A90]">خالص قابل تسویه این دوره</p>
-                    <p className="text-[14.5px] font-bold text-[#1D7A56] tabular-nums">
+                  <div className="text-left pl-2 border-l border-[var(--tadbir-border-subtle)]">
+                    <p className="text-[11px] text-[var(--tadbir-text-muted)]">خالص قابل تسویه این دوره</p>
+                    <p className="text-[14.5px] font-bold text-[var(--tadbir-success-fg)] tabular-nums">
                       {formatToman(summary.unsettledNetPayableToWoodsyToman)}
                     </p>
                   </div>
@@ -288,7 +288,7 @@ export function ConsignmentPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-right border-collapse">
                   <thead>
-                    <tr className="border-b border-[#EDF0F6] text-[12px] text-[#6F7A90] bg-white">
+                    <tr className="border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-muted)] bg-[var(--tadbir-surface)]">
                       <th className="py-3 px-4 font-medium">محصول</th>
                       <th className="py-3 px-4 font-medium text-center">تحویلی امانی</th>
                       <th className="py-3 px-4 font-medium text-center">فروخته‌شده کل (گزارش)</th>
@@ -299,7 +299,7 @@ export function ConsignmentPage() {
                       <th className="py-3 px-4 font-medium text-left">نرخ همکاری</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF0F6] text-[13px]">
+                  <tbody className="divide-y divide-[var(--tadbir-border-subtle)] text-[13px]">
                     {placement.items.map((item) => {
                       const onHand = Math.max(0, item.deliveredQty - item.soldQty - item.returnedQty);
                       const unsettled = Math.max(0, item.soldQty - item.settledQty);
@@ -309,12 +309,12 @@ export function ConsignmentPage() {
                             <div className="flex items-center gap-2.5">
                               <ProductThumb src={item.imageUrl} alt={item.productName} size="sm" />
                               <div>
-                                <p className="font-medium text-[#171F2E]">{item.productName}</p>
-                                <p className="text-[11px] font-mono text-[#6F7A90]">{item.sku}</p>
+                                <p className="font-medium text-[var(--tadbir-text-primary)]">{item.productName}</p>
+                                <p className="text-[11px] font-mono text-[var(--tadbir-text-muted)]">{item.sku}</p>
                               </div>
                             </div>
                           </td>
-                          <td className="py-3 px-4 text-center tabular-nums font-medium text-[#171F2E]">
+                          <td className="py-3 px-4 text-center tabular-nums font-medium text-[var(--tadbir-text-primary)]">
                             {formatPersianNumber(item.deliveredQty)}
                           </td>
                           <td className="py-3 px-4 text-center">
@@ -339,7 +339,7 @@ export function ConsignmentPage() {
                                   item.returnedQty
                                 );
                               }}
-                              className="w-16 h-8 text-center tabular-nums rounded-lg border border-[#DCE2EE] bg-white text-[13px] focus:border-[#354B7C] focus:outline-none"
+                              className="w-16 h-8 text-center tabular-nums rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-surface)] text-[13px] focus:border-[var(--tadbir-primary)] focus:outline-none"
                             />
                           </td>
                           <td className="py-3 px-4 text-center">
@@ -364,25 +364,25 @@ export function ConsignmentPage() {
                                   nextReturned
                                 );
                               }}
-                              className="w-16 h-8 text-center tabular-nums rounded-lg border border-[#DCE2EE] bg-white text-[13px] focus:border-[#354B7C] focus:outline-none"
+                              className="w-16 h-8 text-center tabular-nums rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-surface)] text-[13px] focus:border-[var(--tadbir-primary)] focus:outline-none"
                             />
                           </td>
-                          <td className="py-3 px-4 text-center tabular-nums font-semibold text-[#354B7C]">
+                          <td className="py-3 px-4 text-center tabular-nums font-semibold text-[var(--tadbir-primary-text)]">
                             {formatPersianNumber(onHand)}
                           </td>
-                          <td className="py-3 px-4 text-center tabular-nums text-[#6F7A90]">
+                          <td className="py-3 px-4 text-center tabular-nums text-[var(--tadbir-text-muted)]">
                             {formatPersianNumber(item.settledQty)}
                           </td>
                           <td className="py-3 px-4 text-center tabular-nums">
                             {unsettled > 0 ? (
-                              <span className="font-bold text-[#1D7A56]">
+                              <span className="font-bold text-[var(--tadbir-success-fg)]">
                                 +{formatPersianNumber(unsettled)}
                               </span>
                             ) : (
                               <span className="text-[#96A0B5]">۰</span>
                             )}
                           </td>
-                          <td className="py-3 px-4 text-left tabular-nums text-[#535E73] whitespace-nowrap">
+                          <td className="py-3 px-4 text-left tabular-nums text-[var(--tadbir-text-secondary)] whitespace-nowrap">
                             {formatToman(item.unitWholesalePrice)}
                           </td>
                         </tr>
@@ -393,8 +393,8 @@ export function ConsignmentPage() {
               </div>
 
               {/* Footer: Notes & Issued Settlement Invoices */}
-              <div className="px-5 py-3 bg-[#FAFBFD] border-t border-[#EDF0F6] flex flex-wrap items-center justify-between gap-3 text-[12px]">
-                <span className="text-[#535E73]">
+              <div className="px-5 py-3 bg-[var(--tadbir-glass-subtle)] border-t border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-3 text-[12px]">
+                <span className="text-[var(--tadbir-text-secondary)]">
                   {placement.notes || 'گزارش فروش ماهانه امانی با نرخ توافقی همکار محاسبه می‌شود.'}
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
@@ -405,9 +405,9 @@ export function ConsignmentPage() {
                         <Link
                           key={invId}
                           to={`/sales/invoices/${invId}`}
-                          className="inline-flex items-center gap-1 text-[#354B7C] font-medium hover:underline"
+                          className="inline-flex items-center gap-1 text-[var(--tadbir-primary-text)] font-medium hover:underline"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#1D7A56]" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[var(--tadbir-success-fg)]" />
                           فاکتور تسویه {inv?.invoiceNumber ?? invId}
                           <ExternalLink className="w-3 h-3" />
                         </Link>
@@ -488,7 +488,7 @@ export function ConsignmentPage() {
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[13px] font-medium text-[#171F2E]">اقلام تحویلی امانی</span>
+              <span className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">اقلام تحویلی امانی</span>
               <Button variant="subtle" size="sm" icon={<Plus className="w-3.5 h-3.5" />} onClick={handleAddDraftLine}>
                 افزودن کالا
               </Button>
@@ -496,7 +496,7 @@ export function ConsignmentPage() {
             {draftLines.map((line, index) => (
               <div
                 key={`${line.productId}-${index}`}
-                className="grid grid-cols-12 gap-2 items-center bg-[#FAFBFD] p-2.5 rounded-xl border border-[#EDF0F6]"
+                className="grid grid-cols-12 gap-2 items-center bg-[var(--tadbir-glass-subtle)] p-2.5 rounded-xl border border-[var(--tadbir-border-subtle)]"
               >
                 <div className="col-span-6">
                   <CustomSelect
@@ -540,7 +540,7 @@ export function ConsignmentPage() {
                     }
                   />
                 </div>
-                <div className="col-span-3 text-left text-[12px] tabular-nums text-[#535E73]">
+                <div className="col-span-3 text-left text-[12px] tabular-nums text-[var(--tadbir-text-secondary)]">
                   {formatToman(line.unitWholesalePrice)}
                 </div>
                 <div className="col-span-1 flex justify-end">
@@ -549,7 +549,7 @@ export function ConsignmentPage() {
                     aria-label="حذف ردیف"
                     disabled={draftLines.length === 1}
                     onClick={() => setDraftLines((prev) => prev.filter((_, idx) => idx !== index))}
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-[#96A0B5] hover:text-[#C23B4B] disabled:opacity-40 cursor-pointer"
+                    className="w-7 h-7 rounded-lg flex items-center justify-center text-[#96A0B5] hover:text-[var(--tadbir-error-fg)] disabled:opacity-40 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

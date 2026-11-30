@@ -256,43 +256,43 @@ export function PayrollAndHrPage({
       />
 
       {/* Unified KPI Strip */}
-      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]">
+      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">مجموع لیست حقوق دوره</p>
-          <p className="text-[19px] font-bold text-[#171F2E] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">مجموع لیست حقوق دوره</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {formatToman(kpis.totalPayroll)}
           </p>
-          <p className="text-[12px] text-[#A86B14] tabular-nums mt-0.5">
+          <p className="text-[12px] text-[var(--tadbir-warning-fg)] tabular-nums mt-0.5">
             مانده پرداخت‌نشده: {formatToman(kpis.unpaidPayroll)}
           </p>
         </div>
 
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">پورسانت قابل پرداخت (فقط تسویه‌شده)</p>
-          <p className="text-[19px] font-bold text-[#1D7A56] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">پورسانت قابل پرداخت (فقط تسویه‌شده)</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1">
             {formatToman(kpis.totalPayableCommissions)}
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-0.5">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
             بر مبنای وصولی واقعی فاکتورها
           </p>
         </div>
 
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">تنخواه و مساعده باز پرسنل</p>
-          <p className="text-[19px] font-bold text-[#354B7C] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">تنخواه و مساعده باز پرسنل</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
             {formatToman(kpis.openPettyCash)}
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-0.5">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
             متصل به صندوق و کسر از حقوق پایان ماه
           </p>
         </div>
 
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">میانگین امتیاز بهره‌وری تیم</p>
-          <p className="text-[19px] font-bold text-[#171F2E] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">میانگین امتیاز بهره‌وری تیم</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {formatPersianNumber(kpis.avgProductivity)} از ۱۰۰
           </p>
-          <p className="text-[12px] text-[#1D7A56] mt-0.5">
+          <p className="text-[12px] text-[var(--tadbir-success-fg)] mt-0.5">
             وظایف تکمیل‌شده، وصول مطالبات و دقت ثبت
           </p>
         </div>
@@ -334,12 +334,12 @@ export function PayrollAndHrPage({
         {/* TAB 1: PAYROLL */}
         {activeTab === 'payroll' && (
           <section className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   لیست فیش‌های حقوقی پرسنل — آبان ۱۴۰۴
                 </h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   با پرداخت هر فیش، مبلغ خالص از حساب بانکی انتخابی کسر و به‌عنوان سند هزینه حقوق در تراکنش‌های مالی ثبت می‌شود.
                 </p>
               </div>
@@ -348,7 +348,7 @@ export function PayrollAndHrPage({
             <div className="overflow-x-auto">
               <table className="w-full border-collapse min-w-[920px]">
                 <thead>
-                  <tr className="bg-[#F7F9FC] border-b border-[#E8ECF4] text-right text-[12px] font-semibold text-[#5B657A]">
+                  <tr className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-right text-[12px] font-semibold text-[var(--tadbir-text-secondary)]">
                     <th className="py-3 px-4">کارمند و سمت</th>
                     <th className="py-3 px-3 text-left">حقوق پایه</th>
                     <th className="py-3 px-3 text-left">اضافه‌کار و پاداش</th>
@@ -359,28 +359,28 @@ export function PayrollAndHrPage({
                     <th className="py-3 px-4 text-left">عملیات</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF0F6] text-[13px]">
+                <tbody className="divide-y divide-[var(--tadbir-border-subtle)] text-[13px]">
                   {payrollRecords.map((rec) => {
                     const st = PAYROLL_STATUS_META[rec.status];
                     const extras = rec.overtimeAmount + rec.bonusAmount;
                     const deductions =
                       rec.insuranceDeduction + rec.advanceDeduction + rec.otherDeductions;
                     return (
-                      <tr key={rec.id} className="hover:bg-[#FAFBFD] transition-colors">
+                      <tr key={rec.id} className="hover:bg-[var(--tadbir-glass-subtle)] transition-colors">
                         <td className="py-3.5 px-4">
-                          <p className="font-semibold text-[#171F2E]">{rec.staffName}</p>
-                          <p className="text-[11.5px] text-[#6F7A90]">{rec.roleTitle}</p>
+                          <p className="font-semibold text-[var(--tadbir-text-primary)]">{rec.staffName}</p>
+                          <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">{rec.roleTitle}</p>
                         </td>
-                        <td className="py-3.5 px-3 text-left tabular-nums text-[#3A4458]">
+                        <td className="py-3.5 px-3 text-left tabular-nums text-[var(--tadbir-text-secondary)]">
                           {formatToman(rec.baseSalary, { withUnit: false })}
                         </td>
-                        <td className="py-3.5 px-3 text-left tabular-nums text-[#1D7A56]">
+                        <td className="py-3.5 px-3 text-left tabular-nums text-[var(--tadbir-success-fg)]">
                           +{formatToman(extras, { withUnit: false })}
                         </td>
-                        <td className="py-3.5 px-3 text-left tabular-nums font-medium text-[#354B7C]">
+                        <td className="py-3.5 px-3 text-left tabular-nums font-medium text-[var(--tadbir-primary-text)]">
                           +{formatToman(rec.commissionAmount, { withUnit: false })}
                         </td>
-                        <td className="py-3.5 px-3 text-left tabular-nums text-[#C23B4B]">
+                        <td className="py-3.5 px-3 text-left tabular-nums text-[var(--tadbir-error-fg)]">
                           −{formatToman(deductions, { withUnit: false })}
                           {rec.advanceDeduction > 0 && (
                             <span className="block text-[10.5px] text-[#7A8499]">
@@ -388,13 +388,13 @@ export function PayrollAndHrPage({
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-3 text-left tabular-nums font-bold text-[#171F2E]">
+                        <td className="py-3.5 px-3 text-left tabular-nums font-bold text-[var(--tadbir-text-primary)]">
                           {formatToman(rec.netPayable)}
                         </td>
                         <td className="py-3.5 px-3">
                           <StatusText tone={st.tone} label={st.label} />
                           {rec.paidAtJalali && (
-                            <p className="text-[11px] text-[#6F7A90] tabular-nums mt-0.5">
+                            <p className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums mt-0.5">
                               {rec.paidAtJalali} · {rec.referenceCode}
                             </p>
                           )}
@@ -425,7 +425,7 @@ export function PayrollAndHrPage({
                               </>
                             )}
                             {rec.status === 'paid' && (
-                              <span className="text-[11.5px] text-[#1D7A56] font-medium">
+                              <span className="text-[11.5px] text-[var(--tadbir-success-fg)] font-medium">
                                 تسویه‌شده
                               </span>
                             )}
@@ -444,8 +444,8 @@ export function PayrollAndHrPage({
         {activeTab === 'commissions' && (
           <div className="space-y-4">
             <div className="woodsy-card p-4 bg-[#F5F8FE] border-[#D6E1F5] flex items-start gap-3">
-              <TrendingUp className="w-4 h-4 text-[#354B7C] shrink-0 mt-0.5" />
-              <div className="text-[12.5px] text-[#283A63] leading-relaxed">
+              <TrendingUp className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0 mt-0.5" />
+              <div className="text-[12.5px] text-[var(--tadbir-text-primary)] leading-relaxed">
                 <strong>قاعده محاسبه پورسانت امن:</strong> پورسانت کارشناسان فروش منحصراً بر اساس مبالغ{' '}
                 <strong>وصول و تسویه‌شده (Paid)</strong> فاکتورها محاسبه می‌شود و مانده‌های پرداخت‌نشده تا زمان تسویه مشتری در پورسانت لحاظ نمی‌گردد. با تحقق ۱۰۰٪ هدف ماهانه، نرخ تشویقی (Accelerator) فعال می‌شود.
               </div>
@@ -460,15 +460,15 @@ export function PayrollAndHrPage({
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="text-[15px] font-bold text-[#171F2E]">{item.staffName}</h3>
-                          <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                          <h3 className="text-[15px] font-bold text-[var(--tadbir-text-primary)]">{item.staffName}</h3>
+                          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                             {CHANNEL_SCOPE_LABELS[item.channelScope]} · {rule.periodLabel}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setEditingTarget({ ...rule })}
-                          className="p-1.5 rounded-lg text-[#5B657A] hover:bg-[#EFF3FA] cursor-pointer"
+                          className="p-1.5 rounded-lg text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-glass-subtle)] cursor-pointer"
                           aria-label={`ویرایش هدف ${item.staffName}`}
                         >
                           <Edit3 className="w-4 h-4" />
@@ -478,46 +478,46 @@ export function PayrollAndHrPage({
                       {/* Target Progress Bar */}
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-[12px]">
-                          <span className="text-[#5B657A]">تحقق هدف (فقط وصولی نقدی)</span>
+                          <span className="text-[var(--tadbir-text-secondary)]">تحقق هدف (فقط وصولی نقدی)</span>
                           <span
                             className={`font-bold tabular-nums ${
-                              item.acceleratorTriggered ? 'text-[#1D7A56]' : 'text-[#354B7C]'
+                              item.acceleratorTriggered ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-primary-text)]'
                             }`}
                           >
                             {formatPersianNumber(item.achievementPercent)}٪
                           </span>
                         </div>
-                        <div className="w-full h-2.5 bg-[#EDF0F6] rounded-full overflow-hidden">
+                        <div className="w-full h-2.5 bg-[var(--tadbir-surface-subtle)] rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all ${
-                              item.acceleratorTriggered ? 'bg-[#1D7A56]' : 'bg-[#354B7C]'
+                              item.acceleratorTriggered ? 'bg-[var(--tadbir-success-fg)]' : 'bg-[var(--tadbir-primary)]'
                             }`}
                             style={{ width: `${pctBar}%` }}
                           />
                         </div>
-                        <div className="flex items-center justify-between text-[11.5px] text-[#6F7A90] tabular-nums">
+                        <div className="flex items-center justify-between text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums">
                           <span>وصولی: {formatToman(item.settledRevenueToman)}</span>
                           <span>هدف: {formatToman(item.monthlyTargetToman)}</span>
                         </div>
                       </div>
 
                       {/* Detailed Breakdown */}
-                      <div className="rounded-xl bg-[#F7F9FC] border border-[#E8ECF4] p-3 space-y-1.5 text-[12px]">
+                      <div className="rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] p-3 space-y-1.5 text-[12px]">
                         <div className="flex justify-between">
-                          <span className="text-[#6F7A90]">کل فاکتورهای صادرشده</span>
-                          <span className="tabular-nums font-medium text-[#171F2E]">
+                          <span className="text-[var(--tadbir-text-muted)]">کل فاکتورهای صادرشده</span>
+                          <span className="tabular-nums font-medium text-[var(--tadbir-text-primary)]">
                             {formatToman(item.issuedRevenueToman)}
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#6F7A90]">مانده تسویه‌نشده (فاقد پورسانت)</span>
-                          <span className="tabular-nums text-[#A86B14]">
+                          <span className="text-[var(--tadbir-text-muted)]">مانده تسویه‌نشده (فاقد پورسانت)</span>
+                          <span className="tabular-nums text-[var(--tadbir-warning-fg)]">
                             {formatToman(item.unsettledRevenueToman)}
                           </span>
                         </div>
-                        <div className="flex justify-between pt-1.5 border-t border-[#E5EAF3]">
-                          <span className="text-[#5B657A]">نرخ پورسانت اعمال‌شده</span>
-                          <span className="tabular-nums font-semibold text-[#354B7C]">
+                        <div className="flex justify-between pt-1.5 border-t border-[var(--tadbir-border-subtle)]">
+                          <span className="text-[var(--tadbir-text-secondary)]">نرخ پورسانت اعمال‌شده</span>
+                          <span className="tabular-nums font-semibold text-[var(--tadbir-primary-text)]">
                             {formatPersianNumber(item.appliedRatePercent)}٪{' '}
                             {item.acceleratorTriggered ? '(نرخ تشویقی فعال)' : '(نرخ پایه)'}
                           </span>
@@ -525,10 +525,10 @@ export function PayrollAndHrPage({
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#EDF0F6] flex items-center justify-between gap-2">
+                    <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2">
                       <div>
-                        <p className="text-[11px] text-[#6F7A90]">پورسانت قابل پرداخت</p>
-                        <p className="text-[16px] font-bold text-[#1D7A56] tabular-nums">
+                        <p className="text-[11px] text-[var(--tadbir-text-muted)]">پورسانت قابل پرداخت</p>
+                        <p className="text-[16px] font-bold text-[var(--tadbir-success-fg)] tabular-nums">
                           {formatToman(item.payableCommissionToman)}
                         </p>
                       </div>
@@ -553,12 +553,12 @@ export function PayrollAndHrPage({
         {/* TAB 3: PETTY CASH & STAFF ADVANCES */}
         {activeTab === 'petty_cash' && (
           <section className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   دفتر تنخواه، اسناد هزینه و مساعده‌های پرسنلی
                 </h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   هر مساعده به‌طور خودکار در فیش حقوقی باز کارمند به عنوان کسورات لحاظ و در حساب مالی ثبت می‌شود.
                 </p>
               </div>
@@ -575,7 +575,7 @@ export function PayrollAndHrPage({
             <div className="overflow-x-auto">
               <table className="w-full border-collapse min-w-[820px]">
                 <thead>
-                  <tr className="bg-[#F7F9FC] border-b border-[#E8ECF4] text-right text-[12px] font-semibold text-[#5B657A]">
+                  <tr className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-right text-[12px] font-semibold text-[var(--tadbir-text-secondary)]">
                     <th className="py-3 px-4">کد و تاریخ</th>
                     <th className="py-3 px-3">کارمند</th>
                     <th className="py-3 px-3">نوع سند و شرح</th>
@@ -585,30 +585,30 @@ export function PayrollAndHrPage({
                     <th className="py-3 px-4 text-left">عملیات</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF0F6] text-[13px]">
+                <tbody className="divide-y divide-[var(--tadbir-border-subtle)] text-[13px]">
                   {pettyCashEntries.map((entry) => (
-                    <tr key={entry.id} className="hover:bg-[#FAFBFD]">
+                    <tr key={entry.id} className="hover:bg-[var(--tadbir-glass-subtle)]">
                       <td className="py-3.5 px-4">
-                        <span className="font-mono text-[12px] font-semibold text-[#354B7C] block">
+                        <span className="font-mono text-[12px] font-semibold text-[var(--tadbir-primary-text)] block">
                           {entry.code}
                         </span>
-                        <span className="text-[11.5px] text-[#6F7A90] tabular-nums">
+                        <span className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums">
                           {entry.dateJalali}
                         </span>
                       </td>
-                      <td className="py-3.5 px-3 font-medium text-[#171F2E]">{entry.staffName}</td>
+                      <td className="py-3.5 px-3 font-medium text-[var(--tadbir-text-primary)]">{entry.staffName}</td>
                       <td className="py-3.5 px-3">
-                        <p className="font-medium text-[#171F2E]">{entry.title}</p>
-                        <p className="text-[11.5px] text-[#6F7A90]">
+                        <p className="font-medium text-[var(--tadbir-text-primary)]">{entry.title}</p>
+                        <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                           {PETTY_TYPE_LABELS[entry.entryType]}
                           {entry.costCenterName ? ` · مرکز هزینه: ${entry.costCenterName}` : ''}
                           {entry.receiptRef ? ` · رسید ${entry.receiptRef}` : ''}
                         </p>
                       </td>
-                      <td className="py-3.5 px-3 text-[12.5px] text-[#535E73]">
+                      <td className="py-3.5 px-3 text-[12.5px] text-[var(--tadbir-text-secondary)]">
                         {entry.accountName}
                       </td>
-                      <td className="py-3.5 px-3 text-left tabular-nums font-semibold text-[#171F2E]">
+                      <td className="py-3.5 px-3 text-left tabular-nums font-semibold text-[var(--tadbir-text-primary)]">
                         {formatToman(entry.amount)}
                       </td>
                       <td className="py-3.5 px-3">
@@ -632,13 +632,13 @@ export function PayrollAndHrPage({
                           <Button
                             variant="ghost"
                             size="sm"
-                            icon={<CheckCircle2 className="w-3.5 h-3.5 text-[#1D7A56]" />}
+                            icon={<CheckCircle2 className="w-3.5 h-3.5 text-[var(--tadbir-success-fg)]" />}
                             onClick={() => settlePettyCashEntry(entry.id, 'settled')}
                           >
                             ثبت تسویه
                           </Button>
                         ) : (
-                          <span className="text-[11.5px] text-[#6F7A90] tabular-nums">
+                          <span className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums">
                             {entry.settledAtJalali ?? '—'}
                           </span>
                         )}
@@ -655,16 +655,16 @@ export function PayrollAndHrPage({
         {activeTab === 'productivity' && (
           <div className="space-y-5">
             <section className="woodsy-card p-5">
-              <div className="pb-3 mb-4 border-b border-[#EDF0F6] flex items-center justify-between">
+              <div className="pb-3 mb-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                  <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                     مقایسه امتیاز بهره‌وری عملیاتی اعضای تیم
                   </h2>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                     ترکیب وزن‌دار نرخ تکمیل وظایف (۴۵٪)، نرخ وصول مطالبات (۴۰٪) و دقت ثبت اسناد (۱۵٪)
                   </p>
                 </div>
-                <Users className="w-4 h-4 text-[#354B7C]" />
+                <Users className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
               </div>
 
               <div className="h-[240px]" dir="ltr">
@@ -673,17 +673,17 @@ export function PayrollAndHrPage({
                     data={productivityMetrics}
                     margin={{ top: 10, right: 16, left: 0, bottom: 5 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E8ECF4" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--tadbir-border)" vertical={false} />
                     <XAxis
                       dataKey="staffName"
                       tick={{ fill: '#3A4458', fontSize: 12, fontFamily: 'Vazirmatn' }}
-                      axisLine={{ stroke: '#E3E7F0' }}
+                      axisLine={{ stroke: 'var(--tadbir-border)' }}
                       tickLine={false}
                     />
                     <YAxis
                       domain={[0, 100]}
                       tickFormatter={(v: number) => formatPersianNumber(v)}
-                      tick={{ fill: '#6F7A90', fontSize: 11, fontFamily: 'Vazirmatn' }}
+                      tick={{ fill: 'var(--tadbir-text-muted)', fontSize: 11, fontFamily: 'Vazirmatn' }}
                       axisLine={false}
                       tickLine={false}
                       width={34}
@@ -695,16 +695,16 @@ export function PayrollAndHrPage({
                         return (
                           <div
                             dir="rtl"
-                            className="bg-white border border-[#DCE2EE] rounded-xl px-3.5 py-2.5 shadow-md text-[12px] space-y-1"
+                            className="bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-control-border)] rounded-xl px-3.5 py-2.5 shadow-md text-[12px] space-y-1"
                           >
-                            <p className="font-bold text-[#171F2E]">{row.staffName}</p>
-                            <p className="text-[#354B7C] tabular-nums">
+                            <p className="font-bold text-[var(--tadbir-text-primary)]">{row.staffName}</p>
+                            <p className="text-[var(--tadbir-primary-text)] tabular-nums">
                               امتیاز کل بهره‌وری: {formatPersianNumber(row.productivityScore)} از ۱۰۰
                             </p>
-                            <p className="text-[#1D7A56] tabular-nums">
+                            <p className="text-[var(--tadbir-success-fg)] tabular-nums">
                               نرخ تکمیل وظایف: {formatPersianNumber(row.taskCompletionRate)}٪
                             </p>
-                            <p className="text-[#5B657A] tabular-nums">
+                            <p className="text-[var(--tadbir-text-secondary)] tabular-nums">
                               نرخ وصول مطالبات: {formatPersianNumber(row.receivableCollectionRate)}٪
                             </p>
                           </div>
@@ -714,7 +714,7 @@ export function PayrollAndHrPage({
                     <Bar
                       dataKey="productivityScore"
                       name="امتیاز بهره‌وری"
-                      fill="#354B7C"
+                      fill="var(--tadbir-primary)"
                       radius={[8, 8, 0, 0]}
                       maxBarSize={42}
                     />
@@ -734,7 +734,7 @@ export function PayrollAndHrPage({
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse min-w-[760px]">
                   <thead>
-                    <tr className="bg-[#F7F9FC] border-b border-[#E8ECF4] text-right text-[12px] font-semibold text-[#5B657A]">
+                    <tr className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-right text-[12px] font-semibold text-[var(--tadbir-text-secondary)]">
                       <th className="py-3 px-4">کارمند</th>
                       <th className="py-3 px-3">واحد</th>
                       <th className="py-3 px-3 text-center">وظایف تکمیل‌شده</th>
@@ -743,34 +743,34 @@ export function PayrollAndHrPage({
                       <th className="py-3 px-4 text-left">امتیاز نهایی</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF0F6] text-[13px]">
+                  <tbody className="divide-y divide-[var(--tadbir-border-subtle)] text-[13px]">
                     {productivityMetrics.map((m) => (
-                      <tr key={m.staffId} className="hover:bg-[#FAFBFD]">
+                      <tr key={m.staffId} className="hover:bg-[var(--tadbir-glass-subtle)]">
                         <td className="py-3.5 px-4">
-                          <p className="font-semibold text-[#171F2E]">{m.staffName}</p>
-                          <p className="text-[11.5px] text-[#6F7A90]">{m.roleTitle}</p>
+                          <p className="font-semibold text-[var(--tadbir-text-primary)]">{m.staffName}</p>
+                          <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">{m.roleTitle}</p>
                         </td>
-                        <td className="py-3.5 px-3 text-[#535E73]">{m.department}</td>
+                        <td className="py-3.5 px-3 text-[var(--tadbir-text-secondary)]">{m.department}</td>
                         <td className="py-3.5 px-3 text-center tabular-nums">
                           {formatPersianNumber(m.tasksCompleted)} از {formatPersianNumber(m.tasksAssigned)}{' '}
-                          <span className="text-[11.5px] text-[#6F7A90]">
+                          <span className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                             ({formatPersianNumber(m.taskCompletionRate)}٪)
                           </span>
                         </td>
-                        <td className="py-3.5 px-3 text-center tabular-nums font-medium text-[#1D7A56]">
+                        <td className="py-3.5 px-3 text-center tabular-nums font-medium text-[var(--tadbir-success-fg)]">
                           {formatPersianNumber(m.receivableCollectionRate)}٪
                         </td>
                         <td className="py-3.5 px-3 text-center tabular-nums">
                           <span
                             className={
-                              m.registrationErrorRate > 8 ? 'text-[#C23B4B] font-semibold' : 'text-[#535E73]'
+                              m.registrationErrorRate > 8 ? 'text-[var(--tadbir-error-fg)] font-semibold' : 'text-[var(--tadbir-text-secondary)]'
                             }
                           >
                             {formatPersianNumber(m.registrationErrorRate)}٪
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-left">
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-[#EDF1F9] text-[#283A63] font-bold tabular-nums text-[12.5px]">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-text-primary)] font-bold tabular-nums text-[12.5px]">
                             {formatPersianNumber(m.productivityScore)} / ۱۰۰
                           </span>
                         </td>
@@ -844,10 +844,10 @@ export function PayrollAndHrPage({
             </div>
 
             <div className="p-4 rounded-2xl bg-[#F5F8FE] border border-[#D4DFEE] flex items-center justify-between">
-              <span className="text-[13px] font-medium text-[#283A63]">
+              <span className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">
                 خالص قابل پرداخت محاسبه‌شده
               </span>
-              <span className="text-[18px] font-bold text-[#171F2E] tabular-nums">
+              <span className="text-[18px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
                 {formatToman(calculatePayrollNetPay(editingPayroll))}
               </span>
             </div>
@@ -876,13 +876,13 @@ export function PayrollAndHrPage({
         {payingPayroll && (
           <form id="pay-payroll-form" onSubmit={handleConfirmPayPayroll} className="space-y-4">
             {payErr && (
-              <p className="text-[12.5px] text-[#C23B4B] bg-[#FDF1F2] border border-[#F1CDD2] rounded-xl px-3 py-2">
+              <p className="text-[12.5px] text-[var(--tadbir-error-fg)] bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] rounded-xl px-3 py-2">
                 {payErr}
               </p>
             )}
-            <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E5EAF3] flex items-center justify-between">
-              <span className="text-[12.5px] text-[#5B657A]">مبلغ خالص قابل واریز</span>
-              <span className="text-[17px] font-bold text-[#1D7A56] tabular-nums">
+            <div className="p-3.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] flex items-center justify-between">
+              <span className="text-[12.5px] text-[var(--tadbir-text-secondary)]">مبلغ خالص قابل واریز</span>
+              <span className="text-[17px] font-bold text-[var(--tadbir-success-fg)] tabular-nums">
                 {formatToman(payingPayroll.netPayable)}
               </span>
             </div>
@@ -1010,7 +1010,7 @@ export function PayrollAndHrPage({
               </Field>
             </div>
             <div className="flex items-center justify-between pt-2">
-              <span className="text-[13px] text-[#3A4458]">طرح پورسانت فعال باشد</span>
+              <span className="text-[13px] text-[var(--tadbir-text-secondary)]">طرح پورسانت فعال باشد</span>
               <ToggleSwitch
                 checked={editingTarget.active}
                 onChange={(checked) => setEditingTarget({ ...editingTarget, active: checked })}
@@ -1041,7 +1041,7 @@ export function PayrollAndHrPage({
       >
         <form id="petty-cash-form" onSubmit={handleCreatePettyCash} className="space-y-4">
           {pcErr && (
-            <p className="text-[12.5px] text-[#C23B4B] bg-[#FDF1F2] border border-[#F1CDD2] rounded-xl px-3 py-2">
+            <p className="text-[12.5px] text-[var(--tadbir-error-fg)] bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] rounded-xl px-3 py-2">
               {pcErr}
             </p>
           )}

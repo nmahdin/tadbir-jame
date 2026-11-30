@@ -242,40 +242,40 @@ export function PartnerCatalogsPage() {
 
       {/* KPI Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">تعداد کاتالوگ‌های فعال</p>
-          <p className="text-[22px] font-bold text-[#171F2E] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">تعداد کاتالوگ‌های فعال</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {formatPersianNumber(partnerCatalogs.filter((c) => c.active).length)}{' '}
-            <span className="text-[13px] font-normal text-[#6F7A90]">
+            <span className="text-[13px] font-normal text-[var(--tadbir-text-muted)]">
               از {formatPersianNumber(partnerCatalogs.length)}
             </span>
           </p>
         </div>
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">بازدید کل لینک‌های اختصاصی</p>
-          <p className="text-[22px] font-bold text-[#354B7C] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">بازدید کل لینک‌های اختصاصی</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
             {formatPersianNumber(totalViews)} بازدید
           </p>
         </div>
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">لیست‌های قیمت متصل</p>
-          <p className="text-[22px] font-bold text-[#1D7A56] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">لیست‌های قیمت متصل</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1">
             {formatPersianNumber(new Set(partnerCatalogs.map((c) => c.priceListId)).size)} تعرفه
           </p>
         </div>
       </section>
 
       {/* Search Bar */}
-      <section className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
+      <section className="ocean-panel p-4">
         <div className="relative max-w-md">
-          <Search className="w-4 h-4 text-[#7A859C] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[var(--tadbir-text-muted)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="جستجوی نام کاتالوگ، کد، نامک لینک یا لیست قیمت..."
             aria-label="جستجوی کاتالوگ‌های همکاران"
-            className="w-full h-10 bg-[#F7F9FC] border border-[#DCE2EE] rounded-xl pr-10 pl-3.5 text-[13.5px] text-[#171F2E] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+            className="w-full h-10 bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-control-border)] rounded-xl pr-10 pl-3.5 text-[13.5px] text-[var(--tadbir-text-primary)] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
           />
         </div>
       </section>
@@ -300,20 +300,20 @@ export function PartnerCatalogsPage() {
             return (
               <article
                 key={cat.id}
-                className="bg-white border border-[#E3E8F2] rounded-2xl p-5 flex flex-col gap-4 hover:border-[#C7D2E6] transition-colors"
+                className="ocean-panel p-5 flex flex-col gap-4 hover:border-[var(--tadbir-control-border-hover)] transition-colors"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11.5px] font-mono text-[#6F7A90]">{cat.code}</span>
+                      <span className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)]">{cat.code}</span>
                       <StatusText
                         tone={cat.active ? 'success' : 'neutral'}
                         label={cat.active ? 'فعال' : 'متوقف'}
                       />
                     </div>
-                    <h2 className="text-[16px] font-bold text-[#171F2E] mt-1">{cat.name}</h2>
+                    <h2 className="text-[16px] font-bold text-[var(--tadbir-text-primary)] mt-1">{cat.name}</h2>
                     {cat.description && (
-                      <p className="text-[12.5px] text-[#5B657A] mt-1 leading-relaxed">
+                      <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] mt-1 leading-relaxed">
                         {cat.description}
                       </p>
                     )}
@@ -328,20 +328,20 @@ export function PartnerCatalogsPage() {
                 {/* Dedicated Shareable URL Row */}
                 <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F5F7FC] border border-[#E2E8F4] px-3.5 py-2.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Link2 className="w-4 h-4 text-[#354B7C] shrink-0" />
-                    <span className="text-[12.5px] font-mono text-[#24365E] truncate" dir="ltr">
+                    <Link2 className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0" />
+                    <span className="text-[12.5px] font-mono text-[var(--tadbir-text-primary)] truncate" dir="ltr">
                       https://{shareUrl}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopyUrl(cat)}
-                    className="h-8 px-2.5 rounded-lg bg-white border border-[#DCE2EE] hover:bg-[#EBF2FF] text-[#354B7C] text-[12px] font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] hover:bg-[var(--tadbir-surface-selected)] text-[var(--tadbir-primary-text)] text-[12px] font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
                   >
                     {isCopied ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#1D7A56]" />
-                        <span className="text-[#1D7A56]">کپی شد</span>
+                        <Check className="w-3.5 h-3.5 text-[var(--tadbir-success-fg)]" />
+                        <span className="text-[var(--tadbir-success-fg)]">کپی شد</span>
                       </>
                     ) : (
                       <>
@@ -354,47 +354,47 @@ export function PartnerCatalogsPage() {
 
                 {/* Metadata Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-[12px]">
-                  <div className="rounded-xl border border-[#EDF1F7] px-3 py-2">
-                    <p className="text-[#7A859C]">لیست قیمت متصل</p>
-                    <p className="font-semibold text-[#171F2E] mt-0.5 truncate">{cat.priceListName}</p>
+                  <div className="rounded-xl border border-[var(--tadbir-border-subtle)] px-3 py-2">
+                    <p className="text-[var(--tadbir-text-muted)]">لیست قیمت متصل</p>
+                    <p className="font-semibold text-[var(--tadbir-text-primary)] mt-0.5 truncate">{cat.priceListName}</p>
                   </div>
-                  <div className="rounded-xl border border-[#EDF1F7] px-3 py-2">
-                    <p className="text-[#7A859C]">نحوه دسترسی</p>
-                    <p className="font-semibold text-[#171F2E] mt-0.5 flex items-center gap-1">
+                  <div className="rounded-xl border border-[var(--tadbir-border-subtle)] px-3 py-2">
+                    <p className="text-[var(--tadbir-text-muted)]">نحوه دسترسی</p>
+                    <p className="font-semibold text-[var(--tadbir-text-primary)] mt-0.5 flex items-center gap-1">
                       {cat.accessMode === 'password_protected' && (
-                        <KeyRound className="w-3.5 h-3.5 text-[#A86B14] shrink-0" />
+                        <KeyRound className="w-3.5 h-3.5 text-[var(--tadbir-warning-fg)] shrink-0" />
                       )}
                       {cat.accessMode === 'partner_only' && (
-                        <Lock className="w-3.5 h-3.5 text-[#354B7C] shrink-0" />
+                        <Lock className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)] shrink-0" />
                       )}
                       <span className="truncate">{ACCESS_MODE_LABELS[cat.accessMode]}</span>
                     </p>
                   </div>
-                  <div className="rounded-xl border border-[#EDF1F7] px-3 py-2 col-span-2 sm:col-span-1">
-                    <p className="text-[#7A859C]">اقلام کاتالوگ</p>
-                    <p className="font-semibold text-[#354B7C] mt-0.5 tabular-nums">
+                  <div className="rounded-xl border border-[var(--tadbir-border-subtle)] px-3 py-2 col-span-2 sm:col-span-1">
+                    <p className="text-[var(--tadbir-text-muted)]">اقلام کاتالوگ</p>
+                    <p className="font-semibold text-[var(--tadbir-primary-text)] mt-0.5 tabular-nums">
                       {formatPersianNumber(cat.productIds.length)} محصول
                     </p>
                   </div>
                 </div>
 
                 {/* Display Permissions + Footer Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#EDF1F7] text-[12px] text-[#5B657A]">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="inline-flex items-center gap-1 tabular-nums">
-                      <Eye className="w-3.5 h-3.5 text-[#7A859C]" />
+                      <Eye className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)]" />
                       {formatPersianNumber(cat.viewsCount)} بازدید
                     </span>
                     <span className="inline-flex items-center gap-1 tabular-nums">
-                      <Users className="w-3.5 h-3.5 text-[#7A859C]" />
+                      <Users className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)]" />
                       {formatPersianNumber(cat.assignedPartnersCount)} همکار
                     </span>
                     {cat.accessMode === 'password_protected' && cat.accessCode && (
-                      <span className="font-mono text-[#A86B14]" dir="ltr">
+                      <span className="font-mono text-[var(--tadbir-warning-fg)]" dir="ltr">
                         کد: {cat.accessCode}
                       </span>
                     )}
-                    <span className="text-[#7A859C]">
+                    <span className="text-[var(--tadbir-text-muted)]">
                       بروزرسانی: {toPersianDigits(cat.updatedAtJalali)}
                     </span>
                   </div>
@@ -408,7 +408,7 @@ export function PartnerCatalogsPage() {
                       type="button"
                       onClick={() => deletePartnerCatalog(cat.id)}
                       aria-label={`حذف کاتالوگ ${cat.name}`}
-                      className="w-8 h-8 rounded-xl border border-[#DCE2EE] bg-white hover:bg-[#FFE4E6] text-[#C23B4B] flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-surface)] hover:bg-[var(--tadbir-error-bg)] text-[var(--tadbir-error-fg)] flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -430,7 +430,7 @@ export function PartnerCatalogsPage() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           {formError && (
-            <p role="alert" className="text-[12.5px] text-[#C23B4B] bg-[#FDF2F4] border border-[#F3CCD3] rounded-xl px-3.5 py-2.5">
+            <p role="alert" className="text-[12.5px] text-[var(--tadbir-error-fg)] bg-[#FDF2F4] border border-[#F3CCD3] rounded-xl px-3.5 py-2.5">
               {formError}
             </p>
           )}
@@ -501,8 +501,8 @@ export function PartnerCatalogsPage() {
           </Field>
 
           {/* Visibility Toggles */}
-          <div className="rounded-xl border border-[#E3E8F2] bg-[#FAFBFD] p-3.5 space-y-2.5">
-            <p className="text-[12.5px] font-semibold text-[#171F2E]">تنظیمات نمایش در کاتالوگ</p>
+          <div className="rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] p-3.5 space-y-2.5">
+            <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)]">تنظیمات نمایش در کاتالوگ</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <Checkbox
                 checked={form.showPrices}
@@ -523,9 +523,9 @@ export function PartnerCatalogsPage() {
           </div>
 
           {/* Product Picker with Rounded Checkboxes */}
-          <div className="rounded-xl border border-[#E3E8F2] overflow-hidden">
-            <div className="px-3.5 py-2.5 bg-[#F7F9FC] border-b border-[#E8ECF4] flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-[#171F2E] tabular-nums">
+          <div className="rounded-xl border border-[var(--tadbir-border-subtle)] overflow-hidden">
+            <div className="px-3.5 py-2.5 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                 محصولات عضو کاتالوگ ({formatPersianNumber(form.productIds.length)} از{' '}
                 {formatPersianNumber(products.length)})
               </span>
@@ -533,27 +533,27 @@ export function PartnerCatalogsPage() {
                 <button
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, productIds: products.map((p) => p.id) }))}
-                  className="text-[12px] font-medium text-[#354B7C] hover:underline cursor-pointer"
+                  className="text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
                 >
                   انتخاب همه
                 </button>
-                <span className="text-[#CBD3E3]">|</span>
+                <span className="text-[var(--tadbir-text-disabled)]">|</span>
                 <button
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, productIds: [] }))}
-                  className="text-[12px] text-[#6F7A90] hover:text-[#171F2E] cursor-pointer"
+                  className="text-[12px] text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] cursor-pointer"
                 >
                   پاک کردن
                 </button>
               </div>
             </div>
-            <div className="p-2.5 border-b border-[#EDF1F7]">
+            <div className="p-2.5 border-b border-[var(--tadbir-border-subtle)]">
               <input
                 type="text"
                 value={productSearch}
                 onChange={(e) => setProductSearch(e.target.value)}
                 placeholder="جستجو در محصولات..."
-                className="w-full h-8.5 rounded-lg border border-[#DCE2EE] bg-white px-3 text-[12.5px] focus:border-[#354B7C] focus:outline-none"
+                className="w-full h-8.5 rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-surface)] px-3 text-[12.5px] focus:border-[var(--tadbir-primary)] focus:outline-none"
               />
             </div>
             <div className="max-h-48 overflow-y-auto divide-y divide-[#F1F4FA]">
@@ -563,7 +563,7 @@ export function PartnerCatalogsPage() {
                   <div
                     key={prod.id}
                     onClick={() => toggleProductInForm(prod.id)}
-                    className="px-3.5 py-2 flex items-center justify-between gap-3 hover:bg-[#F7F9FC] cursor-pointer"
+                    className="px-3.5 py-2 flex items-center justify-between gap-3 hover:bg-[var(--tadbir-glass-subtle)] cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span onClick={(e) => e.stopPropagation()}>
@@ -574,23 +574,23 @@ export function PartnerCatalogsPage() {
                           ariaLabel={`انتخاب ${prod.name}`}
                         />
                       </span>
-                      <span className="text-[13px] text-[#171F2E] truncate">{prod.name}</span>
+                      <span className="text-[13px] text-[var(--tadbir-text-primary)] truncate">{prod.name}</span>
                     </div>
-                    <span className="text-[11.5px] font-mono text-[#7A859C] shrink-0">{prod.sku}</span>
+                    <span className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)] shrink-0">{prod.sku}</span>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-[#EDF1F7]">
+          <div className="flex items-center justify-between pt-2 border-t border-[var(--tadbir-border-subtle)]">
             <div className="flex items-center gap-2.5">
               <ToggleSwitch
                 checked={form.active}
                 onChange={(next) => setForm((f) => ({ ...f, active: next }))}
                 ariaLabel="فعال بودن کاتالوگ"
               />
-              <span className="text-[13px] font-medium text-[#171F2E]">
+              <span className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">
                 {form.active ? 'لینک کاتالوگ فعال باشد' : 'غیرفعال'}
               </span>
             </div>

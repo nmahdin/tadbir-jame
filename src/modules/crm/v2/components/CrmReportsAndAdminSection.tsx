@@ -301,7 +301,7 @@ export const CrmReportsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
               </thead>
               <tbody className="divide-y divide-[var(--ocean-border-subtle)]">
                 {rep.opportunitiesByStage.map((st) => (
-                  <tr key={st.stageId} className="bg-white dark:bg-slate-900/50">
+                  <tr key={st.stageId} className="bg-[var(--tadbir-glass-surface)]">
                     <td className="px-3 py-2 font-semibold text-[var(--ocean-ink)]">
                       {formatCrmStageDisplayName(st.stageName)}
                     </td>
@@ -380,7 +380,7 @@ export const CrmReportsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
             </thead>
             <tbody className="divide-y divide-[var(--ocean-border-subtle)]">
               {rep.salespersonPerformance.map((sp) => (
-                <tr key={sp.ownerUserId} className="bg-white dark:bg-slate-900/50">
+                <tr key={sp.ownerUserId} className="bg-[var(--tadbir-glass-surface)]">
                   <td className="px-3 py-2 font-semibold text-[var(--ocean-ink)]">{sp.ownerName}</td>
                   <td className="px-3 py-2 tabular-nums">{toPersianDigits(sp.leadsCount)}</td>
                   <td className="px-3 py-2 tabular-nums">{toPersianDigits(sp.openOppsCount)}</td>
@@ -553,7 +553,7 @@ export const CrmAdminSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
                 {v2.assignmentRules.map((r) => (
                   <div
                     key={r.id}
-                    className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 text-[12px] flex items-center justify-between gap-2"
+                    className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 text-[12px] flex items-center justify-between gap-2"
                   >
                     <div>
                       <p className="font-bold text-[var(--ocean-ink)]">{r.name}</p>
@@ -634,7 +634,7 @@ export const CrmAdminSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
                 {v2.qualificationCriteria.map((c) => (
                   <div
                     key={c.id}
-                    className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 flex items-center justify-between gap-2 text-[12px]"
+                    className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 flex items-center justify-between gap-2 text-[12px]"
                   >
                     <div>
                       <p className="font-bold text-[var(--ocean-ink)]">
@@ -738,7 +738,7 @@ export const CrmAdminSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
                 return (
                   <div
                     key={def.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 px-3 py-2 text-[12px]"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] px-3 py-2 text-[12px]"
                   >
                     <div>
                       <span className="font-bold text-[var(--ocean-ink)]">{def.label}</span>{' '}
@@ -814,7 +814,7 @@ export const CrmAdminSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
               </thead>
               <tbody className="divide-y divide-[var(--ocean-border-subtle)]">
                 {(Object.keys(CRM_PERMISSION_LABELS) as CRMPermissionKey[]).map((permKey) => (
-                  <tr key={permKey} className="bg-white dark:bg-slate-900/50">
+                  <tr key={permKey} className="bg-[var(--tadbir-glass-surface)]">
                     <td className="px-3 py-2 font-medium text-[var(--ocean-ink)]">{CRM_PERMISSION_LABELS[permKey]}</td>
                     {v2.permissionRoles.map((role) => (
                       <td key={role.id} className="px-3 py-2 text-center">
@@ -848,7 +848,7 @@ export const CrmAdminSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
               onChange={(e) => setImportText(e.target.value)}
               rows={5}
               dir="ltr"
-              className="w-full rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/60 p-3 text-[12px] font-mono text-[var(--ocean-ink)] focus:outline-none focus:border-[#2563EB]"
+              className="w-full rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 text-[12px] font-mono text-[var(--ocean-ink)] focus:outline-none focus:border-[#2563EB]"
             />
             <div className="flex flex-wrap gap-2">
               <OceanButton

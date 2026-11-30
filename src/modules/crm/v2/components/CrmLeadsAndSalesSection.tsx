@@ -410,7 +410,7 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
             {v2.leadSources.map((src) => (
               <div
                 key={src.id}
-                className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 flex items-center justify-between gap-2 text-[12px]"
+                className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 flex items-center justify-between gap-2 text-[12px]"
               >
                 <div>
                   <p className="font-bold text-[var(--ocean-ink)]">
@@ -636,7 +636,7 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
                 )}
 
                 {/* Configurable Weighted Qualification Engine */}
-                <div className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3.5 space-y-3">
+                <div className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3.5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[13px] font-bold text-[var(--ocean-ink)] inline-flex items-center gap-1.5">
                       <ClipboardCheck className="w-4 h-4 text-[#2563EB]" />
@@ -717,7 +717,7 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
                     .map((a) => (
                       <div
                         key={a.id}
-                        className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 space-y-1 text-[12px]"
+                        className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 space-y-1 text-[12px]"
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-[#2563EB] tabular-nums">
@@ -1100,7 +1100,7 @@ export const CrmOpportunitiesSection: React.FC<{
                     className={`w-full text-right rounded-xl border p-2.5 transition-all cursor-pointer ${
                       selectedOpp?.id === opp.id
                         ? 'border-[#2563EB] bg-blue-50/70 dark:bg-blue-950/35 shadow-sm'
-                        : 'border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/70 hover:border-[#2563EB]/50'
+                        : 'border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] hover:border-[#2563EB]/50'
                     }`}
                   >
                     <p className="text-[12px] font-bold text-[var(--ocean-ink)] line-clamp-2">{opp.title}</p>
@@ -1247,7 +1247,7 @@ export const CrmOpportunitiesSection: React.FC<{
             )}
 
             {/* Opportunity Stakeholders */}
-            <div className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 space-y-2.5">
+            <div className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 space-y-2.5">
               <p className="text-[12.5px] font-bold text-[var(--ocean-ink)] inline-flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                 <span>ذی‌نفعان و تصمیم‌گیرندگان معامله</span>
@@ -1540,7 +1540,7 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
             {pItems.map((it, idx) => (
               <div
                 key={idx}
-                className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center rounded-xl bg-white dark:bg-slate-900/60 border border-[var(--ocean-border-subtle)] p-2.5"
+                className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center rounded-xl bg-[var(--tadbir-glass-surface)] border border-[var(--ocean-border-subtle)] p-2.5"
               >
                 <OceanInput
                   className="md:col-span-4"
@@ -1819,7 +1819,7 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
               </thead>
               <tbody className="divide-y divide-[var(--ocean-border-subtle)]">
                 {selectedProp.items.map((it) => (
-                  <tr key={it.id} className="bg-white dark:bg-slate-900/50">
+                  <tr key={it.id} className="bg-[var(--tadbir-glass-surface)]">
                     <td className="px-3 py-2 font-medium text-[var(--ocean-ink)]">{it.description}</td>
                     <td className="px-3 py-2 tabular-nums">
                       {toPersianDigits(it.quantity)} {it.unit}

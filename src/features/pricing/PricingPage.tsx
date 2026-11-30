@@ -344,12 +344,12 @@ export function PricingPage() {
 
       {/* Interactive Price Source Explainer / Simulator */}
       <section className="woodsy-card p-5 space-y-4">
-        <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[#EDF0F6]">
-          <Calculator className="w-4 h-4 text-[#354B7C]" />
-          <h2 className="text-[15px] font-semibold text-[#171F2E]">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[var(--tadbir-border-subtle)]">
+          <Calculator className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+          <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
             پیش‌نمایش منطق تشخیص خودکار قیمت
           </h2>
-          <span className="text-[12px] text-[#6F7A90]">
+          <span className="text-[12px] text-[var(--tadbir-text-muted)]">
             اولویت: توافق مشتری ← پله تعدادی ← لیست همکار ← فروش ویژه ← خرده‌فروشی استاندارد
           </span>
         </div>
@@ -403,14 +403,14 @@ export function PricingPage() {
               />
             </Field>
           </div>
-          <div className="lg:col-span-3 bg-[#EDF1F9] border border-[#D4DFEE] rounded-xl px-3.5 py-2.5">
+          <div className="lg:col-span-3 bg-[var(--tadbir-glass-subtle)] border border-[#D4DFEE] rounded-xl px-3.5 py-2.5">
             {simResult && (
               <div>
-                <p className="text-[11.5px] text-[#283A63] font-medium">{simResult.sourceLabel}</p>
-                <p className="text-[16px] font-bold text-[#171F2E] tabular-nums mt-0.5">
+                <p className="text-[11.5px] text-[var(--tadbir-text-primary)] font-medium">{simResult.sourceLabel}</p>
+                <p className="text-[16px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-0.5">
                   {formatToman(simResult.unitPrice)}
                 </p>
-                <p className="text-[11.5px] text-[#5B657A] mt-0.5 truncate" title={simResult.explanation}>
+                <p className="text-[11.5px] text-[var(--tadbir-text-secondary)] mt-0.5 truncate" title={simResult.explanation}>
                   {simResult.explanation}
                 </p>
               </div>
@@ -421,7 +421,7 @@ export function PricingPage() {
 
       {/* Main Pricing Tabs Container */}
       <div className="woodsy-card overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#EDF0F6] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 py-3 border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-3">
           <AnimatedTabs<PricingTab>
             layoutId="pricing-matrix-tabs"
             activeId={activeTab}
@@ -444,11 +444,11 @@ export function PricingPage() {
           />
 
           {historicalIssuedSample && (
-            <div className="flex items-center gap-1.5 text-[12px] text-[#5B657A]">
-              <Info className="w-3.5 h-3.5 text-[#354B7C] shrink-0" />
+            <div className="flex items-center gap-1.5 text-[12px] text-[var(--tadbir-text-secondary)]">
+              <Info className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)] shrink-0" />
               <span>
                 فاکتورهای صادرشده (مانند{' '}
-                <span className="font-mono text-[#171F2E]">{historicalIssuedSample.invoiceNumber}</span>)
+                <span className="font-mono text-[var(--tadbir-text-primary)]">{historicalIssuedSample.invoiceNumber}</span>)
                 قفل قیمت دارند.
               </span>
             </div>
@@ -463,17 +463,17 @@ export function PricingPage() {
             {activeTab === 'selling' && (
               <div>
                 {permissions.canEditPriceLists && (
-                  <div className="px-4 py-2.5 bg-[#F4F7FC] border-b border-[#E3E9F5] flex items-center justify-between gap-2 text-[12px] text-[#354B7C]">
+                  <div className="px-4 py-2.5 bg-[var(--tadbir-glass-subtle)] border-b border-[#E3E9F5] flex items-center justify-between gap-2 text-[12px] text-[var(--tadbir-primary-text)]">
                     <span className="flex items-center gap-1.5 font-medium">
                       <Edit2 className="w-3.5 h-3.5" />
                       حالت ویرایش قیمت باز است — روی هر مبلغ کلیک کنید تا مستقیماً آن را ویرایش کرده و با Enter ذخیره نمایید.
                     </span>
-                    <span className="text-[#6F7A90] hidden sm:inline">Esc برای انصراف</span>
+                    <span className="text-[var(--tadbir-text-muted)] hidden sm:inline">Esc برای انصراف</span>
                   </div>
                 )}
                 <div className="overflow-x-auto">
                   <table className="w-full text-[12.5px]">
-                    <thead className="bg-[#F7F9FC] border-b border-[#E3E7F0] text-[11.5px] text-[#5B657A]">
+                    <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[11.5px] text-[var(--tadbir-text-secondary)]">
                       <tr>
                         <th className="py-3 px-3 text-right font-medium">محصول</th>
                         <th className="py-3 px-2.5 text-left font-medium whitespace-nowrap">خرده‌فروشی</th>
@@ -487,7 +487,7 @@ export function PricingPage() {
                         <th className="py-3 px-3 text-left font-medium whitespace-nowrap">عملیات</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EDF0F6]">
+                    <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
                       {products.map((product) => {
                         const isEditingRetail =
                           inlineCell?.productId === product.id && inlineCell.field === 'retail';
@@ -495,19 +495,19 @@ export function PricingPage() {
                           inlineCell?.productId === product.id && inlineCell.field === 'promo';
 
                         return (
-                          <tr key={product.id} className="h-[58px] hover:bg-[#FAFBFD]">
+                          <tr key={product.id} className="h-[58px] hover:bg-[var(--tadbir-glass-subtle)]">
                             <td className="px-3 py-2.5">
                               <div className="flex items-center gap-2.5 min-w-[168px]">
                                 <ProductThumb src={product.imageUrl} alt={product.name} size="sm" />
                                 <div className="min-w-0">
-                                  <p className="font-medium text-[#171F2E] truncate max-w-[175px]">
+                                  <p className="font-medium text-[var(--tadbir-text-primary)] truncate max-w-[175px]">
                                     {product.name}
                                   </p>
-                                  <p className="text-[11px] font-mono text-[#6F7A90]">{product.sku}</p>
+                                  <p className="text-[11px] font-mono text-[var(--tadbir-text-muted)]">{product.sku}</p>
                                 </div>
                               </div>
                             </td>
-                            <td className="px-2.5 text-left tabular-nums font-medium text-[#171F2E] whitespace-nowrap">
+                            <td className="px-2.5 text-left tabular-nums font-medium text-[var(--tadbir-text-primary)] whitespace-nowrap">
                               {isEditingRetail ? (
                                 <input
                                   type="text"
@@ -528,7 +528,7 @@ export function PricingPage() {
                                       setInlineCell(null);
                                     }
                                   }}
-                                  className="w-28 h-8 px-2 rounded-lg border-2 border-[#354B7C] bg-white text-left text-[12.5px] font-semibold text-[#171F2E] tabular-nums focus:outline-none"
+                                  className="w-28 h-8 px-2 rounded-lg border-2 border-[var(--tadbir-primary)] bg-[var(--tadbir-surface)] text-left text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums focus:outline-none"
                                 />
                               ) : permissions.canEditPriceLists ? (
                                 <button
@@ -538,7 +538,7 @@ export function PricingPage() {
                                   }
                                   title="کلیک برای ویرایش مستقیم قیمت"
                                   aria-label={`ویرایش قیمت خرده‌فروشی ${product.name}`}
-                                  className="inline-flex items-center gap-1 px-1.5 py-1 rounded-lg hover:bg-[#EEF2FA] hover:text-[#354B7C] border border-transparent hover:border-[#D4DFEE] transition-colors cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-1.5 py-1 rounded-lg hover:bg-[#EEF2FA] hover:text-[var(--tadbir-primary-text)] border border-transparent hover:border-[#D4DFEE] transition-colors cursor-pointer"
                                 >
                                   <span>{formatToman(product.pricing.retailStandardPrice)}</span>
                                 </button>
@@ -568,7 +568,7 @@ export function PricingPage() {
                                       setInlineCell(null);
                                     }
                                   }}
-                                  className="w-28 h-8 px-2 rounded-lg border-2 border-[#1D7A56] bg-white text-left text-[12.5px] font-semibold text-[#1D7A56] tabular-nums focus:outline-none"
+                                  className="w-28 h-8 px-2 rounded-lg border-2 border-[#1D7A56] bg-[var(--tadbir-surface)] text-left text-[12.5px] font-semibold text-[var(--tadbir-success-fg)] tabular-nums focus:outline-none"
                                 />
                               ) : permissions.canEditPriceLists ? (
                                 <button
@@ -581,7 +581,7 @@ export function PricingPage() {
                                   className="inline-flex items-center gap-1 px-1.5 py-1 rounded-lg hover:bg-[#ECF7F2] border border-transparent hover:border-[#C2E4D4] transition-colors cursor-pointer"
                                 >
                                   {product.pricing.promotionalPrice ? (
-                                    <span className="text-[#1D7A56] font-medium">
+                                    <span className="text-[var(--tadbir-success-fg)] font-medium">
                                       {formatToman(product.pricing.promotionalPrice)}
                                     </span>
                                   ) : (
@@ -589,7 +589,7 @@ export function PricingPage() {
                                   )}
                                 </button>
                               ) : product.pricing.promotionalPrice ? (
-                                <span className="text-[#1D7A56] font-medium">
+                                <span className="text-[var(--tadbir-success-fg)] font-medium">
                                   {formatToman(product.pricing.promotionalPrice)}
                                 </span>
                               ) : (
@@ -615,7 +615,7 @@ export function PricingPage() {
                               return (
                                 <td
                                   key={pl.id}
-                                  className="px-2.5 text-left tabular-nums text-[#3A4458] whitespace-nowrap"
+                                  className="px-2.5 text-left tabular-nums text-[var(--tadbir-text-secondary)] whitespace-nowrap"
                                 >
                                   {isEditingList ? (
                                     <input
@@ -639,7 +639,7 @@ export function PricingPage() {
                                           setInlineCell(null);
                                         }
                                       }}
-                                      className="w-28 h-8 px-2 rounded-lg border-2 border-[#354B7C] bg-white text-left text-[12.5px] font-semibold text-[#171F2E] tabular-nums focus:outline-none"
+                                      className="w-28 h-8 px-2 rounded-lg border-2 border-[var(--tadbir-primary)] bg-[var(--tadbir-surface)] text-left text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums focus:outline-none"
                                     />
                                   ) : permissions.canEditPriceLists ? (
                                     <button
@@ -647,7 +647,7 @@ export function PricingPage() {
                                       onClick={() => startInlineEdit(product.id, pl.id, computed)}
                                       title={`کلیک برای ویرایش قیمت ${pl.name}`}
                                       aria-label={`ویرایش قیمت ${pl.name} برای ${product.name}`}
-                                      className="inline-flex items-center px-1.5 py-1 rounded-lg hover:bg-[#EEF2FA] hover:text-[#354B7C] border border-transparent hover:border-[#D4DFEE] transition-colors cursor-pointer"
+                                      className="inline-flex items-center px-1.5 py-1 rounded-lg hover:bg-[#EEF2FA] hover:text-[var(--tadbir-primary-text)] border border-transparent hover:border-[#D4DFEE] transition-colors cursor-pointer"
                                     >
                                       {formatToman(computed)}
                                     </button>
@@ -657,14 +657,14 @@ export function PricingPage() {
                                 </td>
                               );
                             })}
-                        <td className="px-2.5 text-[11.5px] text-[#5B657A] whitespace-nowrap">
+                        <td className="px-2.5 text-[11.5px] text-[var(--tadbir-text-secondary)] whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => {
                               handleSelectTierProduct(product.id);
                               setActiveTab('tiers');
                             }}
-                            className="text-[#354B7C] hover:underline cursor-pointer tabular-nums"
+                            className="text-[var(--tadbir-primary-text)] hover:underline cursor-pointer tabular-nums"
                           >
                             {product.pricing.quantityTiers.length > 0
                               ? `${formatPersianNumber(product.pricing.quantityTiers.length)} پله`
@@ -700,7 +700,7 @@ export function PricingPage() {
             {/* TAB 2: Advanced Tiered Pricing Engine */}
             {activeTab === 'tiers' && tierProduct && (
               <div className="p-5 space-y-5">
-                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-[#EDF0F6]">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-[var(--tadbir-border-subtle)]">
                   <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1">
                     <div className="sm:w-80">
                       <Field label="انتخاب محصول برای تنظیم پله‌های قیمت">
@@ -717,13 +717,13 @@ export function PricingPage() {
                         />
                       </Field>
                     </div>
-                    <div className="text-[12.5px] text-[#5B657A] pb-2 tabular-nums">
+                    <div className="text-[12.5px] text-[var(--tadbir-text-secondary)] pb-2 tabular-nums">
                       قیمت پایه:{' '}
-                      <strong className="text-[#171F2E]">
+                      <strong className="text-[var(--tadbir-text-primary)]">
                         {formatToman(tierProduct.pricing.retailStandardPrice)}
                       </strong>{' '}
                       · بهای تمام‌شده:{' '}
-                      <strong className="text-[#354B7C]">
+                      <strong className="text-[var(--tadbir-primary-text)]">
                         {formatToman(tierProduct.pricing.averageInventoryValuation)}
                       </strong>
                     </div>
@@ -793,11 +793,11 @@ export function PricingPage() {
                 </div>
 
                 {tierIssues.length > 0 && (
-                  <div className="p-3.5 rounded-xl bg-[#FDF1F2] border border-[#F1CDD2] space-y-1">
+                  <div className="p-3.5 rounded-xl bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] space-y-1">
                     {tierIssues.map((iss, idx) => (
                       <p
                         key={idx}
-                        className="text-[12.5px] text-[#A83240] flex items-center gap-2"
+                        className="text-[12.5px] text-[var(--tadbir-error-fg)] flex items-center gap-2"
                       >
                         <AlertTriangle className="w-4 h-4 shrink-0" />
                         <span>{iss.message}</span>
@@ -807,7 +807,7 @@ export function PricingPage() {
                 )}
 
                 {draftTiers.length === 0 ? (
-                  <div className="py-10 text-center text-[13px] text-[#6F7A90]">
+                  <div className="py-10 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                     هیچ پله قیمت تعدادی برای این محصول ثبت نشده است. از دکمه «ساخت خودکار ۳ پله عمده» یا «افزودن پله جدید» استفاده کنید.
                   </div>
                 ) : (
@@ -831,8 +831,8 @@ export function PricingPage() {
                           key={tier.id ?? idx}
                           className={`p-4 rounded-2xl border transition-colors ${
                             tier.active === false
-                              ? 'bg-[#F7F9FC] border-[#E8ECF4] opacity-70'
-                              : 'bg-white border-[#DCE2EE]'
+                              ? 'bg-[var(--tadbir-glass-subtle)] border-[var(--tadbir-border-subtle)] opacity-70'
+                              : 'bg-[var(--tadbir-surface)] border-[var(--tadbir-control-border)]'
                           }`}
                         >
                           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -958,7 +958,7 @@ export function PricingPage() {
                             </div>
                           </div>
 
-                          <div className="mt-3 pt-3 border-t border-[#EDF0F6] flex flex-wrap items-center justify-between gap-3">
+                          <div className="mt-3 pt-3 border-t border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-3">
                             <div className="flex flex-wrap items-center gap-3">
                               <Input
                                 aria-label="برچسب نمایشی پله"
@@ -991,13 +991,13 @@ export function PricingPage() {
 
                             <div className="flex items-center gap-4">
                               <div className="text-left text-[12.5px] tabular-nums">
-                                <span className="text-[#6F7A90]">قیمت نهایی واحد: </span>
-                                <strong className="text-[#171F2E]">
+                                <span className="text-[var(--tadbir-text-muted)]">قیمت نهایی واحد: </span>
+                                <strong className="text-[var(--tadbir-text-primary)]">
                                   {formatToman(effectivePrice)}
                                 </strong>
                                 <span
                                   className={`mr-2 font-semibold ${
-                                    marginPct >= 20 ? 'text-[#1D7A56]' : 'text-[#C23B4B]'
+                                    marginPct >= 20 ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-error-fg)]'
                                   }`}
                                 >
                                   (حاشیه سود {formatPersianNumber(marginPct)}٪)
@@ -1018,7 +1018,7 @@ export function PricingPage() {
                                 onClick={() =>
                                   setDraftTiers((prev) => prev.filter((_, i) => i !== idx))
                                 }
-                                className="p-1.5 rounded-lg text-[#C23B4B] hover:bg-[#FDF1F2] cursor-pointer"
+                                className="p-1.5 rounded-lg text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -1034,7 +1034,7 @@ export function PricingPage() {
 
             {/* TAB 3: Pricing Types & Price Lists CRUD */}
             {activeTab === 'lists' && (
-              <div className="divide-y divide-[#EDF0F6]">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {priceLists.map((pl) => {
                   const isBase = [
                     'pl-retail-std',
@@ -1044,22 +1044,22 @@ export function PricingPage() {
                   return (
                     <div
                       key={pl.id}
-                      className="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#FAFBFD]"
+                      className="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[var(--tadbir-glass-subtle)]"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-[14.5px] text-[#171F2E]">
+                          <span className="font-semibold text-[14.5px] text-[var(--tadbir-text-primary)]">
                             {pl.name}
                           </span>
-                          <span className="text-[#CBD3E3]">·</span>
-                          <span className="font-mono text-[12px] text-[#6F7A90]">{pl.code}</span>
-                          <span className="text-[#CBD3E3]">·</span>
-                          <span className="text-[12.5px] text-[#354B7C] font-medium">
+                          <span className="text-[var(--tadbir-text-disabled)]">·</span>
+                          <span className="font-mono text-[12px] text-[var(--tadbir-text-muted)]">{pl.code}</span>
+                          <span className="text-[var(--tadbir-text-disabled)]">·</span>
+                          <span className="text-[12.5px] text-[var(--tadbir-primary-text)] font-medium">
                             {STRATEGY_LABELS[pl.strategy ?? 'fixed_matrix']}
                           </span>
                         </div>
-                        <p className="text-[12.5px] text-[#5B657A] mt-1">{pl.description}</p>
-                        <p className="text-[12px] text-[#6F7A90] mt-1 tabular-nums">
+                        <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] mt-1">{pl.description}</p>
+                        <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
                           کانال: {pl.channel === 'wholesale' ? 'عمده‌فروشی' : 'خرده‌فروشی'} ·
                           {pl.strategy === 'cost_plus_margin'
                             ? ` سود پایه: ${formatPersianNumber(pl.defaultMarkupPercent ?? 30)}٪ روی بهای تمام‌شده`
@@ -1099,7 +1099,7 @@ export function PricingPage() {
                                 pushToast({ tone: 'error', title: res.error });
                               }
                             }}
-                            className="p-1.5 rounded-lg text-[#C23B4B] hover:bg-[#FDF1F2] cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1115,7 +1115,7 @@ export function PricingPage() {
             {activeTab === 'purchase' && (
               <div className="overflow-x-auto">
                 <table className="w-full text-[13px]">
-                  <thead className="bg-[#F7F9FC] border-b border-[#E3E7F0] text-[12px] text-[#5B657A]">
+                  <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
                     <tr>
                       <th className="py-3 px-4 text-right font-medium">محصول</th>
                       <th className="py-3 px-4 text-left font-medium">آخرین قیمت خرید</th>
@@ -1124,24 +1124,24 @@ export function PricingPage() {
                       <th className="py-3 px-4 text-left font-medium">حاشیه سود خرده‌فروشی</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF0F6]">
+                  <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
                     {products.map((product) => {
                       const retail = product.pricing.retailStandardPrice;
                       const cost = product.pricing.averageInventoryValuation;
                       const marginPct = retail > 0 ? Math.round(((retail - cost) / retail) * 100) : 0;
                       return (
-                        <tr key={product.id} className="h-[60px] hover:bg-[#FAFBFD]">
+                        <tr key={product.id} className="h-[60px] hover:bg-[var(--tadbir-glass-subtle)]">
                           <td className="px-4">
-                            <p className="font-medium text-[#171F2E]">{product.name}</p>
-                            <p className="text-[11.5px] font-mono text-[#6F7A90]">{product.sku}</p>
+                            <p className="font-medium text-[var(--tadbir-text-primary)]">{product.name}</p>
+                            <p className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)]">{product.sku}</p>
                           </td>
-                          <td className="px-4 text-left tabular-nums font-medium text-[#171F2E] whitespace-nowrap">
+                          <td className="px-4 text-left tabular-nums font-medium text-[var(--tadbir-text-primary)] whitespace-nowrap">
                             {formatToman(product.pricing.lastPurchasePrice)}
                           </td>
-                          <td className="px-4 text-left tabular-nums text-[#5B657A] whitespace-nowrap">
+                          <td className="px-4 text-left tabular-nums text-[var(--tadbir-text-secondary)] whitespace-nowrap">
                             {formatToman(product.pricing.averageInventoryValuation)}
                           </td>
-                          <td className="px-4 text-[12.5px] text-[#5B657A]">
+                          <td className="px-4 text-[12.5px] text-[var(--tadbir-text-secondary)]">
                             {product.pricing.supplierPrices.map((sp) => (
                               <div key={sp.supplierId} className="tabular-nums">
                                 {sp.supplierName}: <strong>{formatToman(sp.unitCost)}</strong> (تحویل{' '}
@@ -1149,7 +1149,7 @@ export function PricingPage() {
                               </div>
                             ))}
                           </td>
-                          <td className="px-4 text-left tabular-nums font-semibold text-[#1D7A56] whitespace-nowrap">
+                          <td className="px-4 text-left tabular-nums font-semibold text-[var(--tadbir-success-fg)] whitespace-nowrap">
                             {formatPersianNumber(marginPct)}٪
                           </td>
                         </tr>

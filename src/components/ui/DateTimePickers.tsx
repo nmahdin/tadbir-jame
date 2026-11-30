@@ -19,6 +19,7 @@ import {
 } from '../../domain/jalali';
 import { toEnglishDigits, toPersianDigits } from '../../domain/formatters';
 import { useFloatingPosition } from './useFloatingPosition';
+import { getOceanAnchoredPopoverMotion } from './motionPresets';
 
 type CalendarSystem = 'jalali' | 'gregorian';
 type PickerViewMode = 'days' | 'months' | 'years';
@@ -288,10 +289,7 @@ export function CustomIsoDatePicker({
                 dir="rtl"
                 aria-label="انتخابگر اختصاصی تاریخ"
                 data-testid="custom-date-picker-dialog"
-                initial={{ opacity: 0, y: coords.placement === 'top' ? 6 : -6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: coords.placement === 'top' ? 4 : -4, scale: 0.98 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                {...getOceanAnchoredPopoverMotion(coords.placement)}
                 style={{
                   position: 'fixed',
                   top: coords.top,
@@ -300,7 +298,7 @@ export function CustomIsoDatePicker({
                   width: coords.width,
                   zIndex: 9999,
                 }}
-                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] rounded-[16px] shadow-[0_24px_52px_-12px_rgba(15,23,42,0.2)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
+                className="ocean-glass-overlay rounded-[16px] p-3.5"
               >
                 {/* Calendar System Switcher (Shamsi / Gregorian) */}
                 <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -749,10 +747,7 @@ export function CustomTimePicker({
                 dir="rtl"
                 aria-label="انتخابگر اختصاصی زمان"
                 data-testid="custom-time-picker-dialog"
-                initial={{ opacity: 0, y: coords.placement === 'top' ? 6 : -6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: coords.placement === 'top' ? 4 : -4, scale: 0.98 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                {...getOceanAnchoredPopoverMotion(coords.placement)}
                 style={{
                   position: 'fixed',
                   top: coords.top,
@@ -761,7 +756,7 @@ export function CustomTimePicker({
                   width: coords.width,
                   zIndex: 9999,
                 }}
-                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] rounded-[16px] shadow-[0_24px_52px_-12px_rgba(15,23,42,0.2)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
+                className="ocean-glass-overlay rounded-[16px] p-3.5"
               >
                 {/* Live Readout + 1-min Fine Stepper */}
                 <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[var(--tadbir-border-subtle)]">

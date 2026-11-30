@@ -458,7 +458,7 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
                     className={`w-full text-right rounded-2xl border p-3.5 transition-all cursor-pointer ${
                       activeAct?.id === act.id
                         ? 'border-[#2563EB] bg-blue-50/50 dark:bg-blue-950/30'
-                        : 'border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 hover:border-[#2563EB]/50'
+                        : 'border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] hover:border-[#2563EB]/50'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -725,7 +725,7 @@ export const CrmMarketingSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                   return (
                     <div
                       key={sub.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 px-3 py-2 text-[12px]"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] px-3 py-2 text-[12px]"
                     >
                       <div>
                         <p className="font-semibold text-[var(--ocean-ink)]">
@@ -777,7 +777,7 @@ export const CrmMarketingSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
               </thead>
               <tbody className="divide-y divide-[var(--ocean-border-subtle)]">
                 {v2.comprehensiveReport.campaignAttribution.map((row) => (
-                  <tr key={row.campaignId} className="bg-white dark:bg-slate-900/50">
+                  <tr key={row.campaignId} className="bg-[var(--tadbir-glass-surface)]">
                     <td className="px-3 py-2 font-semibold text-[var(--ocean-ink)]">{row.campaignName}</td>
                     <td className="px-3 py-2 tabular-nums">{toPersianDigits(row.contactsCount)}</td>
                     <td className="px-3 py-2 tabular-nums">{toPersianDigits(row.leadsCount)}</td>
@@ -854,7 +854,7 @@ export const CrmMarketingSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
               {crm.wsSurveys.map((sv) => (
                 <div
                   key={sv.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 px-3 py-2 text-[12px]"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] px-3 py-2 text-[12px]"
                 >
                   <div>
                     <p className="font-semibold text-[var(--ocean-ink)]">{sv.title}</p>
@@ -960,7 +960,7 @@ export const CrmMarketingSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                 return (
                   <div
                     key={seg.id}
-                    className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 space-y-1.5 text-[12px]"
+                    className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 space-y-1.5 text-[12px]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-[var(--ocean-ink)]">{seg.name}</span>
@@ -1310,7 +1310,7 @@ export const CrmServiceCasesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 })
             </div>
 
             {/* Add Internal Note vs Customer Update */}
-            <div className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 space-y-2.5">
+            <div className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-[12px] font-bold text-[var(--ocean-ink)]">ثبت یادداشت یا به‌روزرسانی پیگیری پرونده</p>
                 <div className="flex items-center gap-2">
@@ -1353,7 +1353,7 @@ export const CrmServiceCasesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 })
                     className={`rounded-xl border p-3 space-y-1 text-[12px] ${
                       ev.isInternal
                         ? 'border-amber-200 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/20'
-                        : 'border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50'
+                        : 'border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">

@@ -58,14 +58,14 @@ function renderArticlePreview(body: string, productMap: Map<string, { name: stri
 
         if (line.startsWith('## ')) {
           return (
-            <h2 key={idx} className="text-[18px] font-bold text-[#171F2E] pt-2">
+            <h2 key={idx} className="text-[18px] font-bold text-[var(--tadbir-text-primary)] pt-2">
               {line.slice(3)}
             </h2>
           );
         }
         if (line.startsWith('### ')) {
           return (
-            <h3 key={idx} className="text-[15.5px] font-semibold text-[#354B7C] pt-1">
+            <h3 key={idx} className="text-[15.5px] font-semibold text-[var(--tadbir-primary-text)] pt-1">
               {line.slice(4)}
             </h3>
           );
@@ -74,7 +74,7 @@ function renderArticlePreview(body: string, productMap: Map<string, { name: stri
           return (
             <blockquote
               key={idx}
-              className="border-r-3 border-[#354B7C] bg-[#F5F7FC] rounded-l-xl px-4 py-2.5 text-[13.5px] text-[#33415C]"
+              className="border-r-3 border-[var(--tadbir-primary)] bg-[#F5F7FC] rounded-l-xl px-4 py-2.5 text-[13.5px] text-[#33415C]"
             >
               {line.slice(2)}
             </blockquote>
@@ -86,7 +86,7 @@ function renderArticlePreview(body: string, productMap: Map<string, { name: stri
               key={idx}
               className="rounded-xl border border-[#D4E2F7] bg-[#F2F6FD] px-4 py-3 text-[13px] text-[#284070] flex items-start gap-2.5"
             >
-              <Sparkles className="w-4 h-4 mt-1 shrink-0 text-[#354B7C]" />
+              <Sparkles className="w-4 h-4 mt-1 shrink-0 text-[var(--tadbir-primary-text)]" />
               <span>{line.slice(7)}</span>
             </div>
           );
@@ -94,7 +94,7 @@ function renderArticlePreview(body: string, productMap: Map<string, { name: stri
         if (line.startsWith('- ')) {
           return (
             <div key={idx} className="flex items-start gap-2 pr-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#354B7C] mt-3 shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--tadbir-primary)] mt-3 shrink-0" />
               <span>{line.slice(2)}</span>
             </div>
           );
@@ -106,16 +106,16 @@ function renderArticlePreview(body: string, productMap: Map<string, { name: stri
             return (
               <div
                 key={idx}
-                className="flex items-center justify-between gap-3 rounded-xl border border-[#DCE2EE] bg-[#FAFBFD] p-3 my-2"
+                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] p-3 my-2"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <ProductThumb src={prod.imageUrl} alt={prod.name} size="md" />
                   <div className="min-w-0">
-                    <p className="text-[13.5px] font-semibold text-[#171F2E] truncate">{prod.name}</p>
-                    <p className="text-[11.5px] text-[#6F7A90] font-mono">{prod.sku}</p>
+                    <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)] truncate">{prod.name}</p>
+                    <p className="text-[11.5px] text-[var(--tadbir-text-muted)] font-mono">{prod.sku}</p>
                   </div>
                 </div>
-                <span className="text-[13px] font-bold text-[#354B7C] tabular-nums shrink-0">
+                <span className="text-[13px] font-bold text-[var(--tadbir-primary-text)] tabular-nums shrink-0">
                   {formatToman(prod.price)}
                 </span>
               </div>
@@ -129,10 +129,10 @@ function renderArticlePreview(body: string, productMap: Map<string, { name: stri
               <ProgressiveImage
                 src={imgMatch[2]}
                 alt={imgMatch[1] || 'تصویر مقاله'}
-                containerClassName="aspect-[16/9] rounded-xl border border-[#E6EAF2] max-w-lg"
+                containerClassName="aspect-[16/9] rounded-xl border border-[var(--tadbir-border-subtle)] max-w-lg"
               />
               {imgMatch[1] && (
-                <figcaption className="text-[12px] text-[#6F7A90] mt-1.5">{imgMatch[1]}</figcaption>
+                <figcaption className="text-[12px] text-[var(--tadbir-text-muted)] mt-1.5">{imgMatch[1]}</figcaption>
               )}
             </figure>
           );
@@ -352,14 +352,14 @@ export function CmsArticleEditorPage() {
           {/* Rich Editor Card */}
           <div className="woodsy-card overflow-hidden">
             {/* Toolbar */}
-            <div className="px-4 py-3 bg-[#FAFBFD] border-b border-[#E6EAF2] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-4 py-3 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1">
                 <button
                   type="button"
                   title="تیتر سطح ۲"
                   aria-label="درج تیتر سطح ۲"
                   onClick={() => insertSnippet('\n## ', '', 'عنوان بخش جدید')}
-                  className="h-8 px-2.5 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[#171F2E] inline-flex items-center gap-1 text-[12px] font-medium transition-colors cursor-pointer"
+                  className="h-8 px-2.5 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[var(--tadbir-text-primary)] inline-flex items-center gap-1 text-[12px] font-medium transition-colors cursor-pointer"
                 >
                   <Heading2 className="w-3.5 h-3.5" />
                   H2
@@ -369,7 +369,7 @@ export function CmsArticleEditorPage() {
                   title="تیتر سطح ۳"
                   aria-label="درج تیتر سطح ۳"
                   onClick={() => insertSnippet('\n### ', '', 'زیرعنوان')}
-                  className="h-8 px-2.5 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[#171F2E] inline-flex items-center gap-1 text-[12px] font-medium transition-colors cursor-pointer"
+                  className="h-8 px-2.5 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[var(--tadbir-text-primary)] inline-flex items-center gap-1 text-[12px] font-medium transition-colors cursor-pointer"
                 >
                   <Heading3 className="w-3.5 h-3.5" />
                   H3
@@ -380,7 +380,7 @@ export function CmsArticleEditorPage() {
                   title="بولد"
                   aria-label="بولد کردن متن"
                   onClick={() => insertSnippet('**', '**', 'متن برجسته')}
-                  className="w-8 h-8 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[#171F2E] inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[var(--tadbir-text-primary)] inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <Bold className="w-3.5 h-3.5" />
                 </button>
@@ -389,7 +389,7 @@ export function CmsArticleEditorPage() {
                   title="ایتالیک"
                   aria-label="مورب کردن متن"
                   onClick={() => insertSnippet('*', '*', 'متن تاکیدی')}
-                  className="w-8 h-8 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[#171F2E] inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[var(--tadbir-text-primary)] inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <Italic className="w-3.5 h-3.5" />
                 </button>
@@ -398,7 +398,7 @@ export function CmsArticleEditorPage() {
                   title="نقل‌قول"
                   aria-label="درج نقل‌قول"
                   onClick={() => insertSnippet('\n> ', '', 'نقل‌قول تخصصی یا نکته آموزشی')}
-                  className="w-8 h-8 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[#171F2E] inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[var(--tadbir-text-primary)] inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <Quote className="w-3.5 h-3.5" />
                 </button>
@@ -407,7 +407,7 @@ export function CmsArticleEditorPage() {
                   title="فهرست بولت"
                   aria-label="درج فهرست"
                   onClick={() => insertSnippet('\n- ', '', 'آیتم اول\n- آیتم دوم')}
-                  className="w-8 h-8 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[#171F2E] inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-lg text-[#3D4960] hover:bg-[#EDF1F8] hover:text-[var(--tadbir-text-primary)] inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <List className="w-3.5 h-3.5" />
                 </button>
@@ -415,7 +415,7 @@ export function CmsArticleEditorPage() {
                 <button
                   type="button"
                   onClick={() => insertSnippet('\n:::tip ', '', 'نکته کاربردی برای والدین و مربیان')}
-                  className="h-8 px-2.5 rounded-lg text-[#354B7C] bg-[#EEF2FA] hover:bg-[#E2E9F6] inline-flex items-center gap-1 text-[12px] font-medium transition-colors cursor-pointer"
+                  className="h-8 px-2.5 rounded-lg text-[var(--tadbir-primary-text)] bg-[#EEF2FA] hover:bg-[#E2E9F6] inline-flex items-center gap-1 text-[12px] font-medium transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   کادر نکته
@@ -452,8 +452,8 @@ export function CmsArticleEditorPage() {
             </div>
 
             {productPickerOpen && (
-              <div className="px-4 py-3 bg-[#F6F8FC] border-b border-[#E6EAF2] flex flex-wrap items-center gap-2">
-                <span className="text-[12px] font-medium text-[#535E73]">
+              <div className="px-4 py-3 bg-[#F6F8FC] border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center gap-2">
+                <span className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">
                   درج کارت محصول در متن مقاله:
                 </span>
                 {products.slice(0, 6).map((p) => (
@@ -467,7 +467,7 @@ export function CmsArticleEditorPage() {
                       }
                       setProductPickerOpen(false);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-white border border-[#DCE2EE] hover:bg-[#EBF2FF] hover:text-[#1D4ED8] text-[12px] text-[#171F2E] transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] text-[12px] text-[var(--tadbir-text-primary)] transition-colors cursor-pointer"
                   >
                     {p.name}
                   </button>
@@ -489,19 +489,19 @@ export function CmsArticleEditorPage() {
                     rows={16}
                     aria-label="متن اصلی مقاله"
                     placeholder="متن مقاله را با ساختار تیتر، فهرست و کارت محصول بنویسید..."
-                    className="w-full min-h-[380px] resize-y bg-transparent text-[14px] leading-8 text-[#171F2E] placeholder:text-[#96A0B5] focus:outline-none"
+                    className="w-full min-h-[380px] resize-y bg-transparent text-[14px] leading-8 text-[var(--tadbir-text-primary)] placeholder:text-[#96A0B5] focus:outline-none"
                   />
                 </div>
               )}
 
               {(editorMode === 'preview' || editorMode === 'split') && (
                 <div className="p-6 bg-[#FCFDFF] min-h-[380px]">
-                  <div className="mb-4 pb-3 border-b border-[#EDF0F6]">
-                    <p className="text-[11.5px] font-medium text-[#354B7C]">{category}</p>
-                    <h1 className="text-[20px] font-bold text-[#171F2E] mt-1">
+                  <div className="mb-4 pb-3 border-b border-[var(--tadbir-border-subtle)]">
+                    <p className="text-[11.5px] font-medium text-[var(--tadbir-primary-text)]">{category}</p>
+                    <h1 className="text-[20px] font-bold text-[var(--tadbir-text-primary)] mt-1">
                       {title || 'عنوان پیش‌نمایش مقاله'}
                     </h1>
-                    <p className="text-[12px] text-[#6F7A90] mt-1">
+                    <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1">
                       نویسنده: {authorName} · {publishDateJalali} · {formatPersianNumber(stats.readMinutes)} دقیقه مطالعه
                     </p>
                   </div>
@@ -515,12 +515,12 @@ export function CmsArticleEditorPage() {
           <div className="woodsy-card p-5 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Search className="w-4 h-4 text-[#354B7C]" />
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                <Search className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   تنظیمات سئو و پیش‌نمایش در گوگل (SERP)
                 </h2>
               </div>
-              <span className="text-[12px] text-[#6F7A90] tabular-nums">
+              <span className="text-[12px] text-[var(--tadbir-text-muted)] tabular-nums">
                 طول عنوان: {formatPersianNumber(effectiveSeoTitle.length)} کاراکتر
               </span>
             </div>
@@ -564,9 +564,9 @@ export function CmsArticleEditorPage() {
             </Field>
 
             {/* Google SERP Preview */}
-            <div className="rounded-2xl border border-[#E6EAF2] bg-[#FAFBFD] p-4 space-y-1">
-              <div className="flex items-center gap-1.5 text-[11.5px] text-[#5B657A]" dir="ltr">
-                <Globe className="w-3.5 h-3.5 text-[#354B7C]" />
+            <div className="rounded-2xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] p-4 space-y-1">
+              <div className="flex items-center gap-1.5 text-[11.5px] text-[var(--tadbir-text-secondary)]" dir="ltr">
+                <Globe className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
                 <span>https://woodsytoys.ir{slug.startsWith('/') ? slug : `/${slug}`}</span>
               </div>
               <p className="text-[15.5px] font-semibold text-[#1A4B9C] leading-snug">
@@ -583,7 +583,7 @@ export function CmsArticleEditorPage() {
         <div className="xl:col-span-4 space-y-5">
           {/* Publishing Settings */}
           <div className="woodsy-card p-5 space-y-4">
-            <h2 className="text-[14.5px] font-semibold text-[#171F2E]">وضعیت انتشار و دسته‌بندی</h2>
+            <h2 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">وضعیت انتشار و دسته‌بندی</h2>
 
             <Field label="وضعیت مقاله">
               <CustomSelect
@@ -627,10 +627,10 @@ export function CmsArticleEditorPage() {
               />
             </Field>
 
-            <div className="pt-2 border-t border-[#EDF0F6] flex items-center justify-between gap-3">
+            <div className="pt-2 border-t border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-3">
               <div>
-                <p className="text-[13px] font-medium text-[#171F2E]">نمایش در مقالات برگزیده</p>
-                <p className="text-[11.5px] text-[#6F7A90]">سنجاق شدن در بالای فهرست مجله</p>
+                <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">نمایش در مقالات برگزیده</p>
+                <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">سنجاق شدن در بالای فهرست مجله</p>
               </div>
               <ToggleSwitch
                 checked={featured}
@@ -643,7 +643,7 @@ export function CmsArticleEditorPage() {
           {/* Featured Cover Image */}
           <div className="woodsy-card p-5 space-y-3.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-[14.5px] font-semibold text-[#171F2E]">تصویر شاخص مقاله</h2>
+              <h2 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">تصویر شاخص مقاله</h2>
               <Button
                 variant="subtle"
                 size="sm"
@@ -657,10 +657,10 @@ export function CmsArticleEditorPage() {
             <ProgressiveImage
               src={coverImageUrl}
               alt={title || 'تصویر شاخص مقاله'}
-              containerClassName="aspect-[16/10] rounded-2xl border border-[#E6EAF2]"
+              containerClassName="aspect-[16/10] rounded-2xl border border-[var(--tadbir-border-subtle)]"
             />
 
-            <p className="text-[11.5px] text-[#6F7A90] flex items-center gap-1.5">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
               نسبت پیشنهادی ۱۶:۹ (حداقل ۱۲۰۰×۶۷۵ پیکسل) برای نمایش شفاف در مجله و اشتراک‌گذاری.
             </p>
@@ -670,14 +670,14 @@ export function CmsArticleEditorPage() {
           <div className="woodsy-card p-5 space-y-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Link2 className="w-4 h-4 text-[#354B7C]" />
-                <h2 className="text-[14.5px] font-semibold text-[#171F2E]">محصولات مرتبط</h2>
+                <Link2 className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+                <h2 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">محصولات مرتبط</h2>
               </div>
-              <span className="text-[12px] text-[#6F7A90] tabular-nums">
+              <span className="text-[12px] text-[var(--tadbir-text-muted)] tabular-nums">
                 {formatPersianNumber(linkedProductIds.length)} کالا
               </span>
             </div>
-            <p className="text-[12px] text-[#6F7A90]">
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">
               کالاهای انتخاب‌شده در باکس پیشنهادی پایان مقاله به خوانندگان نمایش داده می‌شوند.
             </p>
 
@@ -689,8 +689,8 @@ export function CmsArticleEditorPage() {
                     key={product.id}
                     className={`flex items-center justify-between gap-2.5 p-2 rounded-xl border transition-colors ${
                       checked
-                        ? 'border-[#354B7C]/35 bg-[#F4F7FC]'
-                        : 'border-[#EDF0F6] hover:border-[#D5DCE8]'
+                        ? 'border-[var(--tadbir-primary)]/35 bg-[var(--tadbir-glass-subtle)]'
+                        : 'border-[var(--tadbir-border-subtle)] hover:border-[#D5DCE8]'
                     }`}
                   >
                     <Checkbox
@@ -698,7 +698,7 @@ export function CmsArticleEditorPage() {
                       onChange={() => toggleLinkedProduct(product.id)}
                       label={product.name}
                     />
-                    <span className="text-[11.5px] text-[#6F7A90] tabular-nums shrink-0">
+                    <span className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums shrink-0">
                       {formatToman(product.pricing.retailStandardPrice)}
                     </span>
                   </div>

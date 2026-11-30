@@ -204,7 +204,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             aria-label="عبارت جستجوی سریع"
             placeholder="مثلاً: پروژه‌ها، وظایف، مخاطبان، فاکتور، تأیید یا اشتراک..."
-            className="w-full h-11 bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-strong)] rounded-xl pr-10 pl-4 text-[14px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:bg-[var(--tadbir-surface)] focus:border-[var(--tadbir-focus-ring)] focus:outline-none transition-colors"
+            className="w-full h-11 bg-[var(--tadbir-control-bg)] border border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] rounded-xl pr-10 pl-4 text-[14px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:bg-[var(--tadbir-surface)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 focus:outline-none transition-[border-color,box-shadow,background-color] duration-[140ms] motion-reduce:transition-none"
           />
         </div>
 

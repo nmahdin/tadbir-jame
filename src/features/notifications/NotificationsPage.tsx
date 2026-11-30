@@ -308,7 +308,7 @@ export function NotificationsPage() {
 
       {/* Filters Toolbar */}
       <section className="woodsy-card overflow-hidden">
-        <div className="p-4 border-b border-[#E6ECF5] dark:border-slate-800 flex flex-wrap items-center gap-2.5 bg-[#FCFDFE] dark:bg-[#131C30]">
+        <div className="p-4 border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center gap-2.5 bg-[#FCFDFE] dark:bg-[var(--tadbir-glass-surface)]">
           <div className="relative flex-1 min-w-[210px]">
             <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -316,7 +316,7 @@ export function NotificationsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="جستجو در عنوان اعلان، نام مشتری، شماره سند یا محصول..."
-              className="w-full h-9 bg-white dark:bg-[#0E1626] border border-[#DCE2EE] dark:border-slate-700 focus:border-[#2563EB] dark:focus:border-blue-500 rounded-xl pr-9 pl-8 text-[12.5px] text-[#0F172A] dark:text-slate-100 placeholder:text-[#94A3B8] focus:outline-none"
+              className="w-full h-9 bg-white dark:bg-[#0E1626] border border-[var(--tadbir-control-border)] focus:border-[#2563EB] dark:focus:border-blue-500 rounded-xl pr-9 pl-8 text-[12.5px] text-[#0F172A] dark:text-slate-100 placeholder:text-[#94A3B8] focus:outline-none"
             />
             {query && (
               <button
@@ -397,12 +397,12 @@ export function NotificationsPage() {
                   key={item.id}
                   className={`px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
                     isRead
-                      ? 'bg-transparent opacity-75 hover:opacity-100 hover:bg-[#F8FAFD] dark:hover:bg-slate-800/40'
+                      ? 'bg-transparent opacity-75 hover:opacity-100 hover:bg-[var(--tadbir-surface-hover)]'
                       : 'bg-[#F8FBFF] dark:bg-blue-500/[0.06] hover:bg-[#F1F6FE] dark:hover:bg-blue-500/[0.1]'
                   }`}
                 >
                   <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                    <div className="relative w-10 h-10 rounded-2xl bg-white dark:bg-[#111A2B] border border-[#E2E8F0] dark:border-slate-700/80 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="relative w-10 h-10 rounded-2xl bg-[var(--tadbir-glass-surface)] border border-[#E2E8F0] dark:border-slate-700/80 flex items-center justify-center shrink-0 mt-0.5">
                       {categoryIcon}
                       {!isRead && (
                         <span
@@ -440,7 +440,7 @@ export function NotificationsPage() {
                     <button
                       type="button"
                       onClick={() => toggleRead(item.id)}
-                      className="h-8 px-2.5 rounded-xl text-[11.5px] font-medium text-[#64748B] dark:text-slate-400 hover:bg-[#EBF2FF] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 transition-colors cursor-pointer"
+                      className="h-8 px-2.5 rounded-xl text-[11.5px] font-medium text-[#64748B] dark:text-slate-400 hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 transition-colors cursor-pointer"
                     >
                       {isRead ? 'علامت خوانده‌نشده' : 'خوانده شد'}
                     </button>

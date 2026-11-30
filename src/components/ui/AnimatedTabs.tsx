@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { formatPersianNumber } from '../../domain/formatters';
-import { SILK_EASE, SOFT_SPRING } from './motionPresets';
+import { OCEAN_EASE_STANDARD, OCEAN_TAB_INDICATOR_TRANSITION } from './motionPresets';
 
 export interface AnimatedTabItem<T extends string = string> {
   id: T;
@@ -23,8 +23,9 @@ interface AnimatedTabsProps<T extends string> {
 }
 
 /**
- * Reusable RTL-native animated tab bar aligned with Ocean semantic tokens.
- * Compositor-only transform/opacity transitions; respects prefers-reduced-motion.
+ * Reusable RTL-native animated tab bar aligned with Ocean semantic & motion tokens.
+ * Uses calm 160ms eased indicator glide (no spring bounce), no button scaling,
+ * and disables shared-element layoutId motion under prefers-reduced-motion.
  */
 export function AnimatedTabs<T extends string>({
   tabs,
@@ -37,7 +38,8 @@ export function AnimatedTabs<T extends string>({
   className = '',
 }: AnimatedTabsProps<T>) {
   const autoId = useId();
-  const indicatorId = layoutId ?? `tadbir-tab-indicator-${autoId}`;
+  const prefersReducedMotion = useReducedMotion();
+  const indicatorId = prefersReducedMotion ? undefined : (layoutId ?? `tadbir-tab-indicator-${autoId}`);
 
   if (variant === 'underline') {
     return (
@@ -55,7 +57,7 @@ export function AnimatedTabs<T extends string>({
               role="tab"
               aria-selected={active}
               onClick={() => onChange(tab.id)}
-              className={`relative inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-[color,transform] duration-150 motion-reduce:transition-none active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] rounded-t-[10px] ${
+              className={`relative inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-[120ms] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] rounded-t-[10px] ${
                 size === 'sm' ? 'px-3.5 py-2.5 text-[13px]' : 'px-4 py-3 text-[14px]'
               } ${
                 active
@@ -90,7 +92,7 @@ export function AnimatedTabs<T extends string>({
               {active && (
                 <motion.span
                   layoutId={indicatorId}
-                  transition={SOFT_SPRING}
+                  transition={prefersReducedMotion ? { duration: 0 } : OCEAN_TAB_INDICATOR_TRANSITION}
                   className="absolute bottom-0 right-0 left-0 h-[2.5px] rounded-full bg-[var(--tadbir-primary)]"
                   aria-hidden="true"
                 />
@@ -117,7 +119,7 @@ export function AnimatedTabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(tab.id)}
-            className={`relative inline-flex items-center gap-1.5 rounded-[10px] whitespace-nowrap shrink-0 cursor-pointer transition-[color,transform] duration-150 motion-reduce:transition-none active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
+            className={`relative inline-flex items-center gap-1.5 rounded-[10px] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-[120ms] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
               size === 'sm' ? 'h-8 px-3 text-[12.5px]' : 'h-9 px-3.5 text-[13px]'
             } ${
               active
@@ -128,7 +130,7 @@ export function AnimatedTabs<T extends string>({
             {active && (
               <motion.span
                 layoutId={indicatorId}
-                transition={SOFT_SPRING}
+                transition={prefersReducedMotion ? { duration: 0 } : OCEAN_TAB_INDICATOR_TRANSITION}
                 className="absolute inset-0 rounded-[10px] bg-[var(--tadbir-surface)] dark:bg-[var(--tadbir-primary)] border border-[var(--tadbir-border-subtle)] dark:border-transparent shadow-xs"
                 aria-hidden="true"
               />
@@ -174,7 +176,8 @@ interface AnimatedTabPanelProps {
 }
 
 /**
- * Smooth compositor-only tab content transition wrapper.
+ * Non-blocking tab content wrapper: switches immediately without exit-wait lag
+ * so rapid tab switches always accept user input immediately.
  */
 export function AnimatedTabPanel({
   activeKey,
@@ -182,20 +185,19 @@ export function AnimatedTabPanel({
   children,
   className = '',
 }: AnimatedTabPanelProps) {
+  const prefersReducedMotion = useReducedMotion();
   const keyVal = activeKey ?? tabKey ?? 'panel';
+
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={keyVal}
-        role="tabpanel"
-        initial={{ opacity: 0, y: 7 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -5 }}
-        transition={{ duration: 0.19, ease: SILK_EASE }}
-        className={className}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={keyVal}
+      role="tabpanel"
+      initial={prefersReducedMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.14, ease: OCEAN_EASE_STANDARD }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 }

@@ -188,38 +188,38 @@ export function CategoriesPage() {
 
       {/* Compact Summary Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">کل دسته‌بندی‌ها</p>
-          <p className="text-[22px] font-bold text-[#171F2E] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">کل دسته‌بندی‌ها</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {formatPersianNumber(categories.length)}
           </p>
         </div>
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">دسته‌های فعال در کاتالوگ</p>
-          <p className="text-[22px] font-bold text-[#1D7A56] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">دسته‌های فعال در کاتالوگ</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1">
             {formatPersianNumber(activeCount)}
           </p>
         </div>
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">کل محصولات دسته‌بندی‌شده</p>
-          <p className="text-[22px] font-bold text-[#354B7C] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">کل محصولات دسته‌بندی‌شده</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
             {formatPersianNumber(products.length)} محصول
           </p>
         </div>
       </section>
 
       {/* Search & Collapsible Filters */}
-      <section className="bg-white border border-[#E3E8F2] rounded-2xl p-4 space-y-3">
+      <section className="ocean-panel p-4 space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-[#7A859C] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[var(--tadbir-text-muted)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="جستجو بر اساس نام دسته، نامک (Slug) یا توضیحات..."
               aria-label="جستجو در دسته‌بندی‌ها"
-              className="w-full h-9 bg-[#F7F9FC] border border-[#DCE2EE] rounded-xl pr-10 pl-3.5 text-[13px] text-[#171F2E] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+              className="w-full h-9 bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-control-border)] rounded-xl pr-10 pl-3.5 text-[13px] text-[var(--tadbir-text-primary)] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
           <Button
@@ -231,7 +231,7 @@ export function CategoriesPage() {
           >
             <span>فیلترها</span>
             {statusFilter !== 'all' && (
-              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-md bg-[#354B7C] text-white text-[11px] font-semibold tabular-nums">
+              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-md bg-[var(--tadbir-primary)] text-white text-[11px] font-semibold tabular-nums">
                 {formatPersianNumber(1)}
               </span>
             )}
@@ -247,7 +247,7 @@ export function CategoriesPage() {
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className="overflow-hidden"
             >
-              <div className="pt-3 border-t border-[#EDF0F6] flex flex-wrap items-center gap-3">
+              <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] flex flex-wrap items-center gap-3">
                 <div className="w-full sm:w-56">
                   <CustomSelect
                     size="sm"
@@ -284,10 +284,10 @@ export function CategoriesPage() {
           }
         />
       ) : (
-        <section className="bg-white border border-[#E3E8F2] rounded-2xl overflow-hidden">
+        <section className="ocean-panel overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-right">
-              <thead className="bg-[#F7F9FC] text-[12px] text-[#5B657A] border-b border-[#E8ECF4]">
+              <thead className="bg-[var(--tadbir-glass-subtle)] text-[12px] text-[var(--tadbir-text-secondary)] border-b border-[var(--tadbir-border-subtle)]">
                 <tr>
                   <th className="py-3.5 px-4 font-medium">دسته‌بندی</th>
                   <th className="py-3.5 px-4 font-medium">دسته والد</th>
@@ -307,7 +307,7 @@ export function CategoriesPage() {
                     <tr key={cat.id} className="hover:bg-[#F9FBFE] transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3 min-w-[220px]">
-                          <div className="w-11 h-11 rounded-xl overflow-hidden border border-[#E3E8F2] bg-[#F5F7FB] shrink-0">
+                          <div className="w-11 h-11 rounded-xl overflow-hidden border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] shrink-0">
                             <ProgressiveImage
                               src={cat.imageUrl || PRODUCT_IMAGES.rainbow}
                               alt={cat.name}
@@ -317,17 +317,17 @@ export function CategoriesPage() {
                           <div className="min-w-0">
                             <Link
                               to={`/categories/${cat.id}`}
-                              className="font-semibold text-[#171F2E] hover:text-[#354B7C] block truncate"
+                              className="font-semibold text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] block truncate"
                             >
                               {cat.name}
                             </Link>
-                            <p className="text-[11.5px] font-mono text-[#7A859C] truncate" dir="ltr">
+                            <p className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)] truncate" dir="ltr">
                               /{cat.slug}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-[#5B657A] whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-[var(--tadbir-text-secondary)] whitespace-nowrap">
                         {parentName ?? 'دسته اصلی'}
                       </td>
                       <td className="py-3.5 px-4 text-[#3F4A5E] whitespace-nowrap">
@@ -336,7 +336,7 @@ export function CategoriesPage() {
                       <td className="py-3.5 px-4 tabular-nums whitespace-nowrap">
                         <Link
                           to={`/categories/${cat.id}`}
-                          className="font-semibold text-[#354B7C] hover:underline"
+                          className="font-semibold text-[var(--tadbir-primary-text)] hover:underline"
                         >
                           {formatPersianNumber(liveCount)} محصول
                         </Link>
@@ -351,7 +351,7 @@ export function CategoriesPage() {
                         <div className="flex items-center justify-end gap-1.5">
                           <Link
                             to={`/categories/${cat.id}`}
-                            className="h-8 px-2.5 rounded-lg border border-[#DCE2EE] bg-white hover:bg-[#F2F5FB] text-[#354B7C] text-[12px] font-medium inline-flex items-center gap-1 transition-colors"
+                            className="h-8 px-2.5 rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-surface)] hover:bg-[var(--tadbir-surface-hover)] text-[var(--tadbir-primary-text)] text-[12px] font-medium inline-flex items-center gap-1 transition-colors"
                           >
                             <span>جزئیات</span>
                             <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -360,7 +360,7 @@ export function CategoriesPage() {
                             type="button"
                             onClick={() => openEditModal(cat)}
                             aria-label={`ویرایش ${cat.name}`}
-                            className="w-8 h-8 rounded-lg border border-[#DCE2EE] bg-white hover:bg-[#F2F5FB] text-[#4B566B] flex items-center justify-center cursor-pointer"
+                            className="w-8 h-8 rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-surface)] hover:bg-[var(--tadbir-surface-hover)] text-[var(--tadbir-text-secondary)] flex items-center justify-center cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -368,7 +368,7 @@ export function CategoriesPage() {
                             type="button"
                             onClick={() => handleDelete(cat)}
                             aria-label={`حذف ${cat.name}`}
-                            className="w-8 h-8 rounded-lg border border-[#DCE2EE] bg-white hover:bg-[#FFE4E6] text-[#C23B4B] flex items-center justify-center transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-surface)] hover:bg-[var(--tadbir-error-bg)] text-[var(--tadbir-error-fg)] flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -393,7 +393,7 @@ export function CategoriesPage() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           {formError && (
-            <p role="alert" className="text-[12.5px] text-[#C23B4B] bg-[#FDF2F4] border border-[#F3CCD3] rounded-xl px-3.5 py-2.5">
+            <p role="alert" className="text-[12.5px] text-[var(--tadbir-error-fg)] bg-[#FDF2F4] border border-[#F3CCD3] rounded-xl px-3.5 py-2.5">
               {formError}
             </p>
           )}
@@ -435,8 +435,8 @@ export function CategoriesPage() {
           </div>
 
           {/* Featured Image Picker */}
-          <div className="flex items-center gap-4 p-3.5 rounded-xl border border-[#E3E8F2] bg-[#FAFBFD]">
-            <div className="w-16 h-16 rounded-xl overflow-hidden border border-[#DCE2EE] bg-white shrink-0">
+          <div className="flex items-center gap-4 p-3.5 rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)]">
+            <div className="w-16 h-16 rounded-xl overflow-hidden border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-surface)] shrink-0">
               <ProgressiveImage
                 src={form.imageUrl}
                 alt={form.name || 'تصویر شاخص دسته‌بندی'}
@@ -444,8 +444,8 @@ export function CategoriesPage() {
               />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[13px] font-medium text-[#171F2E]">تصویر شاخص دسته‌بندی</p>
-              <p className="text-[12px] text-[#6F7A90] mt-0.5 truncate" dir="ltr">
+              <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">تصویر شاخص دسته‌بندی</p>
+              <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5 truncate" dir="ltr">
                 {form.imageUrl}
               </p>
             </div>
@@ -464,8 +464,8 @@ export function CategoriesPage() {
             />
           </Field>
 
-          <div className="pt-2 border-t border-[#EDF1F7] space-y-3">
-            <p className="text-[12.5px] font-semibold text-[#354B7C]">تنظیمات سئو (SEO Meta)</p>
+          <div className="pt-2 border-t border-[var(--tadbir-border-subtle)] space-y-3">
+            <p className="text-[12.5px] font-semibold text-[var(--tadbir-primary-text)]">تنظیمات سئو (SEO Meta)</p>
             <Field label="عنوان سئو (Meta Title)">
               <Input
                 value={form.seoTitle}
@@ -483,14 +483,14 @@ export function CategoriesPage() {
             </Field>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-[#EDF1F7]">
+          <div className="flex items-center justify-between pt-2 border-t border-[var(--tadbir-border-subtle)]">
             <div className="flex items-center gap-2.5">
               <ToggleSwitch
                 checked={form.active}
                 onChange={(next) => setForm((f) => ({ ...f, active: next }))}
                 ariaLabel="فعال بودن دسته‌بندی"
               />
-              <span className="text-[13px] font-medium text-[#171F2E]">
+              <span className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">
                 {form.active ? 'دسته‌بندی فعال است' : 'دسته‌بندی غیرفعال است'}
               </span>
             </div>

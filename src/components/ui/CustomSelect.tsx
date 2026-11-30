@@ -3,7 +3,10 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, Check, ChevronDown, Loader2, Search, X } from 'lucide-react';
 import { useFloatingPosition } from './useFloatingPosition';
+import { getOceanAnchoredPopoverMotion } from './motionPresets';
 import {
+  DEFAULT_REQUIRED_SELECT_MESSAGE,
+  evaluateRequiredSelectValidity,
   filterSelectOptions,
   getFirstEnabledOptionIndex,
   getLastEnabledOptionIndex,
@@ -32,6 +35,7 @@ export interface CustomSelectProps {
   ariaDescribedBy?: string;
   disabled?: boolean;
   required?: boolean;
+  requiredMessage?: string;
   hasError?: boolean;
   loading?: boolean;
   errorMessage?: string;
@@ -42,6 +46,7 @@ export interface CustomSelectProps {
   clearable?: boolean;
   size?: CustomSelectSize;
   className?: string;
+  'data-testid'?: string;
 }
 
 const TRIGGER_SIZE_CLASSES: Record<CustomSelectSize, string> = {
@@ -70,6 +75,7 @@ export function CustomSelect({
   ariaDescribedBy,
   disabled = false,
   required = false,
+  requiredMessage = DEFAULT_REQUIRED_SELECT_MESSAGE,
   hasError = false,
   loading = false,
   errorMessage,
@@ -80,15 +86,17 @@ export function CustomSelect({
   clearable = false,
   size = 'md',
   className = '',
+  'data-testid': dataTestId,
 }: CustomSelectProps) {
   const autoId = useId();
   const listboxId = useId();
   const optionIdPrefix = useId();
+  const validationErrorId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const hiddenInputRef = useRef<HTMLInputElement>(null);
+  const validationProxyRef = useRef<HTMLInputElement>(null);
 
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState<string>(defaultValue);
@@ -97,6 +105,7 @@ export function CustomSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [highlightIdx, setHighlightIdx] = useState(-1);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const enableSearch = searchable ?? options.length >= 7;
 
@@ -135,22 +144,62 @@ export function CustomSelect({
       if (!isControlled) {
         setInternalValue(nextVal);
       }
+      if (nextVal.trim().length > 0) {
+        setValidationError(null);
+      }
       onChange?.(nextVal);
     },
     [isControlled, onChange]
   );
 
-  // Respect native <form> reset for uncontrolled selectors
+  // Clear validation state automatically once value becomes valid, or when required/disabled toggles
   useEffect(() => {
-    const form = hiddenInputRef.current?.form ?? triggerRef.current?.form;
-    if (!form || isControlled) return;
+    const check = evaluateRequiredSelectValidity({
+      required,
+      disabled,
+      value: currentValue,
+      requiredMessage,
+    });
+    if (check.valid && validationError !== null) {
+      setValidationError(null);
+    }
+  }, [required, disabled, currentValue, requiredMessage, validationError]);
+
+  // Respect native <form> reset for BOTH controlled & uncontrolled selectors
+  useEffect(() => {
+    const form = validationProxyRef.current?.form ?? triggerRef.current?.form;
+    if (!form) return;
     const handleReset = () => {
-      setInternalValue(defaultValue);
+      if (!isControlled) {
+        setInternalValue(defaultValue);
+      }
+      setValidationError(null);
       setOpen(false);
     };
     form.addEventListener('reset', handleReset);
     return () => form.removeEventListener('reset', handleReset);
   }, [defaultValue, isControlled]);
+
+  const handleProxyInvalid = useCallback(
+    (e: React.InvalidEvent<HTMLInputElement>) => {
+      e.preventDefault();
+      const check = evaluateRequiredSelectValidity({
+        required,
+        disabled,
+        value: currentValue,
+        requiredMessage,
+      });
+      if (!check.valid) {
+        setValidationError(check.message);
+        const form = e.currentTarget.form;
+        const firstInvalid = form?.querySelector(':invalid');
+        if (!firstInvalid || firstInvalid === e.currentTarget) {
+          triggerRef.current?.focus();
+        }
+      }
+    },
+    [required, disabled, currentValue, requiredMessage]
+  );
 
   const closeAndRestoreFocus = useCallback((restoreFocus = true) => {
     setOpen(false);
@@ -267,6 +316,10 @@ export function CustomSelect({
       : undefined;
 
   const canClear = Boolean(clearable && !disabled && currentValue !== '' && selectedOption);
+  const isInvalid = Boolean(hasError || errorMessage || validationError);
+  const mergedDescribedBy =
+    [ariaDescribedBy, validationError ? validationErrorId : undefined].filter(Boolean).join(' ') ||
+    undefined;
 
   const portalMenu =
     typeof document !== 'undefined'
@@ -274,23 +327,13 @@ export function CustomSelect({
           <AnimatePresence>
             {open && !disabled && coords && (
               <motion.div
+                key={listboxId}
                 ref={panelRef}
                 id={listboxId}
                 role="listbox"
                 dir="rtl"
                 aria-label={ariaLabel}
-                initial={{
-                  opacity: 0,
-                  y: coords.placement === 'top' ? 6 : -6,
-                  scale: 0.99,
-                }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{
-                  opacity: 0,
-                  y: coords.placement === 'top' ? 4 : -4,
-                  scale: 0.99,
-                }}
-                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                {...getOceanAnchoredPopoverMotion(coords.placement)}
                 style={{
                   position: 'fixed',
                   top: coords.top,
@@ -299,10 +342,10 @@ export function CustomSelect({
                   width: coords.width,
                   zIndex: 9999,
                 }}
-                className="bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] rounded-[16px] shadow-[0_22px_48px_-12px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.68)] overflow-hidden"
+                className="ocean-glass-overlay rounded-[16px] overflow-hidden"
               >
                 {enableSearch && (
-                  <div className="p-2 border-b border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface-subtle)]">
+                  <div className="p-2 border-b border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)]">
                     <div className="relative flex items-center">
                       <Search
                         aria-hidden="true"
@@ -379,7 +422,7 @@ export function CustomSelect({
                             if (!opt.disabled) setHighlightIdx(idx);
                           }}
                           onClick={() => handleSelect(opt)}
-                          className={`w-full text-start px-3 py-2 rounded-[10px] flex items-center justify-between gap-2 transition-colors duration-100 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                          className={`w-full text-start px-3 py-2 rounded-[10px] flex items-center justify-between gap-2 transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                             isSelected
                               ? 'bg-[var(--tadbir-surface-selected)] text-[var(--tadbir-primary-text)] font-medium'
                               : isHighlighted
@@ -415,75 +458,99 @@ export function CustomSelect({
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      {name && (
+      {/* Native validatable form proxy (UI-032): enforces HTML5 required constraint validation
+          for submit buttons & Enter key without ever silently auto-selecting an option. */}
+      {(name || required) && (
         <input
-          ref={hiddenInputRef}
-          type="hidden"
+          ref={validationProxyRef}
+          type="text"
           name={name}
           value={currentValue}
+          onChange={() => {}}
+          onInvalid={handleProxyInvalid}
+          required={required}
           disabled={disabled}
+          tabIndex={-1}
+          aria-hidden="true"
+          autoComplete="off"
+          className="opacity-0 pointer-events-none absolute inset-0 w-full h-full -z-10 m-0 p-0 border-0"
         />
       )}
-      <button
-        ref={triggerRef}
-        id={id ?? autoId}
-        type="button"
-        role="combobox"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listboxId}
-        aria-activedescendant={activeDescendantId}
-        aria-label={ariaLabel}
-        aria-describedby={ariaDescribedBy}
-        aria-invalid={hasError || Boolean(errorMessage) || undefined}
-        aria-required={required || undefined}
-        disabled={disabled}
-        onClick={() => !disabled && setOpen((o) => !o)}
-        onKeyDown={handleKeyDown}
-        className={`w-full ${TRIGGER_SIZE_CLASSES[size]} ${
-          canClear ? TRIGGER_CLEARABLE_PADDING[size] : ''
-        } bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none flex items-center justify-between gap-2 text-start transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-none disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-disabled-border)] disabled:shadow-none disabled:cursor-not-allowed ${
-          hasError || errorMessage
-            ? 'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus-visible:border-[var(--tadbir-control-border-error)] focus-visible:ring-[3px] focus-visible:ring-[var(--tadbir-control-border-error)]/16'
-            : open
-              ? 'border-[var(--tadbir-focus-ring)] ring-[3px] ring-[var(--tadbir-focus-ring)]/16'
-              : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus-visible:border-[var(--tadbir-focus-ring)] focus-visible:ring-[3px] focus-visible:ring-[var(--tadbir-focus-ring)]/18'
-        }`}
-      >
-        <span
-          className={`truncate ${
-            selectedOption
-              ? 'text-[var(--tadbir-text-primary)] font-normal'
-              : 'text-[var(--tadbir-text-muted)]'
+
+      <div className="relative">
+        <button
+          ref={triggerRef}
+          id={id ?? autoId}
+          type="button"
+          role="combobox"
+          data-testid={dataTestId}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={listboxId}
+          aria-activedescendant={activeDescendantId}
+          aria-label={ariaLabel}
+          aria-describedby={mergedDescribedBy}
+          aria-invalid={isInvalid || undefined}
+          aria-required={required || undefined}
+          disabled={disabled}
+          onClick={() => !disabled && setOpen((o) => !o)}
+          onKeyDown={handleKeyDown}
+          className={`w-full ${TRIGGER_SIZE_CLASSES[size]} ${
+            canClear ? TRIGGER_CLEARABLE_PADDING[size] : ''
+          } bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none flex items-center justify-between gap-2 text-start transition-[border-color,box-shadow,background-color] duration-[140ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none cursor-pointer focus-visible:outline-none disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-disabled-border)] disabled:shadow-none disabled:cursor-not-allowed ${
+            isInvalid
+              ? 'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus-visible:border-[var(--tadbir-control-border-error)] focus-visible:ring-[3px] focus-visible:ring-[var(--tadbir-control-border-error)]/16'
+              : open
+                ? 'border-[var(--tadbir-focus-ring)] ring-[3px] ring-[var(--tadbir-focus-ring)]/16'
+                : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus-visible:border-[var(--tadbir-focus-ring)] focus-visible:ring-[3px] focus-visible:ring-[var(--tadbir-focus-ring)]/18'
           }`}
         >
-          {selectedOption ? selectedOption.label : placeholder}
-        </span>
-      </button>
-
-      {canClear && (
-        <button
-          type="button"
-          aria-label="پاک کردن انتخاب"
-          onClick={(e) => {
-            e.stopPropagation();
-            commitValue('');
-            triggerRef.current?.focus();
-          }}
-          className="absolute end-8 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md flex items-center justify-center text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
-        >
-          <X className="w-3.5 h-3.5" aria-hidden="true" />
+          <span
+            className={`truncate ${
+              selectedOption
+                ? 'text-[var(--tadbir-text-primary)] font-normal'
+                : 'text-[var(--tadbir-text-muted)]'
+            }`}
+          >
+            {selectedOption ? selectedOption.label : placeholder}
+          </span>
         </button>
-      )}
 
-      <ChevronDown
-        aria-hidden="true"
-        className={`w-4 h-4 pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
-          open
-            ? 'rotate-180 text-[var(--tadbir-primary-text)]'
-            : 'text-[var(--tadbir-text-muted)]'
-        }`}
-      />
+        {canClear && (
+          <button
+            type="button"
+            aria-label="پاک کردن انتخاب"
+            onClick={(e) => {
+              e.stopPropagation();
+              commitValue('');
+              triggerRef.current?.focus();
+            }}
+            className="absolute end-8 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md flex items-center justify-center text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        )}
+
+        <ChevronDown
+          aria-hidden="true"
+          className={`w-4 h-4 pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 shrink-0 transition-transform duration-[150ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${
+            open
+              ? 'rotate-180 text-[var(--tadbir-primary-text)]'
+              : 'text-[var(--tadbir-text-muted)]'
+          }`}
+        />
+      </div>
+
+      {validationError && (
+        <p
+          id={validationErrorId}
+          role="alert"
+          className="mt-1.5 text-[12px] font-medium text-[var(--tadbir-error-fg)] flex items-center gap-1"
+        >
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{validationError}</span>
+        </p>
+      )}
 
       {portalMenu}
     </div>

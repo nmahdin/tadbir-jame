@@ -231,7 +231,7 @@ export const DamLibraryPage: React.FC = () => {
                       className={`w-full text-right p-3 rounded-xl border transition-colors ${
                         activeAsset?.id === asset.id
                           ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700'
-                          : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                          : 'bg-[var(--tadbir-glass-surface)] border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">

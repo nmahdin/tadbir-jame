@@ -87,11 +87,11 @@ export function PartiesPage({ defaultFilter = 'all' }: { defaultFilter?: PartyTy
             <Link
               to={`/parties/${p.id}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-medium text-[#171F2E] hover:text-[#354B7C]"
+              className="font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)]"
             >
               {p.name}
             </Link>
-            <p className="text-[11.5px] text-[#6F7A90] mt-0.5">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5">
               <span className="font-mono">{p.code}</span> · {p.categoryLabel} · {p.contactPerson}
             </p>
           </div>
@@ -105,10 +105,10 @@ export function PartiesPage({ defaultFilter = 'all' }: { defaultFilter?: PartyTy
         csvValue: (p) => `${p.city} - ${p.phone}`,
         render: (p) => (
           <div className="text-[12.5px]">
-            <p className="text-[#171F2E] tabular-nums" dir="ltr">
+            <p className="text-[var(--tadbir-text-primary)] tabular-nums" dir="ltr">
               {p.phone}
             </p>
-            <p className="text-[11.5px] text-[#6F7A90]">{p.city}</p>
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">{p.city}</p>
           </div>
         ),
       },
@@ -118,7 +118,7 @@ export function PartiesPage({ defaultFilter = 'all' }: { defaultFilter?: PartyTy
         sortable: true,
         sortValue: (p) => p.priceListName,
         csvValue: (p) => p.priceListName,
-        render: (p) => <span className="text-[12.5px] text-[#535E73]">{p.priceListName}</span>,
+        render: (p) => <span className="text-[12.5px] text-[var(--tadbir-text-secondary)]">{p.priceListName}</span>,
       },
       {
         id: 'volume',
@@ -128,7 +128,7 @@ export function PartiesPage({ defaultFilter = 'all' }: { defaultFilter?: PartyTy
         sortValue: (p) => getPartyVolume(p),
         csvValue: (p) => getPartyVolume(p),
         render: (p) => (
-          <span className="tabular-nums font-medium text-[#171F2E] whitespace-nowrap">
+          <span className="tabular-nums font-medium text-[var(--tadbir-text-primary)] whitespace-nowrap">
             {formatToman(getPartyVolume(p))}
           </span>
         ),
@@ -145,16 +145,16 @@ export function PartiesPage({ defaultFilter = 'all' }: { defaultFilter?: PartyTy
             <p
               className={`font-semibold ${
                 p.balanceToman > 0
-                  ? 'text-[#A86B14]'
+                  ? 'text-[var(--tadbir-warning-fg)]'
                   : p.balanceToman < 0
-                    ? 'text-[#C23B4B]'
-                    : 'text-[#1D7A56]'
+                    ? 'text-[var(--tadbir-error-fg)]'
+                    : 'text-[var(--tadbir-success-fg)]'
               }`}
             >
               {p.balanceToman === 0 ? 'تسویه' : formatToman(Math.abs(p.balanceToman))}
             </p>
             {p.balanceToman !== 0 && (
-              <p className="text-[11px] text-[#6F7A90]">
+              <p className="text-[11px] text-[var(--tadbir-text-muted)]">
                 {p.balanceToman > 0 ? 'بدهکار به ما' : 'بستانکار از ما'}
               </p>
             )}

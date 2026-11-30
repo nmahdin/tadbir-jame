@@ -242,38 +242,38 @@ export function RolesPermissionsPage() {
       />
 
       {/* KPI Strip — unified hairline card */}
-      <div className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]">
+      <div className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">کل نقش‌های سامانه</p>
-          <p className="text-[20px] font-bold text-[#171F2E] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">کل نقش‌های سامانه</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] mt-1 tabular-nums">
             {formatPersianNumber(roles.length)} نقش
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5">
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">
             {formatPersianNumber(roles.filter((r) => !r.isSystem).length)} نقش سفارشی
           </p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">مجوزهای تحت کنترل</p>
-          <p className="text-[20px] font-bold text-[#171F2E] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">مجوزهای تحت کنترل</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] mt-1 tabular-nums">
             {formatPersianNumber(PERMISSION_CATALOG.length)} مجوز
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5">در ۵ ماژول عملیاتی</p>
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">در ۵ ماژول عملیاتی</p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">کاربران منتسب‌شده</p>
-          <p className="text-[20px] font-bold text-[#171F2E] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">کاربران منتسب‌شده</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] mt-1 tabular-nums">
             {formatPersianNumber(staffUsers.length)} نفر
           </p>
-          <p className="text-[12px] text-[#1D7A56] mt-0.5">
+          <p className="text-[12px] text-[var(--tadbir-success-fg)] mt-0.5">
             {formatPersianNumber(staffUsers.filter((u) => u.status === 'active').length)} کاربر فعال
           </p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">نقش فعال نشست فعلی</p>
-          <p className="text-[15.5px] font-bold text-[#354B7C] mt-1.5 truncate">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">نقش فعال نشست فعلی</p>
+          <p className="text-[15.5px] font-bold text-[var(--tadbir-primary-text)] mt-1.5 truncate">
             {permissions.roleName}
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5 tabular-nums">
             {formatPersianNumber(totalActiveSessionPerms)} از{' '}
             {formatPersianNumber(PERMISSION_CATALOG.length)} مجوز باز
           </p>
@@ -327,12 +327,12 @@ export function RolesPermissionsPage() {
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <Shield className="w-4 h-4 text-[#354B7C] shrink-0" />
-                              <h3 className="text-[14px] font-semibold text-[#171F2E] truncate">
+                              <Shield className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0" />
+                              <h3 className="text-[14px] font-semibold text-[var(--tadbir-text-primary)] truncate">
                                 {role.name}
                               </h3>
                             </div>
-                            <p className="text-[11.5px] text-[#6F7A90] mt-0.5 flex items-center gap-1.5">
+                            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5 flex items-center gap-1.5">
                               <span className="font-mono" dir="ltr">
                                 {role.code}
                               </span>
@@ -345,7 +345,7 @@ export function RolesPermissionsPage() {
                               type="button"
                               title="ویرایش مشخصات نقش"
                               onClick={() => openEditRoleModal(role)}
-                              className="p-1.5 rounded-lg text-[#5B657A] hover:text-[#171F2E] hover:bg-[#EFF3FA] transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-glass-subtle)] transition-colors cursor-pointer"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -353,7 +353,7 @@ export function RolesPermissionsPage() {
                               type="button"
                               title="کپی‌برداری به نقش جدید"
                               onClick={() => openCreateRoleModal(role)}
-                              className="p-1.5 rounded-lg text-[#5B657A] hover:text-[#171F2E] hover:bg-[#EFF3FA] transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-glass-subtle)] transition-colors cursor-pointer"
                             >
                               <Copy className="w-3.5 h-3.5" />
                             </button>
@@ -362,25 +362,25 @@ export function RolesPermissionsPage() {
                                 type="button"
                                 title="حذف نقش سفارشی"
                                 onClick={() => setDeletingRole(role)}
-                                className="p-1.5 rounded-lg text-[#C23B4B] hover:bg-[#FDF1F2] transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             )}
                           </div>
                         </div>
-                        <p className="text-[12.5px] text-[#5B657A] mt-2 leading-relaxed line-clamp-2">
+                        <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] mt-2 leading-relaxed line-clamp-2">
                           {role.description}
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-[#EDF0F6] flex items-center justify-between gap-2 text-[12px]">
-                        <span className="text-[#4B566B] tabular-nums">
-                          <strong className="text-[#171F2E]">
+                      <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2 text-[12px]">
+                        <span className="text-[var(--tadbir-text-secondary)] tabular-nums">
+                          <strong className="text-[var(--tadbir-text-primary)]">
                             {formatPersianNumber(enabledCount)}
                           </strong>{' '}
                           از {formatPersianNumber(PERMISSION_CATALOG.length)} مجوز ·{' '}
-                          <strong className="text-[#354B7C]">
+                          <strong className="text-[var(--tadbir-primary-text)]">
                             {formatPersianNumber(usersInRole)}
                           </strong>{' '}
                           کاربر
@@ -388,7 +388,7 @@ export function RolesPermissionsPage() {
                         <button
                           type="button"
                           onClick={() => applyRoleToSession(role.id)}
-                          className="text-[#354B7C] font-medium hover:underline cursor-pointer"
+                          className="text-[var(--tadbir-primary-text)] font-medium hover:underline cursor-pointer"
                         >
                           تست در نشست
                         </button>
@@ -400,17 +400,17 @@ export function RolesPermissionsPage() {
 
               {/* Interactive Role x Permission Matrix */}
               <div className="woodsy-card overflow-hidden">
-                <div className="px-5 py-4 border-b border-[#E8ECF4] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
-                    <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                    <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                       ماتریس جامع نقش‌ها × مجوزهای عملیاتی
                     </h2>
-                    <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+                    <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                       با کلیک بر روی هر چک‌باکس، دسترسی نقش مربوطه و کاربران آن به‌صورت آنی بروزرسانی می‌شود.
                     </p>
                   </div>
-                  <span className="text-[12px] text-[#5B657A] inline-flex items-center gap-1.5">
-                    <CheckSquare className="w-3.5 h-3.5 text-[#354B7C]" />
+                  <span className="text-[12px] text-[var(--tadbir-text-secondary)] inline-flex items-center gap-1.5">
+                    <CheckSquare className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
                     تغییرات بلافاصله ذخیره می‌شوند
                   </span>
                 </div>
@@ -418,8 +418,8 @@ export function RolesPermissionsPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse min-w-[780px]">
                     <thead>
-                      <tr className="bg-[#F7F9FC] border-b border-[#E8ECF4]">
-                        <th className="text-right py-3.5 px-5 text-[12.5px] font-semibold text-[#3A4458] w-[320px]">
+                      <tr className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)]">
+                        <th className="text-right py-3.5 px-5 text-[12.5px] font-semibold text-[var(--tadbir-text-secondary)] w-[320px]">
                           ماژول و عنوان مجوز
                         </th>
                         {roles.map((role) => {
@@ -435,10 +435,10 @@ export function RolesPermissionsPage() {
                               className="py-3 px-3 text-center align-bottom min-w-[118px]"
                             >
                               <div className="flex flex-col items-center gap-1.5">
-                                <span className="text-[12.5px] font-semibold text-[#171F2E] leading-tight">
+                                <span className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] leading-tight">
                                   {role.name}
                                 </span>
-                                <span className="text-[11px] font-normal text-[#6F7A90] tabular-nums">
+                                <span className="text-[11px] font-normal text-[var(--tadbir-text-muted)] tabular-nums">
                                   {formatPersianNumber(roleUserCounts[role.id] ?? 0)} کاربر
                                 </span>
                                 <Checkbox
@@ -457,10 +457,10 @@ export function RolesPermissionsPage() {
                     <tbody>
                       {groupedCatalog.map(([moduleName, perms]) => (
                         <React.Fragment key={moduleName}>
-                          <tr className="bg-[#F3F6FB]/75 border-y border-[#E8ECF4]">
+                          <tr className="bg-[#F3F6FB]/75 border-y border-[var(--tadbir-border-subtle)]">
                             <td
                               colSpan={roles.length + 1}
-                              className="py-2 px-5 text-[12px] font-semibold text-[#354B7C]"
+                              className="py-2 px-5 text-[12px] font-semibold text-[var(--tadbir-primary-text)]"
                             >
                               {moduleName}
                             </td>
@@ -468,13 +468,13 @@ export function RolesPermissionsPage() {
                           {perms.map((perm) => (
                             <tr
                               key={perm.key}
-                              className="border-b border-[#EDF0F6] hover:bg-[#FAFBFD] transition-colors"
+                              className="border-b border-[var(--tadbir-border-subtle)] hover:bg-[var(--tadbir-glass-subtle)] transition-colors"
                             >
                               <td className="py-3.5 px-5">
-                                <p className="text-[13px] font-medium text-[#171F2E]">
+                                <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">
                                   {perm.title}
                                 </p>
-                                <p className="text-[11.5px] text-[#6F7A90] mt-0.5 leading-relaxed">
+                                <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5 leading-relaxed">
                                   {perm.description}
                                 </p>
                               </td>
@@ -505,12 +505,12 @@ export function RolesPermissionsPage() {
 
           {activeTab === 'assignments' && (
             <div className="woodsy-card overflow-hidden">
-              <div className="p-5 border-b border-[#E8ECF4] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div className="p-5 border-b border-[var(--tadbir-border-subtle)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                  <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                     انتساب نقش به کاربران و کارکنان
                   </h2>
-                  <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+                  <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                     نقش هر عضو تیم را به‌صورت تکی از میان نقش‌های تعریف‌شده تغییر دهید یا چند کاربر را به‌صورت گروهی به یک نقش منتقل کنید.
                   </p>
                 </div>
@@ -518,8 +518,8 @@ export function RolesPermissionsPage() {
 
               {/* Bulk Action Toolbar */}
               {selectedUserIds.length > 0 && (
-                <div className="px-5 py-3 bg-[#EDF1F9] border-b border-[#D4DFEE] flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[13px] font-medium text-[#283A63] tabular-nums">
+                <div className="px-5 py-3 bg-[var(--tadbir-glass-subtle)] border-b border-[#D4DFEE] flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-[13px] font-medium text-[var(--tadbir-text-primary)] tabular-nums">
                     {formatPersianNumber(selectedUserIds.length)} کاربر انتخاب شده است
                   </span>
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -548,7 +548,7 @@ export function RolesPermissionsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse min-w-[740px]">
                   <thead>
-                    <tr className="bg-[#F7F9FC] border-b border-[#E8ECF4] text-right text-[12px] font-semibold text-[#5B657A]">
+                    <tr className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-right text-[12px] font-semibold text-[var(--tadbir-text-secondary)]">
                       <th className="py-3 px-5 w-12">
                         <Checkbox
                           size="sm"
@@ -565,7 +565,7 @@ export function RolesPermissionsPage() {
                       <th className="py-3 px-4 text-left">پروفایل</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF0F6]">
+                  <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
                     {staffUsers.map((user) => {
                       const isSelected = selectedUserIds.includes(user.id);
                       const enabledPerms = PERMISSION_CATALOG.filter(
@@ -575,7 +575,7 @@ export function RolesPermissionsPage() {
                         <tr
                           key={user.id}
                           className={`transition-colors ${
-                            isSelected ? 'bg-[#F4F7FC]' : 'hover:bg-[#FAFBFD]'
+                            isSelected ? 'bg-[var(--tadbir-glass-subtle)]' : 'hover:bg-[var(--tadbir-glass-subtle)]'
                           }`}
                         >
                           <td className="py-3.5 px-5">
@@ -587,10 +587,10 @@ export function RolesPermissionsPage() {
                             />
                           </td>
                           <td className="py-3.5 px-4">
-                            <p className="text-[13.5px] font-semibold text-[#171F2E]">
+                            <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)]">
                               {user.fullName}
                             </p>
-                            <p className="text-[12px] text-[#6F7A90]">
+                            <p className="text-[12px] text-[var(--tadbir-text-muted)]">
                               {user.department} · {user.branchName}
                             </p>
                           </td>
@@ -621,14 +621,14 @@ export function RolesPermissionsPage() {
                               onChange={(nextRoleId) => assignUserRole(user.id, nextRoleId, true)}
                             />
                           </td>
-                          <td className="py-3.5 px-4 text-[13px] text-[#3A4458] tabular-nums">
+                          <td className="py-3.5 px-4 text-[13px] text-[var(--tadbir-text-secondary)] tabular-nums">
                             {formatPersianNumber(enabledPerms)} از{' '}
                             {formatPersianNumber(PERMISSION_CATALOG.length)} مجوز
                           </td>
                           <td className="py-3.5 px-4 text-left">
                             <Link
                               to={`/settings/staff/${user.id}`}
-                              className="text-[12.5px] font-medium text-[#354B7C] hover:underline"
+                              className="text-[12.5px] font-medium text-[var(--tadbir-primary-text)] hover:underline"
                             >
                               مشاهده پروفایل
                             </Link>
@@ -646,10 +646,10 @@ export function RolesPermissionsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <div className="lg:col-span-5 woodsy-card p-5 space-y-4">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                  <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                     اعمال سریع نقش روی نشست فعلی
                   </h2>
-                  <p className="text-[12.5px] text-[#6F7A90] mt-1 leading-relaxed">
+                  <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-1 leading-relaxed">
                     برای آزمایش محدودیت‌های واقعی (مانند قفل‌شدن ویرایش پرداخت‌ها، صدور فاکتور یا انتقال انبار)، یکی از نقش‌ها را روی نشست فعلی خود اعمال کنید.
                   </p>
                 </div>
@@ -664,15 +664,15 @@ export function RolesPermissionsPage() {
                         onClick={() => applyRoleToSession(role.id)}
                         className={`w-full text-right p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                           isCurrent
-                            ? 'bg-[#EDF1F9] border-[#354B7C] text-[#171F2E]'
-                            : 'bg-white border-[#E5EAF3] hover:border-[#B6C4E0]'
+                            ? 'bg-[var(--tadbir-glass-subtle)] border-[var(--tadbir-primary)] text-[var(--tadbir-text-primary)]'
+                            : 'bg-[var(--tadbir-surface)] border-[var(--tadbir-border-subtle)] hover:border-[#B6C4E0]'
                         }`}
                       >
                         <div className="min-w-0">
-                          <p className="text-[13.5px] font-semibold text-[#171F2E] truncate">
+                          <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)] truncate">
                             {role.name}
                           </p>
-                          <p className="text-[11.5px] text-[#6F7A90] mt-0.5 tabular-nums">
+                          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5 tabular-nums">
                             {formatPersianNumber(
                               PERMISSION_CATALOG.filter((p) => role.permissions[p.key]).length
                             )}{' '}
@@ -688,25 +688,25 @@ export function RolesPermissionsPage() {
 
               <div className="lg:col-span-7 woodsy-card p-5 relative">
                 <ContentLoadingOverlay active={refreshing} />
-                <div className="pb-4 border-b border-[#EDF0F6] flex items-center justify-between gap-3">
+                <div className="pb-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                    <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                       کنترل دستی مجوزهای نشست فعلی
                     </h2>
-                    <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+                    <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                       هر کلید را خاموش یا روشن کنید تا اثر آن در صفحات فاکتور، قیمت‌گذاری و CMS را ببینید.
                     </p>
                   </div>
                 </div>
-                <div className="divide-y divide-[#EDF0F6]">
+                <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                   {PERMISSION_CATALOG.map((perm) => (
                     <div
                       key={perm.key}
                       className="py-3.5 flex items-center justify-between gap-4"
                     >
                       <div className="min-w-0">
-                        <p className="text-[13px] font-medium text-[#171F2E]">{perm.title}</p>
-                        <p className="text-[11.5px] text-[#6F7A90] mt-0.5">{perm.description}</p>
+                        <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">{perm.title}</p>
+                        <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5">{perm.description}</p>
                       </div>
                       <ToggleSwitch
                         checked={Boolean(permissions[perm.key])}
@@ -746,7 +746,7 @@ export function RolesPermissionsPage() {
       >
         <div className="space-y-4">
           {roleError && (
-            <p className="text-[12.5px] text-[#C23B4B] bg-[#FDF1F2] border border-[#F1CDD2] rounded-xl px-3.5 py-2.5">
+            <p className="text-[12.5px] text-[var(--tadbir-error-fg)] bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] rounded-xl px-3.5 py-2.5">
               {roleError}
             </p>
           )}
@@ -781,15 +781,15 @@ export function RolesPermissionsPage() {
           </div>
 
           {!editingRoleId && (
-            <div className="pt-2 border-t border-[#EDF0F6] space-y-3">
-              <p className="text-[13px] font-semibold text-[#171F2E]">
+            <div className="pt-2 border-t border-[var(--tadbir-border-subtle)] space-y-3">
+              <p className="text-[13px] font-semibold text-[var(--tadbir-text-primary)]">
                 انتخاب مجوزهای اولیه نقش
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pl-1">
                 {PERMISSION_CATALOG.map((perm) => (
                   <div
                     key={perm.key}
-                    className="p-2.5 rounded-xl border border-[#E8ECF4] bg-[#FAFBFD]"
+                    className="p-2.5 rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)]"
                   >
                     <Checkbox
                       size="sm"
@@ -826,8 +826,8 @@ export function RolesPermissionsPage() {
           </div>
         }
       >
-        <p className="text-[13px] text-[#3A4458] leading-relaxed">
-          آیا از حذف نقش <strong className="text-[#171F2E]">{deletingRole?.name}</strong> اطمینان دارید؟
+        <p className="text-[13px] text-[var(--tadbir-text-secondary)] leading-relaxed">
+          آیا از حذف نقش <strong className="text-[var(--tadbir-text-primary)]">{deletingRole?.name}</strong> اطمینان دارید؟
         </p>
       </Modal>
     </div>

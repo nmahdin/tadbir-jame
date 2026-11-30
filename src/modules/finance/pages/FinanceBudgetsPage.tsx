@@ -215,7 +215,7 @@ export const FinanceBudgetsPage: React.FC<{ initialTab?: BudgetsTab }> = ({
                       value={lineAmt}
                       onChange={(e) => setLineAmt(e.target.value)}
                       placeholder="سقف بودجه ردیف (تومان)"
-                      className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                      className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                       required
                     />
                     <Button type="submit" variant="primary" size="sm" className="w-full" icon={<Plus className="w-3.5 h-3.5" />}>
@@ -246,14 +246,14 @@ export const FinanceBudgetsPage: React.FC<{ initialTab?: BudgetsTab }> = ({
                     value={bdgName}
                     onChange={(e) => setBdgName(e.target.value)}
                     placeholder="عنوان بودجه (مثلاً بودجه زمستان ۱۴۰۵)"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px]"
+                    className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px]"
                     required
                   />
                   <input
                     value={bdgCode}
                     onChange={(e) => setBdgCode(e.target.value)}
                     placeholder="کد بودجه (BDG-1405-W)"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                    className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                   />
                   <Button type="submit" variant="secondary" size="sm" className="w-full" icon={<PieChart className="w-3.5 h-3.5" />}>
                     ایجاد بودجه
@@ -323,14 +323,14 @@ export const FinanceBudgetsPage: React.FC<{ initialTab?: BudgetsTab }> = ({
                   value={ccCode}
                   onChange={(e) => setCcCode(e.target.value)}
                   placeholder="کد یکتا (مثلاً CC-RND)"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                   required
                 />
                 <input
                   value={ccName}
                   onChange={(e) => setCcName(e.target.value)}
                   placeholder="نام مرکز هزینه"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                   required
                 />
                 <CustomSelect
@@ -412,14 +412,14 @@ export const FinanceBudgetsPage: React.FC<{ initialTab?: BudgetsTab }> = ({
                   value={commCode}
                   onChange={(e) => setCommCode(e.target.value)}
                   placeholder="شماره سفارش خرید (PO-1405-20)"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                   required
                 />
                 <input
                   value={commTitle}
                   onChange={(e) => setCommTitle(e.target.value)}
                   placeholder="شرح تعهد خرید"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                   required
                 />
                 <input
@@ -428,7 +428,7 @@ export const FinanceBudgetsPage: React.FC<{ initialTab?: BudgetsTab }> = ({
                   value={commAmt}
                   onChange={(e) => setCommAmt(e.target.value)}
                   placeholder="مبلغ تعهد (تومان)"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                   required
                 />
                 <div className="grid grid-cols-2 gap-2">

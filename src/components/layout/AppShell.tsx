@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -53,14 +53,17 @@ import { useTadbir } from '../../core/context/TadbirContext';
 import { toPersianDigits } from '../../core/logic/platformRules';
 import type { DensityMode, OperationalShell } from '../../core/types';
 import { Button } from '../ui/Button';
-import { ToastStack, TopProgressBar } from '../ui/StateViews';
+import { ToastStack } from '../ui/StateViews';
 import { OceanToastViewport } from '../../shared/ocean-ui/OceanOverlays';
 import {
-  PAGE_TRANSITION,
-  POPOVER_TRANSITION,
-  SILK_EASE,
-  SOFT_SPRING,
+  OCEAN_ACCORDION_MOTION,
+  OCEAN_DIALOG_BACKDROP_MOTION,
+  OCEAN_DRAWER_RTL_START_MOTION,
+  OCEAN_FLYOUT_RTL_MOTION,
+  OCEAN_POPOVER_MOTION,
+  OCEAN_TAB_INDICATOR_TRANSITION,
 } from '../ui/motionPresets';
+import { useDialogFocus } from '../ui/useDialogFocus';
 
 const DEFAULT_PINNED_PATHS = ['/workspaces', '/projects', '/notes'];
 const PINNED_STORAGE_KEY = 'tadbir_sidebar_pinned_v2';
@@ -238,19 +241,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [quickActionOpen, setQuickActionOpen] = useState(false);
   const [quickActionPos, setQuickActionPos] = useState<{ top: number; right: number } | null>(null);
   const [flyout, setFlyout] = useState<FlyoutState | null>(null);
-  const [routeLoading, setRouteLoading] = useState(false);
 
+  const prefersReducedMotion = useReducedMotion();
   const notifRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const quickActionTriggerRef = useRef<HTMLDivElement>(null);
   const quickActionMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileDrawerRef = useRef<HTMLElement>(null);
   const desktopSearchTriggerRef = useRef<HTMLButtonElement>(null);
   const launcherTriggerRef = useRef<HTMLButtonElement>(null);
   const flyoutTriggerElRef = useRef<HTMLElement | null>(null);
   const flyoutMenuRef = useRef<HTMLDivElement | null>(null);
   const flyoutTimerRef = useRef<number | null>(null);
   const flyoutPinnedRef = useRef(false);
+
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
+  useDialogFocus({
+    open: mobileMenuOpen,
+    onClose: closeMobileMenu,
+    containerRef: mobileDrawerRef,
+    returnFocusRef: mobileMenuTriggerRef,
+  });
 
   // Sync persisted theme into documentElement on initial mount if needed
   useEffect(() => {
@@ -465,10 +477,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     flyoutPinnedRef.current = false;
     setFlyout(null);
     setLauncherOpen(false);
-
-    setRouteLoading(true);
-    const timer = window.setTimeout(() => setRouteLoading(false), 200);
-    return () => window.clearTimeout(timer);
   }, [location.pathname, navModel.environment, activeWorkspace.id]);
 
   useEffect(() => {
@@ -484,11 +492,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((v) => !v);
-      } else if (e.key === 'Escape') {
-        if (mobileMenuOpen) {
-          setMobileMenuOpen(false);
-          window.setTimeout(() => mobileMenuTriggerRef.current?.focus(), 0);
-        }
+      } else if (e.key === 'Escape' && !e.defaultPrevented) {
         if (flyout) {
           flyoutPinnedRef.current = false;
           setFlyout(null);
@@ -501,7 +505,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen, flyout]);
+  }, [flyout]);
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
@@ -729,7 +733,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="منوی اقدام سریع"
               aria-expanded={quickActionOpen}
               aria-haspopup="menu"
-              className="btn-brand-primary w-10 h-10 rounded-2xl flex items-center justify-center transition-all duration-150 active:scale-[0.97] cursor-pointer"
+              className="btn-brand-primary w-10 h-10 rounded-2xl flex items-center justify-center cursor-pointer"
             >
               <PrimaryCtaIcon className="w-4 h-4" />
             </button>
@@ -881,9 +885,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             {isActive && (
                               <motion.span
                                 layoutId={
-                                  isMobile ? 'sidebar-pinned-pill-mobile' : 'sidebar-pinned-pill'
+                                  prefersReducedMotion
+                                    ? undefined
+                                    : isMobile
+                                      ? 'sidebar-pinned-pill-mobile'
+                                      : 'sidebar-pinned-pill'
                                 }
-                                transition={SOFT_SPRING}
+                                transition={
+                                  prefersReducedMotion
+                                    ? { duration: 0 }
+                                    : OCEAN_TAB_INDICATOR_TRANSITION
+                                }
                                 className="absolute inset-0 rounded-xl sidebar-nav-active pointer-events-none"
                               />
                             )}
@@ -907,7 +919,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         onClick={() => togglePinPath(meta.to)}
                         title="برداشتن سنجاق"
                         aria-label={`برداشتن سنجاق ${meta.label}`}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-[#94A3B8] dark:text-slate-400 opacity-70 lg:opacity-0 lg:group-hover/pin:opacity-100 focus-visible:opacity-100 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/20 transition-all shrink-0 cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-[#94A3B8] dark:text-slate-400 opacity-70 lg:opacity-0 lg:group-hover/pin:opacity-100 focus-visible:opacity-100 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/20 transition-[opacity,color,background-color] duration-[120ms] motion-reduce:transition-none shrink-0 cursor-pointer"
                       >
                         <PinOff className="w-3.5 h-3.5" />
                       </button>
@@ -968,9 +980,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           {isActive && (
                             <motion.span
                               layoutId={
-                                isMobile ? 'sidebar-active-pill-mobile' : 'sidebar-active-pill'
+                                prefersReducedMotion
+                                  ? undefined
+                                  : isMobile
+                                    ? 'sidebar-active-pill-mobile'
+                                    : 'sidebar-active-pill'
                               }
-                              transition={SOFT_SPRING}
+                              transition={
+                                prefersReducedMotion
+                                  ? { duration: 0 }
+                                  : OCEAN_TAB_INDICATOR_TRANSITION
+                              }
                               className="absolute inset-0 rounded-2xl sidebar-nav-active pointer-events-none"
                             />
                           )}
@@ -1048,27 +1068,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <AnimatePresence initial={false}>
                       {!isCollapsed && isExpanded && (
                         <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                          {...OCEAN_ACCORDION_MOTION}
                           className="overflow-hidden"
                         >
                           <div className="mr-5 pr-3 pl-1 py-1 space-y-0.5 border-r border-[#DCE5F5] dark:border-white/12">
-                            {group.items.map((item, itemIdx) => {
+                            {group.items.map((item) => {
                               const count = liveCounters[item.to] ?? 0;
                               const isPinned = pinnedPaths.includes(item.to);
                               return (
-                                <motion.div
+                                <div
                                   key={item.to}
-                                  initial={{ opacity: 0, x: 6 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  exit={{ opacity: 0, x: 4 }}
-                                  transition={{
-                                    duration: 0.16,
-                                    delay: Math.min(itemIdx * 0.015, 0.12),
-                                    ease: [0.22, 1, 0.36, 1],
-                                  }}
                                   className="group/item flex items-center gap-0.5"
                                 >
                                   <NavLink
@@ -1076,7 +1085,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                     end={item.end}
                                     onClick={() => handleNavItemClick(item, isMobile)}
                                     className={({ isActive }) =>
-                                      `relative flex-1 min-w-0 flex items-center justify-between gap-2 shell-subnav-row px-2.5 rounded-xl text-[12.5px] transition-colors duration-150 ${
+                                      `relative flex-1 min-w-0 flex items-center justify-between gap-2 shell-subnav-row px-2.5 rounded-xl text-[12.5px] transition-colors duration-[120ms] motion-reduce:transition-none ${
                                         isActive
                                           ? 'text-white font-semibold'
                                           : 'text-[#475569] dark:text-slate-300/90 sidebar-nav-hover'
@@ -1088,11 +1097,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                         {isActive && (
                                           <motion.span
                                             layoutId={
-                                              isMobile
-                                                ? 'sidebar-active-pill-mobile'
-                                                : 'sidebar-active-pill'
+                                              prefersReducedMotion
+                                                ? undefined
+                                                : isMobile
+                                                  ? 'sidebar-active-pill-mobile'
+                                                  : 'sidebar-active-pill'
                                             }
-                                            transition={SOFT_SPRING}
+                                            transition={
+                                              prefersReducedMotion
+                                                ? { duration: 0 }
+                                                : OCEAN_TAB_INDICATOR_TRANSITION
+                                            }
                                             className="absolute inset-0 rounded-xl sidebar-nav-active pointer-events-none"
                                           />
                                         )}
@@ -1120,7 +1135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                         ? `برداشتن سنجاق ${item.label}`
                                         : `سنجاق کردن ${item.label}`
                                     }
-                                    className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all shrink-0 cursor-pointer ${
+                                    className={`w-7 h-7 rounded-lg flex items-center justify-center transition-[opacity,color,background-color] duration-[120ms] motion-reduce:transition-none shrink-0 cursor-pointer ${
                                       isPinned
                                         ? 'text-amber-500 dark:text-amber-300 opacity-90 hover:opacity-100'
                                         : 'text-[#94A3B8] dark:text-slate-400 opacity-65 lg:opacity-0 lg:group-hover/item:opacity-100 focus-visible:opacity-100 hover:text-amber-500 dark:hover:text-amber-300 hover:bg-[#EFF4FD] dark:hover:bg-white/10'
@@ -1128,7 +1143,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                   >
                                     <Pin className="w-3.5 h-3.5" />
                                   </button>
-                                </motion.div>
+                                </div>
                               );
                             })}
                           </div>
@@ -1179,10 +1194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ref={flyoutMenuRef}
                 key={flyout.group.id}
                 dir="rtl"
-                initial={{ opacity: 0, x: 10, scale: 0.97 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 8, scale: 0.97 }}
-                transition={{ duration: 0.17, ease: SILK_EASE }}
+                {...OCEAN_FLYOUT_RTL_MOTION}
                 onMouseEnter={cancelFlyoutClose}
                 onMouseLeave={scheduleFlyoutClose}
                 style={{
@@ -1193,14 +1205,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 }}
                 role="menu"
                 aria-label={`زیرمنوهای ${flyout.group.label}`}
-                className="w-64 bg-white/96 dark:bg-[#131F3B]/96 backdrop-blur-xl border border-white/95 dark:border-slate-700/80 rounded-[20px] shadow-[0_18px_40px_-14px_rgba(30,58,138,0.18)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.68)] overflow-hidden"
+                className="w-64 ocean-glass-overlay rounded-[20px] overflow-hidden"
               >
-                <div className="px-3.5 py-2.5 bg-[#F4F7FE]/90 dark:bg-[#0E172C]/90 border-b border-[#DCE4F5] dark:border-slate-800 flex items-center justify-between gap-2">
+                <div className="px-3.5 py-2.5 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     {React.createElement(getNavIcon(flyout.group.iconKey), {
-                      className: 'w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0',
+                      className: 'w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0',
                     })}
-                    <span className="text-[13px] font-semibold text-[#0F172A] dark:text-slate-100 truncate">
+                    <span className="text-[13px] font-semibold text-[var(--tadbir-text-primary)] truncate">
                       {flyout.group.label}
                     </span>
                   </div>
@@ -1212,7 +1224,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       window.setTimeout(() => flyoutTriggerElRef.current?.focus(), 0);
                     }}
                     aria-label="بستن زیرمنو"
-                    className="w-6 h-6 rounded-lg flex items-center justify-center text-[#64748B] hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
+                    className="w-6 h-6 rounded-lg flex items-center justify-center text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -1265,7 +1277,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <motion.div
                 ref={quickActionMenuRef}
                 dir="rtl"
-                {...POPOVER_TRANSITION}
+                {...OCEAN_POPOVER_MOTION}
                 style={{
                   position: 'fixed',
                   top: quickActionPos.top,
@@ -1274,13 +1286,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 }}
                 role="menu"
                 aria-label={effectivePrimaryCta.menuTitle}
-                className="w-76 max-w-[calc(100vw-24px)] bg-white/95 dark:bg-[#131F3B]/95 backdrop-blur-xl border border-white/90 dark:border-slate-700/80 rounded-[20px] shadow-[0_22px_48px_-12px_rgba(30,58,138,0.24)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.68)] overflow-hidden"
+                className="w-76 max-w-[calc(100vw-24px)] ocean-glass-overlay rounded-[20px] overflow-hidden"
               >
-                <div className="px-3.5 py-2.5 bg-[#F4F7FE]/90 dark:bg-[#0E172C]/90 border-b border-[#DCE4F5] dark:border-slate-800 flex items-center justify-between gap-2">
-                  <span className="text-[12.5px] font-semibold text-[#0F172A] dark:text-slate-100 truncate">
+                <div className="px-3.5 py-2.5 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] truncate">
                     {effectivePrimaryCta.menuTitle}
                   </span>
-                  <span className="text-[11px] text-[#64748B] dark:text-slate-400 shrink-0">
+                  <span className="text-[11px] text-[var(--tadbir-text-muted)] shrink-0">
                     {effectivePrimaryCta.menuSubtitle}
                   </span>
                 </div>
@@ -1301,16 +1313,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             targetWorkspaceId: qa.targetWorkspaceId,
                           });
                         }}
-                        className="w-full text-right px-2.5 py-2 rounded-xl hover:bg-[#EFF4FD] dark:hover:bg-slate-800/70 transition-colors flex items-start gap-2.5 cursor-pointer group"
+                        className="w-full text-right px-2.5 py-2 rounded-xl hover:bg-[var(--tadbir-surface-hover)] transition-colors flex items-start gap-2.5 cursor-pointer group"
                       >
-                        <span className="w-7.5 h-7.5 rounded-xl bg-[#EFF6FF] dark:bg-blue-500/20 text-[#2563EB] dark:text-blue-300 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-[#DBEAFE] dark:group-hover:bg-blue-500/35 transition-colors">
+                        <span className="w-7.5 h-7.5 rounded-xl bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-[var(--tadbir-surface-selected)] transition-colors">
                           <Icon className="w-3.5 h-3.5" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[12.5px] font-medium text-[#0F172A] dark:text-slate-100 truncate">
+                          <p className="text-[12.5px] font-medium text-[var(--tadbir-text-primary)] truncate">
                             {qa.label}
                           </p>
-                          <p className="text-[11px] text-[#64748B] dark:text-slate-400 truncate mt-0.5">
+                          <p className="text-[11px] text-[var(--tadbir-text-muted)] truncate mt-0.5">
                             {qa.description}
                           </p>
                         </div>
@@ -1349,7 +1361,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }
           className={`no-print hidden lg:block shrink-0 sticky top-3 h-[calc(100vh-24px)] ${
             moduleRailModel ? 'mr-2.5' : 'mr-3'
-          } my-3 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          } my-3 transition-[width] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${
             sidebarCollapsed
               ? activeModuleShell
                 ? 'w-[74px]'
@@ -1396,31 +1408,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
-              role="dialog"
-              aria-modal="true"
-              aria-label={
-                activeModuleShell && mobileDrawerLevel === 'module'
-                  ? `منوی ناوبری ${activeModuleShell.titleFa}`
-                  : 'منوی ناوبری اصلی'
-              }
+              {...OCEAN_DIALOG_BACKDROP_MOTION}
               className="fixed inset-0 z-50 lg:hidden flex bg-[#0F172A]/45 dark:bg-black/65 backdrop-blur-xs"
               onMouseDown={(e) => {
                 if (e.target === e.currentTarget) {
                   setMobileMenuOpen(false);
-                  window.setTimeout(() => mobileMenuTriggerRef.current?.focus(), 0);
                 }
               }}
             >
               <motion.aside
-                initial={{ x: 280 }}
-                animate={{ x: 0 }}
-                exit={{ x: 280 }}
-                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="w-[292px] max-w-[86vw] h-full shadow-2xl"
+                ref={mobileDrawerRef}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-label={
+                  activeModuleShell && mobileDrawerLevel === 'module'
+                    ? `منوی ناوبری ${activeModuleShell.titleFa}`
+                    : 'منوی ناوبری اصلی'
+                }
+                {...OCEAN_DRAWER_RTL_START_MOTION}
+                className="w-[292px] max-w-[86vw] h-full shadow-2xl outline-none"
               >
                 {activeModuleShell && mobileDrawerLevel === 'module' ? (
                   <ModuleLocalSidebar
@@ -1483,7 +1490,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       : 'باز کردن منوی ناوبری'
                   }
                   aria-expanded={mobileMenuOpen}
-                  className="lg:hidden min-w-[38px] h-9 px-2.5 rounded-xl bg-[#EFF4FD]/75 dark:bg-white/8 hover:bg-[#E4EDFC] dark:hover:bg-white/14 active:scale-95 flex items-center justify-center gap-1.5 text-[#42506B] dark:text-slate-200 transition-all cursor-pointer shrink-0"
+                  className="lg:hidden min-w-[38px] h-9 px-2.5 rounded-xl bg-[#EFF4FD]/75 dark:bg-white/8 hover:bg-[#E4EDFC] dark:hover:bg-white/14 flex items-center justify-center gap-1.5 text-[#42506B] dark:text-slate-200 transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                 >
                   <Menu className="w-[18px] h-[18px]" />
                   {activeModuleShell && (
@@ -1498,7 +1505,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
                   aria-label={sidebarCollapsed ? 'باز کردن نوار کناری' : 'جمع کردن نوار کناری'}
                   title={sidebarCollapsed ? 'باز کردن نوار کناری' : 'جمع کردن نوار کناری'}
-                  className="hidden lg:flex w-9 h-9 rounded-xl bg-transparent hover:bg-[#EFF4FD] dark:hover:bg-white/10 active:scale-95 items-center justify-center text-[#42506B] dark:text-slate-300 hover:text-[#2563EB] dark:hover:text-blue-400 transition-all cursor-pointer shrink-0"
+                  className="hidden lg:flex w-9 h-9 rounded-xl bg-transparent hover:bg-[#EFF4FD] dark:hover:bg-white/10 items-center justify-center text-[#42506B] dark:text-slate-300 hover:text-[#2563EB] dark:hover:text-blue-400 transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                 >
                   {sidebarCollapsed ? (
                     <PanelRightOpen className="w-[18px] h-[18px]" />
@@ -1526,7 +1533,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         {seg.to && !isLast ? (
                           <Link
                             to={seg.to}
-                            className="hidden lg:inline text-[#64748B] dark:text-slate-400 hover:text-[#2563EB] dark:hover:text-blue-400 transition-colors whitespace-nowrap truncate max-w-[190px]"
+                            className="hidden lg:inline text-[#64748B] dark:text-slate-400 hover:text-[#2563EB] dark:hover:text-blue-400 transition-colors duration-[120ms] whitespace-nowrap truncate max-w-[190px]"
                           >
                             {seg.label}
                           </Link>
@@ -1554,7 +1561,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setSearchOpen(true)}
                   aria-label="جستجوی سریع در محیط فعال، فضاها و سازمان‌ها"
-                  className="w-full h-9.5 px-3 rounded-2xl bg-[#EFF4FD]/85 dark:bg-white/8 hover:bg-[#E4EDFC] dark:hover:bg-white/14 text-[#475569] dark:text-slate-300 flex items-center justify-between gap-2 text-[12.5px] transition-all duration-150 cursor-pointer"
+                  className="w-full h-9.5 px-3 rounded-2xl bg-[#EFF4FD]/85 dark:bg-white/8 hover:bg-[#E4EDFC] dark:hover:bg-white/14 text-[#475569] dark:text-slate-300 flex items-center justify-between gap-2 text-[12.5px] transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <Search className="w-4 h-4 shrink-0 text-[#2563EB] dark:text-blue-400" />
@@ -1616,19 +1623,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <AnimatePresence>
                     {notifOpen && (
                       <motion.div
-                        {...POPOVER_TRANSITION}
-                        className="fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-auto sm:top-auto sm:left-0 sm:mt-2 sm:w-[400px] bg-white dark:bg-[#151F33] border border-[#DCE2EE] dark:border-slate-700/80 rounded-2xl shadow-[0_22px_48px_-12px_rgba(23,31,46,0.2)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] overflow-hidden z-40"
+                        {...OCEAN_POPOVER_MOTION}
+                        className="fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-auto sm:top-auto sm:left-0 sm:mt-2 sm:w-[400px] ocean-glass-overlay rounded-2xl overflow-hidden z-40"
                       >
-                        <div className="px-4 py-3 border-b border-[#E6EAF3] dark:border-slate-800 bg-[#F8FAFD] dark:bg-[#111A2B] flex items-center justify-between">
+                        <div className="px-4 py-3 border-b border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] flex items-center justify-between">
                           <div>
-                            <span className="text-[13.5px] font-semibold text-[#171F2E] dark:text-slate-100">
+                            <span className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)]">
                               اعلان‌ها و هشدارهای حساب
                             </span>
-                            <p className="text-[11.5px] text-[#6F7A90] dark:text-slate-400 mt-0.5">
+                            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                               دعوت‌نامه‌ها، وضعیت سهمیه و پیام‌های سیستمی
                             </p>
                           </div>
-                          <span className="text-[11.5px] font-semibold text-[#2563EB] dark:text-blue-400 tabular-nums">
+                          <span className="text-[11.5px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums">
                             {toPersianDigits(categorizedNotifications.totalCount)} مورد
                           </span>
                         </div>
@@ -1636,7 +1643,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <div
                           role="tablist"
                           aria-label="دسته‌بندی اعلان‌ها"
-                          className="grid grid-cols-3 gap-1 p-1.5 bg-[#EFF3FA] dark:bg-[#0E1627] border-b border-[#E3E7F0] dark:border-slate-800"
+                          className="grid grid-cols-3 gap-1 p-1.5 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)]"
                         >
                           {(
                             [
@@ -1665,18 +1672,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 role="tab"
                                 aria-selected={active}
                                 onClick={() => setNotifTab(tab.id)}
-                                className={`h-8 px-2 rounded-xl text-[12px] font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                                className={`h-8 px-2 rounded-xl text-[12px] font-medium transition-colors duration-[120ms] motion-reduce:transition-none flex items-center justify-center gap-1.5 cursor-pointer ${
                                   active
-                                    ? 'bg-white dark:bg-[#1B2740] text-[#24365E] dark:text-slate-100 shadow-[0_1px_4px_rgba(23,31,46,0.08)]'
-                                    : 'text-[#5B657A] dark:text-slate-400 hover:text-[#171F2E] dark:hover:text-slate-200'
+                                    ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-text-primary)] shadow-[0_1px_4px_rgba(15,23,42,0.08)]'
+                                    : 'text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)]'
                                 }`}
                               >
                                 <span>{tab.label}</span>
                                 <span
                                   className={`text-[10.5px] tabular-nums px-1.5 rounded-md ${
                                     active
-                                      ? 'bg-[#EFF6FF] dark:bg-blue-500/25 text-[#2563EB] dark:text-blue-200'
-                                      : 'bg-[#E1E6F2]/80 dark:bg-slate-800 text-[#6F7A90] dark:text-slate-400'
+                                      ? 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)]'
+                                      : 'bg-[var(--tadbir-surface-hover)] text-[var(--tadbir-text-muted)]'
                                   }`}
                                 >
                                   {toPersianDigits(tab.count)}
@@ -1686,24 +1693,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           })}
                         </div>
 
-                        <div className="divide-y divide-[#EDF0F6] dark:divide-slate-800/80 max-h-80 overflow-y-auto">
+                        <div className="divide-y divide-[var(--tadbir-border-subtle)] max-h-80 overflow-y-auto">
                           {notifTab === 'inbox' &&
                             (categorizedNotifications.inbox.length === 0 ? (
-                              <p className="px-4 py-8 text-center text-[13px] text-[#6F7A90] dark:text-slate-400">
+                              <p className="px-4 py-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                                 اقدام باز یا دعوت‌نامه معلقی وجود ندارد.
                               </p>
                             ) : (
                               categorizedNotifications.inbox.map((item) => (
-                                <div key={item.id} className="px-4 py-3 hover:bg-[#F8FAFD] dark:hover:bg-slate-800/40 space-y-2">
+                                <div key={item.id} className="px-4 py-3 hover:bg-[var(--tadbir-surface-hover)]/60 space-y-2">
                                   <div className="flex items-start justify-between gap-2">
-                                    <p className="text-[12.5px] font-semibold text-[#171F2E] dark:text-slate-100">
+                                    <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)]">
                                       {item.title}
                                     </p>
-                                    <span className="text-[11px] text-[#64748B] dark:text-slate-400 shrink-0 tabular-nums">
+                                    <span className="text-[11px] text-[var(--tadbir-text-muted)] shrink-0 tabular-nums">
                                       {item.createdAtJalali}
                                     </span>
                                   </div>
-                                  <p className="text-[11.5px] text-[#6F7A90] dark:text-slate-400 leading-relaxed">
+                                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)] leading-relaxed">
                                     {item.summary}
                                   </p>
                                   <div className="flex justify-end">
@@ -1724,18 +1731,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                           {notifTab === 'quotas' &&
                             (categorizedNotifications.quotas.length === 0 ? (
-                              <p className="px-4 py-8 text-center text-[13px] text-[#6F7A90] dark:text-slate-400">
+                              <p className="px-4 py-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                                 تمام فضاهای کاری در محدوده مجاز اشتراک قرار دارند.
                               </p>
                             ) : (
                               categorizedNotifications.quotas.map((ws) => (
-                                <div key={ws.id} className="px-4 py-3 hover:bg-[#F8FAFD] dark:hover:bg-slate-800/40 flex items-center justify-between gap-3">
+                                <div key={ws.id} className="px-4 py-3 hover:bg-[var(--tadbir-surface-hover)]/60 flex items-center justify-between gap-3">
                                   <div className="min-w-0">
-                                    <p className="text-[12.5px] font-semibold text-[#171F2E] dark:text-slate-100 flex items-center gap-1.5">
-                                      <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                                    <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)] flex items-center gap-1.5">
+                                      <AlertTriangle className="w-3.5 h-3.5 text-[var(--tadbir-warning-icon)] shrink-0" />
                                       <span className="truncate">{ws.name}</span>
                                     </p>
-                                    <p className="text-[11.5px] text-[#6F7A90] dark:text-slate-400 mt-0.5">
+                                    <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                                       مالک: {ws.ownerName} · عبور از سهمیه (داده‌ها محفوظ)
                                     </p>
                                   </div>
@@ -1767,16 +1774,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                           {notifTab === 'messages' &&
                             (categorizedNotifications.messages.length === 0 ? (
-                              <p className="px-4 py-8 text-center text-[13px] text-[#6F7A90] dark:text-slate-400">
+                              <p className="px-4 py-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                                 پیام خوانده‌نشده‌ای وجود ندارد.
                               </p>
                             ) : (
                               categorizedNotifications.messages.map((msg) => (
-                                <div key={msg.id} className="px-4 py-3 hover:bg-[#F8FAFD] dark:hover:bg-slate-800/40 space-y-1">
-                                  <p className="text-[12.5px] font-semibold text-[#171F2E] dark:text-slate-100">
+                                <div key={msg.id} className="px-4 py-3 hover:bg-[var(--tadbir-surface-hover)]/60 space-y-1">
+                                  <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)]">
                                     {msg.title}
                                   </p>
-                                  <p className="text-[11.5px] text-[#6F7A90] dark:text-slate-400 leading-relaxed">
+                                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)] leading-relaxed">
                                     {msg.body}
                                   </p>
                                 </div>
@@ -1784,14 +1791,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             ))}
                         </div>
 
-                        <div className="px-4 py-2.5 bg-[#F8FAFD] dark:bg-[#111A2B] border-t border-[#E6EAF3] dark:border-slate-800 flex items-center justify-between gap-2 text-[12px]">
+                        <div className="px-4 py-2.5 bg-[var(--tadbir-glass-subtle)] border-t border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2 text-[12px]">
                           <button
                             type="button"
                             onClick={() => {
                               setNotifOpen(false);
                               navigate('/inbox');
                             }}
-                            className="text-[#2563EB] dark:text-blue-400 font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
+                            className="text-[var(--tadbir-link)] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
                           >
                             <span>صندوق اقدامات</span>
                             <ArrowLeft className="w-3.5 h-3.5" />
@@ -1802,7 +1809,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                               setNotifOpen(false);
                               navigate('/messages');
                             }}
-                            className="text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200 hover:underline cursor-pointer"
+                            className="text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:underline cursor-pointer"
                           >
                             پیام‌های سیستمی
                           </button>
@@ -1850,24 +1857,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <AnimatePresence>
                     {userMenuOpen && (
                       <motion.div
-                        {...POPOVER_TRANSITION}
-                        className="fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-auto sm:top-auto sm:left-0 sm:mt-2.5 sm:w-[280px] bg-white/97 dark:bg-[#131F3B]/97 backdrop-blur-xl border border-[#DCE5F5] dark:border-slate-700/80 rounded-[22px] shadow-[0_20px_48px_-14px_rgba(30,58,138,0.22)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.72)] overflow-hidden z-40"
+                        {...OCEAN_POPOVER_MOTION}
+                        className="fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-auto sm:top-auto sm:left-0 sm:mt-2.5 sm:w-[280px] ocean-glass-overlay rounded-[22px] overflow-hidden z-40"
                       >
-                        <div className="px-4 py-3.5 bg-gradient-to-l from-[#EFF6FF]/90 via-[#F8FAFF] to-white dark:from-blue-500/12 dark:via-indigo-500/8 dark:to-transparent border-b border-[#E6ECF8] dark:border-slate-800">
+                        <div className="px-4 py-3.5 bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)]">
                           <div className="flex items-center gap-3">
                             <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#6366F1] text-white text-[14px] font-bold flex items-center justify-center shrink-0">
                               {user.avatarInitials}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="text-[13.5px] font-bold text-[#0F172A] dark:text-white truncate">
+                              <p className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)] truncate">
                                 {user.fullName}
                               </p>
-                              <p className="text-[11.5px] text-[#475569] dark:text-slate-300 truncate mt-0.5">
+                              <p className="text-[11.5px] text-[var(--tadbir-text-secondary)] truncate mt-0.5">
                                 {contextualRoleTitle}
                               </p>
                               <p
                                 dir="ltr"
-                                className="text-[11px] font-mono text-[#64748B] dark:text-slate-400 text-right truncate mt-0.5"
+                                className="text-[11px] font-mono text-[var(--tadbir-text-muted)] text-right truncate mt-0.5"
                               >
                                 {user.email}
                               </p>
@@ -1876,14 +1883,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         </div>
 
                         {/* Visual Display Density Preference (Never Restricts Permissions or Features) */}
-                        <div className="px-3 py-2.5 border-b border-[#EDF1F8] dark:border-slate-800 space-y-1.5">
-                          <span className="block text-[11px] font-medium text-[#64748B] dark:text-slate-400">
+                        <div className="px-3 py-2.5 border-b border-[var(--tadbir-border-subtle)] space-y-1.5">
+                          <span className="block text-[11px] font-medium text-[var(--tadbir-text-muted)]">
                             تراکم نمایش رابط کاربری
                           </span>
                           <div
                             role="radiogroup"
                             aria-label="انتخاب تراکم نمایش"
-                            className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F4F7FE] dark:bg-[#0E172C]"
+                            className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]"
                           >
                             {DENSITY_OPTIONS.map((opt) => {
                               const active = density === opt.id;
@@ -1894,10 +1901,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                   role="radio"
                                   aria-checked={active}
                                   onClick={() => setDensity(opt.id)}
-                                  className={`h-7 rounded-lg text-[11.5px] font-medium transition-all cursor-pointer ${
+                                  className={`h-7 rounded-lg text-[11.5px] font-medium transition-colors duration-[120ms] motion-reduce:transition-none cursor-pointer ${
                                     active
-                                      ? 'bg-white dark:bg-[#1B2A4A] text-[#2563EB] dark:text-blue-300 shadow-[0_1px_3px_rgba(15,23,42,0.08)] font-semibold'
-                                      : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200'
+                                      ? 'bg-[var(--tadbir-surface)] text-[var(--tadbir-primary-text)] shadow-[0_1px_3px_rgba(15,23,42,0.08)] font-semibold'
+                                      : 'text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)]'
                                   }`}
                                 >
                                   {opt.label}
@@ -1914,9 +1921,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                               setUserMenuOpen(false);
                               navigate('/account/settings');
                             }}
-                            className="w-full text-right px-3 py-2 rounded-xl text-[12.5px] font-medium text-[#334155] dark:text-slate-200 hover:bg-[#EFF4FD] dark:hover:bg-white/8 hover:text-[#1D4ED8] dark:hover:text-blue-300 transition-colors flex items-center gap-2.5 cursor-pointer"
+                            className="w-full text-right px-3 py-2 rounded-xl text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] transition-colors flex items-center gap-2.5 cursor-pointer"
                           >
-                            <User className="w-4 h-4 text-[#64748B] dark:text-slate-400 shrink-0" />
+                            <User className="w-4 h-4 text-[var(--tadbir-text-muted)] shrink-0" />
                             <span className="flex-1 truncate">پروفایل و امنیت حساب</span>
                           </button>
 
@@ -1926,13 +1933,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                               setUserMenuOpen(false);
                               navigate('/support');
                             }}
-                            className="w-full text-right px-3 py-2 rounded-xl text-[12.5px] font-medium text-[#334155] dark:text-slate-200 hover:bg-[#EFF4FD] dark:hover:bg-white/8 hover:text-[#1D4ED8] dark:hover:text-blue-300 transition-colors flex items-center gap-2.5 cursor-pointer"
+                            className="w-full text-right px-3 py-2 rounded-xl text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] transition-colors flex items-center gap-2.5 cursor-pointer"
                           >
-                            <HelpCircle className="w-4 h-4 text-[#64748B] dark:text-slate-400 shrink-0" />
+                            <HelpCircle className="w-4 h-4 text-[var(--tadbir-text-muted)] shrink-0" />
                             <span className="flex-1 truncate">راهنما و پشتیبانی</span>
                           </button>
 
-                          <div className="my-1 border-t border-[#EDF1F8] dark:border-slate-800" />
+                          <div className="my-1 border-t border-[var(--tadbir-border-subtle)]" />
 
                           <button
                             type="button"
@@ -1944,7 +1951,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 description: `نشست فعلی ${user.fullName} با موفقیت بسته شد.`,
                               });
                             }}
-                            className="w-full text-right px-3 py-2 rounded-xl text-[12.5px] font-semibold text-[#E11D48] dark:text-rose-300 hover:bg-[#FFF1F2] dark:hover:bg-rose-500/18 transition-colors flex items-center gap-2.5 cursor-pointer"
+                            className="w-full text-right px-3 py-2 rounded-xl text-[12.5px] font-semibold text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] transition-colors flex items-center gap-2.5 cursor-pointer"
                           >
                             <LogOut className="w-4 h-4 shrink-0" />
                             <span className="flex-1 truncate">خروج از حساب کاربری</span>
@@ -1958,16 +1965,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          {/* Animated Route Viewport aligned with Floating Glass Header */}
+          {/* Immediate Route Viewport (No decorative blocking page transitions per TADBIR-UX-P05) */}
           <main
             className="flex-1 w-full max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pb-20 sm:pb-8"
             style={{ paddingTop: 'var(--shell-main-py)' }}
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={location.pathname} {...PAGE_TRANSITION}>
-                {children}
-              </motion.div>
-            </AnimatePresence>
+            {children}
           </main>
         </div>
 
@@ -2017,7 +2020,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           />
         )}
 
-        <TopProgressBar active={routeLoading} />
         <FloatingBugReporter themeMode={theme} />
         <ToastStack toasts={toasts} onDismiss={dismissToast} />
         <OceanToastViewport toasts={tadbirToasts} onDismiss={dismissTadbirToast} />

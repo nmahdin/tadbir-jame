@@ -103,7 +103,7 @@ export const KnowledgeModuleHeader: React.FC<KnowledgeModuleHeaderProps> = ({
           <button
             type="button"
             onClick={() => setSearchOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
           >
             <Search className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
             <span>جستجوی یکپارچه مجاز</span>
@@ -135,7 +135,7 @@ export const KnowledgeModuleHeader: React.FC<KnowledgeModuleHeaderProps> = ({
 
       {/* Authorized Cross-Domain Search Panel */}
       {searchOpen && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[var(--tadbir-glass-surface)] p-4 shadow-sm space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
               <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />

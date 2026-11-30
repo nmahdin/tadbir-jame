@@ -346,44 +346,44 @@ export function B2BOrderPortalPage() {
       {/* 4-Column KPI Summary Strip */}
       <section
         aria-label="شاخص‌های پورتال سفارش همکاران"
-        className="woodsy-card overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]"
+        className="woodsy-card overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]"
       >
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A]">پیش‌سفارش‌های در انتظار تأیید</p>
-          <p className="text-[21px] font-bold text-[#A86B14] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">پیش‌سفارش‌های در انتظار تأیید</p>
+          <p className="text-[21px] font-bold text-[var(--tadbir-warning-fg)] tabular-nums mt-1.5">
             {formatPersianNumber(pendingCount)} سفارش
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
             ارزش صف تأیید: {formatToman(pendingTotalAmount)}
           </p>
         </div>
 
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A]">لینک‌های اختصاصی فعال همکاران</p>
-          <p className="text-[21px] font-bold text-[#171F2E] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">لینک‌های اختصاصی فعال همکاران</p>
+          <p className="text-[21px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
             {formatPersianNumber(activeLinksCount)} از {formatPersianNumber(b2bPortalLinks.length)} لینک
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1">
             متصل به لیست قیمت طلایی، نقره‌ای و مهدکودک‌ها
           </p>
         </div>
 
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A]">تبدیل‌شده به فاکتور فروش رسمی</p>
-          <p className="text-[21px] font-bold text-[#1D7A56] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">تبدیل‌شده به فاکتور فروش رسمی</p>
+          <p className="text-[21px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1.5">
             {formatPersianNumber(convertedCount)} فاکتور
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1">
             با کسر خودکار موجودی انبار و ثبت سند مشتری
           </p>
         </div>
 
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A]">همگام‌سازی موجودی لحظه‌ای</p>
-          <p className="text-[21px] font-bold text-[#354B7C] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">همگام‌سازی موجودی لحظه‌ای</p>
+          <p className="text-[21px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1.5">
             {formatPersianNumber(products.filter((p) => p.status === 'published').length)} کالا
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1">
             کنترل خودکار سقف موجودی قابل فروش هنگام ثبت
           </p>
         </div>
@@ -422,10 +422,10 @@ export function B2BOrderPortalPage() {
         <section className="woodsy-card overflow-hidden">
           <div className="px-5 py-4 border-b border-[#ECE7DE] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+              <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                 صف بررسی و تأیید پیش‌سفارش‌های خودخدمت همکاران
               </h2>
-              <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+              <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                 با تأیید هر پیش‌سفارش، فاکتور فروش رسمی با قیمت سطح همکار صادر و موجودی انبار کسر می‌شود.
               </p>
             </div>
@@ -442,21 +442,21 @@ export function B2BOrderPortalPage() {
           {filtersOpen && (
             <div className="px-5 py-3.5 bg-[#FAF8F4] border-b border-[#ECE7DE] grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
               <div>
-                <label className="block text-[12px] text-[#5B657A] mb-1">جستجو</label>
+                <label className="block text-[12px] text-[var(--tadbir-text-secondary)] mb-1">جستجو</label>
                 <div className="relative flex items-center">
-                  <Search className="w-3.5 h-3.5 text-[#8A94A8] absolute right-3 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)] absolute right-3 pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="کد سفارش، نام همکار یا کالا..."
-                    className="w-full h-9 bg-white border border-[#DCE2EE] rounded-xl pr-8 pl-3 text-[13px] focus:border-[#354B7C] focus:outline-none"
+                    className="w-full h-9 bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-control-border)] rounded-xl pr-8 pl-3 text-[13px] focus:border-[var(--tadbir-primary)] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[12px] text-[#5B657A] mb-1">وضعیت بررسی</label>
+                <label className="block text-[12px] text-[var(--tadbir-text-secondary)] mb-1">وضعیت بررسی</label>
                 <CustomSelect
                   size="sm"
                   ariaLabel="وضعیت بررسی"
@@ -472,7 +472,7 @@ export function B2BOrderPortalPage() {
               </div>
 
               <div>
-                <label className="block text-[12px] text-[#5B657A] mb-1">فروشگاه همکار</label>
+                <label className="block text-[12px] text-[var(--tadbir-text-secondary)] mb-1">فروشگاه همکار</label>
                 <CustomSelect
                   size="sm"
                   ariaLabel="فروشگاه همکار"
@@ -525,13 +525,13 @@ export function B2BOrderPortalPage() {
                   >
                     <div className="space-y-1.5 min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                        <span className="font-mono text-[13.5px] font-semibold text-[#354B7C]">
+                        <span className="font-mono text-[13.5px] font-semibold text-[var(--tadbir-primary-text)]">
                           {order.orderCode}
                         </span>
                         <span className="text-[#D2C7B8]">·</span>
                         <Link
                           to={`/parties/${order.partnerId}`}
-                          className="text-[14.5px] font-semibold text-[#171F2E] hover:text-[#354B7C]"
+                          className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)]"
                         >
                           {order.partnerName}
                         </Link>
@@ -543,7 +543,7 @@ export function B2BOrderPortalPage() {
                         <StatusText tone={statusInfo.tone} label={statusInfo.label} />
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-[#5B657A] tabular-nums">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-[var(--tadbir-text-secondary)] tabular-nums">
                         <span>
                           {formatPersianNumber(order.items.length)} ردیف کالا ({formatPersianNumber(totalUnits)} عدد)
                         </span>
@@ -560,8 +560,8 @@ export function B2BOrderPortalPage() {
                           <span
                             className={
                               stockCheck.allSufficient
-                                ? 'text-[#1D7A56] font-medium inline-flex items-center gap-1'
-                                : 'text-[#C23B4B] font-medium inline-flex items-center gap-1'
+                                ? 'text-[var(--tadbir-success-fg)] font-medium inline-flex items-center gap-1'
+                                : 'text-[var(--tadbir-error-fg)] font-medium inline-flex items-center gap-1'
                             }
                           >
                             <PackageCheck className="w-3.5 h-3.5" />
@@ -574,7 +574,7 @@ export function B2BOrderPortalPage() {
                         {order.convertedInvoiceId && order.convertedInvoiceNumber && (
                           <Link
                             to={`/sales/invoices/${order.convertedInvoiceId}`}
-                            className="inline-flex items-center gap-1 font-medium text-[#354B7C] hover:underline"
+                            className="inline-flex items-center gap-1 font-medium text-[var(--tadbir-primary-text)] hover:underline"
                           >
                             <FileCheck2 className="w-3.5 h-3.5" />
                             <span>مشاهده فاکتور صادرشده ({order.convertedInvoiceNumber})</span>
@@ -584,12 +584,12 @@ export function B2BOrderPortalPage() {
                       </div>
 
                       {order.partnerNote && (
-                        <p className="text-[12px] text-[#6F7A90] leading-relaxed">
+                        <p className="text-[12px] text-[var(--tadbir-text-muted)] leading-relaxed">
                           یادداشت همکار: {order.partnerNote}
                         </p>
                       )}
                       {order.adminNote && order.status === 'rejected' && (
-                        <p className="text-[12px] text-[#C23B4B]">
+                        <p className="text-[12px] text-[var(--tadbir-error-fg)]">
                           علت عدم تأیید: {order.adminNote}
                         </p>
                       )}
@@ -597,8 +597,8 @@ export function B2BOrderPortalPage() {
 
                     <div className="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-3 shrink-0">
                       <div className="text-left pl-2">
-                        <p className="text-[11.5px] text-[#6F7A90]">مبلغ کل پیش‌سفارش</p>
-                        <p className="text-[16px] font-bold text-[#171F2E] tabular-nums">
+                        <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">مبلغ کل پیش‌سفارش</p>
+                        <p className="text-[16px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
                           {formatToman(order.totalAmount)}
                         </p>
                       </div>
@@ -620,7 +620,7 @@ export function B2BOrderPortalPage() {
                               variant="ghost"
                               size="sm"
                               aria-label={`رد پیش‌سفارش ${order.orderCode}`}
-                              icon={<XCircle className="w-3.5 h-3.5 text-[#C23B4B]" />}
+                              icon={<XCircle className="w-3.5 h-3.5 text-[var(--tadbir-error-fg)]" />}
                               onClick={() => {
                                 setRejectOrderId(order.id);
                                 setRejectReason('');
@@ -654,10 +654,10 @@ export function B2BOrderPortalPage() {
         <section className="woodsy-card overflow-hidden">
           <div className="px-5 py-4 border-b border-[#ECE7DE] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+              <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                 لینک‌های اختصاصی ثبت سفارش همکاران عمده
               </h2>
-              <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+              <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                 هر همکار با لینک اختصاصی خود تنها قیمت سطح تعرفه‌اش (طلایی، نقره‌ای یا مراکز آموزشی) و موجودی لحظه‌ای را می‌بیند.
               </p>
             </div>
@@ -676,7 +676,7 @@ export function B2BOrderPortalPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
-              <thead className="bg-[#FAF8F4] border-b border-[#ECE7DE] text-[12px] text-[#5B657A]">
+              <thead className="bg-[#FAF8F4] border-b border-[#ECE7DE] text-[12px] text-[var(--tadbir-text-secondary)]">
                 <tr>
                   <th className="py-3 px-4 text-right font-medium">فروشگاه همکار</th>
                   <th className="py-3 px-3 text-right font-medium">تعرفه قیمت‌گذاری</th>
@@ -693,11 +693,11 @@ export function B2BOrderPortalPage() {
                     <td className="py-3.5 px-4">
                       <Link
                         to={`/parties/${lnk.partnerId}`}
-                        className="font-semibold text-[#171F2E] hover:text-[#354B7C] block"
+                        className="font-semibold text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] block"
                       >
                         {lnk.partnerName}
                       </Link>
-                      <span className="text-[11.5px] text-[#6F7A90]">انبار: {lnk.warehouseName}</span>
+                      <span className="text-[11.5px] text-[var(--tadbir-text-muted)]">انبار: {lnk.warehouseName}</span>
                     </td>
                     <td className="py-3.5 px-3 whitespace-nowrap">
                       <span className="font-medium text-[#7A4D25]">{lnk.priceListName}</span>
@@ -706,7 +706,7 @@ export function B2BOrderPortalPage() {
                       <div className="flex items-center gap-1.5">
                         <code
                           dir="ltr"
-                          className="text-[12px] font-mono text-[#354B7C] bg-[#F4F6FB] border border-[#E2E8F3] rounded-lg px-2 py-1"
+                          className="text-[12px] font-mono text-[var(--tadbir-primary-text)] bg-[#F4F6FB] border border-[#E2E8F3] rounded-lg px-2 py-1"
                         >
                           b2b.woodsytoys.ir/order/{lnk.token}
                         </code>
@@ -715,18 +715,18 @@ export function B2BOrderPortalPage() {
                           onClick={() => handleCopyLink(lnk.token, lnk.partnerName)}
                           aria-label={`کپی لینک ${lnk.partnerName}`}
                           title="کپی لینک اختصاصی"
-                          className="w-7 h-7 rounded-lg flex items-center justify-center text-[#5B657A] hover:text-[#171F2E] hover:bg-[#EDF1F9] cursor-pointer"
+                          className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-glass-subtle)] cursor-pointer"
                         >
                           <Copy className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </td>
-                    <td className="py-3.5 px-3 text-left tabular-nums font-medium text-[#171F2E] whitespace-nowrap">
+                    <td className="py-3.5 px-3 text-left tabular-nums font-medium text-[var(--tadbir-text-primary)] whitespace-nowrap">
                       {formatToman(lnk.minOrderAmountToman)}
                     </td>
-                    <td className="py-3.5 px-3 text-[12px] text-[#5B657A] tabular-nums whitespace-nowrap">
+                    <td className="py-3.5 px-3 text-[12px] text-[var(--tadbir-text-secondary)] tabular-nums whitespace-nowrap">
                       <div>انقضا: {lnk.expiresAtJalali}</div>
-                      <div className="text-[#7A859C]">
+                      <div className="text-[var(--tadbir-text-muted)]">
                         {formatPersianNumber(lnk.ordersSubmittedCount)} سفارش · آخرین بازدید: {lnk.lastVisitJalali}
                       </div>
                     </td>
@@ -753,7 +753,7 @@ export function B2BOrderPortalPage() {
                           onClick={() => regenerateB2BPortalToken(lnk.id)}
                           title="بازسازی توکن امنیتی جدید"
                           aria-label={`بازسازی توکن ${lnk.partnerName}`}
-                          className="w-8 h-8 rounded-xl border border-[#DCE2EE] bg-white hover:bg-[#F2F5FB] text-[#5B657A] hover:text-[#171F2E] inline-flex items-center justify-center cursor-pointer"
+                          className="w-8 h-8 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-surface)] hover:bg-[var(--tadbir-surface-hover)] text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] inline-flex items-center justify-center cursor-pointer"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                         </button>
@@ -774,7 +774,7 @@ export function B2BOrderPortalPage() {
           <div className="woodsy-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
               <div className="w-full sm:w-80">
-                <label className="block text-[12px] font-medium text-[#5B657A] mb-1">
+                <label className="block text-[12px] font-medium text-[var(--tadbir-text-secondary)] mb-1">
                   مشاهده برگه سفارش با دسترسی کدام همکار؟
                 </label>
                 <CustomSelect
@@ -795,7 +795,7 @@ export function B2BOrderPortalPage() {
               </div>
 
               <div className="w-full sm:w-52">
-                <label className="block text-[12px] font-medium text-[#5B657A] mb-1">
+                <label className="block text-[12px] font-medium text-[var(--tadbir-text-secondary)] mb-1">
                   تاریخ تحویل درخواستی همکار
                 </label>
                 <JalaliDatePicker
@@ -870,16 +870,16 @@ export function B2BOrderPortalPage() {
               <div className="woodsy-card overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-[#ECE7DE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="relative flex items-center w-full sm:w-80">
-                    <Search className="w-4 h-4 text-[#8A94A8] absolute right-3 pointer-events-none" />
+                    <Search className="w-4 h-4 text-[var(--tadbir-text-muted)] absolute right-3 pointer-events-none" />
                     <input
                       type="text"
                       value={sheetSearch}
                       onChange={(e) => setSheetSearch(e.target.value)}
                       placeholder="جستجوی محصول یا کد SKU در برگه سفارش..."
-                      className="w-full h-9 bg-[#FAF8F4] border border-[#E2DACB] rounded-xl pr-9 pl-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                      className="w-full h-9 bg-[#FAF8F4] border border-[#E2DACB] rounded-xl pr-9 pl-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
                     />
                   </div>
-                  <p className="text-[12.5px] text-[#5B657A] tabular-nums">
+                  <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] tabular-nums">
                     قیمت‌ها به‌صورت خودکار بر اساس تعرفه{' '}
                     <strong className="text-[#7A4D25]">{activeSimLink.priceListName}</strong> محاسبه شده‌اند.
                   </p>
@@ -887,7 +887,7 @@ export function B2BOrderPortalPage() {
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-[13px]">
-                    <thead className="bg-[#FAF8F4] border-b border-[#ECE7DE] text-[12px] text-[#5B657A]">
+                    <thead className="bg-[#FAF8F4] border-b border-[#ECE7DE] text-[12px] text-[var(--tadbir-text-secondary)]">
                       <tr>
                         <th className="py-3 px-4 text-right font-medium">محصول</th>
                         <th className="py-3 px-3 text-left font-medium">قیمت خرده‌فروشی</th>
@@ -916,24 +916,24 @@ export function B2BOrderPortalPage() {
                                   size="sm"
                                 />
                                 <div className="min-w-0">
-                                  <p className="font-medium text-[#171F2E] truncate max-w-[260px]">
+                                  <p className="font-medium text-[var(--tadbir-text-primary)] truncate max-w-[260px]">
                                     {row.product.name}
                                   </p>
-                                  <p className="text-[11.5px] text-[#6F7A90] font-mono">
+                                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)] font-mono">
                                     {row.product.sku}
                                   </p>
                                 </div>
                               </div>
                             </td>
-                            <td className="py-3 px-3 text-left tabular-nums text-[#8A94A8] line-through whitespace-nowrap">
+                            <td className="py-3 px-3 text-left tabular-nums text-[var(--tadbir-text-muted)] line-through whitespace-nowrap">
                               {formatToman(row.retailReferencePrice)}
                             </td>
                             <td className="py-3 px-3 text-left whitespace-nowrap">
-                              <span className="font-bold text-[#171F2E] tabular-nums">
+                              <span className="font-bold text-[var(--tadbir-text-primary)] tabular-nums">
                                 {formatToman(row.unitPrice)}
                               </span>
                               {row.discountPercent > 0 && (
-                                <span className="block text-[11px] text-[#1D7A56] tabular-nums">
+                                <span className="block text-[11px] text-[var(--tadbir-success-fg)] tabular-nums">
                                   {formatPersianNumber(row.discountPercent)}٪ حاشیه همکار
                                 </span>
                               )}
@@ -943,20 +943,20 @@ export function B2BOrderPortalPage() {
                                 <span
                                   className={`text-[12.5px] font-medium ${
                                     row.availableQty <= row.product.lowStockThreshold
-                                      ? 'text-[#A86B14]'
-                                      : 'text-[#1D7A56]'
+                                      ? 'text-[var(--tadbir-warning-fg)]'
+                                      : 'text-[var(--tadbir-success-fg)]'
                                   }`}
                                 >
                                   {formatPersianNumber(row.availableQty)} عدد موجود
                                 </span>
                               ) : (
-                                <span className="text-[12.5px] text-[#C23B4B] font-medium">
+                                <span className="text-[12.5px] text-[var(--tadbir-error-fg)] font-medium">
                                   ناموجود
                                 </span>
                               )}
                             </td>
                             <td className="py-3 px-3 text-center whitespace-nowrap">
-                              <div className="inline-flex items-center gap-1.5 bg-white border border-[#DCE2EE] rounded-xl p-1">
+                              <div className="inline-flex items-center gap-1.5 bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-control-border)] rounded-xl p-1">
                                 <button
                                   type="button"
                                   disabled={!row.inStock || qty <= 0}
@@ -964,7 +964,7 @@ export function B2BOrderPortalPage() {
                                   onClick={() =>
                                     updateSheetQty(row.product.id, qty - 1, row.availableQty)
                                   }
-                                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[#4B566B] hover:bg-[#EDF1F9] disabled:opacity-35 cursor-pointer"
+                                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-glass-subtle)] disabled:opacity-35 cursor-pointer"
                                 >
                                   <Minus className="w-3.5 h-3.5" />
                                 </button>
@@ -982,7 +982,7 @@ export function B2BOrderPortalPage() {
                                       row.availableQty
                                     )
                                   }
-                                  className="w-12 text-center text-[13px] font-semibold text-[#171F2E] tabular-nums focus:outline-none"
+                                  className="w-12 text-center text-[13px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums focus:outline-none"
                                 />
                                 <button
                                   type="button"
@@ -991,13 +991,13 @@ export function B2BOrderPortalPage() {
                                   onClick={() =>
                                     updateSheetQty(row.product.id, qty + 1, row.availableQty)
                                   }
-                                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[#354B7C] hover:bg-[#EDF1F9] disabled:opacity-35 cursor-pointer"
+                                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-glass-subtle)] disabled:opacity-35 cursor-pointer"
                                 >
                                   <Plus className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             </td>
-                            <td className="py-3 px-4 text-left tabular-nums font-semibold text-[#171F2E] whitespace-nowrap">
+                            <td className="py-3 px-4 text-left tabular-nums font-semibold text-[var(--tadbir-text-primary)] whitespace-nowrap">
                               {lineTotal > 0 ? formatToman(lineTotal) : '—'}
                             </td>
                           </tr>
@@ -1011,7 +1011,7 @@ export function B2BOrderPortalPage() {
                 <div className="p-5 bg-[#FAF8F4] border-t border-[#ECE7DE] space-y-4">
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
                     <div className="lg:col-span-6">
-                      <label className="block text-[12px] font-medium text-[#5B657A] mb-1">
+                      <label className="block text-[12px] font-medium text-[var(--tadbir-text-secondary)] mb-1">
                         توضیحات یا دستورالعمل ارسال از طرف همکار (اختیاری)
                       </label>
                       <input
@@ -1019,25 +1019,25 @@ export function B2BOrderPortalPage() {
                         value={sheetNote}
                         onChange={(e) => setSheetNote(e.target.value)}
                         placeholder="مثلاً: ارسال با باربری چاپار و درج بروشور مونته‌سوری..."
-                        className="w-full h-10 bg-white border border-[#DCE2EE] rounded-xl px-3.5 text-[13px] focus:border-[#354B7C] focus:outline-none"
+                        className="w-full h-10 bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-control-border)] rounded-xl px-3.5 text-[13px] focus:border-[var(--tadbir-primary)] focus:outline-none"
                       />
                     </div>
 
                     <div className="lg:col-span-6 flex flex-wrap items-center justify-between lg:justify-end gap-4">
                       <div className="text-right sm:text-left">
-                        <p className="text-[12px] text-[#5B657A] tabular-nums">
+                        <p className="text-[12px] text-[var(--tadbir-text-secondary)] tabular-nums">
                           {formatPersianNumber(sheetSummary.lineCount)} ردیف ·{' '}
                           {formatPersianNumber(sheetSummary.totalQty)} عدد
                           {sheetSummary.totalSavings > 0 && (
                             <>
                               {' · '}
-                              <span className="text-[#1D7A56]">
+                              <span className="text-[var(--tadbir-success-fg)]">
                                 سود همکار: {formatToman(sheetSummary.totalSavings)}
                               </span>
                             </>
                           )}
                         </p>
-                        <p className="text-[19px] font-bold text-[#171F2E] tabular-nums mt-0.5">
+                        <p className="text-[19px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-0.5">
                           {formatToman(sheetSummary.totalAmount)}
                         </p>
                       </div>
@@ -1054,7 +1054,7 @@ export function B2BOrderPortalPage() {
                   </div>
 
                   {sheetError && (
-                    <p className="text-[12.5px] font-medium text-[#C23B4B] bg-[#FDF2F3] border border-[#F5D0D5] rounded-xl px-3.5 py-2">
+                    <p className="text-[12.5px] font-medium text-[var(--tadbir-error-fg)] bg-[#FDF2F3] border border-[#F5D0D5] rounded-xl px-3.5 py-2">
                       {sheetError}
                     </p>
                   )}
@@ -1084,7 +1084,7 @@ export function B2BOrderPortalPage() {
         footer={
           inspectOrder && (
             <div className="flex items-center justify-between gap-3 w-full">
-              <div className="text-[13.5px] font-bold text-[#171F2E] tabular-nums">
+              <div className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
                 جمع کل: {formatToman(inspectOrder.totalAmount)}
               </div>
               <div className="flex items-center gap-2">
@@ -1110,7 +1110,7 @@ export function B2BOrderPortalPage() {
           <div className="space-y-4">
             <div className="overflow-x-auto border border-[#E6E0D6] rounded-xl">
               <table className="w-full text-[13px]">
-                <thead className="bg-[#FAF8F4] border-b border-[#ECE7DE] text-[12px] text-[#5B657A]">
+                <thead className="bg-[#FAF8F4] border-b border-[#ECE7DE] text-[12px] text-[var(--tadbir-text-secondary)]">
                   <tr>
                     <th className="py-2.5 px-3 text-right font-medium">محصول</th>
                     <th className="py-2.5 px-3 text-center font-medium">تعداد</th>
@@ -1125,8 +1125,8 @@ export function B2BOrderPortalPage() {
                         <div className="flex items-center gap-2.5">
                           <ProductThumb src={item.imageUrl} alt={item.productName} size="sm" />
                           <div>
-                            <p className="font-medium text-[#171F2E]">{item.productName}</p>
-                            <p className="text-[11.5px] text-[#6F7A90] font-mono">{item.sku}</p>
+                            <p className="font-medium text-[var(--tadbir-text-primary)]">{item.productName}</p>
+                            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] font-mono">{item.sku}</p>
                           </div>
                         </div>
                       </td>
@@ -1145,7 +1145,7 @@ export function B2BOrderPortalPage() {
               </table>
             </div>
             {inspectOrder.partnerNote && (
-              <p className="text-[12.5px] text-[#5B657A] bg-[#FAF8F4] border border-[#ECE7DE] rounded-xl p-3">
+              <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] bg-[#FAF8F4] border border-[#ECE7DE] rounded-xl p-3">
                 <strong>یادداشت همکار:</strong> {inspectOrder.partnerNote}
               </p>
             )}
@@ -1172,7 +1172,7 @@ export function B2BOrderPortalPage() {
         }
       >
         <div className="space-y-3">
-          <label className="block text-[12.5px] font-medium text-[#171F2E]">
+          <label className="block text-[12.5px] font-medium text-[var(--tadbir-text-primary)]">
             توضیحات برای همکار
           </label>
           <textarea
@@ -1180,7 +1180,7 @@ export function B2BOrderPortalPage() {
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
             placeholder="مثلاً: موجودی چوب راش برای سری جدید هفته آینده آماده می‌شود؛ لطفاً تعداد ردیف اول اصلاح شود."
-            className="w-full bg-[#FAF8F4] border border-[#DCE2EE] rounded-xl p-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+            className="w-full bg-[#FAF8F4] border border-[var(--tadbir-control-border)] rounded-xl p-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
           />
         </div>
       </Modal>
@@ -1210,7 +1210,7 @@ export function B2BOrderPortalPage() {
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-[12.5px] font-medium text-[#171F2E] mb-1">
+            <label className="block text-[12.5px] font-medium text-[var(--tadbir-text-primary)] mb-1">
               فروشگاه همکار
             </label>
             <CustomSelect
@@ -1227,7 +1227,7 @@ export function B2BOrderPortalPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[12.5px] font-medium text-[#171F2E] mb-1">
+              <label className="block text-[12.5px] font-medium text-[var(--tadbir-text-primary)] mb-1">
                 لیست قیمت (سطح همکار)
               </label>
               <CustomSelect
@@ -1245,7 +1245,7 @@ export function B2BOrderPortalPage() {
             </div>
 
             <div>
-              <label className="block text-[12.5px] font-medium text-[#171F2E] mb-1">
+              <label className="block text-[12.5px] font-medium text-[var(--tadbir-text-primary)] mb-1">
                 انبار بررسی موجودی لحظه‌ای
               </label>
               <CustomSelect
@@ -1263,7 +1263,7 @@ export function B2BOrderPortalPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[12.5px] font-medium text-[#171F2E] mb-1">
+              <label className="block text-[12.5px] font-medium text-[var(--tadbir-text-primary)] mb-1">
                 حداقل مبلغ ثبت سفارش (تومان)
               </label>
               <input
@@ -1272,12 +1272,12 @@ export function B2BOrderPortalPage() {
                 step={500000}
                 value={newMinOrder}
                 onChange={(e) => setNewMinOrder(e.target.value)}
-                className="w-full h-10 bg-white border border-[#DCE2EE] rounded-xl px-3 text-[13.5px] tabular-nums focus:border-[#354B7C] focus:outline-none"
+                className="w-full h-10 bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-control-border)] rounded-xl px-3 text-[13.5px] tabular-nums focus:border-[var(--tadbir-primary)] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-[12.5px] font-medium text-[#171F2E] mb-1">
+              <label className="block text-[12.5px] font-medium text-[var(--tadbir-text-primary)] mb-1">
                 تاریخ انقضای لینک
               </label>
               <JalaliDatePicker
@@ -1289,7 +1289,7 @@ export function B2BOrderPortalPage() {
           </div>
 
           <div>
-            <label className="block text-[12.5px] font-medium text-[#171F2E] mb-1">
+            <label className="block text-[12.5px] font-medium text-[var(--tadbir-text-primary)] mb-1">
               یادداشت داخلی (اختیاری)
             </label>
             <input
@@ -1297,12 +1297,12 @@ export function B2BOrderPortalPage() {
               value={newLinkNote}
               onChange={(e) => setNewLinkNote(e.target.value)}
               placeholder="مثلاً: ویژه سفارش‌های فصلی پاییز و زمستان..."
-              className="w-full h-10 bg-white border border-[#DCE2EE] rounded-xl px-3 text-[13px] focus:border-[#354B7C] focus:outline-none"
+              className="w-full h-10 bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-control-border)] rounded-xl px-3 text-[13px] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
 
           {createLinkError && (
-            <p className="text-[12.5px] text-[#C23B4B] bg-[#FDF2F3] border border-[#F5D0D5] rounded-xl px-3 py-2">
+            <p className="text-[12.5px] text-[var(--tadbir-error-fg)] bg-[#FDF2F3] border border-[#F5D0D5] rounded-xl px-3 py-2">
               {createLinkError}
             </p>
           )}

@@ -517,14 +517,14 @@ export function DashboardPage() {
                 />
               </div>
 
-              <div className="divide-y divide-[#EDF0F6] dark:divide-slate-800/75 flex-1 overflow-y-auto max-h-[300px]">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)] flex-1 overflow-y-auto max-h-[300px]">
                 {visibleUrgentItems.length === 0 ? (
                   <div className="px-5 py-12 text-center space-y-1.5">
-                    <CheckCircle2 className="w-7 h-7 text-[#1D7A56] dark:text-emerald-400 mx-auto" />
-                    <p className="text-[13.5px] font-medium text-[#171F2E] dark:text-slate-100">
+                    <CheckCircle2 className="w-7 h-7 text-[var(--tadbir-success-fg)] mx-auto" />
+                    <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">
                       مورد فوری در این دسته وجود ندارد
                     </p>
-                    <p className="text-[12px] text-[#6F7A90] dark:text-slate-400">
+                    <p className="text-[12px] text-[var(--tadbir-text-muted)]">
                       تمامی کارهای اولویت‌دار این بخش رسیدگی شده‌اند.
                     </p>
                   </div>
@@ -755,25 +755,25 @@ export function DashboardPage() {
                 </table>
               </div>
             ) : (
-              <div className="divide-y divide-[#EDF0F6] dark:divide-slate-800/70">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {transactions.slice(0, 6).map((tr) => (
                   <div
                     key={tr.id}
-                    className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] dark:hover:bg-slate-800/35 transition-colors"
+                    className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[var(--tadbir-surface-hover)] transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-[13px] font-medium text-[#171F2E] dark:text-slate-100 truncate">
+                      <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)] truncate">
                         {tr.title}
                       </p>
-                      <p className="text-[12px] text-[#6F7A90] dark:text-slate-400 mt-0.5 tabular-nums">
+                      <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5 tabular-nums">
                         {tr.partyName} · {tr.dateJalali}
                       </p>
                     </div>
                     <span
                       className={`text-[13px] font-semibold tabular-nums whitespace-nowrap inline-flex items-center gap-1 ${
                         tr.type === 'receipt'
-                          ? 'text-[#1D7A56] dark:text-emerald-400'
-                          : 'text-[#535E73] dark:text-slate-300'
+                          ? 'text-[var(--tadbir-success-fg)]'
+                          : 'text-[var(--tadbir-text-secondary)]'
                       }`}
                     >
                       <span dir="ltr">

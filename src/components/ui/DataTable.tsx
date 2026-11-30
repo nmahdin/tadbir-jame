@@ -14,7 +14,7 @@ import { Checkbox } from './Checkbox';
 import { EmptyState, TableSkeleton } from './StateViews';
 import { formatPersianNumber } from '../../domain/formatters';
 import { triggerCsvDownload } from '../../domain/analytics';
-import { POPOVER_TRANSITION, SILK_EASE } from './motionPresets';
+import { OCEAN_ACCORDION_MOTION, OCEAN_POPOVER_MOTION } from './motionPresets';
 
 export type TableDensity = 'compact' | 'normal' | 'comfortable';
 
@@ -268,8 +268,8 @@ export function AdvancedDataTable<T>({
               <AnimatePresence>
                 {colMenuOpen && (
                   <motion.div
-                    {...POPOVER_TRANSITION}
-                    className="absolute left-0 mt-1.5 w-52 bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] rounded-[16px] shadow-[0_14px_32px_-8px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_38px_-8px_rgba(0,0,0,0.6)] p-1.5 z-40"
+                    {...OCEAN_POPOVER_MOTION}
+                    className="absolute left-0 mt-1.5 w-52 ocean-glass-overlay rounded-[16px] p-1.5 z-40"
                   >
                     <p className="px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--tadbir-text-muted)] border-b border-[var(--tadbir-border-subtle)] mb-1">
                       نمایش ستون‌های جدول
@@ -320,10 +320,7 @@ export function AdvancedDataTable<T>({
         <AnimatePresence initial={false}>
           {toolbarFilters && filtersOpen && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2, ease: SILK_EASE }}
+              {...OCEAN_ACCORDION_MOTION}
               className="overflow-hidden"
             >
               <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] flex flex-wrap items-center gap-2.5">
@@ -391,7 +388,7 @@ export function AdvancedDataTable<T>({
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
-            <thead className="bg-[var(--tadbir-surface-subtle)] border-b border-[var(--tadbir-border)] text-[12px] text-[var(--tadbir-text-secondary)]">
+            <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
               <tr>
                 {selectable && (
                   <th className="w-11 py-3 ps-4 pe-2 text-center">
@@ -490,7 +487,7 @@ export function AdvancedDataTable<T>({
 
       {/* Pagination & Summary Footer */}
       {!loading && sortedData.length > 0 && (
-        <div className="px-4 py-3 border-t border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface-subtle)] flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-[var(--tadbir-text-secondary)]">
+        <div className="px-4 py-3 border-t border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-[var(--tadbir-text-secondary)]">
           <div className="flex flex-wrap items-center gap-3">
             <span className="tabular-nums">
               نمایش {formatPersianNumber((safePage - 1) * defaultPageSize + 1)} تا{' '}

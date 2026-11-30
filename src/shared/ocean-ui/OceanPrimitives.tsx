@@ -1,10 +1,10 @@
 import React, { useId, useMemo } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { AlertCircle, Ban, CheckCircle2, Clock, Hourglass, Info, ShieldAlert, X } from 'lucide-react';
 import { evaluateQuotaMetric, toPersianDigits } from '../../core/logic/platformRules';
 import type { ResourceQuotaMetric } from '../../core/types';
 import { PageHeader as UnifiedPageHeader } from '../../components/layout/PageHeader';
-import { SOFT_SPRING } from '../../components/ui/motionPresets';
+import { OCEAN_TAB_INDICATOR_TRANSITION } from '../../components/ui/motionPresets';
 import { Button, type ButtonSize, type ButtonVariant } from '../../components/ui/Button';
 import {
   CustomSelect,
@@ -451,10 +451,12 @@ export interface OceanSelectProps
   hasError?: boolean;
   clearable?: boolean;
   loading?: boolean;
+  requiredMessage?: string;
   errorMessage?: string;
   emptyMessage?: string;
   noResultsMessage?: string;
   onValueChange?: (value: string) => void;
+  'data-testid'?: string;
 }
 
 export const OceanSelect: React.FC<OceanSelectProps> = ({
@@ -466,6 +468,7 @@ export const OceanSelect: React.FC<OceanSelectProps> = ({
   hasError = false,
   clearable = false,
   loading = false,
+  requiredMessage,
   errorMessage,
   emptyMessage,
   noResultsMessage,
@@ -481,6 +484,7 @@ export const OceanSelect: React.FC<OceanSelectProps> = ({
   name,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
+  'data-testid': dataTestId,
 }) => {
   const resolvedOptions = useMemo<CustomSelectOption[]>(
     () => (options ? options : extractOptionsFromChildren(children)),
@@ -515,6 +519,7 @@ export const OceanSelect: React.FC<OceanSelectProps> = ({
       ariaDescribedBy={ariaDescribedBy}
       disabled={disabled}
       required={required}
+      requiredMessage={requiredMessage}
       hasError={hasError}
       clearable={clearable}
       loading={loading}
@@ -523,6 +528,7 @@ export const OceanSelect: React.FC<OceanSelectProps> = ({
       noResultsMessage={noResultsMessage}
       searchable={searchable}
       size={size}
+      data-testid={dataTestId}
       className={`${fullWidth ? 'w-full' : 'w-auto min-w-[155px]'} ${className}`}
     />
   );
@@ -564,7 +570,8 @@ export const OceanSegmentedTabs: React.FC<{
   size?: 'sm' | 'md';
 }> = ({ tabs, activeId, onChange, ariaLabel = 'تب‌های بخش', wrap = false, size = 'sm' }) => {
   const autoId = useId();
-  const indicatorId = `ocean-seg-tab-${autoId}`;
+  const prefersReducedMotion = useReducedMotion();
+  const indicatorId = prefersReducedMotion ? undefined : `ocean-seg-tab-${autoId}`;
 
   return (
     <div
@@ -585,7 +592,7 @@ export const OceanSegmentedTabs: React.FC<{
             onClick={() => onChange(tab.id)}
             className={`relative ${
               size === 'md' ? 'h-9 px-3.5 text-[13px]' : 'h-8 px-3 text-[12.5px]'
-            } rounded-[10px] whitespace-nowrap shrink-0 transition-[color,transform] duration-150 motion-reduce:transition-none active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] cursor-pointer inline-flex items-center gap-1.5 ${
+            } rounded-[10px] whitespace-nowrap shrink-0 transition-colors duration-[120ms] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] cursor-pointer inline-flex items-center gap-1.5 ${
               active
                 ? 'text-[var(--tadbir-primary-text)] dark:text-white font-semibold'
                 : 'text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-text-primary)] font-medium'
@@ -594,7 +601,7 @@ export const OceanSegmentedTabs: React.FC<{
             {active && (
               <motion.span
                 layoutId={indicatorId}
-                transition={SOFT_SPRING}
+                transition={prefersReducedMotion ? { duration: 0 } : OCEAN_TAB_INDICATOR_TRANSITION}
                 aria-hidden="true"
                 className="absolute inset-0 rounded-[10px] bg-[var(--tadbir-surface)] dark:bg-[var(--tadbir-primary)] border border-[var(--tadbir-border-subtle)] dark:border-transparent shadow-xs"
               />
@@ -753,7 +760,7 @@ export const OceanQuotaBar: React.FC<{
       </div>
       <div className="h-2 rounded-full bg-[var(--tadbir-border-subtle)] overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ease-[cubic-bezier(0.22,1,0.36,1)] ${barColor}`}
+          className={`h-full rounded-full transition-[width] duration-[220ms] motion-reduce:transition-none ease-[cubic-bezier(0.2,0,0,1)] ${barColor}`}
           style={{ width: `${evalResult.known ? evalResult.percentUsed : 0}%` }}
         />
       </div>

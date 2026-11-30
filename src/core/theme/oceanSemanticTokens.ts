@@ -532,3 +532,173 @@ export function auditOceanContrast(mode: ThemeMode): ContrastAuditPair[] {
     };
   });
 }
+
+export interface ContextualSurfaceAuditPair {
+  id: string;
+  mode: ThemeMode;
+  control: string;
+  context: string;
+  fg: string;
+  bg: string;
+  ratio: number;
+  meets3To1Boundary: boolean;
+  classification:
+    | 'mandatory-ui-boundary-pass'
+    | 'mandatory-focus-or-error-pass'
+    | 'soft-ocean-resting-border'
+    | 'dark-surface-fill-below-3to1-contextual';
+  rationale: string;
+}
+
+/**
+ * Honest contextual non-text contrast audit across actual adjacent Ocean rendering surfaces.
+ * Explicitly reports pairs below 3.0:1 (such as soft resting input borders and #2563EB on
+ * dark subtle/elevated surfaces) instead of claiming universal application WCAG 1.4.11 pass.
+ */
+export function auditOceanContextualSurfacePairs(mode: ThemeMode): ContextualSurfaceAuditPair[] {
+  const t = OCEAN_SEMANTIC_TOKENS[mode];
+  const f = t.foundations;
+  const b = t.brand;
+
+  const entries: Array<Omit<ContextualSurfaceAuditPair, 'ratio' | 'meets3To1Boundary'>> = [
+    {
+      id: `${mode}-ctx-primary-on-surface`,
+      mode,
+      control: 'Primary filled button (#2563EB)',
+      context: `Adjacent to ${mode} card surface (${f.surface})`,
+      fg: b.primary,
+      bg: f.surface,
+      classification: 'mandatory-ui-boundary-pass',
+      rationale: 'Primary fill achieves >= 3.0:1 against primary card surface without a resting outline.',
+    },
+    {
+      id: `${mode}-ctx-primary-on-subtle`,
+      mode,
+      control: 'Primary filled button (#2563EB)',
+      context: `Adjacent to ${mode} subtle surface (${f.surfaceSubtle})`,
+      fg: b.primary,
+      bg: f.surfaceSubtle,
+      classification:
+        mode === 'dark' ? 'dark-surface-fill-below-3to1-contextual' : 'mandatory-ui-boundary-pass',
+      rationale:
+        mode === 'dark'
+          ? 'Measured 2.89:1 against #182647 (< 3.0:1). Do not claim >=3:1 boundary on dark subtle panels; button remains recognizable via Ocean fill, 5.17:1 white label, and subtle top highlight.'
+          : 'Primary fill passes >= 3.0:1 against light subtle surface.',
+    },
+    {
+      id: `${mode}-ctx-primary-on-elevated`,
+      mode,
+      control: 'Primary filled button (#2563EB)',
+      context: `Adjacent to ${mode} elevated surface (${f.surfaceElevated})`,
+      fg: b.primary,
+      bg: f.surfaceElevated,
+      classification:
+        mode === 'dark' ? 'dark-surface-fill-below-3to1-contextual' : 'mandatory-ui-boundary-pass',
+      rationale:
+        mode === 'dark'
+          ? 'Measured 2.78:1 against #19294B (< 3.0:1). Documented transparently rather than restoring harsh black outlines; white text (5.17:1) and keyboard focus ring (6.42:1) preserve operability.'
+          : 'Primary fill passes >= 3.0:1 against light elevated surface.',
+    },
+    {
+      id: `${mode}-ctx-control-border-resting`,
+      mode,
+      control: 'Resting Input / Select border',
+      context: `Adjacent to ${mode} surface (${f.surface})`,
+      fg: f.controlBorder,
+      bg: f.surface,
+      classification: 'soft-ocean-resting-border',
+      rationale:
+        'Intentional soft Ocean resting boundary per P04-FIX-01 (< 3.0:1); inputs remain identifiable via label, placeholder (>= 4.5:1), chevron/icon cues, hover refinement, and >= 3.0:1 focus/error rings.',
+    },
+    {
+      id: `${mode}-ctx-secondary-border-resting`,
+      mode,
+      control: 'Resting Secondary button border',
+      context: `Adjacent to ${mode} surface (${f.surface})`,
+      fg: b.secondaryBorder,
+      bg: f.surface,
+      classification: 'soft-ocean-resting-border',
+      rationale:
+        'Intentional soft Ocean secondary button boundary (< 3.0:1); button text passes AA (>= 4.5:1) and keyboard focus ring passes >= 3.0:1.',
+    },
+    {
+      id: `${mode}-ctx-choice-control-unchecked-surface`,
+      mode,
+      control: 'Unchecked Checkbox / Radio / Switch',
+      context: `Adjacent to ${mode} surface (${f.surface})`,
+      fg: f.borderStrong,
+      bg: f.surface,
+      classification: 'mandatory-ui-boundary-pass',
+      rationale: 'Boundary-dependent choice controls strictly maintain >= 3.0:1 in resting unchecked state.',
+    },
+    {
+      id: `${mode}-ctx-choice-control-unchecked-subtle`,
+      mode,
+      control: 'Unchecked Checkbox / Radio / Switch',
+      context: `Adjacent to ${mode} subtle surface (${f.surfaceSubtle})`,
+      fg: f.borderStrong,
+      bg: f.surfaceSubtle,
+      classification: 'mandatory-ui-boundary-pass',
+      rationale: 'Boundary-dependent choice controls strictly maintain >= 3.0:1 on subtle panels.',
+    },
+    {
+      id: `${mode}-ctx-choice-control-unchecked-elevated`,
+      mode,
+      control: 'Unchecked Checkbox / Radio / Switch',
+      context: `Adjacent to ${mode} elevated surface (${f.surfaceElevated})`,
+      fg: f.borderStrong,
+      bg: f.surfaceElevated,
+      classification: 'mandatory-ui-boundary-pass',
+      rationale: 'Boundary-dependent choice controls strictly maintain >= 3.0:1 on elevated panels.',
+    },
+    {
+      id: `${mode}-ctx-focus-ring-surface`,
+      mode,
+      control: 'Keyboard focus ring',
+      context: `Adjacent to ${mode} surface (${f.surface})`,
+      fg: b.focusRing,
+      bg: f.surface,
+      classification: 'mandatory-focus-or-error-pass',
+      rationale: 'Keyboard focus indicator strictly maintains >= 3.0:1 across all surfaces.',
+    },
+    {
+      id: `${mode}-ctx-focus-ring-elevated`,
+      mode,
+      control: 'Keyboard focus ring',
+      context: `Adjacent to ${mode} elevated surface (${f.surfaceElevated})`,
+      fg: b.focusRing,
+      bg: f.surfaceElevated,
+      classification: 'mandatory-focus-or-error-pass',
+      rationale: 'Keyboard focus indicator strictly maintains >= 3.0:1 on elevated surfaces.',
+    },
+    {
+      id: `${mode}-ctx-error-border-control`,
+      mode,
+      control: 'Semantic error border',
+      context: `Adjacent to ${mode} control surface (${f.controlBg})`,
+      fg: f.controlBorderError,
+      bg: f.controlBg,
+      classification: 'mandatory-focus-or-error-pass',
+      rationale: 'Semantic error state strictly maintains >= 3.0:1 paired with inline Persian error text.',
+    },
+    {
+      id: `${mode}-ctx-active-indicator-surface`,
+      mode,
+      control: 'Active selection & module indicator',
+      context: `Adjacent to ${mode} surface (${f.surface})`,
+      fg: b.selectionIndicator,
+      bg: f.surface,
+      classification: 'mandatory-ui-boundary-pass',
+      rationale: 'Active navigation and tab indicator strictly maintains >= 3.0:1.',
+    },
+  ];
+
+  return entries.map((entry) => {
+    const ratio = contrastRatio(entry.fg, entry.bg);
+    return {
+      ...entry,
+      ratio,
+      meets3To1Boundary: ratio >= 3.0,
+    };
+  });
+}

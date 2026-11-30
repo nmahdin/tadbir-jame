@@ -178,9 +178,9 @@ export function PartyEditorPage() {
         <div className="xl:col-span-8 space-y-5">
           {/* Identity & Role */}
           <div className="woodsy-card p-5 space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#EDF0F6]">
-              <Building2 className="w-4 h-4 text-[#354B7C]" />
-              <h2 className="text-[15px] font-semibold text-[#171F2E]">اطلاعات هویتی و نقش تجاری</h2>
+            <div className="flex items-center gap-2 pb-2 border-b border-[var(--tadbir-border-subtle)]">
+              <Building2 className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+              <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">اطلاعات هویتی و نقش تجاری</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -242,9 +242,9 @@ export function PartyEditorPage() {
 
           {/* Contact & Shipping Address */}
           <div className="woodsy-card p-5 space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#EDF0F6]">
-              <MapPin className="w-4 h-4 text-[#354B7C]" />
-              <h2 className="text-[15px] font-semibold text-[#171F2E]">راه‌های ارتباطی و نشانی ارسال</h2>
+            <div className="flex items-center gap-2 pb-2 border-b border-[var(--tadbir-border-subtle)]">
+              <MapPin className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+              <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">راه‌های ارتباطی و نشانی ارسال</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -308,7 +308,7 @@ export function PartyEditorPage() {
 
           {/* Internal Notes */}
           <div className="woodsy-card p-5 space-y-3">
-            <h2 className="text-[14.5px] font-semibold text-[#171F2E]">یادداشت‌های داخلی و شرایط همکاری</h2>
+            <h2 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">یادداشت‌های داخلی و شرایط همکاری</h2>
             <Textarea
               rows={3}
               value={notes}
@@ -321,9 +321,9 @@ export function PartyEditorPage() {
         {/* Side Column: Financial Terms & Pricing Assignment */}
         <div className="xl:col-span-4 space-y-5">
           <div className="woodsy-card p-5 space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#EDF0F6]">
-              <CreditCard className="w-4 h-4 text-[#354B7C]" />
-              <h2 className="text-[14.5px] font-semibold text-[#171F2E]">شرایط مالی و تعرفه قیمت</h2>
+            <div className="flex items-center gap-2 pb-2 border-b border-[var(--tadbir-border-subtle)]">
+              <CreditCard className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+              <h2 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">شرایط مالی و تعرفه قیمت</h2>
             </div>
 
             {type === 'partner_store' ? (
@@ -346,7 +346,7 @@ export function PartyEditorPage() {
                 />
               </Field>
             ) : (
-              <div className="rounded-xl bg-[#F6F8FC] border border-[#E6EAF2] p-3.5 text-[12.5px] text-[#535E73]">
+              <div className="rounded-xl bg-[#F6F8FC] border border-[var(--tadbir-border-subtle)] p-3.5 text-[12.5px] text-[var(--tadbir-text-secondary)]">
                 {type === 'supplier'
                   ? 'برای تأمین‌کنندگان، قیمت‌ها از طریق ثبت خرید و مقایسه نرخ تأمین‌کننده مدیریت می‌شود.'
                   : 'برای مشتریان خرده‌فروشی به‌صورت پیش‌فرض تعرفه استاندارد و کمپین‌ها اعمال می‌شود.'}
@@ -381,10 +381,10 @@ export function PartyEditorPage() {
             </Field>
 
             {type === 'partner_store' && (
-              <div className="pt-2 border-t border-[#EDF0F6] flex items-center justify-between gap-3">
+              <div className="pt-2 border-t border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[13px] font-medium text-[#171F2E]">مجاز به دریافت کالای امانی</p>
-                  <p className="text-[11.5px] text-[#6F7A90]">
+                  <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">مجاز به دریافت کالای امانی</p>
+                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                     نمایش این همکار در ماژول حسابداری امانی (Consignment)
                   </p>
                 </div>
@@ -398,42 +398,42 @@ export function PartyEditorPage() {
           </div>
 
           {/* Live Summary Card */}
-          <div className="woodsy-card p-5 space-y-3 bg-[#FAFBFD]">
-            <div className="flex items-center gap-2 text-[#354B7C]">
+          <div className="woodsy-card p-5 space-y-3 bg-[var(--tadbir-glass-subtle)]">
+            <div className="flex items-center gap-2 text-[var(--tadbir-primary-text)]">
               <UserCheck className="w-4 h-4" />
               <h3 className="text-[13.5px] font-semibold">خلاصه پرونده</h3>
             </div>
             <dl className="space-y-2 text-[12.5px]">
               <div className="flex justify-between">
-                <dt className="text-[#6F7A90]">نقش تجاری</dt>
-                <dd className="font-medium text-[#171F2E]">
+                <dt className="text-[var(--tadbir-text-muted)]">نقش تجاری</dt>
+                <dd className="font-medium text-[var(--tadbir-text-primary)]">
                   {PARTY_TYPE_OPTIONS.find((o) => o.value === type)?.label}
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#6F7A90]">موقعیت</dt>
-                <dd className="font-medium text-[#171F2E]">
+                <dt className="text-[var(--tadbir-text-muted)]">موقعیت</dt>
+                <dd className="font-medium text-[var(--tadbir-text-primary)]">
                   {province} / {city || '—'}
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#6F7A90]">مهلت تسویه</dt>
-                <dd className="font-medium text-[#171F2E] tabular-nums">
+                <dt className="text-[var(--tadbir-text-muted)]">مهلت تسویه</dt>
+                <dd className="font-medium text-[var(--tadbir-text-primary)] tabular-nums">
                   {paymentTermsDays > 0 ? `${formatPersianNumber(paymentTermsDays)} روز` : 'نقدی / آنی'}
                 </dd>
               </div>
               {type !== 'supplier' && (
                 <div className="flex justify-between">
-                  <dt className="text-[#6F7A90]">سقف اعتبار</dt>
-                  <dd className="font-semibold text-[#354B7C] tabular-nums">
+                  <dt className="text-[var(--tadbir-text-muted)]">سقف اعتبار</dt>
+                  <dd className="font-semibold text-[var(--tadbir-primary-text)] tabular-nums">
                     {creditLimitToman > 0 ? formatToman(creditLimitToman) : 'بدون اعتبار نسیه'}
                   </dd>
                 </div>
               )}
               {existing && (
-                <div className="flex justify-between pt-2 border-t border-[#E6EAF2]">
-                  <dt className="text-[#6F7A90]">مانده فعلی حساب</dt>
-                  <dd className="font-semibold text-[#171F2E] tabular-nums">
+                <div className="flex justify-between pt-2 border-t border-[var(--tadbir-border-subtle)]">
+                  <dt className="text-[var(--tadbir-text-muted)]">مانده فعلی حساب</dt>
+                  <dd className="font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                     {existing.balanceToman === 0 ? 'تسویه' : formatToman(Math.abs(existing.balanceToman))}
                   </dd>
                 </div>

@@ -193,7 +193,7 @@ export const FinanceInvoiceEditorPage: React.FC<{ mode: 'sales' | 'purchase' }> 
             <input
               value={issueDate}
               onChange={(e) => setIssueDate(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+              className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
             />
           </div>
           <div>
@@ -203,7 +203,7 @@ export const FinanceInvoiceEditorPage: React.FC<{ mode: 'sales' | 'purchase' }> 
             <input
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+              className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
             />
           </div>
 
@@ -272,7 +272,7 @@ export const FinanceInvoiceEditorPage: React.FC<{ mode: 'sales' | 'purchase' }> 
                   value={line.description}
                   onChange={(e) => updateLine(idx, { description: e.target.value })}
                   placeholder="مثلاً خدمات طراحی و مشاوره"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px]"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px]"
                 />
               </div>
               <div className="md:col-span-2">
@@ -296,7 +296,7 @@ export const FinanceInvoiceEditorPage: React.FC<{ mode: 'sales' | 'purchase' }> 
                   min={1}
                   value={line.quantity}
                   onChange={(e) => updateLine(idx, { quantity: e.target.value })}
-                  className="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                  className="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                 />
               </div>
               <div className="md:col-span-2">
@@ -307,7 +307,7 @@ export const FinanceInvoiceEditorPage: React.FC<{ mode: 'sales' | 'purchase' }> 
                   value={line.unitPriceToman}
                   onChange={(e) => updateLine(idx, { unitPriceToman: e.target.value })}
                   placeholder="0"
-                  className="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                  className="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                 />
               </div>
               <div className="md:col-span-1">
@@ -317,7 +317,7 @@ export const FinanceInvoiceEditorPage: React.FC<{ mode: 'sales' | 'purchase' }> 
                   min={0}
                   value={line.discountToman}
                   onChange={(e) => updateLine(idx, { discountToman: e.target.value })}
-                  className="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                  className="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                 />
               </div>
               <div className="md:col-span-2">
@@ -359,7 +359,7 @@ export const FinanceInvoiceEditorPage: React.FC<{ mode: 'sales' | 'purchase' }> 
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="شرایط تسویه، شماره قرارداد یا ارجاعات..."
-              className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px]"
+              className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px]"
             />
           </div>
 

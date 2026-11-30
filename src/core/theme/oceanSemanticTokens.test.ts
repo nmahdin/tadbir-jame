@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  auditOceanContextualSurfacePairs,
   auditOceanContrast,
   contrastRatio,
   flattenOceanGeometryAndSpacingTokensToCssVars,
@@ -243,3 +244,77 @@ test('Legacy --app-* and --ocean-* token compatibility map covers all existing f
     assert.ok(legacyNames.has(required), `Missing compatibility mapping for ${required}`);
   }
 });
+
+test('auditOceanContextualSurfacePairs reports exact honest ratios without false universal WCAG 1.4.11 claims', () => {
+  const lightPairs = auditOceanContextualSurfacePairs('light');
+  const darkPairs = auditOceanContextualSurfacePairs('dark');
+
+  const byId = new Map([...lightPairs, ...darkPairs].map((p) => [p.id, p]));
+
+  // Exact verified dark primary button fill ratios against dark surfaces
+  assert.equal(byId.get('dark-ctx-primary-on-surface')?.ratio, 3.16);
+  assert.equal(byId.get('dark-ctx-primary-on-surface')?.meets3To1Boundary, true);
+
+  assert.equal(byId.get('dark-ctx-primary-on-subtle')?.ratio, 2.89);
+  assert.equal(byId.get('dark-ctx-primary-on-subtle')?.meets3To1Boundary, false);
+  assert.equal(
+    byId.get('dark-ctx-primary-on-subtle')?.classification,
+    'dark-surface-fill-below-3to1-contextual'
+  );
+
+  assert.equal(byId.get('dark-ctx-primary-on-elevated')?.ratio, 2.78);
+  assert.equal(byId.get('dark-ctx-primary-on-elevated')?.meets3To1Boundary, false);
+  assert.equal(
+    byId.get('dark-ctx-primary-on-elevated')?.classification,
+    'dark-surface-fill-below-3to1-contextual'
+  );
+
+  // Exact verified soft Ocean resting control border ratios (intentionally below 3:1 per P04-FIX-01)
+  assert.equal(byId.get('light-ctx-control-border-resting')?.ratio, 1.53);
+  assert.equal(byId.get('light-ctx-control-border-resting')?.meets3To1Boundary, false);
+  assert.equal(byId.get('light-ctx-control-border-resting')?.classification, 'soft-ocean-resting-border');
+
+  assert.equal(byId.get('dark-ctx-control-border-resting')?.ratio, 1.61);
+  assert.equal(byId.get('dark-ctx-control-border-resting')?.meets3To1Boundary, false);
+  assert.equal(byId.get('dark-ctx-control-border-resting')?.classification, 'soft-ocean-resting-border');
+
+  // Every mandatory UI boundary, focus ring, error border, and active indicator must strictly pass >= 3.0:1
+  for (const pair of [...lightPairs, ...darkPairs]) {
+    if (
+      pair.classification === 'mandatory-ui-boundary-pass' ||
+      pair.classification === 'mandatory-focus-or-error-pass'
+    ) {
+      assert.ok(
+        pair.meets3To1Boundary && pair.ratio >= 3.0,
+        `Mandatory pair ${pair.id} failed >= 3.0:1 (got ${pair.ratio}:1)`
+      );
+    }
+  }
+});
+
+test('src/index.css defines complete Ocean glassmorphism token family in both :root and .dark', () => {
+  const indexCssPath = path.resolve(process.cwd(), 'src/index.css');
+  const css = fs.readFileSync(indexCssPath, 'utf8');
+
+  const rootVars = extractCssBlockVars(css, /:root\s*\{([\s\S]*?)\n\}/);
+  const darkVars = extractCssBlockVars(css, /\.dark\s*\{([\s\S]*?)\n\}/);
+
+  const requiredGlassVars = [
+    '--tadbir-glass-surface',
+    '--tadbir-glass-elevated',
+    '--tadbir-glass-subtle',
+    '--tadbir-glass-border',
+    '--tadbir-glass-highlight',
+  ];
+
+  for (const token of requiredGlassVars) {
+    assert.ok(rootVars[token], `Missing light glass token ${token} in :root`);
+    assert.ok(darkVars[token], `Missing dark glass token ${token} in .dark`);
+    assert.notEqual(
+      rootVars[token],
+      darkVars[token],
+      `Glass token ${token} should adapt distinctly between light and dark modes`
+    );
+  }
+});
+

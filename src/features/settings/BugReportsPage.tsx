@@ -136,7 +136,7 @@ export function BugReportsPage() {
       />
 
       {/* KPI Strip */}
-      <section className="woodsy-card grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-[#E8ECF4] dark:divide-slate-800">
+      <section className="woodsy-card grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-4 sm:p-5">
           <div className="flex items-center justify-between text-[12.5px] text-[#64748B] dark:text-slate-400">
             <span>کل گزارش‌ها</span>
@@ -289,7 +289,7 @@ export function BugReportsPage() {
                 </p>
 
                 {rep.stepsToReproduce && (
-                  <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0E1629] border border-[#E6ECF5] dark:border-slate-800 px-3.5 py-2.5">
+                  <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0E1629] border border-[var(--tadbir-border-subtle)] px-3.5 py-2.5">
                     <p className="text-[11.5px] font-semibold text-[#475569] dark:text-slate-300 mb-1">
                       مراحل بازتولید خطا:
                     </p>
@@ -307,7 +307,7 @@ export function BugReportsPage() {
                   />
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#EDF0F6] dark:border-slate-800 text-[12px] text-[#64748B] dark:text-slate-400">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[var(--tadbir-border-subtle)] text-[12px] text-[#64748B] dark:text-slate-400">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                     <button
                       type="button"

@@ -198,7 +198,7 @@ export function JalaliDatePicker({
                 className="bg-white dark:bg-[#131F3B] border border-[#D4DFF2] dark:border-slate-700/80 rounded-2xl shadow-[0_24px_52px_-12px_rgba(30,58,138,0.24)] dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.65)] p-3.5"
               >
                 {/* Header Month / Year Interactive Controls */}
-                <div className="flex items-center justify-between gap-1.5 pb-3 border-b border-[#EDF0F6] dark:border-slate-800">
+                <div className="flex items-center justify-between gap-1.5 pb-3 border-b border-[var(--tadbir-border)]">
                   <button
                     type="button"
                     aria-label={viewMode === 'years' ? 'بازه سال قبل' : viewMode === 'months' ? 'سال قبل' : 'ماه قبل'}
@@ -254,7 +254,7 @@ export function JalaliDatePicker({
                 {/* View 1: Direct Year Selection Grid */}
                 {viewMode === 'years' && (
                   <div className="pt-3">
-                    <p className="text-[11.5px] text-[#6F7A90] text-center mb-2.5 tabular-nums">
+                    <p className="text-[11.5px] text-[var(--tadbir-text-muted)] text-center mb-2.5 tabular-nums">
                       انتخاب سال ({toPersianDigits(String(yearGrid[0]))} تا{' '}
                       {toPersianDigits(String(yearGrid[yearGrid.length - 1]))})
                     </p>
@@ -372,7 +372,7 @@ export function JalaliDatePicker({
                 )}
 
                 {/* Footer Shortcuts */}
-                <div className="flex items-center justify-between pt-3 mt-3 border-t border-[#EDF0F6] dark:border-slate-800">
+                <div className="flex items-center justify-between pt-3 mt-3 border-t border-[var(--tadbir-border)]">
                   <button
                     type="button"
                     onClick={selectToday}

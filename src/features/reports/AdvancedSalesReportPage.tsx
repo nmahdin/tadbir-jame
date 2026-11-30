@@ -159,7 +159,7 @@ export function AdvancedSalesReportPage() {
             >
               <span>فیلترها</span>
               {hasActiveFilters && (
-                <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[#354B7C] text-white text-[11px] font-semibold tabular-nums">
+                <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[var(--tadbir-primary)] text-white text-[11px] font-semibold tabular-nums">
                   {formatPersianNumber(activeFilterCount)}
                 </span>
               )}
@@ -184,10 +184,10 @@ export function AdvancedSalesReportPage() {
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden no-print"
           >
-            <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4 sm:p-5">
+            <div className="ocean-panel p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2 mb-3.5">
-                <div className="flex items-center gap-2 text-[13px] font-semibold text-[#171F2E]">
-                  <SlidersHorizontal className="w-4 h-4 text-[#354B7C]" />
+                <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--tadbir-text-primary)]">
+                  <SlidersHorizontal className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                   <span>فیلترهای تحلیل فروش</span>
                 </div>
                 {hasActiveFilters && (
@@ -199,7 +199,7 @@ export function AdvancedSalesReportPage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
-                  <label className="block text-[12px] font-medium text-[#5B657A] mb-1.5">از تاریخ شمسی</label>
+                  <label className="block text-[12px] font-medium text-[var(--tadbir-text-secondary)] mb-1.5">از تاریخ شمسی</label>
                   <JalaliDatePicker
                     value={dateFrom}
                     onChange={setDateFrom}
@@ -209,7 +209,7 @@ export function AdvancedSalesReportPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-medium text-[#5B657A] mb-1.5">تا تاریخ شمسی</label>
+                  <label className="block text-[12px] font-medium text-[var(--tadbir-text-secondary)] mb-1.5">تا تاریخ شمسی</label>
                   <JalaliDatePicker
                     value={dateTo}
                     onChange={setDateTo}
@@ -219,7 +219,7 @@ export function AdvancedSalesReportPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-medium text-[#5B657A] mb-1.5">کانال فروش</label>
+                  <label className="block text-[12px] font-medium text-[var(--tadbir-text-secondary)] mb-1.5">کانال فروش</label>
                   <CustomSelect
                     value={channel}
                     onChange={(v) => setChannel(v as 'all' | SalesChannel)}
@@ -232,7 +232,7 @@ export function AdvancedSalesReportPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-medium text-[#5B657A] mb-1.5">مشتری / فروشگاه همکار</label>
+                  <label className="block text-[12px] font-medium text-[var(--tadbir-text-secondary)] mb-1.5">مشتری / فروشگاه همکار</label>
                   <CustomSelect
                     value={partyId}
                     onChange={setPartyId}
@@ -249,66 +249,66 @@ export function AdvancedSalesReportPage() {
 
       {/* 5-Metric Executive KPI Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">فروش خالص دوره</p>
-          <p className="text-[20px] font-bold text-[#171F2E] tabular-nums mt-1.5">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">فروش خالص دوره</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
             {formatToman(report.netSales)}
           </p>
-          <p className="text-[11.5px] text-[#5B657A] mt-1 tabular-nums">
+          <p className="text-[11.5px] text-[var(--tadbir-text-secondary)] mt-1 tabular-nums">
             ناخالص: {formatCompactToman(report.grossSubtotal)}
           </p>
         </div>
 
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">میانگین ارزش سبد (AOV)</p>
-          <p className="text-[20px] font-bold text-[#354B7C] tabular-nums mt-1.5">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">میانگین ارزش سبد (AOV)</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1.5">
             {formatToman(report.averageOrderValue)}
           </p>
-          <p className="text-[11.5px] text-[#5B657A] mt-1 tabular-nums">
+          <p className="text-[11.5px] text-[var(--tadbir-text-secondary)] mt-1 tabular-nums">
             در {formatPersianNumber(report.invoiceCount)} فاکتور
           </p>
         </div>
 
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">نرخ وصول نقدی</p>
-          <p className="text-[20px] font-bold text-[#1D7A56] tabular-nums mt-1.5">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">نرخ وصول نقدی</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1.5">
             {formatPersianNumber(report.collectionRatioPercent)}٪
           </p>
-          <p className="text-[11.5px] text-[#5B657A] mt-1 tabular-nums">
+          <p className="text-[11.5px] text-[var(--tadbir-text-secondary)] mt-1 tabular-nums">
             وصول‌شده: {formatCompactToman(report.collectedAmount)}
           </p>
         </div>
 
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">مجموع تخفیف‌ها</p>
-          <p className="text-[20px] font-bold text-[#A86B14] tabular-nums mt-1.5">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">مجموع تخفیف‌ها</p>
+          <p className="text-[20px] font-bold text-[var(--tadbir-warning-fg)] tabular-nums mt-1.5">
             {formatToman(report.totalDiscounts)}
           </p>
-          <p className="text-[11.5px] text-[#5B657A] mt-1 tabular-nums">
+          <p className="text-[11.5px] text-[var(--tadbir-text-secondary)] mt-1 tabular-nums">
             مانده مطالبات: {formatCompactToman(report.remainingReceivables)}
           </p>
         </div>
 
-        <div className="bg-white border border-[#E3E8F2] rounded-2xl p-4">
-          <p className="text-[12px] text-[#6F7A90]">سهم کانال عمده / خرده</p>
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">سهم کانال عمده / خرده</p>
           <div className="flex items-baseline gap-2 mt-1.5">
-            <span className="text-[20px] font-bold text-[#171F2E] tabular-nums">
+            <span className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
               {formatPersianNumber(wholesaleShare)}٪
             </span>
-            <span className="text-[12px] text-[#6F7A90]">عمده</span>
-            <span className="text-[#CBD3E3]">/</span>
-            <span className="text-[15px] font-semibold text-[#354B7C] tabular-nums">
+            <span className="text-[12px] text-[var(--tadbir-text-muted)]">عمده</span>
+            <span className="text-[var(--tadbir-text-disabled)]">/</span>
+            <span className="text-[15px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums">
               {formatPersianNumber(retailShare)}٪
             </span>
-            <span className="text-[12px] text-[#6F7A90]">خرده</span>
+            <span className="text-[12px] text-[var(--tadbir-text-muted)]">خرده</span>
           </div>
-          <div className="mt-2.5 h-2 rounded-full bg-[#EDF1F9] overflow-hidden flex">
+          <div className="mt-2.5 h-2 rounded-full bg-[var(--tadbir-glass-subtle)] overflow-hidden flex">
             <div
-              className="h-full bg-[#1D7A56] transition-all duration-300"
+              className="h-full bg-[var(--tadbir-success-fg)] transition-all duration-300"
               style={{ width: `${wholesaleShare}%` }}
             />
             <div
-              className="h-full bg-[#354B7C] transition-all duration-300"
+              className="h-full bg-[var(--tadbir-primary)] transition-all duration-300"
               style={{ width: `${retailShare}%` }}
             />
           </div>
@@ -330,24 +330,24 @@ export function AdvancedSalesReportPage() {
           {/* Charts Row */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Retail vs Wholesale Trend */}
-            <div className="lg:col-span-7 bg-white border border-[#E3E8F2] rounded-2xl p-5">
+            <div className="lg:col-span-7 ocean-panel p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 className="text-[15px] font-bold text-[#171F2E] flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-[#354B7C]" />
+                  <h2 className="text-[15px] font-bold text-[var(--tadbir-text-primary)] flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                     <span>روند فروش روزانه به تفکیک کانال</span>
                   </h2>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                     مقایسه درآمد خرده‌فروشی و فروش عمده بر اساس تاریخ صدور فاکتور
                   </p>
                 </div>
-                <div className="flex items-center gap-4 text-[12px] text-[#5B657A]">
+                <div className="flex items-center gap-4 text-[12px] text-[var(--tadbir-text-secondary)]">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-[#354B7C]" />
+                    <span className="w-2.5 h-2.5 rounded-sm bg-[var(--tadbir-primary)]" />
                     خرده‌فروشی
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-[#1D7A56]" />
+                    <span className="w-2.5 h-2.5 rounded-sm bg-[var(--tadbir-success-fg)]" />
                     عمده و همکاران
                   </span>
                 </div>
@@ -361,8 +361,8 @@ export function AdvancedSalesReportPage() {
                   >
                     <defs>
                       <linearGradient id="retailGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#354B7C" stopOpacity={0.28} />
-                        <stop offset="95%" stopColor="#354B7C" stopOpacity={0.02} />
+                        <stop offset="5%" stopColor="var(--tadbir-primary)" stopOpacity={0.28} />
+                        <stop offset="95%" stopColor="var(--tadbir-primary)" stopOpacity={0.02} />
                       </linearGradient>
                       <linearGradient id="wholesaleGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#1D7A56" stopOpacity={0.28} />
@@ -372,13 +372,13 @@ export function AdvancedSalesReportPage() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#EDF1F7" vertical={false} />
                     <XAxis
                       dataKey="dateJalali"
-                      tick={{ fontSize: 11, fill: '#6F7A90' }}
+                      tick={{ fontSize: 11, fill: 'var(--tadbir-text-muted)' }}
                       tickFormatter={(v) => toPersianDigits(String(v).slice(5))}
-                      axisLine={{ stroke: '#E3E8F2' }}
+                      axisLine={{ stroke: 'var(--tadbir-border)' }}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fontSize: 11, fill: '#6F7A90' }}
+                      tick={{ fontSize: 11, fill: 'var(--tadbir-text-muted)' }}
                       tickFormatter={(v) => formatCompactToman(Number(v))}
                       axisLine={false}
                       tickLine={false}
@@ -386,8 +386,9 @@ export function AdvancedSalesReportPage() {
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#FFFFFF',
-                        borderColor: '#DCE2EE',
+                        backgroundColor: 'var(--tadbir-glass-elevated)',
+                        borderColor: 'var(--tadbir-glass-border)',
+                        color: 'var(--tadbir-text-primary)',
                         borderRadius: '12px',
                         fontSize: '12px',
                         direction: 'rtl',
@@ -409,7 +410,7 @@ export function AdvancedSalesReportPage() {
                     <Area
                       type="monotone"
                       dataKey="retail"
-                      stroke="#354B7C"
+                      stroke="var(--tadbir-primary)"
                       strokeWidth={2.2}
                       fill="url(#retailGrad)"
                     />
@@ -419,10 +420,10 @@ export function AdvancedSalesReportPage() {
             </div>
 
             {/* Category Breakdown */}
-            <div className="lg:col-span-5 bg-white border border-[#E3E8F2] rounded-2xl p-5 flex flex-col">
+            <div className="lg:col-span-5 ocean-panel p-5 flex flex-col">
               <div className="mb-4">
-                <h2 className="text-[15px] font-bold text-[#171F2E]">سهم فروش بر اساس دسته‌بندی</h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <h2 className="text-[15px] font-bold text-[var(--tadbir-text-primary)]">سهم فروش بر اساس دسته‌بندی</h2>
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   توزیع درآمد خالص و تعداد اقلام فروخته‌شده در هر دسته
                 </p>
               </div>
@@ -434,10 +435,10 @@ export function AdvancedSalesReportPage() {
                     layout="vertical"
                     margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EDF1F7" horizontal={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--tadbir-border)" horizontal={false} />
                     <XAxis
                       type="number"
-                      tick={{ fontSize: 10.5, fill: '#6F7A90' }}
+                      tick={{ fontSize: 10.5, fill: 'var(--tadbir-text-muted)' }}
                       tickFormatter={(v) => formatCompactToman(Number(v))}
                       axisLine={false}
                       tickLine={false}
@@ -445,15 +446,16 @@ export function AdvancedSalesReportPage() {
                     <YAxis
                       type="category"
                       dataKey="categoryName"
-                      tick={{ fontSize: 11, fill: '#3F4A5E' }}
+                      tick={{ fontSize: 11, fill: 'var(--tadbir-text-secondary)' }}
                       width={108}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#FFFFFF',
-                        borderColor: '#DCE2EE',
+                        backgroundColor: 'var(--tadbir-glass-elevated)',
+                        borderColor: 'var(--tadbir-glass-border)',
+                        color: 'var(--tadbir-text-primary)',
                         borderRadius: '12px',
                         fontSize: '12px',
                         direction: 'rtl',
@@ -461,28 +463,28 @@ export function AdvancedSalesReportPage() {
                       }}
                       formatter={(val: unknown) => [formatToman(Number(val ?? 0)), 'فروش خالص']}
                     />
-                    <Bar dataKey="revenue" fill="#354B7C" radius={[0, 6, 6, 0]} barSize={16} />
+                    <Bar dataKey="revenue" fill="var(--tadbir-primary)" radius={[0, 6, 6, 0]} barSize={16} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
 
-              <div className="divide-y divide-[#EFF3FA] border-t border-[#EFF3FA] mt-auto">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)] border-t border-[var(--tadbir-border-subtle)] mt-auto">
                 {report.categoryBreakdown.slice(0, 4).map((cat) => (
                   <div key={cat.categoryId} className="py-2 flex items-center justify-between text-[12.5px]">
                     <div className="min-w-0">
                       <Link
                         to={`/categories/${cat.categoryId}`}
-                        className="font-medium text-[#171F2E] hover:text-[#354B7C] truncate block"
+                        className="font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] truncate block"
                       >
                         {cat.categoryName}
                       </Link>
-                      <span className="text-[11.5px] text-[#6F7A90] tabular-nums">
+                      <span className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums">
                         {formatPersianNumber(cat.unitsSold)} عدد فروش
                       </span>
                     </div>
                     <div className="text-left shrink-0">
-                      <p className="font-semibold text-[#171F2E] tabular-nums">{formatToman(cat.revenue)}</p>
-                      <p className="text-[11px] text-[#354B7C] tabular-nums">
+                      <p className="font-semibold text-[var(--tadbir-text-primary)] tabular-nums">{formatToman(cat.revenue)}</p>
+                      <p className="text-[11px] text-[var(--tadbir-primary-text)] tabular-nums">
                         سهم {formatPersianNumber(cat.sharePercent)}٪
                       </p>
                     </div>
@@ -495,15 +497,15 @@ export function AdvancedSalesReportPage() {
           {/* Bottom Tables: Top Products & Top Buyers */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Top Products */}
-            <div className="bg-white border border-[#E3E8F2] rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#EDF1F7] flex items-center justify-between">
+            <div className="ocean-panel overflow-hidden">
+              <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between">
                 <div>
-                  <h2 className="text-[15px] font-bold text-[#171F2E]">پرفروش‌ترین محصولات دوره</h2>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">مرتب‌سازی بر اساس بیشترین درآمد فروش</p>
+                  <h2 className="text-[15px] font-bold text-[var(--tadbir-text-primary)]">پرفروش‌ترین محصولات دوره</h2>
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">مرتب‌سازی بر اساس بیشترین درآمد فروش</p>
                 </div>
                 <Link
                   to="/products"
-                  className="text-[12.5px] font-medium text-[#354B7C] hover:underline inline-flex items-center gap-1"
+                  className="text-[12.5px] font-medium text-[var(--tadbir-primary-text)] hover:underline inline-flex items-center gap-1"
                 >
                   <span>همه محصولات</span>
                   <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -511,7 +513,7 @@ export function AdvancedSalesReportPage() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-right">
-                  <thead className="bg-[#F7F9FC] text-[12px] text-[#5B657A] border-b border-[#E8ECF4]">
+                  <thead className="bg-[var(--tadbir-glass-subtle)] text-[12px] text-[var(--tadbir-text-secondary)] border-b border-[var(--tadbir-border-subtle)]">
                     <tr>
                       <th className="py-3 px-4 font-medium">محصول</th>
                       <th className="py-3 px-4 font-medium">تعداد فروش</th>
@@ -524,16 +526,16 @@ export function AdvancedSalesReportPage() {
                         <td className="py-3 px-4">
                           <Link
                             to={`/products/${item.productId}`}
-                            className="font-medium text-[#171F2E] hover:text-[#354B7C] block"
+                            className="font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] block"
                           >
                             {item.productName}
                           </Link>
-                          <span className="text-[11.5px] font-mono text-[#7A859C]">{item.sku}</span>
+                          <span className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)]">{item.sku}</span>
                         </td>
                         <td className="py-3 px-4 tabular-nums text-[#3F4A5E]">
                           {formatPersianNumber(item.unitsSold)} عدد
                         </td>
-                        <td className="py-3 px-4 text-left font-semibold text-[#171F2E] tabular-nums">
+                        <td className="py-3 px-4 text-left font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                           {formatToman(item.revenue)}
                         </td>
                       </tr>
@@ -544,15 +546,15 @@ export function AdvancedSalesReportPage() {
             </div>
 
             {/* Top Buyers */}
-            <div className="bg-white border border-[#E3E8F2] rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#EDF1F7] flex items-center justify-between">
+            <div className="ocean-panel overflow-hidden">
+              <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between">
                 <div>
-                  <h2 className="text-[15px] font-bold text-[#171F2E]">برترین مشتریان و فروشگاه‌های همکار</h2>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">عملکرد خرید و نسبت تسویه مالی هر خریدار</p>
+                  <h2 className="text-[15px] font-bold text-[var(--tadbir-text-primary)]">برترین مشتریان و فروشگاه‌های همکار</h2>
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">عملکرد خرید و نسبت تسویه مالی هر خریدار</p>
                 </div>
                 <Link
                   to="/parties"
-                  className="text-[12.5px] font-medium text-[#354B7C] hover:underline inline-flex items-center gap-1"
+                  className="text-[12.5px] font-medium text-[var(--tadbir-primary-text)] hover:underline inline-flex items-center gap-1"
                 >
                   <span>فهرست طرف‌های حساب</span>
                   <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -560,7 +562,7 @@ export function AdvancedSalesReportPage() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-right">
-                  <thead className="bg-[#F7F9FC] text-[12px] text-[#5B657A] border-b border-[#E8ECF4]">
+                  <thead className="bg-[var(--tadbir-glass-subtle)] text-[12px] text-[var(--tadbir-text-secondary)] border-b border-[var(--tadbir-border-subtle)]">
                     <tr>
                       <th className="py-3 px-4 font-medium">نام خریدار</th>
                       <th className="py-3 px-4 font-medium">تعداد فاکتور</th>
@@ -579,7 +581,7 @@ export function AdvancedSalesReportPage() {
                           <td className="py-3 px-4">
                             <Link
                               to={`/parties/${buyer.partyId}`}
-                              className="font-medium text-[#171F2E] hover:text-[#354B7C]"
+                              className="font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)]"
                             >
                               {buyer.partyName}
                             </Link>
@@ -591,16 +593,16 @@ export function AdvancedSalesReportPage() {
                             <span
                               className={`text-[12px] font-medium ${
                                 pct >= 90
-                                  ? 'text-[#1D7A56]'
+                                  ? 'text-[var(--tadbir-success-fg)]'
                                   : pct >= 50
-                                    ? 'text-[#A86B14]'
-                                    : 'text-[#C23B4B]'
+                                    ? 'text-[var(--tadbir-warning-fg)]'
+                                    : 'text-[var(--tadbir-error-fg)]'
                               }`}
                             >
                               {formatPersianNumber(pct)}٪
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-left font-semibold text-[#171F2E] tabular-nums">
+                          <td className="py-3 px-4 text-left font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                             {formatToman(buyer.netSales)}
                           </td>
                         </tr>

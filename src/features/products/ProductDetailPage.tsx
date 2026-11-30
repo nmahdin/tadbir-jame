@@ -107,7 +107,7 @@ export function ProductDetailPage() {
         subtitle={`${product.englishName} · دسته‌بندی: ${product.categoryName}`}
         meta={
           <span className="inline-flex items-center gap-2">
-            <span className="font-mono text-[#171F2E] font-medium">{product.sku}</span>
+            <span className="font-mono text-[var(--tadbir-text-primary)] font-medium">{product.sku}</span>
             <span aria-hidden="true">·</span>
             <StatusText
               tone={
@@ -150,13 +150,13 @@ export function ProductDetailPage() {
       />
 
       {/* Top Operational Summary Strip */}
-      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]">
+      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A]">قیمت فروش خرده‌فروشی</p>
-          <p className="text-[20px] font-semibold text-[#171F2E] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">قیمت فروش خرده‌فروشی</p>
+          <p className="text-[20px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
             {formatToman(product.pricing.retailStandardPrice)}
           </p>
-          <p className="text-[12px] text-[#1D7A56] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-success-fg)] mt-1 tabular-nums">
             {product.pricing.promotionalPrice
               ? `قیمت جشنواره: ${formatToman(product.pricing.promotionalPrice)}`
               : `حاشیه سود ناخالص: ${formatPersianNumber(grossMarginPercent)}٪`}
@@ -164,17 +164,17 @@ export function ProductDetailPage() {
         </div>
 
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A]">موجودی قابل فروش کل</p>
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">موجودی قابل فروش کل</p>
           <p
             className={`text-[20px] font-semibold tabular-nums mt-1.5 ${
               totalStock.availableQty <= product.lowStockThreshold
-                ? 'text-[#A86B14]'
-                : 'text-[#171F2E]'
+                ? 'text-[var(--tadbir-warning-fg)]'
+                : 'text-[var(--tadbir-text-primary)]'
             }`}
           >
             {formatPersianNumber(totalStock.availableQty)} عدد
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
             فیزیکی {formatPersianNumber(totalStock.physicalQty)} · رزرو{' '}
             {formatPersianNumber(totalStock.reservedQty)} · آستانه{' '}
             {formatPersianNumber(product.lowStockThreshold)}
@@ -182,21 +182,21 @@ export function ProductDetailPage() {
         </div>
 
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A]">آخرین قیمت خرید</p>
-          <p className="text-[20px] font-semibold text-[#354B7C] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">آخرین قیمت خرید</p>
+          <p className="text-[20px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums mt-1.5">
             {formatToman(product.pricing.lastPurchasePrice)}
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
             میانگین موزون انبار: {formatToman(product.pricing.averageInventoryValuation)}
           </p>
         </div>
 
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A] dark:text-slate-400">تنوع‌ها و ویژگی‌های متغیر</p>
-          <p className="text-[20px] font-semibold text-[#171F2E] dark:text-slate-100 tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">تنوع‌ها و ویژگی‌های متغیر</p>
+          <p className="text-[20px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
             {formatPersianNumber(variableAttributes.length)} ویژگی متغیر
           </p>
-          <p className="text-[12px] text-[#6F7A90] dark:text-slate-400 mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
             {activeVariants.length > 0
               ? `${formatPersianNumber(activeVariants.length)} تنوع رنگ و اندازه`
               : 'محصول تک‌مدل (بدون تنوع)'}{' '}
@@ -211,7 +211,7 @@ export function ProductDetailPage() {
           {/* Gallery + Description */}
           <section className="woodsy-card p-5 grid grid-cols-1 md:grid-cols-12 gap-6">
             <div className="md:col-span-5 space-y-3">
-              <div className="aspect-square rounded-2xl overflow-hidden border border-[#E3E7F0] bg-[#F5F7FB]">
+              <div className="aspect-square rounded-2xl overflow-hidden border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)]">
                 <ProgressiveImage
                   src={activeImg}
                   alt={product.name}
@@ -227,8 +227,8 @@ export function ProductDetailPage() {
                       onClick={() => setSelectedImage(img)}
                       className={`w-14 h-14 rounded-xl overflow-hidden border shrink-0 cursor-pointer transition-all ${
                         activeImg === img
-                          ? 'border-[#354B7C] ring-2 ring-[#354B7C]/20'
-                          : 'border-[#E3E7F0] opacity-75 hover:opacity-100'
+                          ? 'border-[var(--tadbir-primary)] ring-2 ring-[var(--tadbir-primary)]/20'
+                          : 'border-[var(--tadbir-border-subtle)] opacity-75 hover:opacity-100'
                       }`}
                     >
                       <ProgressiveImage
@@ -244,25 +244,25 @@ export function ProductDetailPage() {
 
             <div className="md:col-span-7 space-y-4">
               <div>
-                <h2 className="text-[15.5px] font-semibold text-[#171F2E] dark:text-slate-100">
+                <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                   معرفی و مشخصات پایه
                 </h2>
-                <p className="text-[13.5px] text-[#535E73] dark:text-slate-300 mt-2 leading-relaxed">
+                <p className="text-[13.5px] text-[var(--tadbir-text-secondary)] mt-2 leading-relaxed">
                   {product.description}
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#EDF0F6] dark:border-slate-800 text-[13px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[var(--tadbir-border-subtle)] text-[13px]">
                 <div>
-                  <span className="text-[#6F7A90] dark:text-slate-400 text-[12px] block">
+                  <span className="text-[var(--tadbir-text-muted)] text-[12px] block">
                     دسته‌بندی محصول
                   </span>
-                  <span className="font-medium text-[#171F2E] dark:text-slate-100">
+                  <span className="font-medium text-[var(--tadbir-text-primary)]">
                     {product.categoryName}
                   </span>
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[#6F7A90] dark:text-slate-400 text-[12px] block">
+                  <span className="text-[var(--tadbir-text-muted)] text-[12px] block">
                     نشانی فروشگاه (Slug)
                   </span>
                   <span
@@ -275,7 +275,7 @@ export function ProductDetailPage() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#EDF0F6] dark:border-slate-800">
+              <div className="pt-3 border-t border-[var(--tadbir-border-subtle)]">
                 <div className="flex items-center justify-between gap-2 mb-2.5">
                   <p className="text-[12.5px] font-semibold text-[#334155] dark:text-slate-200">
                     تنوع‌های رنگ و اندازه
@@ -289,15 +289,15 @@ export function ProductDetailPage() {
                 </div>
 
                 {activeVariants.length === 0 ? (
-                  <div className="py-3 px-3.5 rounded-xl bg-[#F7F9FC] dark:bg-slate-800/60 border border-dashed border-[#DCE2EE] dark:border-slate-700 text-[12.5px] text-[#5B657A] dark:text-slate-400">
-                    این کالا به صورت <strong className="text-[#171F2E] dark:text-slate-100">تک‌مدل (بدون تنوع رنگ و اندازه)</strong> عرضه می‌شود و مستقیم با کد SKU اصلی در فاکتور ثبت می‌گردد.
+                  <div className="py-3 px-3.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-dashed border-[var(--tadbir-control-border)] text-[12.5px] text-[var(--tadbir-text-secondary)]">
+                    این کالا به صورت <strong className="text-[var(--tadbir-text-primary)]">تک‌مدل (بدون تنوع رنگ و اندازه)</strong> عرضه می‌شود و مستقیم با کد SKU اصلی در فاکتور ثبت می‌گردد.
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {activeVariants.map((v) => (
                       <div
                         key={v.id}
-                        className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] py-2 px-3 rounded-xl bg-[#F7F9FC] dark:bg-slate-800/55 border border-[#EDF0F6] dark:border-slate-700/80"
+                        className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] py-2 px-3 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           {v.colorHex && (
@@ -309,7 +309,7 @@ export function ProductDetailPage() {
                             />
                           )}
                           <div className="min-w-0">
-                            <p className="font-medium text-[#171F2E] dark:text-slate-100 truncate">
+                            <p className="font-medium text-[var(--tadbir-text-primary)] truncate">
                               {v.title}
                             </p>
                             <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
@@ -335,7 +335,7 @@ export function ProductDetailPage() {
                               {v.priceDelta > 0 ? `+${formatToman(v.priceDelta)}` : formatToman(v.priceDelta)}
                             </span>
                           )}
-                          <span className="font-mono text-[11.5px] text-[#5B657A] dark:text-slate-400">
+                          <span className="font-mono text-[11.5px] text-[var(--tadbir-text-secondary)]">
                             {v.sku}
                           </span>
                         </div>
@@ -349,43 +349,43 @@ export function ProductDetailPage() {
 
           {/* Dynamic Attributes Section */}
           <section className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6] flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#354B7C]" />
-                <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+                <Layers className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+                <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                   ویژگی‌های فنی و پویا محصول
                 </h2>
               </div>
               <Link
                 to={`/products/${product.id}/edit#attributes`}
-                className="text-[12.5px] font-medium text-[#354B7C] hover:underline"
+                className="text-[12.5px] font-medium text-[var(--tadbir-primary-text)] hover:underline"
               >
                 افزودن یا ویرایش ویژگی‌ها
               </Link>
             </div>
 
             {groupedAttributes.length === 0 ? (
-              <div className="px-5 py-8 text-center text-[13px] text-[#6F7A90]">
+              <div className="px-5 py-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                 ویژگی پویایی برای این محصول ثبت نشده است. از بخش ویرایش محصول می‌توانید ویژگی دلخواه اضافه کنید.
               </div>
             ) : (
-              <div className="divide-y divide-[#EDF0F6]">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {groupedAttributes.map(([groupName, attrs]) => (
                   <div key={groupName} className="p-5 space-y-3">
-                    <h3 className="text-[12.5px] font-semibold text-[#354B7C]">{groupName}</h3>
+                    <h3 className="text-[12.5px] font-semibold text-[var(--tadbir-primary-text)]">{groupName}</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {attrs.map((attr) => (
                         <div
                           key={attr.id}
-                          className="p-3 rounded-xl bg-[#F7F9FC] border border-[#EDF0F6] flex items-start justify-between gap-2"
+                          className="p-3 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] flex items-start justify-between gap-2"
                         >
                           <div>
-                            <p className="text-[12px] text-[#6F7A90]">{attr.label}</p>
-                            <p className="text-[13.5px] font-medium text-[#171F2E] mt-0.5">
+                            <p className="text-[12px] text-[var(--tadbir-text-muted)]">{attr.label}</p>
+                            <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)] mt-0.5">
                               {attr.value}
                             </p>
                           </div>
-                          <span className="text-[11px] text-[#6F7A90] shrink-0">
+                          <span className="text-[11px] text-[var(--tadbir-text-muted)] shrink-0">
                             {attr.showOnStorefront ? 'عمومی' : 'داخلی'}
                           </span>
                         </div>
@@ -399,14 +399,14 @@ export function ProductDetailPage() {
 
           {/* Purchase History Table + Quick Restock CTA */}
           <section className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4 text-[#354B7C]" />
+                <ShoppingBag className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                 <div>
-                  <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+                  <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                     تاریخچه خریدها و تأمین این محصول
                   </h2>
-                  <p className="text-[12px] text-[#6F7A90]">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)]">
                     ثبت خرید جدید بلافاصله موجودی انبار و بهای تمام‌شده را به‌روزرسانی می‌کند.
                   </p>
                 </div>
@@ -422,13 +422,13 @@ export function ProductDetailPage() {
             </div>
 
             {product.pricing.purchaseHistory.length === 0 ? (
-              <div className="px-5 py-8 text-center text-[13px] text-[#6F7A90]">
+              <div className="px-5 py-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                 هنوز سابقه خریدی برای این محصول ثبت نشده است.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-[13px]">
-                  <thead className="bg-[#F7F9FC] border-b border-[#E3E7F0] text-[12px] text-[#5B657A]">
+                  <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
                     <tr>
                       <th className="py-2.5 px-4 text-right font-medium">سند خرید</th>
                       <th className="py-2.5 px-4 text-right font-medium">تأمین‌کننده</th>
@@ -437,23 +437,23 @@ export function ProductDetailPage() {
                       <th className="py-2.5 px-4 text-left font-medium">قیمت واحد خرید</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF0F6]">
+                  <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
                     {product.pricing.purchaseHistory.map((rec) => (
-                      <tr key={rec.id} className="h-[48px] hover:bg-[#F8FAFD]">
-                        <td className="px-4 font-mono text-[#354B7C] font-medium">{rec.invoiceRef}</td>
+                      <tr key={rec.id} className="h-[48px] hover:bg-[var(--tadbir-surface-hover)]">
+                        <td className="px-4 font-mono text-[var(--tadbir-primary-text)] font-medium">{rec.invoiceRef}</td>
                         <td className="px-4">
                           <Link
                             to={`/parties/${rec.supplierId}`}
-                            className="text-[#171F2E] hover:text-[#354B7C] font-medium"
+                            className="text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] font-medium"
                           >
                             {rec.supplierName}
                           </Link>
                         </td>
-                        <td className="px-4 tabular-nums text-[#5B657A]">{rec.dateJalali}</td>
+                        <td className="px-4 tabular-nums text-[var(--tadbir-text-secondary)]">{rec.dateJalali}</td>
                         <td className="px-4 text-center tabular-nums font-medium">
                           {formatPersianNumber(rec.quantityPurchased)} عدد
                         </td>
-                        <td className="px-4 text-left tabular-nums font-semibold text-[#171F2E]">
+                        <td className="px-4 text-left tabular-nums font-semibold text-[var(--tadbir-text-primary)]">
                           {formatToman(rec.unitCost)}
                         </td>
                       </tr>
@@ -469,26 +469,26 @@ export function ProductDetailPage() {
         <div className="lg:col-span-4 space-y-6">
           {/* Warehouse Breakdown */}
           <section className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6] flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Warehouse className="w-4 h-4 text-[#354B7C]" />
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">موجودی به تفکیک انبار</h2>
+                <Warehouse className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">موجودی به تفکیک انبار</h2>
               </div>
-              <Link to="/inventory" className="text-[12px] text-[#354B7C] hover:underline">
+              <Link to="/inventory" className="text-[12px] text-[var(--tadbir-primary-text)] hover:underline">
                 انتقال انبار
               </Link>
             </div>
-            <div className="divide-y divide-[#EDF0F6]">
+            <div className="divide-y divide-[var(--tadbir-border-subtle)]">
               {warehouseStocks.map(({ warehouse, stock }) => (
                 <div key={warehouse.id} className="px-5 py-3.5 flex items-center justify-between">
                   <div>
-                    <p className="text-[13px] font-medium text-[#171F2E]">{warehouse.name}</p>
-                    <p className="text-[11.5px] text-[#6F7A90] tabular-nums mt-0.5">
+                    <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)]">{warehouse.name}</p>
+                    <p className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums mt-0.5">
                       فیزیکی: {formatPersianNumber(stock.physicalQty)} · رزرو:{' '}
                       {formatPersianNumber(stock.reservedQty)}
                     </p>
                   </div>
-                  <span className="text-[14px] font-semibold text-[#354B7C] tabular-nums">
+                  <span className="text-[14px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums">
                     {formatPersianNumber(stock.availableQty)} قابل فروش
                   </span>
                 </div>
@@ -498,19 +498,19 @@ export function ProductDetailPage() {
 
           {/* Pricing Matrix Snapshot */}
           <section className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6] flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Tag className="w-4 h-4 text-[#354B7C]" />
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">ساختار قیمت‌گذاری</h2>
+                <Tag className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">ساختار قیمت‌گذاری</h2>
               </div>
-              <Link to="/pricing" className="text-[12px] text-[#354B7C] hover:underline">
+              <Link to="/pricing" className="text-[12px] text-[var(--tadbir-primary-text)] hover:underline">
                 شبیه‌ساز قیمت
               </Link>
             </div>
             <div className="p-5 space-y-3 text-[13px]">
               <div className="flex items-center justify-between">
-                <span className="text-[#5B657A]">خرده‌فروشی استاندارد</span>
-                <span className="font-semibold text-[#171F2E] tabular-nums">
+                <span className="text-[var(--tadbir-text-secondary)]">خرده‌فروشی استاندارد</span>
+                <span className="font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                   {formatToman(product.pricing.retailStandardPrice)}
                 </span>
               </div>
@@ -518,8 +518,8 @@ export function ProductDetailPage() {
                 .filter((pl) => pl.channel === 'wholesale')
                 .map((pl) => (
                   <div key={pl.id} className="flex items-center justify-between">
-                    <span className="text-[#5B657A]">{pl.name}</span>
-                    <span className="font-medium text-[#171F2E] tabular-nums">
+                    <span className="text-[var(--tadbir-text-secondary)]">{pl.name}</span>
+                    <span className="font-medium text-[var(--tadbir-text-primary)] tabular-nums">
                       {product.pricing.wholesalePartnerPrices[pl.id]
                         ? formatToman(product.pricing.wholesalePartnerPrices[pl.id])
                         : '—'}
@@ -528,12 +528,12 @@ export function ProductDetailPage() {
                 ))}
 
               {product.pricing.quantityTiers.length > 0 && (
-                <div className="pt-3 border-t border-[#EDF0F6] space-y-1.5">
-                  <p className="text-[12px] font-medium text-[#354B7C]">پله‌های تعدادی</p>
+                <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] space-y-1.5">
+                  <p className="text-[12px] font-medium text-[var(--tadbir-primary-text)]">پله‌های تعدادی</p>
                   {product.pricing.quantityTiers.map((tier, idx) => (
                     <div key={idx} className="flex items-center justify-between text-[12.5px]">
-                      <span className="text-[#5B657A]">{tier.label}</span>
-                      <span className="tabular-nums font-medium text-[#171F2E]">
+                      <span className="text-[var(--tadbir-text-secondary)]">{tier.label}</span>
+                      <span className="tabular-nums font-medium text-[var(--tadbir-text-primary)]">
                         {formatToman(tier.unitPrice)}
                       </span>
                     </div>
@@ -542,17 +542,17 @@ export function ProductDetailPage() {
               )}
 
               {product.pricing.customerNegotiatedPrices.length > 0 && (
-                <div className="pt-3 border-t border-[#EDF0F6] space-y-1.5">
-                  <p className="text-[12px] font-medium text-[#354B7C]">قیمت‌های توافقی مشتریان</p>
+                <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] space-y-1.5">
+                  <p className="text-[12px] font-medium text-[var(--tadbir-primary-text)]">قیمت‌های توافقی مشتریان</p>
                   {product.pricing.customerNegotiatedPrices.map((np) => (
                     <div key={np.partyId} className="flex items-center justify-between text-[12.5px]">
                       <Link
                         to={`/parties/${np.partyId}`}
-                        className="text-[#354B7C] hover:underline truncate"
+                        className="text-[var(--tadbir-primary-text)] hover:underline truncate"
                       >
                         {np.partyName}
                       </Link>
-                      <span className="tabular-nums font-semibold text-[#1D7A56] shrink-0">
+                      <span className="tabular-nums font-semibold text-[var(--tadbir-success-fg)] shrink-0">
                         {formatToman(np.unitPrice)}
                       </span>
                     </div>
@@ -564,25 +564,25 @@ export function ProductDetailPage() {
 
           {/* Recent Stock Movements */}
           <section className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6]">
-              <h2 className="text-[15px] font-semibold text-[#171F2E]">آخرین گردش‌های انبار</h2>
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)]">
+              <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">آخرین گردش‌های انبار</h2>
             </div>
-            <div className="divide-y divide-[#EDF0F6]">
+            <div className="divide-y divide-[var(--tadbir-border-subtle)]">
               {productMovements.length === 0 ? (
-                <p className="px-5 py-5 text-[12.5px] text-[#6F7A90]">گردشی ثبت نشده است.</p>
+                <p className="px-5 py-5 text-[12.5px] text-[var(--tadbir-text-muted)]">گردشی ثبت نشده است.</p>
               ) : (
                 productMovements.map((mv) => (
                   <div key={mv.id} className="px-5 py-3 flex items-center justify-between gap-2 text-[12.5px]">
                     <div className="min-w-0">
-                      <p className="text-[#171F2E] font-medium truncate">{mv.note}</p>
-                      <p className="text-[11.5px] text-[#6F7A90] mt-0.5">
+                      <p className="text-[var(--tadbir-text-primary)] font-medium truncate">{mv.note}</p>
+                      <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                         {mv.warehouseName} · {mv.dateJalali}
                       </p>
                     </div>
                     <span
                       dir="ltr"
                       className={`font-semibold tabular-nums shrink-0 ${
-                        mv.quantityDelta > 0 ? 'text-[#1D7A56]' : 'text-[#C23B4B]'
+                        mv.quantityDelta > 0 ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-error-fg)]'
                       }`}
                     >
                       {mv.quantityDelta > 0 ? `+${formatPersianNumber(mv.quantityDelta)}` : formatPersianNumber(mv.quantityDelta)}

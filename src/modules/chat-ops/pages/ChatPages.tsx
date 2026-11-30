@@ -465,7 +465,7 @@ export const ChatWorkspacePage: React.FC = () => {
                     return (
                       <div
                         key={msg.id}
-                        className="p-3 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-2"
+                        className="p-3 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[var(--tadbir-glass-surface)] space-y-2"
                       >
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <div className="flex items-center gap-2 min-w-0">

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -14,7 +14,10 @@ import type { RegistryNavGroup, RegistryNavItem } from '../../core/navigation/na
 import type { Workspace } from '../../core/types';
 import { getNavIcon } from './navIcons';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
-import { SOFT_SPRING } from '../ui/motionPresets';
+import {
+  OCEAN_ACCORDION_MOTION,
+  OCEAN_TAB_INDICATOR_TRANSITION,
+} from '../ui/motionPresets';
 
 interface ModuleLocalSidebarProps {
   shell: ActiveModuleShellModel;
@@ -65,6 +68,12 @@ export const ModuleLocalSidebar: React.FC<ModuleLocalSidebarProps> = ({
 }) => {
   const ModuleIcon = getNavIcon(shell.iconKey);
   const PrimaryCtaIcon = getNavIcon(shell.primaryCta.iconKey);
+  const prefersReducedMotion = useReducedMotion();
+  const activeIndicatorLayoutId = prefersReducedMotion
+    ? undefined
+    : isMobile
+      ? 'module-local-active-mobile'
+      : 'module-local-active';
 
   return (
     <div
@@ -171,7 +180,7 @@ export const ModuleLocalSidebar: React.FC<ModuleLocalSidebarProps> = ({
             aria-label={shell.primaryCta.menuTitle}
             aria-expanded={quickActionOpen}
             aria-haspopup="menu"
-            className="btn-brand-primary w-10 h-10 rounded-2xl flex items-center justify-center transition-all duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="btn-brand-primary w-10 h-10 rounded-2xl flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
           >
             <PrimaryCtaIcon className="w-4 h-4" />
           </button>
@@ -254,10 +263,8 @@ export const ModuleLocalSidebar: React.FC<ModuleLocalSidebarProps> = ({
                   <>
                     {isActive && (
                       <motion.span
-                        layoutId={
-                          isMobile ? 'module-local-active-mobile' : 'module-local-active'
-                        }
-                        transition={SOFT_SPRING}
+                        layoutId={activeIndicatorLayoutId}
+                        transition={prefersReducedMotion ? { duration: 0 } : OCEAN_TAB_INDICATOR_TRANSITION}
                         className="absolute inset-0 rounded-2xl bg-[var(--tadbir-surface-selected)] ring-1 ring-[var(--tadbir-primary-border)] pointer-events-none"
                       />
                     )}
@@ -329,10 +336,7 @@ export const ModuleLocalSidebar: React.FC<ModuleLocalSidebarProps> = ({
               <AnimatePresence initial={false}>
                 {!isCollapsed && isExpanded && (
                   <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    {...OCEAN_ACCORDION_MOTION}
                     className="overflow-hidden"
                   >
                     <div className="mr-4 pr-2.5 pl-0.5 py-0.5 space-y-0.5 border-r border-[var(--tadbir-border)]">
@@ -343,7 +347,7 @@ export const ModuleLocalSidebar: React.FC<ModuleLocalSidebarProps> = ({
                           end={item.end}
                           onClick={() => onNavItemClick(item)}
                           className={({ isActive }) =>
-                            `relative flex items-center justify-between gap-2 min-h-[36px] px-2.5 rounded-xl text-[12.5px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
+                            `relative flex items-center justify-between gap-2 min-h-[36px] px-2.5 rounded-xl text-[12.5px] transition-colors duration-[120ms] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] ${
                               isActive
                                 ? 'text-[var(--tadbir-primary-text)] font-semibold'
                                 : 'text-[var(--tadbir-text-secondary)] sidebar-nav-hover'
@@ -354,10 +358,10 @@ export const ModuleLocalSidebar: React.FC<ModuleLocalSidebarProps> = ({
                             <>
                               {isActive && (
                                 <motion.span
-                                  layoutId={
-                                    isMobile ? 'module-local-active-mobile' : 'module-local-active'
+                                  layoutId={activeIndicatorLayoutId}
+                                  transition={
+                                    prefersReducedMotion ? { duration: 0 } : OCEAN_TAB_INDICATOR_TRANSITION
                                   }
-                                  transition={SOFT_SPRING}
                                   className="absolute inset-0 rounded-xl bg-[var(--tadbir-surface-selected)] ring-1 ring-[var(--tadbir-primary-border)] pointer-events-none"
                                 />
                               )}

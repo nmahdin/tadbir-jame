@@ -20,9 +20,9 @@ export function ProductThumb({ src, alt, size = 'md', className = '' }: ProductT
     <ProgressiveImage
       src={src}
       alt={alt}
-      containerClassName={`${SIZE_MAP[size]} border border-[#E3E7F0] shrink-0 ${className}`}
+      containerClassName={`${SIZE_MAP[size]} border border-[var(--tadbir-border)] shrink-0 ${className}`}
       className="hover:scale-[1.04]"
-      fallbackIcon={<Boxes className={size === 'lg' ? 'w-7 h-7 text-[#5B657A]' : 'w-4 h-4 text-[#5B657A]'} />}
+      fallbackIcon={<Boxes className={size === 'lg' ? 'w-7 h-7 text-[var(--tadbir-text-secondary)]' : 'w-4 h-4 text-[var(--tadbir-text-secondary)]'} />}
     />
   );
 }

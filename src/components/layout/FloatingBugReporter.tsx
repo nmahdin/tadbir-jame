@@ -37,7 +37,7 @@ import { Button } from '../ui/Button';
 import { Field, Input, Textarea } from '../ui/Input';
 import { Modal } from '../ui/Modal';
 import { ToggleSwitch } from '../ui/ToggleSwitch';
-import { SILK_EASE, TACTILE_SPRING } from '../ui/motionPresets';
+import { OCEAN_TOOLTIP_MOTION } from '../ui/motionPresets';
 
 interface FloatingBugReporterProps {
   themeMode: 'light' | 'dark';
@@ -234,35 +234,29 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
-        <motion.button
+        <button
           type="button"
           onClick={handleOpenModal}
           aria-label="گزارش خطا و باگ سامانه"
           title="گزارش خطا و باگ"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.94 }}
-          transition={TACTILE_SPRING}
-          className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/95 dark:bg-[#17233F]/95 backdrop-blur-md border border-[#DCE4F5] dark:border-slate-700/80 text-[#E11D48] dark:text-rose-400 hover:bg-[#FFF1F2] dark:hover:bg-rose-500/20 shadow-[0_10px_28px_-8px_rgba(30,58,138,0.22)] dark:shadow-[0_14px_32px_-8px_rgba(0,0,0,0.65)] flex items-center justify-center transition-colors cursor-pointer"
+          className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ocean-glass-overlay text-[var(--tadbir-error-icon)] hover:bg-[var(--tadbir-error-bg)] flex items-center justify-center transition-colors duration-[140ms] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)]"
         >
           <Bug className="w-5 h-5" />
           {openReportsCount > 0 && (
             <span
               aria-label={`${formatPersianNumber(openReportsCount)} گزارش باز`}
-              className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[#E11D48] text-white text-[10.5px] font-bold tabular-nums flex items-center justify-center ring-2 ring-white dark:ring-[#090F1F]"
+              className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[var(--tadbir-control-border-error)] text-white text-[10.5px] font-bold tabular-nums flex items-center justify-center ring-2 ring-[var(--tadbir-canvas)]"
             >
               {formatPersianNumber(openReportsCount)}
             </span>
           )}
-        </motion.button>
+        </button>
 
         <AnimatePresence>
           {hovered && !open && (
             <motion.div
-              initial={{ opacity: 0, x: -6, scale: 0.96 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: -6, scale: 0.96 }}
-              transition={{ duration: 0.17, ease: SILK_EASE }}
-              className="pointer-events-none absolute left-full ml-2.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0F172A]/95 dark:bg-[#1E293B] text-white text-[12px] font-medium shadow-[0_12px_28px_-8px_rgba(15,23,42,0.45)] border border-white/10 whitespace-nowrap"
+              {...OCEAN_TOOLTIP_MOTION}
+              className="pointer-events-none absolute left-full ml-2.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0F172A]/95 dark:bg-[#19294B] text-white text-[12px] font-medium shadow-[0_12px_28px_-8px_rgba(15,23,42,0.45)] border border-white/10 whitespace-nowrap"
             >
               <span>گزارش خطا و باگ</span>
               <span className="text-[10.5px] text-rose-300">· {currentPageLabel}</span>
@@ -362,7 +356,7 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
           <form id="global-bug-report-form" onSubmit={handleSubmit} className="space-y-4">
             {/* Category Grid */}
             <div className="space-y-1.5">
-              <label className="text-[12.5px] font-medium text-[#3A4458] dark:text-slate-300">
+              <label className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
                 نوع گزارش
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -376,8 +370,8 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
                       onClick={() => setCategory(opt.id)}
                       className={`p-2.5 rounded-xl border text-[12px] font-medium flex flex-col items-center gap-1.5 transition-colors cursor-pointer ${
                         active
-                          ? 'border-[#2563EB] bg-[#EFF6FF] dark:bg-blue-500/20 text-[#1D4ED8] dark:text-blue-200'
-                          : 'border-[#DCE2EE] dark:border-slate-700/80 bg-white dark:bg-[#111A2B] text-[#475569] dark:text-slate-300 hover:bg-[#F4F7FE] dark:hover:bg-slate-800/70'
+                          ? 'border-[var(--tadbir-primary)] bg-[var(--tadbir-surface-selected)] text-[var(--tadbir-primary-text)]'
+                          : 'border-[var(--tadbir-control-border)] bg-[var(--tadbir-control-bg)] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)]'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -390,7 +384,7 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
 
             {/* Severity Row */}
             <div className="space-y-1.5">
-              <label className="text-[12.5px] font-medium text-[#3A4458] dark:text-slate-300">
+              <label className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
                 شدت و اولویت خطا
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -404,7 +398,7 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
                       className={`h-9 rounded-xl border text-[12px] font-semibold transition-colors cursor-pointer ${
                         active
                           ? opt.activeClass
-                          : 'border-[#DCE2EE] dark:border-slate-700/80 bg-white dark:bg-[#111A2B] text-[#64748B] dark:text-slate-400 hover:bg-[#F4F7FE] dark:hover:bg-slate-800/70'
+                          : 'border-[var(--tadbir-control-border)] bg-[var(--tadbir-control-bg)] text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)]'
                       }`}
                     >
                       {opt.label}
@@ -450,24 +444,24 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
             </Field>
 
             {/* Optional Screenshot Attachment */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-[#CBD5E1] dark:border-slate-700 bg-[#FAFBFD] dark:bg-[#0F172A]/60 px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3.5 py-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
                 {screenshotDataUrl ? (
                   <img
                     src={screenshotDataUrl}
                     alt="پیش‌نمایش اسکرین‌شات"
-                    className="w-10 h-10 rounded-lg object-cover border border-[#DCE2EE] dark:border-slate-700 shrink-0"
+                    className="w-10 h-10 rounded-lg object-cover border border-[var(--tadbir-border)] shrink-0"
                   />
                 ) : (
-                  <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] dark:bg-blue-500/15 text-[#2563EB] dark:text-blue-300 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] flex items-center justify-center shrink-0">
                     <ImagePlus className="w-4 h-4" />
                   </div>
                 )}
                 <div className="min-w-0">
-                  <p className="text-[12px] font-semibold text-[#0F172A] dark:text-slate-100 truncate">
+                  <p className="text-[12px] font-semibold text-[var(--tadbir-text-primary)] truncate">
                     {screenshotName ?? 'پیوست تصویر از صفحه خطا (اختیاری)'}
                   </p>
-                  <p className="text-[11px] text-[#64748B] dark:text-slate-400">
+                  <p className="text-[11px] text-[var(--tadbir-text-muted)]">
                     فرمت‌های PNG، JPG یا WebP
                   </p>
                 </div>
@@ -496,7 +490,7 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
                       setScreenshotName(undefined);
                       setScreenshotDataUrl(undefined);
                     }}
-                    className="w-8 h-8 rounded-xl text-[#64748B] hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 flex items-center justify-center cursor-pointer"
+                    className="w-8 h-8 rounded-xl text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] flex items-center justify-center cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -505,10 +499,10 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
             </div>
 
             {/* Auto-Captured Technical Diagnostic Strip */}
-            <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A]/70 p-3.5 space-y-2.5">
+            <div className="rounded-2xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-[12px] font-semibold text-[#0F172A] dark:text-slate-100">
-                  <Monitor className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
+                <div className="flex items-center gap-2 text-[12px] font-semibold text-[var(--tadbir-text-primary)]">
+                  <Monitor className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
                   <span>ضمیمه خودکار اطلاعات فنی صفحه</span>
                 </div>
                 <ToggleSwitch
@@ -518,12 +512,12 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
                 />
               </div>
               {includeDiagnostics && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#64748B] dark:text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--tadbir-text-muted)]">
                   <span>
-                    بخش: <strong className="text-[#334155] dark:text-slate-200">{currentPageLabel}</strong>
+                    بخش: <strong className="text-[var(--tadbir-text-secondary)]">{currentPageLabel}</strong>
                   </span>
                   <span>·</span>
-                  <span dir="ltr" className="font-mono text-[#2563EB] dark:text-blue-300">
+                  <span dir="ltr" className="font-mono text-[var(--tadbir-primary-text)]">
                     {location.pathname}
                   </span>
                   <span>·</span>
@@ -539,7 +533,7 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
             {formError && (
               <div
                 role="alert"
-                className="rounded-xl bg-[#FDF1F2] dark:bg-rose-500/15 border border-[#F1CDD2] dark:border-rose-500/30 px-3.5 py-2.5 text-[12.5px] text-[#A83240] dark:text-rose-200"
+                className="rounded-xl bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] px-3.5 py-2.5 text-[12.5px] text-[var(--tadbir-error-fg)]"
               >
                 {formError}
               </div>

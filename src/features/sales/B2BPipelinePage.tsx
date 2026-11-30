@@ -162,48 +162,48 @@ export function B2BPipelinePage() {
       {/* 4-Column Funnel KPI Strip */}
       <section
         aria-label="شاخص‌های قیف فروش همکاران"
-        className="woodsy-card overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]"
+        className="woodsy-card overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]"
       >
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A]">در آستانه تبدیل (مرحله نمونه)</p>
-          <p className="text-[21px] font-bold text-[#354B7C] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">در آستانه تبدیل (مرحله نمونه)</p>
+          <p className="text-[21px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1.5">
             {formatPersianNumber(metrics.nearConversionCount)} فروشگاه
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
             پتانسیل ماهانه: {formatToman(metrics.nearConversionVolume)}
           </p>
         </div>
 
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A]">ارزش کل پتانسیل قیف (ماهانه)</p>
-          <p className="text-[21px] font-bold text-[#171F2E] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">ارزش کل پتانسیل قیف (ماهانه)</p>
+          <p className="text-[21px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
             {formatToman(metrics.totalEstimatedMonthlyVolume)}
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
             در {formatPersianNumber(metrics.activeProspects)} مذاکره فعال باز
           </p>
         </div>
 
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A]">تبدیل‌شده به همکار فعال</p>
-          <p className="text-[21px] font-bold text-[#1D7A56] tabular-nums mt-1.5">
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">تبدیل‌شده به همکار فعال</p>
+          <p className="text-[21px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1.5">
             {formatPersianNumber(metrics.convertedCount)} فروشگاه
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
             نرخ تبدیل کل قیف: {formatPersianNumber(metrics.conversionRatePercent)}٪
           </p>
         </div>
 
         <div className="p-5">
-          <p className="text-[12.5px] text-[#5B657A]">مراحل در حال پیگیری</p>
-          <p className="text-[13px] font-medium text-[#171F2E] tabular-nums mt-2 space-x-2 space-x-reverse">
+          <p className="text-[12.5px] text-[var(--tadbir-text-secondary)]">مراحل در حال پیگیری</p>
+          <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)] tabular-nums mt-2 space-x-2 space-x-reverse">
             <span>تماس: {formatPersianNumber(metrics.countsByStage.initial_contact)}</span>
-            <span className="text-[#CBD3E3]">·</span>
+            <span className="text-[var(--tadbir-text-disabled)]">·</span>
             <span>کاتالوگ: {formatPersianNumber(metrics.countsByStage.catalog_sent)}</span>
-            <span className="text-[#CBD3E3]">·</span>
+            <span className="text-[var(--tadbir-text-disabled)]">·</span>
             <span>نمونه: {formatPersianNumber(metrics.countsByStage.sample_sent)}</span>
           </p>
-          <p className="text-[12px] text-[#6F7A90] mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1">
             اولویت پیگیری تیم با مرحله ارسال نمونه است
           </p>
         </div>
@@ -213,13 +213,13 @@ export function B2BPipelinePage() {
       <div className="woodsy-card p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
           <div className="relative flex-1 min-w-[220px] max-w-sm">
-            <Search className="w-4 h-4 text-[#7A859C] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[var(--tadbir-text-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو بر اساس نام فروشگاه، شهر یا رابط..."
-              className="w-full h-9 pr-9 pl-3 rounded-xl bg-[#F7F9FC] border border-[#DCE2EE] text-[13px] text-[#171F2E] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+              className="w-full h-9 pr-9 pl-3 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-control-border)] text-[13px] text-[var(--tadbir-text-primary)] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
           <div className="w-48">
@@ -260,45 +260,45 @@ export function B2BPipelinePage() {
             return (
               <div
                 key={stage.id}
-                className="bg-[#F8FAFD] border border-[#E3E7F0] rounded-2xl flex flex-col min-h-[380px]"
+                className="bg-[#F8FAFD] border border-[var(--tadbir-border-subtle)] rounded-2xl flex flex-col min-h-[380px]"
               >
-                <div className="px-4 py-3.5 border-b border-[#E6EAF3] bg-white rounded-t-2xl">
+                <div className="px-4 py-3.5 border-b border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface)] rounded-t-2xl">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
                         className={`w-6 h-6 rounded-lg text-[11.5px] font-bold tabular-nums flex items-center justify-center shrink-0 ${
                           isWon
-                            ? 'bg-[#EAF6F0] text-[#1D7A56]'
+                            ? 'bg-[#EAF6F0] text-[var(--tadbir-success-fg)]'
                             : isNearWin
-                              ? 'bg-[#E8EFFA] text-[#354B7C]'
-                              : 'bg-[#EFF3FA] text-[#535E73]'
+                              ? 'bg-[#E8EFFA] text-[var(--tadbir-primary-text)]'
+                              : 'bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-text-secondary)]'
                         }`}
                       >
                         {formatPersianNumber(stageIdx + 1)}
                       </span>
-                      <h3 className="text-[13.5px] font-bold text-[#171F2E] truncate">
+                      <h3 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)] truncate">
                         {stage.label}
                       </h3>
                     </div>
-                    <span className="text-[12px] font-semibold text-[#354B7C] tabular-nums shrink-0">
+                    <span className="text-[12px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums shrink-0">
                       {formatPersianNumber(stageLeads.length)}
                     </span>
                   </div>
-                  <p className="text-[11.5px] text-[#6F7A90] mt-1 tabular-nums">
+                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-1 tabular-nums">
                     برآورد ماهانه: {formatToman(stageVolume)}
                   </p>
                 </div>
 
                 <div className="p-3 space-y-3 flex-1">
                   {stageLeads.length === 0 ? (
-                    <div className="py-10 px-3 text-center text-[12px] text-[#7A859C] border border-dashed border-[#DCE2EE] rounded-xl">
+                    <div className="py-10 px-3 text-center text-[12px] text-[var(--tadbir-text-muted)] border border-dashed border-[var(--tadbir-control-border)] rounded-xl">
                       سرنخی در این مرحله قرار ندارد
                     </div>
                   ) : (
                     stageLeads.map((lead) => (
                       <article
                         key={lead.id}
-                        className="bg-white border border-[#E3E7F0] hover:border-[#C4CEDF] rounded-xl p-3.5 space-y-2.5 transition-all shadow-[0_1px_2px_rgba(23,31,46,0.03)]"
+                        className="bg-[var(--tadbir-glass-surface)] border border-[var(--tadbir-border-subtle)] hover:border-[#C4CEDF] rounded-xl p-3.5 space-y-2.5 transition-all shadow-[0_1px_2px_rgba(23,31,46,0.03)]"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <button
@@ -309,10 +309,10 @@ export function B2BPipelinePage() {
                             }}
                             className="text-right min-w-0 cursor-pointer group"
                           >
-                            <p className="text-[13.5px] font-semibold text-[#171F2E] group-hover:text-[#354B7C] leading-snug">
+                            <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)] group-hover:text-[var(--tadbir-primary-text)] leading-snug">
                               {lead.storeName}
                             </p>
-                            <p className="text-[11.5px] text-[#6F7A90] mt-0.5 flex items-center gap-1.5">
+                            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] mt-0.5 flex items-center gap-1.5">
                               <span>{lead.storeType}</span>
                               <span>·</span>
                               <span className="inline-flex items-center gap-0.5">
@@ -321,37 +321,37 @@ export function B2BPipelinePage() {
                               </span>
                             </p>
                           </button>
-                          <span className="font-mono text-[10.5px] text-[#7A859C] shrink-0" dir="ltr">
+                          <span className="font-mono text-[10.5px] text-[var(--tadbir-text-muted)] shrink-0" dir="ltr">
                             {lead.code}
                           </span>
                         </div>
 
-                        <div className="text-[12px] text-[#535E73] space-y-1 pt-1 border-t border-[#F1F4F9]">
+                        <div className="text-[12px] text-[var(--tadbir-text-secondary)] space-y-1 pt-1 border-t border-[#F1F4F9]">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[#6F7A90]">رابط:</span>
-                            <span className="font-medium text-[#171F2E] truncate">
+                            <span className="text-[var(--tadbir-text-muted)]">رابط:</span>
+                            <span className="font-medium text-[var(--tadbir-text-primary)] truncate">
                               {lead.contactPerson}
                             </span>
                           </div>
                           <div className="flex items-center justify-between gap-2 tabular-nums">
-                            <span className="text-[#6F7A90]">تخمین ماهانه:</span>
-                            <span className="font-semibold text-[#354B7C]">
+                            <span className="text-[var(--tadbir-text-muted)]">تخمین ماهانه:</span>
+                            <span className="font-semibold text-[var(--tadbir-primary-text)]">
                               {formatToman(lead.estimatedMonthlyOrderToman)}
                             </span>
                           </div>
                           <div className="flex items-center justify-between gap-2 tabular-nums">
-                            <span className="text-[#6F7A90] inline-flex items-center gap-1">
+                            <span className="text-[var(--tadbir-text-muted)] inline-flex items-center gap-1">
                               <CalendarClock className="w-3 h-3" />
                               پیگیری بعدی:
                             </span>
-                            <span className="font-medium text-[#A86B14]">
+                            <span className="font-medium text-[var(--tadbir-warning-fg)]">
                               {lead.nextFollowUpJalali}
                             </span>
                           </div>
                         </div>
 
                         {lead.sampleItemsSummary && (
-                          <p className="text-[11.5px] text-[#354B7C] bg-[#F5F8FD] border border-[#E1E8F6] rounded-lg px-2.5 py-1.5 leading-relaxed">
+                          <p className="text-[11.5px] text-[var(--tadbir-primary-text)] bg-[#F5F8FD] border border-[#E1E8F6] rounded-lg px-2.5 py-1.5 leading-relaxed">
                             نمونه ارسالی: {lead.sampleItemsSummary}
                           </p>
                         )}
@@ -363,7 +363,7 @@ export function B2BPipelinePage() {
                               setSelectedLeadId(lead.id);
                               setNewFollowUpDate(lead.nextFollowUpJalali);
                             }}
-                            className="text-[11.5px] font-medium text-[#5B657A] hover:text-[#354B7C] inline-flex items-center gap-1 cursor-pointer"
+                            className="text-[11.5px] font-medium text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-primary-text)] inline-flex items-center gap-1 cursor-pointer"
                           >
                             <MessageSquarePlus className="w-3.5 h-3.5" />
                             <span>جزئیات ({formatPersianNumber(lead.notes.length)})</span>
@@ -412,7 +412,7 @@ export function B2BPipelinePage() {
         <section className="woodsy-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
-              <thead className="bg-[#F7F9FC] border-b border-[#E3E7F0] text-[12px] text-[#5B657A]">
+              <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
                 <tr>
                   <th className="py-3 px-4 text-right font-medium">فروشگاه و نوع</th>
                   <th className="py-3 px-4 text-right font-medium">رابط و شهر</th>
@@ -422,18 +422,18 @@ export function B2BPipelinePage() {
                   <th className="py-3 px-4 text-left font-medium">عملیات</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF0F6]">
+              <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {filteredLeads.map((lead) => (
-                  <tr key={lead.id} className="hover:bg-[#F8FAFD] transition-colors">
+                  <tr key={lead.id} className="hover:bg-[var(--tadbir-surface-hover)] transition-colors">
                     <td className="py-3 px-4">
-                      <p className="font-semibold text-[#171F2E]">{lead.storeName}</p>
-                      <p className="text-[11.5px] text-[#6F7A90]">
+                      <p className="font-semibold text-[var(--tadbir-text-primary)]">{lead.storeName}</p>
+                      <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                         {lead.storeType} · <span className="font-mono">{lead.code}</span>
                       </p>
                     </td>
                     <td className="py-3 px-4">
-                      <p className="text-[#171F2E]">{lead.contactPerson}</p>
-                      <p className="text-[11.5px] text-[#6F7A90] tabular-nums">
+                      <p className="text-[var(--tadbir-text-primary)]">{lead.contactPerson}</p>
+                      <p className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums">
                         {lead.city} · {lead.phone}
                       </p>
                     </td>
@@ -450,10 +450,10 @@ export function B2BPipelinePage() {
                         />
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-left tabular-nums font-semibold text-[#354B7C] whitespace-nowrap">
+                    <td className="py-3 px-4 text-left tabular-nums font-semibold text-[var(--tadbir-primary-text)] whitespace-nowrap">
                       {formatToman(lead.estimatedMonthlyOrderToman)}
                     </td>
-                    <td className="py-3 px-4 tabular-nums text-[#535E73] whitespace-nowrap">
+                    <td className="py-3 px-4 tabular-nums text-[var(--tadbir-text-secondary)] whitespace-nowrap">
                       {lead.nextFollowUpJalali}
                     </td>
                     <td className="py-3 px-4 text-left whitespace-nowrap">
@@ -502,17 +502,17 @@ export function B2BPipelinePage() {
         <div className="space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">نام فروشگاه / مرکز</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">نام فروشگاه / مرکز</label>
               <input
                 type="text"
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
                 placeholder="مثلاً: شهر کتاب کودک اندیشه"
-                className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">نوع کسب‌وکار</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">نوع کسب‌وکار</label>
               <CustomSelect
                 value={storeType}
                 onChange={(v) => setStoreType(v as B2BPipelineLead['storeType'])}
@@ -523,40 +523,40 @@ export function B2BPipelinePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">نام فرد رابط / مدیر</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">نام فرد رابط / مدیر</label>
               <input
                 type="text"
                 value={contactPerson}
                 onChange={(e) => setContactPerson(e.target.value)}
                 placeholder="نام و نام خانوادگی"
-                className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">شماره تماس</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">شماره تماس</label>
               <input
                 type="text"
                 dir="ltr"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="0912..."
-                className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] text-left focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] text-left focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">شهر</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">شهر</label>
               <input
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">
                 برآورد خرید ماهانه (تومان)
               </label>
               <input
@@ -564,18 +564,18 @@ export function B2BPipelinePage() {
                 dir="ltr"
                 value={estimatedMonthly > 0 ? formatPersianNumber(estimatedMonthly) : ''}
                 onChange={(e) => setEstimatedMonthly(parseIntegerInput(e.target.value))}
-                className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] text-left tabular-nums focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] text-left tabular-nums focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">تاریخ پیگیری بعدی</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">تاریخ پیگیری بعدی</label>
               <JalaliDatePicker value={nextFollowUp} onChange={setNextFollowUp} />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">کارشناس مسئول</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">کارشناس مسئول</label>
               <CustomSelect
                 value={assignedRepId}
                 onChange={setAssignedRepId}
@@ -583,7 +583,7 @@ export function B2BPipelinePage() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">سطح قیمت موردنظر</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">سطح قیمت موردنظر</label>
               <CustomSelect
                 value={priceListInterest}
                 onChange={setPriceListInterest}
@@ -595,13 +595,13 @@ export function B2BPipelinePage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">خلاصه تماس اولیه</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">خلاصه تماس اولیه</label>
             <textarea
               rows={2}
               value={initialNote}
               onChange={(e) => setInitialNote(e.target.value)}
               placeholder="نیازسنجی اولیه، محصولات موردعلاقه و نحوه آشنایی..."
-              className="w-full rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] p-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] p-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
         </div>
@@ -650,26 +650,26 @@ export function B2BPipelinePage() {
       >
         {selectedLead && (
           <div className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#F8FAFD] border border-[#E6EAF3] rounded-xl p-3.5 text-[12.5px]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#F8FAFD] border border-[var(--tadbir-border-subtle)] rounded-xl p-3.5 text-[12.5px]">
               <div>
-                <span className="text-[#6F7A90] block">رابط و شماره تماس</span>
-                <strong className="text-[#171F2E] mt-0.5 block">{selectedLead.contactPerson}</strong>
-                <span className="text-[#535E73] tabular-nums inline-flex items-center gap-1 mt-0.5">
+                <span className="text-[var(--tadbir-text-muted)] block">رابط و شماره تماس</span>
+                <strong className="text-[var(--tadbir-text-primary)] mt-0.5 block">{selectedLead.contactPerson}</strong>
+                <span className="text-[var(--tadbir-text-secondary)] tabular-nums inline-flex items-center gap-1 mt-0.5">
                   <Phone className="w-3 h-3" />
                   {selectedLead.phone}
                 </span>
               </div>
               <div>
-                <span className="text-[#6F7A90] block">تخمین خرید ماهانه</span>
-                <strong className="text-[#354B7C] text-[14px] tabular-nums mt-0.5 block">
+                <span className="text-[var(--tadbir-text-muted)] block">تخمین خرید ماهانه</span>
+                <strong className="text-[var(--tadbir-primary-text)] text-[14px] tabular-nums mt-0.5 block">
                   {formatToman(selectedLead.estimatedMonthlyOrderToman)}
                 </strong>
-                <span className="text-[#535E73] text-[11.5px]">
+                <span className="text-[var(--tadbir-text-secondary)] text-[11.5px]">
                   تعرفه: {selectedLead.priceListInterest || 'همکار نقره‌ای'}
                 </span>
               </div>
               <div>
-                <span className="text-[#6F7A90] block mb-1">تغییر مرحله در قیف</span>
+                <span className="text-[var(--tadbir-text-muted)] block mb-1">تغییر مرحله در قیف</span>
                 <CustomSelect
                   size="sm"
                   value={selectedLead.stage}
@@ -680,18 +680,18 @@ export function B2BPipelinePage() {
             </div>
 
             {/* Add Negotiation Note */}
-            <div className="space-y-2.5 border border-[#E3E7F0] rounded-xl p-3.5">
-              <p className="text-[12.5px] font-semibold text-[#171F2E]">ثبت گزارش مذاکره جدید</p>
+            <div className="space-y-2.5 border border-[var(--tadbir-border-subtle)] rounded-xl p-3.5">
+              <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)]">ثبت گزارش مذاکره جدید</p>
               <textarea
                 rows={2}
                 value={newNoteText}
                 onChange={(e) => setNewNoteText(e.target.value)}
                 placeholder="نتیجه تماس، بازخورد نسبت به نمونه چوب راش یا جزئیات درخواست پیش‌فاکتور..."
-                className="w-full rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] p-2.5 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] p-2.5 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[12px] text-[#5B657A]">موعد پیگیری بعدی:</span>
+                  <span className="text-[12px] text-[var(--tadbir-text-secondary)]">موعد پیگیری بعدی:</span>
                   <div className="w-36">
                     <JalaliDatePicker
                       size="sm"
@@ -713,23 +713,23 @@ export function B2BPipelinePage() {
 
             {/* Notes Timeline */}
             <div className="space-y-2">
-              <p className="text-[12.5px] font-semibold text-[#171F2E]">
+              <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)]">
                 تاریخچه مذاکرات ({formatPersianNumber(selectedLead.notes.length)})
               </p>
               {selectedLead.notes.length === 0 ? (
-                <p className="text-[12.5px] text-[#6F7A90] py-3">هنوز گزارشی ثبت نشده است.</p>
+                <p className="text-[12.5px] text-[var(--tadbir-text-muted)] py-3">هنوز گزارشی ثبت نشده است.</p>
               ) : (
                 <div className="space-y-2 max-h-56 overflow-y-auto">
                   {selectedLead.notes.map((n) => (
                     <div
                       key={n.id}
-                      className="rounded-xl bg-[#F8FAFD] border border-[#E8ECF4] p-3 text-[12.5px]"
+                      className="rounded-xl bg-[#F8FAFD] border border-[var(--tadbir-border-subtle)] p-3 text-[12.5px]"
                     >
-                      <div className="flex items-center justify-between text-[11.5px] text-[#6F7A90] mb-1">
-                        <strong className="text-[#171F2E]">{n.author}</strong>
+                      <div className="flex items-center justify-between text-[11.5px] text-[var(--tadbir-text-muted)] mb-1">
+                        <strong className="text-[var(--tadbir-text-primary)]">{n.author}</strong>
                         <span className="tabular-nums">{n.dateJalali}</span>
                       </div>
-                      <p className="text-[#374258] leading-relaxed">{n.text}</p>
+                      <p className="text-[var(--tadbir-text-secondary)] leading-relaxed">{n.text}</p>
                     </div>
                   ))}
                 </div>

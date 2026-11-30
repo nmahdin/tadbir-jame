@@ -182,52 +182,52 @@ export function ProfitabilityAnalyticsPage({
           <div className="space-y-5">
             {/* KPI Summary Strip */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
+              <div className="ocean-panel p-4">
                 <p className="text-[12px] text-[#6B768B]">درآمد فروش تحقق‌یافته</p>
-                <p className="text-[20px] font-bold text-[#171F2E] tabular-nums mt-1.5">
+                <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
                   {formatToman(kpis.totalRevenue)}
                 </p>
-                <p className="text-[11px] text-[#7A8599] mt-1">
+                <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">
                   بهای تمام‌شده: {formatToman(kpis.totalCogs)}
                 </p>
               </div>
-              <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
+              <div className="ocean-panel p-4">
                 <p className="text-[12px] text-[#6B768B]">سود ناخالص تحقق‌یافته</p>
-                <p className="text-[20px] font-bold text-[#1E7A56] tabular-nums mt-1.5">
+                <p className="text-[20px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1.5">
                   {formatToman(kpis.totalGrossProfit)}
                 </p>
-                <p className="text-[11px] text-[#7A8599] mt-1">بر اساس فاکتورهای صادرشده</p>
+                <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">بر اساس فاکتورهای صادرشده</p>
               </div>
-              <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
+              <div className="ocean-panel p-4">
                 <p className="text-[12px] text-[#6B768B]">میانگین وزنی حاشیه سود</p>
-                <p className="text-[20px] font-bold text-[#354B7C] tabular-nums mt-1.5">
+                <p className="text-[20px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1.5">
                   {toPersianDigits(kpis.weightedMargin)}٪
                 </p>
-                <p className="text-[11px] text-[#7A8599] mt-1">سود ناخالص به فروش خالص</p>
+                <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">سود ناخالص به فروش خالص</p>
               </div>
-              <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
+              <div className="ocean-panel p-4">
                 <p className="text-[12px] text-[#6B768B]">سود بالقوه موجودی فعلی انبار</p>
-                <p className="text-[20px] font-bold text-[#171F2E] tabular-nums mt-1.5">
+                <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1.5">
                   {formatToman(kpis.totalPotential)}
                 </p>
-                <p className="text-[11px] text-[#7A8599] mt-1">مبتنی بر نرخ خرده‌فروشی فعلی</p>
+                <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">مبتنی بر نرخ خرده‌فروشی فعلی</p>
               </div>
             </div>
 
             {/* Chart: Revenue vs Gross Profit per top products */}
-            <div className="bg-white rounded-2xl border border-[#E4E8F1] p-5">
+            <div className="ocean-panel p-5">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                  <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                     مقایسه درآمد فروش، بهای تمام‌شده و سود ناخالص کالاهای برتر
                   </h2>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                     نمایش ۷ محصول اول بر اساس بیشترین سهم در سود ناخالص فروشگاه
                   </p>
                 </div>
-                <div className="flex items-center gap-4 text-[12px] text-[#5B657A]">
+                <div className="flex items-center gap-4 text-[12px] text-[var(--tadbir-text-secondary)]">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-[#354B7C]" />
+                    <span className="w-2.5 h-2.5 rounded-sm bg-[var(--tadbir-primary)]" />
                     درآمد فروش
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -246,13 +246,13 @@ export function ProfitabilityAnalyticsPage({
                     <CartesianGrid strokeDasharray="3 3" stroke="#E9EDF5" vertical={false} />
                     <XAxis
                       dataKey="name"
-                      tick={{ fontSize: 11, fill: '#5B657A' }}
-                      axisLine={{ stroke: '#E4E8F1' }}
+                      tick={{ fontSize: 11, fill: 'var(--tadbir-text-muted)' }}
+                      axisLine={{ stroke: 'var(--tadbir-border)' }}
                       tickLine={false}
                     />
                     <YAxis
                       tickFormatter={(v: number) => formatCompactToman(v)}
-                      tick={{ fontSize: 11, fill: '#6F7A90' }}
+                      tick={{ fontSize: 11, fill: 'var(--tadbir-text-muted)' }}
                       axisLine={false}
                       tickLine={false}
                       width={64}
@@ -276,7 +276,7 @@ export function ProfitabilityAnalyticsPage({
                         return [formatToman(Number(val) || 0), label];
                       }}
                     />
-                    <Bar dataKey="revenue" fill="#354B7C" radius={[6, 6, 0, 0]} maxBarSize={24} />
+                    <Bar dataKey="revenue" fill="var(--tadbir-primary)" radius={[6, 6, 0, 0]} maxBarSize={24} />
                     <Bar dataKey="cogs" fill="#CBD5E7" radius={[6, 6, 0, 0]} maxBarSize={24} />
                     <Bar dataKey="profit" fill="#21825B" radius={[6, 6, 0, 0]} maxBarSize={24} />
                   </BarChart>
@@ -285,7 +285,7 @@ export function ProfitabilityAnalyticsPage({
             </div>
 
             {/* Filter Toolbar + Detailed Table */}
-            <div className="bg-white rounded-2xl border border-[#E4E8F1] overflow-hidden">
+            <div className="ocean-panel overflow-hidden">
               <div className="p-4 border-b border-[#EEF1F7] flex flex-wrap items-center justify-between gap-3">
                 <div className="relative flex-1 min-w-[220px] max-w-sm">
                   <Search className="w-4 h-4 text-[#7B869B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -294,7 +294,7 @@ export function ProfitabilityAnalyticsPage({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="جستجوی نام محصول، SKU یا دسته‌بندی..."
-                    className="w-full h-9 bg-[#F7F9FC] border border-[#DCE2EE] rounded-xl pr-9 pl-3 text-[13px] text-[#171F2E] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                    className="w-full h-9 bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-control-border)] rounded-xl pr-9 pl-3 text-[13px] text-[var(--tadbir-text-primary)] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -349,45 +349,45 @@ export function ProfitabilityAnalyticsPage({
                             ? 'info'
                             : 'warning';
                       return (
-                        <tr key={row.productId} className="hover:bg-[#FAFBFD] transition-colors">
+                        <tr key={row.productId} className="hover:bg-[var(--tadbir-glass-subtle)] transition-colors">
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-3 min-w-[200px]">
                               <ProductThumb src={row.imageUrl} alt={row.name} size="sm" />
                               <div className="min-w-0">
                                 <Link
                                   to={`/products/${row.productId}`}
-                                  className="font-medium text-[#171F2E] hover:text-[#354B7C] block truncate"
+                                  className="font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)] block truncate"
                                 >
                                   {row.name}
                                 </Link>
-                                <span className="text-[11px] text-[#7A8599] font-mono" dir="ltr">
+                                <span className="text-[11px] text-[var(--tadbir-text-muted)] font-mono" dir="ltr">
                                   {row.sku}
                                 </span>
                               </div>
                             </div>
                           </td>
-                          <td className="py-3 px-3 tabular-nums text-[#171F2E]">
+                          <td className="py-3 px-3 tabular-nums text-[var(--tadbir-text-primary)]">
                             <div>{formatToman(row.retailPrice, { withUnit: false })}</div>
-                            <div className="text-[11px] text-[#7A8599]">
+                            <div className="text-[11px] text-[var(--tadbir-text-muted)]">
                               عمده: {formatToman(row.wholesaleGoldPrice, { withUnit: false })}
                             </div>
                           </td>
-                          <td className="py-3 px-3 tabular-nums text-[#47536A]">
+                          <td className="py-3 px-3 tabular-nums text-[var(--tadbir-text-secondary)]">
                             <div>{formatToman(row.unitCostAvg, { withUnit: false })}</div>
-                            <div className="text-[11px] text-[#8A94A8]">
+                            <div className="text-[11px] text-[var(--tadbir-text-muted)]">
                               آخرین خرید: {formatToman(row.lastPurchaseCost, { withUnit: false })}
                             </div>
                           </td>
-                          <td className="py-3 px-3 tabular-nums font-medium text-[#1E7A56]">
+                          <td className="py-3 px-3 tabular-nums font-medium text-[var(--tadbir-success-fg)]">
                             {formatToman(row.retailUnitProfit, { withUnit: false })}
                           </td>
-                          <td className="py-3 px-3 tabular-nums text-[#171F2E]">
+                          <td className="py-3 px-3 tabular-nums text-[var(--tadbir-text-primary)]">
                             <div>{formatPersianNumber(row.unitsSold)} عدد</div>
-                            <div className="text-[11px] text-[#7A8599]">
+                            <div className="text-[11px] text-[var(--tadbir-text-muted)]">
                               موجودی: {formatPersianNumber(row.availableStock)}
                             </div>
                           </td>
-                          <td className="py-3 px-3 tabular-nums font-semibold text-[#171F2E]">
+                          <td className="py-3 px-3 tabular-nums font-semibold text-[var(--tadbir-text-primary)]">
                             {formatToman(row.realizedGrossProfit)}
                           </td>
                           <td className="py-3 px-3">
@@ -402,7 +402,7 @@ export function ProfitabilityAnalyticsPage({
                                     tone === 'success'
                                       ? 'bg-[#21825B]'
                                       : tone === 'info'
-                                        ? 'bg-[#354B7C]'
+                                        ? 'bg-[var(--tadbir-primary)]'
                                         : 'bg-[#C47C1A]'
                                   }`}
                                   style={{
@@ -415,7 +415,7 @@ export function ProfitabilityAnalyticsPage({
                           <td className="py-3 px-4 text-left">
                             <Link
                               to="/pricing"
-                              className="inline-flex items-center gap-1 text-[12px] font-medium text-[#354B7C] hover:underline"
+                              className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:underline"
                             >
                               بازبینی قیمت
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -431,17 +431,17 @@ export function ProfitabilityAnalyticsPage({
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="bg-white rounded-2xl border border-[#E4E8F1] p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="ocean-panel p-5 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   الگوهای خرید هم‌زمان مشتریان (Basket Affinity)
                 </h2>
                 <p className="text-[12.5px] text-[#68738A] mt-1">
                   زوج‌کالاهایی که بیشترین تکرار هم‌زمان را در فاکتورهای صادرشده داشته‌اند؛ می‌توانید هر پیشنهاد را با یک کلیک به بسته ترکیبی (Bundle) تبدیل کنید.
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-[12px] text-[#5B657A]">
-                <ArrowUpDown className="w-4 h-4 text-[#354B7C]" />
+              <div className="flex items-center gap-2 text-[12px] text-[var(--tadbir-text-secondary)]">
+                <ArrowUpDown className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                 <span>تحلیل بر پایه {toPersianDigits(invoices.length)} فاکتور ثبت‌شده</span>
               </div>
             </div>
@@ -457,54 +457,54 @@ export function ProfitabilityAnalyticsPage({
                 {basketPairs.map((pair) => (
                   <div
                     key={pair.pairKey}
-                    className="bg-white rounded-2xl border border-[#E4E8F1] p-4 flex flex-col justify-between gap-4 hover:border-[#C5D1E8] transition-colors"
+                    className="ocean-panel p-4 flex flex-col justify-between gap-4 hover:border-[#C5D1E8] transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-2.5 flex-1 min-w-0 bg-[#F7F9FC] rounded-xl p-2.5 border border-[#ECEFF6]">
+                      <div className="flex items-center gap-2.5 flex-1 min-w-0 bg-[var(--tadbir-glass-subtle)] rounded-xl p-2.5 border border-[#ECEFF6]">
                         <ProductThumb src={pair.productAImage} alt={pair.productAName} size="sm" />
-                        <span className="text-[12.5px] font-medium text-[#171F2E] truncate">
+                        <span className="text-[12.5px] font-medium text-[var(--tadbir-text-primary)] truncate">
                           {pair.productAName}
                         </span>
                       </div>
-                      <span className="text-[13px] font-bold text-[#354B7C] shrink-0">+</span>
-                      <div className="flex items-center gap-2.5 flex-1 min-w-0 bg-[#F7F9FC] rounded-xl p-2.5 border border-[#ECEFF6]">
+                      <span className="text-[13px] font-bold text-[var(--tadbir-primary-text)] shrink-0">+</span>
+                      <div className="flex items-center gap-2.5 flex-1 min-w-0 bg-[var(--tadbir-glass-subtle)] rounded-xl p-2.5 border border-[#ECEFF6]">
                         <ProductThumb src={pair.productBImage} alt={pair.productBName} size="sm" />
-                        <span className="text-[12.5px] font-medium text-[#171F2E] truncate">
+                        <span className="text-[12.5px] font-medium text-[var(--tadbir-text-primary)] truncate">
                           {pair.productBName}
                         </span>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-center bg-[#FAFBFD] rounded-xl p-3 border border-[#EFF2F8]">
+                    <div className="grid grid-cols-3 gap-2 text-center bg-[var(--tadbir-glass-subtle)] rounded-xl p-3 border border-[#EFF2F8]">
                       <div>
                         <p className="text-[11px] text-[#727D93]">تعداد خرید هم‌زمان</p>
-                        <p className="text-[14px] font-bold text-[#171F2E] tabular-nums mt-0.5">
+                        <p className="text-[14px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-0.5">
                           {toPersianDigits(pair.coOccurrenceCount)} فاکتور
                         </p>
                       </div>
                       <div>
                         <p className="text-[11px] text-[#727D93]">ضریب اطمینان</p>
-                        <p className="text-[14px] font-bold text-[#354B7C] tabular-nums mt-0.5">
+                        <p className="text-[14px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-0.5">
                           {toPersianDigits(pair.confidencePercent)}٪
                         </p>
                       </div>
                       <div>
                         <p className="text-[11px] text-[#727D93]">سهم از کل سفارش‌ها</p>
-                        <p className="text-[14px] font-bold text-[#1E7A56] tabular-nums mt-0.5">
+                        <p className="text-[14px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-0.5">
                           {toPersianDigits(pair.supportPercent)}٪
                         </p>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-[#EFF2F8]">
-                      <div className="text-[12px] text-[#5B657A]">
+                      <div className="text-[12px] text-[var(--tadbir-text-secondary)]">
                         <span>مجموع تک‌فروشی: </span>
-                        <span className="line-through text-[#8A94A8] tabular-nums">
+                        <span className="line-through text-[var(--tadbir-text-muted)] tabular-nums">
                           {formatToman(pair.combinedRetailPrice)}
                         </span>
-                        <span className="mx-2 text-[#CBD3E3]">|</span>
+                        <span className="mx-2 text-[var(--tadbir-text-disabled)]">|</span>
                         <span>پیشنهاد بسته (۱۰٪ تخفیف): </span>
-                        <strong className="text-[#171F2E] tabular-nums">
+                        <strong className="text-[var(--tadbir-text-primary)] tabular-nums">
                           {formatToman(pair.suggestedBundlePrice)}
                         </strong>
                       </div>

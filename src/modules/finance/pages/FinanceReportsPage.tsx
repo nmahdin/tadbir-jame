@@ -149,13 +149,13 @@ export const FinanceReportsPage: React.FC = () => {
           <input
             value={fromDate}
             onChange={(e) => setFromDate(e.target.value)}
-            className="h-8.5 w-32 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono"
+            className="h-8.5 w-32 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] font-mono"
           />
           <span className="text-slate-500">تا:</span>
           <input
             value={toDate}
             onChange={(e) => setToDate(e.target.value)}
-            className="h-8.5 w-32 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono"
+            className="h-8.5 w-32 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] font-mono"
           />
         </div>
       </div>

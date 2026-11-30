@@ -118,7 +118,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={isDisabled}
         aria-busy={loading || undefined}
         onClick={handleClick}
-        className={`relative inline-flex items-center justify-center font-medium whitespace-nowrap shrink-0 outline-none transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] motion-reduce:active:scale-100 motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--tadbir-surface)] disabled:opacity-55 disabled:cursor-not-allowed disabled:active:scale-100 select-none ${VARIANT_CLASSES[variant]} ${sizeCls} ${widthCls} ${className}`}
+        className={`relative inline-flex items-center justify-center font-medium whitespace-nowrap shrink-0 outline-none transition-[background-color,color,border-color,box-shadow] duration-[140ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--tadbir-surface)] disabled:opacity-55 disabled:cursor-not-allowed select-none ${VARIANT_CLASSES[variant]} ${sizeCls} ${widthCls} ${className}`}
         {...rest}
       >
         {/* Content stays mounted (invisible while loading) to guarantee zero horizontal layout shift */}

@@ -38,7 +38,7 @@ export function ProgressiveImage({
       <div
         role="img"
         aria-label={alt}
-        className={`relative overflow-hidden bg-[#EDF1F9] dark:bg-[#16213A] text-[#6F7A90] dark:text-slate-400 flex items-center justify-center ${containerClassName}`}
+        className={`relative overflow-hidden bg-[#EDF1F9] dark:bg-[#16213A] text-[var(--tadbir-text-muted)] dark:text-slate-400 flex items-center justify-center ${containerClassName}`}
       >
         {fallbackIcon ?? <ImageOff className="w-5 h-5 opacity-75" />}
       </div>

@@ -166,33 +166,33 @@ export function QualityDamagePage() {
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-          <p className="text-[12px] text-[#6F7A90]">تعداد واحدهای در قرنطینه فعال</p>
-          <p className="text-[22px] font-bold text-[#C23B4B] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">تعداد واحدهای در قرنطینه فعال</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-error-fg)] tabular-nums mt-1">
             {formatPersianNumber(summary.totalQuarantinedUnits)} عدد
           </p>
-          <p className="text-[11px] text-[#7A8599] mt-1">جداشده از موجودی قابل فروش انبارها</p>
+          <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">جداشده از موجودی قابل فروش انبارها</p>
         </div>
-        <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-          <p className="text-[12px] text-[#6F7A90]">کل پرونده‌های کنترل کیفیت</p>
-          <p className="text-[22px] font-bold text-[#171F2E] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">کل پرونده‌های کنترل کیفیت</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {formatPersianNumber(summary.totalRecords)} پرونده
           </p>
-          <p className="text-[11px] text-[#7A8599] mt-1">ثبت‌شده در انبارهای سامانه</p>
+          <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">ثبت‌شده در انبارهای سامانه</p>
         </div>
-        <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-          <p className="text-[12px] text-[#6F7A90]">در حال بررسی کارشناسی</p>
-          <p className="text-[22px] font-bold text-[#354B7C] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">در حال بررسی کارشناسی</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
             {formatPersianNumber(summary.inspectingCount)} پرونده
           </p>
-          <p className="text-[11px] text-[#7A8599] mt-1">منتظر تصمیم تعمیر، تخفیف یا عودت</p>
+          <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">منتظر تصمیم تعمیر، تخفیف یا عودت</p>
         </div>
-        <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-          <p className="text-[12px] text-[#6F7A90]">تعیین‌تکلیف‌شده</p>
-          <p className="text-[22px] font-bold text-[#1E7A56] tabular-nums mt-1">
+        <div className="ocean-panel p-4">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">تعیین‌تکلیف‌شده</p>
+          <p className="text-[22px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1">
             {formatPersianNumber(summary.resolvedCount)} پرونده
           </p>
-          <p className="text-[11px] text-[#7A8599] mt-1">تصمیم نهایی اجرا و ثبت شده است</p>
+          <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">تصمیم نهایی اجرا و ثبت شده است</p>
         </div>
       </div>
 
@@ -213,15 +213,15 @@ export function QualityDamagePage() {
               onClick={() => setStatusFilter(f.id)}
               className={`px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium transition-colors cursor-pointer ${
                 statusFilter === f.id
-                  ? 'bg-[#354B7C] text-white'
-                  : 'bg-white border border-[#DCE2EE] text-[#47536A] hover:bg-[#F5F7FB]'
+                  ? 'bg-[var(--tadbir-primary)] text-white'
+                  : 'bg-[var(--tadbir-surface)] border border-[var(--tadbir-control-border)] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-glass-subtle)]'
               }`}
             >
               {f.label}
             </button>
           ))}
         </div>
-        <span className="text-[12px] text-[#6F7A90]">
+        <span className="text-[12px] text-[var(--tadbir-text-muted)]">
           نمایش {toPersianDigits(filteredRecords.length)} پرونده کنترل کیفیت
         </span>
       </div>
@@ -239,10 +239,10 @@ export function QualityDamagePage() {
             return (
               <div
                 key={rec.id}
-                className="bg-white rounded-2xl border border-[#E4E8F1] overflow-hidden flex flex-col justify-between"
+                className="ocean-panel overflow-hidden flex flex-col justify-between"
               >
                 <div className="p-4 flex gap-4">
-                  <div className="w-24 h-24 rounded-xl overflow-hidden border border-[#E5E9F2] bg-[#F5F7FB] shrink-0">
+                  <div className="w-24 h-24 rounded-xl overflow-hidden border border-[#E5E9F2] bg-[var(--tadbir-glass-subtle)] shrink-0">
                     <ProgressiveImage
                       src={rec.photoUrl}
                       alt={rec.productName}
@@ -256,18 +256,18 @@ export function QualityDamagePage() {
                       </span>
                       <StatusText tone={stMeta.tone} label={stMeta.label} />
                     </div>
-                    <h3 className="text-[14.5px] font-bold text-[#171F2E] truncate">
+                    <h3 className="text-[14.5px] font-bold text-[var(--tadbir-text-primary)] truncate">
                       {rec.productName}
                     </h3>
-                    <p className="text-[12.5px] text-[#47536A] leading-relaxed">{rec.reason}</p>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#6F7A90] pt-1">
+                    <p className="text-[12.5px] text-[var(--tadbir-text-secondary)] leading-relaxed">{rec.reason}</p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[var(--tadbir-text-muted)] pt-1">
                       <span>
-                        انبار: <strong className="text-[#374258]">{rec.warehouseName}</strong>
+                        انبار: <strong className="text-[var(--tadbir-text-secondary)]">{rec.warehouseName}</strong>
                       </span>
                       <span>·</span>
                       <span>
                         تعداد قرنطینه:{' '}
-                        <strong className="text-[#C23B4B] tabular-nums">
+                        <strong className="text-[var(--tadbir-error-fg)] tabular-nums">
                           {formatPersianNumber(rec.quantity)} عدد
                         </strong>
                       </span>
@@ -277,13 +277,13 @@ export function QualityDamagePage() {
                   </div>
                 </div>
 
-                <div className="px-4 py-3 bg-[#FAFBFD] border-t border-[#EEF1F7] flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-[12px] text-[#47536A]">
-                    <span className="text-[#7A8599]">تصمیم نهایی: </span>
-                    <strong className="text-[#171F2E]">
+                <div className="px-4 py-3 bg-[var(--tadbir-glass-subtle)] border-t border-[#EEF1F7] flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[12px] text-[var(--tadbir-text-secondary)]">
+                    <span className="text-[var(--tadbir-text-muted)]">تصمیم نهایی: </span>
+                    <strong className="text-[var(--tadbir-text-primary)]">
                       {DISPOSITION_LABELS[rec.disposition]}
                     </strong>
-                    <span className="text-[#8A94A8] mr-2">
+                    <span className="text-[var(--tadbir-text-muted)] mr-2">
                       ({toPersianDigits(rec.reportedAtJalali)} · {rec.reportedBy})
                     </span>
                   </div>
@@ -330,7 +330,7 @@ export function QualityDamagePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">محصول</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">محصول</label>
               <CustomSelect
                 value={productId}
                 onChange={(val) => {
@@ -347,7 +347,7 @@ export function QualityDamagePage() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">انبار محل وقوع</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">انبار محل وقوع</label>
               <CustomSelect
                 value={warehouseId}
                 onChange={setWarehouseId}
@@ -362,7 +362,7 @@ export function QualityDamagePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">نوع آسیب یا نقص</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">نوع آسیب یا نقص</label>
               <CustomSelect
                 value={category}
                 onChange={(v) => setCategory(v as QualityDamageRecord['category'])}
@@ -375,31 +375,31 @@ export function QualityDamagePage() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-[#374258]">تعداد آسیب‌دیده (عدد)</label>
+              <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">تعداد آسیب‌دیده (عدد)</label>
               <input
                 type="number"
                 min={1}
                 max={100}
                 value={quantity}
                 onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] tabular-nums focus:bg-white focus:border-[#354B7C] focus:outline-none"
+                className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] tabular-nums focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">شرح دلیل آسیب یا نقص</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">شرح دلیل آسیب یا نقص</label>
             <input
               type="text"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="مثلاً: شکستگی گوشه جعبه چوبی هنگام تخلیه بار"
-              className="w-full h-10 rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] px-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+              className="w-full h-10 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] px-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="w-16 h-16 rounded-xl overflow-hidden border border-[#DCE2EE] bg-[#F5F7FB] shrink-0">
+            <div className="w-16 h-16 rounded-xl overflow-hidden border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] shrink-0">
               {photoUrl && (
                 <ProgressiveImage src={photoUrl} alt="تصویر آسیب" className="w-full h-full object-cover" />
               )}
@@ -413,19 +413,19 @@ export function QualityDamagePage() {
               >
                 انتخاب یا آپلود عکس مستند آسیب
               </Button>
-              <p className="text-[11px] text-[#7A8599]">
+              <p className="text-[11px] text-[var(--tadbir-text-muted)]">
                 پیوست عکس برای پیگیری عودت به تأمین‌کننده یا ثبت خسارت الزامی است.
               </p>
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">یادداشت تکمیلی (اختیاری)</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">یادداشت تکمیلی (اختیاری)</label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] p-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] p-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
         </div>
@@ -456,7 +456,7 @@ export function QualityDamagePage() {
       >
         <div className="space-y-4">
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">وضعیت بررسی</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">وضعیت بررسی</label>
             <CustomSelect
               value={editStatus}
               onChange={(v) => setEditStatus(v as DamageInspectionStatus)}
@@ -468,7 +468,7 @@ export function QualityDamagePage() {
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">تصمیم نهایی</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">تصمیم نهایی</label>
             <CustomSelect
               value={editDisposition}
               onChange={(v) => setEditDisposition(v as DamageDisposition)}
@@ -482,13 +482,13 @@ export function QualityDamagePage() {
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[12px] font-medium text-[#374258]">گزارش کارشناس</label>
+            <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">گزارش کارشناس</label>
             <textarea
               rows={3}
               value={editNotes}
               onChange={(e) => setEditNotes(e.target.value)}
               placeholder="نتیجه بررسی فنی یا شماره پیگیری عودت..."
-              className="w-full rounded-xl border border-[#DCE2EE] bg-[#F7F9FC] p-3 text-[13px] focus:bg-white focus:border-[#354B7C] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] p-3 text-[13px] focus:bg-[var(--tadbir-control-bg)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
           </div>
         </div>

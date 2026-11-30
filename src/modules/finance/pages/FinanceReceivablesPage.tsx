@@ -177,13 +177,13 @@ export const FinanceReceivablesPage: React.FC = () => {
                                 value={cnAmount}
                                 onChange={(e) => setCnAmount(e.target.value)}
                                 placeholder="مبلغ تعدیل (تومان)"
-                                className="w-44 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                                className="w-44 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                               />
                               <input
                                 value={cnReason}
                                 onChange={(e) => setCnReason(e.target.value)}
                                 placeholder="علت صدور اعلامیه بستانکار..."
-                                className="flex-1 min-w-[200px] h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px]"
+                                className="flex-1 min-w-[200px] h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px]"
                               />
                               <Button
                                 variant="primary"
@@ -299,7 +299,7 @@ export const FinanceReceivablesPage: React.FC = () => {
                   value={allocAmount}
                   onChange={(e) => setAllocAmount(e.target.value)}
                   placeholder="مبلغ تخصیص (تومان)"
-                  className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                  className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                 />
                 <Button
                   variant="primary"
@@ -359,7 +359,7 @@ export const FinanceReceivablesPage: React.FC = () => {
                       min={1}
                       value={rcpAmount}
                       onChange={(e) => setRcpAmount(e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                       required
                     />
                   </div>
@@ -369,7 +369,7 @@ export const FinanceReceivablesPage: React.FC = () => {
                       value={rcpRef}
                       onChange={(e) => setRcpRef(e.target.value)}
                       placeholder="مثلاً PAYA-9921"
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                     />
                   </div>
                 </div>
@@ -499,7 +499,7 @@ export const FinanceReceivablesPage: React.FC = () => {
                     value={custName}
                     onChange={(e) => setCustName(e.target.value)}
                     placeholder="مثلاً شرکت فناوری افق"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                     required
                   />
                 </div>
@@ -510,7 +510,7 @@ export const FinanceReceivablesPage: React.FC = () => {
                       value={custCode}
                       onChange={(e) => setCustCode(e.target.value)}
                       placeholder="CUST-105"
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                     />
                   </div>
                   <div>
@@ -519,7 +519,7 @@ export const FinanceReceivablesPage: React.FC = () => {
                       value={custPhone}
                       onChange={(e) => setCustPhone(e.target.value)}
                       placeholder="021-..."
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                     />
                   </div>
                 </div>

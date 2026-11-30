@@ -161,52 +161,52 @@ export function PurchaseDetailPage() {
       />
 
       {/* Top KPI Metadata Strip */}
-      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]">
+      <section className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-5">
-          <p className="text-[12px] text-[#6F7A90]">تأمین‌کننده / کارگاه</p>
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">تأمین‌کننده / کارگاه</p>
           <Link
             to={`/parties/${purchase.supplierId}`}
-            className="text-[15px] font-semibold text-[#354B7C] hover:underline mt-1 inline-flex items-center gap-1.5"
+            className="text-[15px] font-semibold text-[var(--tadbir-primary-text)] hover:underline mt-1 inline-flex items-center gap-1.5"
           >
             <Building2 className="w-4 h-4 shrink-0" />
             <span>{purchase.supplierName}</span>
           </Link>
-          <p className="text-[12px] text-[#5B657A] mt-1">ثبت‌کننده: {purchase.createdBy}</p>
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-1">ثبت‌کننده: {purchase.createdBy}</p>
         </div>
 
         <div className="p-5">
-          <p className="text-[12px] text-[#6F7A90]">تاریخ خرید و سررسید نهایی</p>
-          <p className="text-[14.5px] font-semibold text-[#171F2E] tabular-nums mt-1">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">تاریخ خرید و سررسید نهایی</p>
+          <p className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {purchase.dateJalali}
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-1 tabular-nums">
             سررسید: {purchase.dueDateJalali ?? 'تعیین‌نشده'}
           </p>
         </div>
 
         <div className="p-5">
-          <p className="text-[12px] text-[#6F7A90]">انبار مقصد و تعداد اقلام</p>
-          <p className="text-[14.5px] font-semibold text-[#171F2E] mt-1 inline-flex items-center gap-1.5">
-            <Warehouse className="w-4 h-4 text-[#5B657A]" />
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">انبار مقصد و تعداد اقلام</p>
+          <p className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)] mt-1 inline-flex items-center gap-1.5">
+            <Warehouse className="w-4 h-4 text-[var(--tadbir-text-secondary)]" />
             <span>{purchase.warehouseName}</span>
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-1 tabular-nums">
             {formatPersianNumber(purchase.items.length)} ردیف ·{' '}
             {formatPersianNumber(purchase.items.reduce((s, li) => s + li.quantity, 0))} عدد واردشده
           </p>
         </div>
 
         <div className="p-5">
-          <p className="text-[12px] text-[#6F7A90]">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">
             پیشرفت تسویه ({formatPersianNumber(paidPercent)}٪)
           </p>
-          <p className="text-[17px] font-semibold text-[#171F2E] tabular-nums mt-1">
+          <p className="text-[17px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums mt-1">
             {formatToman(purchase.totalAmount)}
           </p>
-          <div className="w-full h-1.5 bg-[#EDF0F6] rounded-full overflow-hidden mt-2">
+          <div className="w-full h-1.5 bg-[var(--tadbir-surface-subtle)] rounded-full overflow-hidden mt-2">
             <div
               className={`h-full rounded-full transition-all duration-300 ${
-                paidPercent >= 100 ? 'bg-[#1D7A56]' : 'bg-[#354B7C]'
+                paidPercent >= 100 ? 'bg-[var(--tadbir-success-fg)]' : 'bg-[var(--tadbir-primary)]'
               }`}
               style={{ width: `${paidPercent}%` }}
             />
@@ -218,15 +218,15 @@ export function PurchaseDetailPage() {
         <div className="lg:col-span-8 space-y-6">
           {/* Purchased Items */}
           <section className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6]">
-              <h2 className="text-[15.5px] font-semibold text-[#171F2E]">اقلام خریداری‌شده</h2>
-              <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)]">
+              <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">اقلام خریداری‌شده</h2>
+              <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                 بهای تمام‌شده هر کالا پس از ثبت در تاریخچه خرید و ارزیابی میانگین موزون لحاظ شده است.
               </p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-[13px]">
-                <thead className="bg-[#F7F9FC] border-b border-[#E3E7F0] text-[12px] text-[#5B657A]">
+                <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
                   <tr>
                     <th className="py-3 px-4 text-right font-medium">محصول</th>
                     <th className="py-3 px-4 text-center font-medium">تعداد</th>
@@ -234,20 +234,20 @@ export function PurchaseDetailPage() {
                     <th className="py-3 px-4 text-left font-medium">جمع ردیف</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF0F6]">
+                <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
                   {purchase.items.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#F8FAFD]">
+                    <tr key={item.id} className="hover:bg-[var(--tadbir-surface-hover)]">
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
                           <ProductThumb src={item.imageUrl} alt={item.productName} size="sm" />
                           <div className="min-w-0">
                             <Link
                               to={`/products/${item.productId}`}
-                              className="font-medium text-[#171F2E] hover:text-[#354B7C]"
+                              className="font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)]"
                             >
                               {item.productName}
                             </Link>
-                            <p className="text-[11.5px] text-[#6F7A90] font-mono mt-0.5">
+                            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] font-mono mt-0.5">
                               {item.sku}
                             </p>
                           </div>
@@ -285,12 +285,12 @@ export function PurchaseDetailPage() {
 
           {/* Payment History */}
           <section className="woodsy-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EDF0F6] flex items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+                <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                   سوابق پرداخت به تأمین‌کننده
                 </h2>
-                <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                   پرداخت‌های ثبت‌شده بابت این سند خرید و لینک مستقیم به گردش حساب
                 </p>
               </div>
@@ -307,31 +307,31 @@ export function PurchaseDetailPage() {
             </div>
 
             {payments.length === 0 ? (
-              <div className="px-5 py-8 text-center text-[13px] text-[#6F7A90]">
+              <div className="px-5 py-8 text-center text-[13px] text-[var(--tadbir-text-muted)]">
                 هنوز پرداختی برای این سند خرید ثبت نشده است.
               </div>
             ) : (
-              <div className="divide-y divide-[#EDF0F6]">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {payments.map((pay) => (
                   <div
                     key={pay.id}
-                    className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F8FAFD]"
+                    className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--tadbir-surface-hover)]"
                   >
                     <div className="min-w-0">
-                      <p className="text-[13.5px] font-medium text-[#171F2E]">
+                      <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)]">
                         {pay.methodLabel} · {pay.accountName}
                       </p>
-                      <p className="text-[12px] text-[#6F7A90] mt-0.5 tabular-nums">
+                      <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5 tabular-nums">
                         تاریخ: {pay.dateJalali} · کد مرجع:{' '}
                         <span className="font-mono">{pay.referenceNumber || '—'}</span>
                         {pay.note ? ` · ${pay.note}` : ''}
                       </p>
                     </div>
                     <div className="flex items-center gap-2.5 shrink-0 no-print">
-                      <span className="text-[14px] font-semibold text-[#C23B4B] tabular-nums whitespace-nowrap">
+                      <span className="text-[14px] font-semibold text-[var(--tadbir-error-fg)] tabular-nums whitespace-nowrap">
                         − {formatToman(pay.amount)}
                       </span>
-                      <div className="flex items-center gap-1 border-r border-[#E8ECF4] pr-2.5">
+                      <div className="flex items-center gap-1 border-r border-[var(--tadbir-border-subtle)] pr-2.5">
                         <button
                           type="button"
                           disabled={!canEditPayments}
@@ -342,7 +342,7 @@ export function PurchaseDetailPage() {
                           }
                           aria-label={`ویرایش پرداخت ${pay.referenceNumber}`}
                           onClick={() => setEditingPayment(pay)}
-                          className="p-1.5 rounded-lg text-[#5B657A] hover:text-[#354B7C] hover:bg-[#EDF1F9] disabled:opacity-35 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg text-[var(--tadbir-text-secondary)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-glass-subtle)] disabled:opacity-35 transition-colors cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -356,7 +356,7 @@ export function PurchaseDetailPage() {
                           }
                           aria-label={`حذف پرداخت ${pay.referenceNumber}`}
                           onClick={() => setDeletingPayment(pay)}
-                          className="p-1.5 rounded-lg text-[#C23B4B] hover:bg-[#FDF1F2] disabled:opacity-35 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] disabled:opacity-35 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -372,24 +372,24 @@ export function PurchaseDetailPage() {
         {/* Left Column */}
         <div className="lg:col-span-4 space-y-6">
           <section className="woodsy-card p-5 space-y-3 text-[13px]">
-            <h2 className="text-[15.5px] font-semibold text-[#171F2E] pb-3 border-b border-[#EDF0F6]">
+            <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)] pb-3 border-b border-[var(--tadbir-border-subtle)]">
               خلاصه مالی خرید
             </h2>
-            <div className="flex items-center justify-between text-[#535E73]">
+            <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)]">
               <span>جمع کل فاکتور خرید</span>
-              <span className="font-semibold text-[#171F2E] tabular-nums">
+              <span className="font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                 {formatToman(purchase.totalAmount)}
               </span>
             </div>
-            <div className="flex items-center justify-between text-[#1D7A56]">
+            <div className="flex items-center justify-between text-[var(--tadbir-success-fg)]">
               <span>جمع پرداخت‌شده تاکنون</span>
               <span className="font-medium tabular-nums">{formatToman(purchase.paidAmount)}</span>
             </div>
-            <div className="pt-3 border-t border-[#EDF0F6] flex items-center justify-between">
-              <span className="font-semibold text-[#171F2E]">مانده بدهی به تأمین‌کننده</span>
+            <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] flex items-center justify-between">
+              <span className="font-semibold text-[var(--tadbir-text-primary)]">مانده بدهی به تأمین‌کننده</span>
               <span
                 className={`text-[16px] font-bold tabular-nums ${
-                  remaining > 0 ? 'text-[#C23B4B]' : 'text-[#1D7A56]'
+                  remaining > 0 ? 'text-[var(--tadbir-error-fg)]' : 'text-[var(--tadbir-success-fg)]'
                 }`}
               >
                 {formatToman(remaining)}
@@ -398,8 +398,8 @@ export function PurchaseDetailPage() {
           </section>
 
           <section className="woodsy-card p-5 space-y-2">
-            <h3 className="text-[14px] font-semibold text-[#171F2E]">توضیحات خرید</h3>
-            <p className="text-[13px] text-[#535E73] leading-relaxed">
+            <h3 className="text-[14px] font-semibold text-[var(--tadbir-text-primary)]">توضیحات خرید</h3>
+            <p className="text-[13px] text-[var(--tadbir-text-secondary)] leading-relaxed">
               {purchase.notes || 'توضیحاتی برای این سند خرید ثبت نشده است.'}
             </p>
           </section>
@@ -452,15 +452,15 @@ export function PurchaseDetailPage() {
             <button
               type="button"
               onClick={() => setPayAmount(remaining)}
-              className="text-[#354B7C] hover:underline cursor-pointer"
+              className="text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
             >
               تسویه کامل ({formatToman(remaining)})
             </button>
-            <span className="text-[#CBD3E3]">·</span>
+            <span className="text-[var(--tadbir-text-disabled)]">·</span>
             <button
               type="button"
               onClick={() => setPayAmount(Math.round(remaining / 2))}
-              className="text-[#354B7C] hover:underline cursor-pointer"
+              className="text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
             >
               ۵۰٪ مانده ({formatToman(Math.round(remaining / 2))})
             </button>

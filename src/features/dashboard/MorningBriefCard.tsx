@@ -249,7 +249,7 @@ export function MorningBriefCard({ onQuickPayInvoice }: MorningBriefCardProps) {
               onClick={() => setCollapsed((c) => !c)}
               aria-label={collapsed ? 'باز کردن خلاصه صبحگاهی' : 'جمع کردن خلاصه صبحگاهی'}
               aria-expanded={!collapsed}
-              className="w-8 h-8 rounded-xl text-[#64748B] dark:text-slate-400 hover:bg-[#EBF2FF] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-xl text-[#64748B] dark:text-slate-400 hover:bg-[var(--tadbir-surface-selected)] hover:text-[#1D4ED8] dark:hover:bg-blue-500/20 dark:hover:text-blue-200 flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronDown
                 className={`w-4 h-4 transition-transform duration-200 ${collapsed ? '' : 'rotate-180'}`}
@@ -271,7 +271,7 @@ export function MorningBriefCard({ onQuickPayInvoice }: MorningBriefCardProps) {
                   {[0, 1, 2, 3].map((i) => (
                     <div
                       key={i}
-                      className="h-20 rounded-2xl border border-[#E6ECF5] dark:border-slate-800 p-3.5 flex items-center gap-3"
+                      className="h-20 rounded-2xl border border-[var(--tadbir-border-subtle)] p-3.5 flex items-center gap-3"
                     >
                       <div className="w-9 h-9 rounded-xl woodsy-skeleton shrink-0" />
                       <div className="flex-1 space-y-2">
@@ -335,7 +335,7 @@ export function MorningBriefCard({ onQuickPayInvoice }: MorningBriefCardProps) {
                       return (
                         <div
                           key={`${item.sourceId}-${idx}`}
-                          className="rounded-2xl border border-[#E6ECF5] dark:border-slate-800 bg-white/90 dark:bg-[#111A2B]/90 hover:border-[#93C5FD] dark:hover:border-blue-500/40 p-3.5 flex items-start justify-between gap-3 transition-colors"
+                          className="rounded-2xl border border-[var(--tadbir-border-subtle)] bg-white/90 dark:bg-[var(--tadbir-glass-surface)] hover:border-[#93C5FD] dark:hover:border-blue-500/40 p-3.5 flex items-start justify-between gap-3 transition-colors"
                         >
                           <div className="flex items-start gap-3 min-w-0 flex-1">
                             <span

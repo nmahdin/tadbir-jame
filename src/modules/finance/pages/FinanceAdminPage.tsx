@@ -225,14 +225,14 @@ export const FinanceAdminPage: React.FC = () => {
                   value={taxCode}
                   onChange={(e) => setTaxCode(e.target.value)}
                   placeholder="کد قاعده (مثلاً TAX-CUSTOM-9)"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                   required
                 />
                 <input
                   value={taxName}
                   onChange={(e) => setTaxName(e.target.value)}
                   placeholder="عنوان نمایشی قاعده مالیاتی"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                   required
                 />
                 <div className="grid grid-cols-2 gap-2.5">
@@ -245,7 +245,7 @@ export const FinanceAdminPage: React.FC = () => {
                     value={taxRate}
                     onChange={(e) => setTaxRate(e.target.value)}
                     placeholder="درصد نرخ"
-                    className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                    className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                   />
                   <CustomSelect
                     value={taxAppliesTo}

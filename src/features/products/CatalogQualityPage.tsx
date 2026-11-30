@@ -134,45 +134,45 @@ export function CatalogQualityPage({ defaultTab = 'audit' }: { defaultTab?: Cata
           <div className="space-y-5">
             {/* Quality Score KPIs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                <p className="text-[12px] text-[#6F7A90]">امتیاز سلامت کل کاتالوگ</p>
-                <p className="text-[22px] font-bold text-[#354B7C] tabular-nums mt-1">
+              <div className="ocean-panel p-4">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)]">امتیاز سلامت کل کاتالوگ</p>
+                <p className="text-[22px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
                   {toPersianDigits(auditStats.avgScore)} از ۱۰۰
                 </p>
                 <div className="h-1.5 rounded-full bg-[#EDF1F8] overflow-hidden mt-2">
                   <div
-                    className="h-full bg-[#354B7C] rounded-full"
+                    className="h-full bg-[var(--tadbir-primary)] rounded-full"
                     style={{ width: `${auditStats.avgScore}%` }}
                   />
                 </div>
               </div>
-              <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                <p className="text-[12px] text-[#6F7A90]">محصولات کاملاً آماده انتشار</p>
-                <p className="text-[22px] font-bold text-[#1E7A56] tabular-nums mt-1">
+              <div className="ocean-panel p-4">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)]">محصولات کاملاً آماده انتشار</p>
+                <p className="text-[22px] font-bold text-[var(--tadbir-success-fg)] tabular-nums mt-1">
                   {toPersianDigits(auditStats.perfectCount)} از {toPersianDigits(auditRows.length)}
                 </p>
-                <p className="text-[11px] text-[#7A8599] mt-1">بدون هیچ خطا یا هشدار محتوایی</p>
+                <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">بدون هیچ خطا یا هشدار محتوایی</p>
               </div>
-              <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                <p className="text-[12px] text-[#6F7A90]">خطاهای بحرانی (مانع انتشار)</p>
-                <p className="text-[22px] font-bold text-[#C23B4B] tabular-nums mt-1">
+              <div className="ocean-panel p-4">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)]">خطاهای بحرانی (مانع انتشار)</p>
+                <p className="text-[22px] font-bold text-[var(--tadbir-error-fg)] tabular-nums mt-1">
                   {toPersianDigits(auditStats.errorCount)} مورد
                 </p>
-                <p className="text-[11px] text-[#7A8599] mt-1">تصویر اصلی، SKU نامعتبر یا قیمت نادرست</p>
+                <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">تصویر اصلی، SKU نامعتبر یا قیمت نادرست</p>
               </div>
-              <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4">
-                <p className="text-[12px] text-[#6F7A90]">هشدارهای تکمیل اطلاعات</p>
+              <div className="ocean-panel p-4">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)]">هشدارهای تکمیل اطلاعات</p>
                 <p className="text-[22px] font-bold text-[#C47C1A] tabular-nums mt-1">
                   {toPersianDigits(auditStats.warningCount)} مورد
                 </p>
-                <p className="text-[11px] text-[#7A8599] mt-1">توضیحات کوتاه یا ویژگی‌های فنی ناکافی</p>
+                <p className="text-[11px] text-[var(--tadbir-text-muted)] mt-1">توضیحات کوتاه یا ویژگی‌های فنی ناکافی</p>
               </div>
             </div>
 
             {/* Filter & Table */}
-            <div className="bg-white rounded-2xl border border-[#E4E8F1] overflow-hidden">
+            <div className="ocean-panel overflow-hidden">
               <div className="p-4 border-b border-[#EEF1F7] flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-[14.5px] font-semibold text-[#171F2E]">
+                <h2 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">
                   گزارش ممیزی خودکار محصولات
                 </h2>
                 <div className="w-60">
@@ -205,18 +205,18 @@ export function CatalogQualityPage({ defaultTab = 'audit' }: { defaultTab?: Cata
                   </thead>
                   <tbody className="divide-y divide-[#EFF2F8] text-[13px]">
                     {filteredAuditRows.map((row) => (
-                      <tr key={row.productId} className="hover:bg-[#FAFBFD]">
+                      <tr key={row.productId} className="hover:bg-[var(--tadbir-glass-subtle)]">
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-3 min-w-[200px]">
                             <ProductThumb src={row.imageUrl} alt={row.name} size="sm" />
                             <div>
                               <Link
                                 to={`/products/${row.productId}`}
-                                className="font-medium text-[#171F2E] hover:text-[#354B7C]"
+                                className="font-medium text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)]"
                               >
                                 {row.name}
                               </Link>
-                              <div className="text-[11px] font-mono text-[#7A8599]" dir="ltr">
+                              <div className="text-[11px] font-mono text-[var(--tadbir-text-muted)]" dir="ltr">
                                 {row.sku}
                               </div>
                             </div>
@@ -227,10 +227,10 @@ export function CatalogQualityPage({ defaultTab = 'audit' }: { defaultTab?: Cata
                             <span
                               className={`font-bold tabular-nums ${
                                 row.score === 100
-                                  ? 'text-[#1E7A56]'
+                                  ? 'text-[var(--tadbir-success-fg)]'
                                   : row.score >= 70
                                     ? 'text-[#C47C1A]'
-                                    : 'text-[#C23B4B]'
+                                    : 'text-[var(--tadbir-error-fg)]'
                               }`}
                             >
                               {toPersianDigits(row.score)}٪
@@ -251,7 +251,7 @@ export function CatalogQualityPage({ defaultTab = 'audit' }: { defaultTab?: Cata
                         </td>
                         <td className="py-3 px-3">
                           {row.issues.length === 0 ? (
-                            <span className="inline-flex items-center gap-1.5 text-[12px] text-[#1E7A56]">
+                            <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--tadbir-success-fg)]">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               کامل و آماده انتشار
                             </span>
@@ -289,9 +289,9 @@ export function CatalogQualityPage({ defaultTab = 'audit' }: { defaultTab?: Cata
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="bg-white rounded-2xl border border-[#E4E8F1] p-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="ocean-panel p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="w-full sm:w-96">
-                <label className="text-[12px] font-medium text-[#5B657A] block mb-1">
+                <label className="text-[12px] font-medium text-[var(--tadbir-text-secondary)] block mb-1">
                   انتخاب محصول برای مشاهده تاریخچه نسخه‌ها
                 </label>
                 <CustomSelect
@@ -305,7 +305,7 @@ export function CatalogQualityPage({ defaultTab = 'audit' }: { defaultTab?: Cata
                   searchable
                 />
               </div>
-              <div className="text-[12px] text-[#5B657A] max-w-md">
+              <div className="text-[12px] text-[var(--tadbir-text-secondary)] max-w-md">
                 هرگونه ویرایش اطلاعات محصول یا قیمت فروش به‌صورت خودکار یک نسخه جدید ذخیره می‌کند. بازگردانی نسخه قبلی هیچ تغییری در فاکتورهای صادرشده پیشین ایجاد نمی‌کند.
               </div>
             </div>
@@ -325,15 +325,15 @@ export function CatalogQualityPage({ defaultTab = 'audit' }: { defaultTab?: Cata
                   return (
                     <div
                       key={rev.id}
-                      className="bg-white rounded-2xl border border-[#E4E8F1] overflow-hidden"
+                      className="ocean-panel overflow-hidden"
                     >
-                      <div className="px-5 py-3.5 bg-[#FAFBFD] border-b border-[#EEF1F7] flex flex-wrap items-center justify-between gap-3">
+                      <div className="px-5 py-3.5 bg-[var(--tadbir-glass-subtle)] border-b border-[#EEF1F7] flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <span className="px-2.5 py-1 rounded-lg bg-[#EBF0FA] text-[#354B7C] text-[12px] font-bold tabular-nums">
+                          <span className="px-2.5 py-1 rounded-lg bg-[#EBF0FA] text-[var(--tadbir-primary-text)] text-[12px] font-bold tabular-nums">
                             نسخه {toPersianDigits(rev.versionNumber)}
                           </span>
                           <div>
-                            <p className="text-[13.5px] font-semibold text-[#171F2E]">
+                            <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)]">
                               {rev.changeSummary}
                             </p>
                             <p className="text-[11.5px] text-[#737E94]">
@@ -354,13 +354,13 @@ export function CatalogQualityPage({ defaultTab = 'audit' }: { defaultTab?: Cata
 
                       <div className="p-5">
                         {diffs.length === 0 ? (
-                          <p className="text-[12.5px] text-[#1E7A56] flex items-center gap-1.5">
+                          <p className="text-[12.5px] text-[var(--tadbir-success-fg)] flex items-center gap-1.5">
                             <CheckCircle2 className="w-4 h-4" />
                             این نسخه دقیقاً منطبق بر وضعیت فعلی محصول است.
                           </p>
                         ) : (
                           <div className="space-y-2">
-                            <p className="text-[12px] font-medium text-[#5B657A]">
+                            <p className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">
                               تفاوت‌های این نسخه نسبت به وضعیت زنده فعلی ({toPersianDigits(diffs.length)} فیلد):
                             </p>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -369,17 +369,17 @@ export function CatalogQualityPage({ defaultTab = 'audit' }: { defaultTab?: Cata
                                   key={idx}
                                   className="rounded-xl border border-[#EAEEF6] bg-[#F9FBFE] p-3 text-[12.5px]"
                                 >
-                                  <div className="font-semibold text-[#171F2E] mb-1.5">
+                                  <div className="font-semibold text-[var(--tadbir-text-primary)] mb-1.5">
                                     {d.fieldLabel}
                                   </div>
                                   <div className="flex flex-col gap-1 text-[12px]">
-                                    <div className="text-[#8A94A8]">
+                                    <div className="text-[var(--tadbir-text-muted)]">
                                       در نسخه {toPersianDigits(rev.versionNumber)}:{' '}
-                                      <span className="text-[#354B7C] font-medium">{d.oldValue}</span>
+                                      <span className="text-[var(--tadbir-primary-text)] font-medium">{d.oldValue}</span>
                                     </div>
-                                    <div className="text-[#8A94A8]">
+                                    <div className="text-[var(--tadbir-text-muted)]">
                                       وضعیت فعلی:{' '}
-                                      <span className="text-[#171F2E] font-medium">{d.newValue}</span>
+                                      <span className="text-[var(--tadbir-text-primary)] font-medium">{d.newValue}</span>
                                     </div>
                                   </div>
                                 </div>
@@ -415,7 +415,7 @@ export function CatalogQualityPage({ defaultTab = 'audit' }: { defaultTab?: Cata
           </div>
         }
       >
-        <p className="text-[13px] text-[#374258] leading-relaxed">
+        <p className="text-[13px] text-[var(--tadbir-text-secondary)] leading-relaxed">
           آیا مطمئن هستید که می‌خواهید نام، قیمت، وضعیت انتشار و توضیحات{' '}
           <strong>{selectedProduct?.name}</strong> را به نسخه{' '}
           <strong>{restoreTarget ? toPersianDigits(restoreTarget.versionNumber) : ''}</strong>{' '}

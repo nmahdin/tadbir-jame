@@ -126,7 +126,7 @@ export function InventoryPage({
       />
 
       {/* Warehouses Strip */}
-      <section className="woodsy-card grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-[#EDF0F6]">
+      <section className="woodsy-card grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         {warehouses.map((wh) => {
           const whStocks = stocks.filter((s) => s.warehouseId === wh.id);
           const physical = whStocks.reduce((a, b) => a + b.physicalQty, 0);
@@ -140,27 +140,27 @@ export function InventoryPage({
               type="button"
               onClick={() => setSelectedWarehouseId(isSelected ? 'all' : wh.id)}
               className={`p-5 text-right transition-colors cursor-pointer ${
-                isSelected ? 'bg-[#EDF1F9]' : 'hover:bg-[#FAFBFD]'
+                isSelected ? 'bg-[var(--tadbir-glass-subtle)]' : 'hover:bg-[var(--tadbir-glass-subtle)]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-semibold text-[14.5px] text-[#171F2E]">
-                  <WarehouseIcon className="w-4 h-4 text-[#354B7C]" />
+                <span className="inline-flex items-center gap-2 font-semibold text-[14.5px] text-[var(--tadbir-text-primary)]">
+                  <WarehouseIcon className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                   <span>{wh.name}</span>
                 </span>
-                <span className="font-mono text-[11.5px] text-[#6F7A90]">{wh.code}</span>
+                <span className="font-mono text-[11.5px] text-[var(--tadbir-text-muted)]">{wh.code}</span>
               </div>
-              <p className="text-[12px] text-[#6F7A90] mt-1">
+              <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1">
                 {wh.city} · مسئول: {wh.managerName}
               </p>
-              <div className="mt-3 pt-3 border-t border-[#EDF0F6] flex items-center justify-between text-[12.5px] tabular-nums">
-                <span className="text-[#5B657A]">
-                  فیزیکی: <strong className="text-[#171F2E]">{formatPersianNumber(physical)}</strong>
+              <div className="mt-3 pt-3 border-t border-[var(--tadbir-border-subtle)] flex items-center justify-between text-[12.5px] tabular-nums">
+                <span className="text-[var(--tadbir-text-secondary)]">
+                  فیزیکی: <strong className="text-[var(--tadbir-text-primary)]">{formatPersianNumber(physical)}</strong>
                 </span>
-                <span className="text-[#A86B14]">
+                <span className="text-[var(--tadbir-warning-fg)]">
                   رزرو: <strong>{formatPersianNumber(reserved)}</strong>
                 </span>
-                <span className="text-[#1D7A56]">
+                <span className="text-[var(--tadbir-success-fg)]">
                   قابل فروش: <strong>{formatPersianNumber(available)}</strong>
                 </span>
               </div>
@@ -185,7 +185,7 @@ export function InventoryPage({
       {/* Multi-Warehouse Stock Matrix */}
       {viewTab === 'stocks' && (
         <section className="woodsy-card overflow-hidden">
-          <div className="p-4 border-b border-[#EDF0F6] flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="p-4 border-b border-[var(--tadbir-border-subtle)] flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <div className="w-full sm:w-72">
                 <Input
@@ -227,7 +227,7 @@ export function InventoryPage({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-[13px]">
-                <thead className="bg-[#F7F9FC] border-b border-[#E3E7F0] text-[12px] text-[#5B657A]">
+                <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
                   <tr>
                     <th className="py-3 px-4 text-right font-medium">محصول</th>
                     <th className="py-3 px-4 text-center font-medium">فیزیکی</th>
@@ -238,35 +238,35 @@ export function InventoryPage({
                     <th className="py-3 px-4 text-left font-medium">اقدام</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF0F6]">
+                <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
                   {rows.map(({ product, activeSummary, perWarehouse, isLow }) => (
-                    <tr key={product.id} className="h-[60px] hover:bg-[#FAFBFD]">
+                    <tr key={product.id} className="h-[60px] hover:bg-[var(--tadbir-glass-subtle)]">
                       <td className="px-4 py-2.5">
                         <div className="flex items-center gap-3 min-w-[200px]">
                           <ProductThumb src={product.imageUrl} alt={product.name} size="sm" />
                           <div className="min-w-0">
-                            <p className="font-medium text-[#171F2E] truncate max-w-[220px]">
+                            <p className="font-medium text-[var(--tadbir-text-primary)] truncate max-w-[220px]">
                               {product.name}
                             </p>
-                            <p className="text-[11.5px] font-mono text-[#6F7A90]">{product.sku}</p>
+                            <p className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)]">{product.sku}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 text-center tabular-nums font-medium text-[#171F2E]">
+                      <td className="px-4 text-center tabular-nums font-medium text-[var(--tadbir-text-primary)]">
                         {formatPersianNumber(activeSummary.physicalQty)}
                       </td>
-                      <td className="px-4 text-center tabular-nums text-[#A86B14]">
+                      <td className="px-4 text-center tabular-nums text-[var(--tadbir-warning-fg)]">
                         {formatPersianNumber(activeSummary.reservedQty)}
                       </td>
-                      <td className="px-4 text-center tabular-nums font-semibold text-[#1D7A56]">
+                      <td className="px-4 text-center tabular-nums font-semibold text-[var(--tadbir-success-fg)]">
                         {formatPersianNumber(activeSummary.availableQty)}
                       </td>
-                      <td className="px-4 text-[12px] text-[#5B657A] tabular-nums">
+                      <td className="px-4 text-[12px] text-[var(--tadbir-text-secondary)] tabular-nums">
                         {perWarehouse.map((pw, idx) => (
                           <span key={pw.warehouse.id}>
                             {idx > 0 && ' · '}
                             {pw.warehouse.name.replace('انبار ', '')}:{' '}
-                            <strong className="text-[#171F2E]">
+                            <strong className="text-[var(--tadbir-text-primary)]">
                               {formatPersianNumber(pw.availableQty)}
                             </strong>
                           </span>
@@ -304,23 +304,23 @@ export function InventoryPage({
       {/* Stock Movement History */}
       {viewTab === 'movements' && (
       <section className="woodsy-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#EDF0F6] flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between">
           <div>
-            <h2 className="text-[15.5px] font-semibold text-[#171F2E]">
+            <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
               تاریخچه گردش کالا و انتقال‌ها
             </h2>
-            <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+            <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
               ثبت دقیق ورود، خروج فروش، رزرو فاکتور و حواله‌های انتقال بین انبارها
             </p>
           </div>
-          <span className="text-[12px] text-[#6F7A90] tabular-nums">
+          <span className="text-[12px] text-[var(--tadbir-text-muted)] tabular-nums">
             {formatPersianNumber(stockMovements.length)} سند ثبت‌شده
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
-            <thead className="bg-[#F7F9FC] border-b border-[#E3E7F0] text-[12px] text-[#5B657A]">
+            <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
               <tr>
                 <th className="py-2.5 px-4 text-right font-medium">تاریخ</th>
                 <th className="py-2.5 px-4 text-right font-medium">کالا</th>
@@ -330,31 +330,31 @@ export function InventoryPage({
                 <th className="py-2.5 px-4 text-right font-medium">مرجع و شرح</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF0F6]">
+            <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
               {stockMovements.map((mv) => (
-                <tr key={mv.id} className="h-[52px] hover:bg-[#FAFBFD]">
-                  <td className="px-4 tabular-nums text-[#5B657A] whitespace-nowrap">
+                <tr key={mv.id} className="h-[52px] hover:bg-[var(--tadbir-glass-subtle)]">
+                  <td className="px-4 tabular-nums text-[var(--tadbir-text-secondary)] whitespace-nowrap">
                     {mv.dateJalali}
                   </td>
                   <td className="px-4">
-                    <p className="font-medium text-[#171F2E]">{mv.productName}</p>
-                    <p className="text-[11.5px] font-mono text-[#6F7A90]">{mv.sku}</p>
+                    <p className="font-medium text-[var(--tadbir-text-primary)]">{mv.productName}</p>
+                    <p className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)]">{mv.sku}</p>
                   </td>
-                  <td className="px-4 text-[#5B657A] whitespace-nowrap">{mv.warehouseName}</td>
-                  <td className="px-4 text-[#171F2E] whitespace-nowrap">
+                  <td className="px-4 text-[var(--tadbir-text-secondary)] whitespace-nowrap">{mv.warehouseName}</td>
+                  <td className="px-4 text-[var(--tadbir-text-primary)] whitespace-nowrap">
                     {MOVEMENT_LABELS[mv.type]}
                   </td>
                   <td
                     className={`px-4 text-center font-semibold tabular-nums whitespace-nowrap ${
-                      mv.quantityDelta > 0 ? 'text-[#1D7A56]' : 'text-[#A86B14]'
+                      mv.quantityDelta > 0 ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-warning-fg)]'
                     }`}
                   >
                     {mv.quantityDelta > 0
                       ? `+${formatPersianNumber(mv.quantityDelta)}`
                       : formatPersianNumber(mv.quantityDelta)}
                   </td>
-                  <td className="px-4 text-[12.5px] text-[#5B657A]">
-                    <span className="font-mono text-[#171F2E]">{mv.referenceCode}</span> · {mv.note}
+                  <td className="px-4 text-[12.5px] text-[var(--tadbir-text-secondary)]">
+                    <span className="font-mono text-[var(--tadbir-text-primary)]">{mv.referenceCode}</span> · {mv.note}
                   </td>
                 </tr>
               ))}
@@ -452,9 +452,9 @@ export function InventoryPage({
             </Field>
           </div>
 
-          <div className="bg-[#F7F9FC] border border-[#E3E7F0] rounded-lg px-3.5 py-2.5 text-[12.5px] flex items-center justify-between">
-            <span className="text-[#5B657A]">حداکثر موجودی قابل انتقال در انبار مبدأ:</span>
-            <strong className="tabular-nums text-[#171F2E]">
+          <div className="bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] rounded-lg px-3.5 py-2.5 text-[12.5px] flex items-center justify-between">
+            <span className="text-[var(--tadbir-text-secondary)]">حداکثر موجودی قابل انتقال در انبار مبدأ:</span>
+            <strong className="tabular-nums text-[var(--tadbir-text-primary)]">
               {formatPersianNumber(sourceAvailable)} عدد
             </strong>
           </div>

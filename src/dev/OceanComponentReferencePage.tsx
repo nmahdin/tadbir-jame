@@ -15,6 +15,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  auditOceanContextualSurfacePairs,
   auditOceanContrast,
   OCEAN_CONTROL_SIZE_SPECS,
   OCEAN_SEMANTIC_TOKENS,
@@ -28,6 +29,10 @@ import { CustomIsoDatePicker, CustomTimePicker } from '../components/ui/DateTime
 import { Checkbox, RadioGroup } from '../components/ui/Checkbox';
 import { ToggleSwitch } from '../components/ui/ToggleSwitch';
 import { Modal } from '../components/ui/Modal';
+import { Tooltip } from '../components/ui/Tooltip';
+import { AnimatedTabPanel, AnimatedTabs } from '../components/ui/AnimatedTabs';
+import { OCEAN_MOTION_DURATIONS_MS, OCEAN_TOAST_MOTION } from '../components/ui/motionPresets';
+import { AnimatePresence, motion } from 'motion/react';
 import { OceanDrawer } from '../shared/ocean-ui/OceanOverlays';
 import {
   OceanButton,
@@ -102,6 +107,17 @@ export default function OceanComponentReferencePage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerSelect, setDrawerSelect] = useState('opt-5');
 
+  // UI-032 Required Selector Validation Playground states
+  const [reqPrimarySelect, setReqPrimarySelect] = useState('');
+  const [reqOptionalSelect, setReqOptionalSelect] = useState('');
+  const [reqClearableSelect, setReqClearableSelect] = useState('opt-2');
+  const [reqSubmitCount, setReqSubmitCount] = useState(0);
+  const [reqLastPayload, setReqLastPayload] = useState<string>('');
+
+  // Section 10: Motion & Tooltip Demo states
+  const [motionTab, setMotionTab] = useState<'timing' | 'surfaces' | 'skeleton'>('timing');
+  const [demoToastVisible, setDemoToastVisible] = useState(false);
+
   const toggleThemeMode = () => {
     const next = !darkPreview;
     setDarkPreview(next);
@@ -113,17 +129,20 @@ export default function OceanComponentReferencePage() {
   const contrastAudit = useMemo(() => {
     const light = auditOceanContrast('light');
     const dark = auditOceanContrast('dark');
+    const ctxLight = auditOceanContextualSurfacePairs('light');
+    const ctxDark = auditOceanContextualSurfacePairs('dark');
     return {
       lightTotal: light.length,
       lightPass: light.filter((r) => r.passes).length,
       darkTotal: dark.length,
       darkPass: dark.filter((r) => r.passes).length,
-      controlBordersLight: light.filter((r) => r.id.includes('control-border')),
-      controlBordersDark: dark.filter((r) => r.id.includes('control-border')),
+      ctxLight,
+      ctxDark,
     };
   }, []);
 
   const tokenMode = darkPreview ? OCEAN_SEMANTIC_TOKENS.dark : OCEAN_SEMANTIC_TOKENS.light;
+  const activeContextualPairs = darkPreview ? contrastAudit.ctxDark : contrastAudit.ctxLight;
 
   return (
     <PageSurface data-testid="ocean-reference-page">
@@ -188,6 +207,68 @@ export default function OceanComponentReferencePage() {
           <OceanStatusBadge tone="neutral" label="خنثی (Neutral)" />
           <OceanStatusBadge tone="pending" label="در انتظار (Pending)" />
           <OceanStatusBadge tone="disabled" label="غیرفعال (Disabled)" />
+        </div>
+
+        {/* Honest Contextual Contrast Table (P05) */}
+        <div className="mt-5 space-y-2.5">
+          <h3 className="text-[13px] font-bold text-[var(--tadbir-text-primary)]">
+            ممیزی صادقانه کنتراست بافت‌محور ({darkPreview ? 'حالت تیره' : 'حالت روشن'}) — بدون ادعای پوشش مطلق
+          </h3>
+          <div className="overflow-x-auto rounded-[12px] border border-[var(--tadbir-border)]">
+            <table className="w-full text-[12px] text-right">
+              <thead className="bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-text-secondary)]">
+                <tr>
+                  <th className="px-3 py-2 font-semibold">کنترل</th>
+                  <th className="px-3 py-2 font-semibold">بستر مجاور</th>
+                  <th className="px-3 py-2 font-semibold">جفت رنگ</th>
+                  <th className="px-3 py-2 font-semibold">نسبت واقعی</th>
+                  <th className="px-3 py-2 font-semibold">وضعیت 3:1</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-surface)]">
+                {activeContextualPairs.map((pair) => (
+                  <tr key={pair.id}>
+                    <td className="px-3 py-2 font-medium text-[var(--tadbir-text-primary)]">{pair.control}</td>
+                    <td className="px-3 py-2 text-[var(--tadbir-text-secondary)]">{pair.context}</td>
+                    <td dir="ltr" className="px-3 py-2 font-mono text-[11px] text-[var(--tadbir-text-muted)]">
+                      {pair.fg} / {pair.bg}
+                    </td>
+                    <td dir="ltr" className="px-3 py-2 font-mono font-semibold tabular-nums text-[var(--tadbir-text-primary)]">
+                      {pair.ratio.toFixed(2)}:1
+                    </td>
+                    <td className="px-3 py-2">
+                      <OceanStatusBadge
+                        tone={pair.meets3To1Boundary ? 'success' : 'warning'}
+                        label={pair.meets3To1Boundary ? '≥ 3.0:1' : 'زیر 3:1 (بافتی/ظریف)'}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Ocean Glassmorphism Layer Preview */}
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="ocean-panel p-3.5 space-y-1">
+            <p className="text-[12.5px] font-bold text-[var(--tadbir-text-primary)]">لایه شیشه‌ای تودرتو (Nested Glass)</p>
+            <p className="text-[11.5px] text-[var(--tadbir-text-secondary)]">
+              کاهش خودکار blur در پنل‌های تودرتو برای شفافیت متن و عملکرد روان.
+            </p>
+          </div>
+          <div className="woodsy-card p-3.5 space-y-1">
+            <p className="text-[12.5px] font-bold text-[var(--tadbir-text-primary)]">کارت شیشه‌ای اقیانوس (.woodsy-card)</p>
+            <p className="text-[11.5px] text-[var(--tadbir-text-secondary)]">
+              همگام با توکن‌های --tadbir-glass-surface و --tadbir-glass-border.
+            </p>
+          </div>
+          <div className="ocean-glass-overlay rounded-[16px] p-3.5 space-y-1">
+            <p className="text-[12.5px] font-bold text-[var(--tadbir-text-primary)]">لایه شناور شیشه‌ای (.ocean-glass-overlay)</p>
+            <p className="text-[11.5px] text-[var(--tadbir-text-secondary)]">
+              مورد استفاده یکپارچه در Modal، Drawer، منوهای بازشو و Toastها.
+            </p>
+          </div>
         </div>
       </OceanPanel>
 
@@ -531,6 +612,129 @@ export default function OceanComponentReferencePage() {
             />
           </OceanField>
         </div>
+
+        {/* UI-032 Required Selector Native HTML5 Validation Playground */}
+        <form
+          data-testid="ref-required-select-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            setReqSubmitCount((c) => c + 1);
+            setReqLastPayload(
+              `primary=${String(fd.get('reqPrimary') ?? '')} | clearable=${String(fd.get('reqClearable') ?? '')} | uncontrolled=${String(fd.get('reqUncontrolled') ?? '')}`
+            );
+          }}
+          onReset={() => {
+            setReqPrimarySelect('');
+            setReqOptionalSelect('');
+            setReqClearableSelect('opt-2');
+          }}
+          className="mt-5 pt-5 border-t border-[var(--tadbir-border)] space-y-4"
+        >
+          <div>
+            <h3 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)]">
+              آزمون اعتبارسنجی بومی انتخابگر الزامی (UI-032)
+            </h3>
+            <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">
+              ارسال فرم خالی باید مسدود شود، پیام فارسی خطا نمایش یابد و فوکوس به کنترل نامعتبر منتقل شود.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3.5">
+            <OceanField label="انتخابگر الزامی خالی" htmlFor="ref-ui032-required" required>
+              <CustomSelect
+                id="ref-ui032-required"
+                name="reqPrimary"
+                required
+                value={reqPrimarySelect}
+                onChange={setReqPrimarySelect}
+                options={DEMO_SELECT_OPTIONS}
+                placeholder="انتخاب الزامی..."
+                ariaLabel="انتخابگر الزامی خالی"
+                data-testid="ref-ui032-required"
+              />
+            </OceanField>
+
+            <OceanField label="انتخابگر اختیاری" htmlFor="ref-ui032-optional" optional>
+              <CustomSelect
+                id="ref-ui032-optional"
+                name="reqOptional"
+                value={reqOptionalSelect}
+                onChange={setReqOptionalSelect}
+                options={DEMO_SELECT_OPTIONS}
+                placeholder="اختیاری..."
+                clearable
+                ariaLabel="انتخابگر اختیاری"
+                data-testid="ref-ui032-optional"
+              />
+            </OceanField>
+
+            <OceanField label="الزامی قابل پاک‌سازی" htmlFor="ref-ui032-clearable" required>
+              <CustomSelect
+                id="ref-ui032-clearable"
+                name="reqClearable"
+                required
+                clearable
+                value={reqClearableSelect}
+                onChange={setReqClearableSelect}
+                options={DEMO_SELECT_OPTIONS}
+                ariaLabel="انتخابگر الزامی قابل پاک‌سازی"
+                data-testid="ref-ui032-clearable"
+              />
+            </OceanField>
+
+            <OceanField label="الزامی کنترل‌نشده" htmlFor="ref-ui032-uncontrolled" required>
+              <CustomSelect
+                id="ref-ui032-uncontrolled"
+                name="reqUncontrolled"
+                required
+                defaultValue="opt-1"
+                options={DEMO_SELECT_OPTIONS}
+                ariaLabel="انتخابگر الزامی کنترل‌نشده"
+                data-testid="ref-ui032-uncontrolled"
+              />
+            </OceanField>
+
+            <OceanField label="الزامی غیرفعال (معاف)" htmlFor="ref-ui032-disabled" required>
+              <CustomSelect
+                id="ref-ui032-disabled"
+                name="reqDisabled"
+                required
+                disabled
+                value=""
+                onChange={() => {}}
+                options={DEMO_SELECT_OPTIONS}
+                placeholder="غیرفعال..."
+                ariaLabel="انتخابگر الزامی غیرفعال"
+                data-testid="ref-ui032-disabled"
+              />
+            </OceanField>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" variant="primary" size="md" data-testid="ref-ui032-submit">
+              ارسال فرم آزمایشی
+            </Button>
+            <Button type="reset" variant="secondary" size="md" data-testid="ref-ui032-reset">
+              بازنشانی فرم الزامی
+            </Button>
+            <span
+              data-testid="ref-ui032-submit-count"
+              className="text-[12.5px] font-semibold text-[var(--tadbir-text-secondary)] tabular-nums"
+            >
+              تعداد ارسال موفق: {toPersianDigits(reqSubmitCount)}
+            </span>
+            {reqLastPayload && (
+              <span
+                dir="ltr"
+                data-testid="ref-ui032-payload"
+                className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)]"
+              >
+                {reqLastPayload}
+              </span>
+            )}
+          </div>
+        </form>
       </OceanPanel>
 
       {/* 6. Mixed-Control Aligned Toolbar */}
@@ -684,6 +888,96 @@ export default function OceanComponentReferencePage() {
           </div>
         </OceanPanel>
       </div>
+
+      {/* 10. Canonical Ocean Motion System (TADBIR-UX-P05) */}
+      <OceanPanel
+        title="۱۰. سامانه حرکت و ریزتعامل‌های Ocean (Ocean Motion System)"
+        subtitle="زمان‌بندی آرام و قابل پیش‌بینی بدون پرش فنری، پشتیبانی کامل از prefers-reduced-motion، راهنمای ابزار با تأخیر ۳۵۰ms و اعلان شیشه‌ای."
+      >
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <AnimatedTabs
+              activeId={motionTab}
+              onChange={setMotionTab}
+              ariaLabel="بخش‌های نمایش حرکت"
+              tabs={[
+                { id: 'timing', label: 'توکن‌های زمان‌بندی' },
+                { id: 'surfaces', label: 'Tooltip و Toast شیشه‌ای' },
+                { id: 'skeleton', label: 'اسکلت بارگذاری آرام' },
+              ]}
+            />
+            <div className="flex items-center gap-2">
+              <Tooltip content="راهنمای ابزار استاندارد با تأخیر ۳۵۰ms و گذار ۱۲۰ms">
+                <Button variant="secondary" size="sm" data-testid="ref-tooltip-trigger">
+                  راهنمای ابزار (Tooltip)
+                </Button>
+              </Tooltip>
+              <Button
+                variant="primary"
+                size="sm"
+                data-testid="ref-motion-toast-btn"
+                onClick={() => setDemoToastVisible((v) => !v)}
+              >
+                {demoToastVisible ? 'بستن اعلان نمونه' : 'نمایش Toast شیشه‌ای'}
+              </Button>
+            </div>
+          </div>
+
+          <AnimatedTabPanel activeKey={motionTab}>
+            {motionTab === 'timing' && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                {Object.entries(OCEAN_MOTION_DURATIONS_MS).map(([key, ms]) => (
+                  <div
+                    key={key}
+                    className="rounded-[12px] border border-[var(--tadbir-border)] bg-[var(--tadbir-glass-subtle)] px-3 py-2"
+                  >
+                    <p dir="ltr" className="text-[11px] font-mono text-[var(--tadbir-text-muted)]">
+                      {key}
+                    </p>
+                    <p className="text-[13px] font-bold text-[var(--tadbir-text-primary)] tabular-nums mt-0.5">
+                      {toPersianDigits(ms)}ms
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {motionTab === 'surfaces' && (
+              <div className="rounded-[14px] border border-[var(--tadbir-border)] bg-[var(--tadbir-glass-subtle)] p-4 text-[12.5px] text-[var(--tadbir-text-secondary)]">
+                روی دکمه «راهنمای ابزار (Tooltip)» مکث یا فوکوس کنید (تأخیر ۳۵۰ میلی‌ثانیه، گذار ۱۲۰ میلی‌ثانیه) یا دکمه «نمایش Toast شیشه‌ای» را بزنید.
+              </div>
+            )}
+
+            {motionTab === 'skeleton' && (
+              <div className="space-y-2.5 p-4 rounded-[14px] border border-[var(--tadbir-border)] bg-[var(--tadbir-glass-subtle)]">
+                <div className="h-3.5 w-1/3 rounded-md bg-[var(--tadbir-border)] animate-pulse" />
+                <div className="h-3 w-2/3 rounded-md bg-[var(--tadbir-border-subtle)] animate-pulse" />
+                <div className="h-3 w-1/2 rounded-md bg-[var(--tadbir-border-subtle)] animate-pulse" />
+              </div>
+            )}
+          </AnimatedTabPanel>
+
+          <AnimatePresence>
+            {demoToastVisible && (
+              <motion.div
+                role="status"
+                aria-live="polite"
+                data-testid="ref-demo-toast"
+                {...OCEAN_TOAST_MOTION}
+                className="ocean-glass-overlay rounded-[14px] px-4 py-3 flex items-center justify-between gap-3 max-w-md"
+              >
+                <div className="flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--tadbir-text-primary)]">
+                  <Check className="w-4 h-4 text-[var(--tadbir-success-fg)] shrink-0" />
+                  <span>اعلان شیشه‌ای استاندارد Ocean با انیمیشن ۱۸۰ms</span>
+                </div>
+                <Button variant="ghost" size="xs" onClick={() => setDemoToastVisible(false)}>
+                  بستن
+                </Button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </OceanPanel>
 
       {/* Modal Overlay Test */}
       <Modal

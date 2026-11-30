@@ -1185,15 +1185,15 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                     )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                      <div className="flex items-center justify-between rounded-xl bg-white dark:bg-slate-900/60 px-3 py-2 border border-[var(--ocean-border-subtle)]">
+                      <div className="flex items-center justify-between rounded-xl bg-[var(--tadbir-glass-surface)] px-3 py-2 border border-[var(--ocean-border-subtle)]">
                         <span className="text-[12px]">عدم تماس تلفنی (DNC)</span>
                         <ToggleSwitch checked={ecDnc} onChange={setEcDnc} ariaLabel="عدم تماس تلفنی" />
                       </div>
-                      <div className="flex items-center justify-between rounded-xl bg-white dark:bg-slate-900/60 px-3 py-2 border border-[var(--ocean-border-subtle)]">
+                      <div className="flex items-center justify-between rounded-xl bg-[var(--tadbir-glass-surface)] px-3 py-2 border border-[var(--ocean-border-subtle)]">
                         <span className="text-[12px]">عدم ارسال ایمیل</span>
                         <ToggleSwitch checked={ecDne} onChange={setEcDne} ariaLabel="عدم ارسال ایمیل" />
                       </div>
-                      <div className="flex items-center justify-between rounded-xl bg-white dark:bg-slate-900/60 px-3 py-2 border border-[var(--ocean-border-subtle)]">
+                      <div className="flex items-center justify-between rounded-xl bg-[var(--tadbir-glass-surface)] px-3 py-2 border border-[var(--ocean-border-subtle)]">
                         <span className="text-[12px]">قفل مالک دستی</span>
                         <ToggleSwitch checked={ecOwnerLocked} onChange={setEcOwnerLocked} ariaLabel="قفل مالک دستی" />
                       </div>
@@ -1231,7 +1231,7 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                 )}
 
                 {/* Normalized ContactMethodsV2 */}
-                <div className="rounded-xl bg-white dark:bg-slate-900/50 border border-[var(--ocean-border-subtle)] p-3 space-y-2.5">
+                <div className="rounded-xl bg-[var(--tadbir-glass-surface)] border border-[var(--ocean-border-subtle)] p-3 space-y-2.5">
                   <p className="text-[12.5px] font-bold text-[var(--ocean-ink)] inline-flex items-center gap-1.5">
                     <Phone className="w-3.5 h-3.5 text-[#2563EB]" />
                     <span>راه‌های ارتباطی استانداردشده (ContactMethods V2)</span>
@@ -1334,7 +1334,7 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
 
                 {/* Multi-Company Relationships & Tags */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-white dark:bg-slate-900/50 border border-[var(--ocean-border-subtle)] p-3 space-y-2">
+                  <div className="rounded-xl bg-[var(--tadbir-glass-surface)] border border-[var(--ocean-border-subtle)] p-3 space-y-2">
                     <p className="text-[12px] font-bold text-[var(--ocean-ink)]">روابط چندشرکتی (با سابقه تاریخی)</p>
                     <div className="space-y-1.5">
                       {crm.wsContactCompanyRelations
@@ -1407,7 +1407,7 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                     </div>
                   </div>
 
-                  <div className="rounded-xl bg-white dark:bg-slate-900/50 border border-[var(--ocean-border-subtle)] p-3 space-y-2">
+                  <div className="rounded-xl bg-[var(--tadbir-glass-surface)] border border-[var(--ocean-border-subtle)] p-3 space-y-2">
                     <p className="text-[12px] font-bold text-[var(--ocean-ink)]">برچسب‌ها و فیلدهای سفارشی</p>
                     <div className="flex flex-wrap gap-1.5">
                       {selectedContact.tags.map((t) => (
@@ -1489,7 +1489,7 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                     {contactTimeline.map((entry) => (
                       <div
                         key={entry.id}
-                        className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 space-y-1 text-[12px]"
+                        className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 space-y-1 text-[12px]"
                       >
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <span className="font-bold text-[var(--ocean-ink)]">{entry.title}</span>
@@ -1693,7 +1693,7 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                         />
                       </OceanField>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-white dark:bg-slate-900/60 px-3 py-2 border border-[var(--ocean-border-subtle)]">
+                    <div className="flex items-center justify-between rounded-xl bg-[var(--tadbir-glass-surface)] px-3 py-2 border border-[var(--ocean-border-subtle)]">
                       <span className="text-[12px]">قفل مالک دستی (جلوگیری از بازنویسی توسط قواعد خودکار)</span>
                       <ToggleSwitch checked={ecoOwnerLocked} onChange={setEcoOwnerLocked} ariaLabel="قفل مالک شرکت" />
                     </div>
@@ -1727,7 +1727,7 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                 )}
 
                 {/* Company-to-Company Relationships with Cycle Prevention */}
-                <div className="rounded-xl bg-white dark:bg-slate-900/50 border border-[var(--ocean-border-subtle)] p-3 space-y-2.5">
+                <div className="rounded-xl bg-[var(--tadbir-glass-surface)] border border-[var(--ocean-border-subtle)] p-3 space-y-2.5">
                   <p className="text-[12.5px] font-bold text-[var(--ocean-ink)] inline-flex items-center gap-1.5">
                     <Network className="w-4 h-4 text-[#2563EB]" />
                     <span>روابط سلسله‌مراتبی و تجاری بین شرکت‌ها (با محافظت ضد چرخه)</span>
@@ -1813,7 +1813,7 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                     {companyTimeline.map((entry) => (
                       <div
                         key={entry.id}
-                        className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 space-y-1 text-[12px]"
+                        className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 space-y-1 text-[12px]"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-bold text-[var(--ocean-ink)]">{entry.title}</span>
@@ -1842,7 +1842,7 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
               {v2.contactGroups.map((g) => (
                 <div
                   key={g.id}
-                  className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 flex items-center justify-between gap-2 text-[12px]"
+                  className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 flex items-center justify-between gap-2 text-[12px]"
                 >
                   <div>
                     <p className="font-bold text-[var(--ocean-ink)]">{g.name}</p>
@@ -1900,7 +1900,7 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
               {v2.customerCategories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 flex items-center justify-between gap-2 text-[12px]"
+                  className="rounded-xl border border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] p-3 flex items-center justify-between gap-2 text-[12px]"
                 >
                   <div>
                     <p className="font-bold text-[var(--ocean-ink)]">

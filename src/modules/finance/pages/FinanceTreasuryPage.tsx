@@ -160,7 +160,7 @@ export const FinanceTreasuryPage: React.FC<{ initialTab?: TreasuryTab }> = ({
                     value={accName}
                     onChange={(e) => setAccName(e.target.value)}
                     placeholder="مثلاً بانک ملت — حساب تنخواه"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                     required
                   />
                 </div>
@@ -182,7 +182,7 @@ export const FinanceTreasuryPage: React.FC<{ initialTab?: TreasuryTab }> = ({
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
                     placeholder="نام نمایشی غیرواقعی"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                   />
                 </div>
                 <div>
@@ -191,7 +191,7 @@ export const FinanceTreasuryPage: React.FC<{ initialTab?: TreasuryTab }> = ({
                     value={accRef}
                     onChange={(e) => setAccRef(e.target.value)}
                     placeholder="DEMO-ACC-02"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                   />
                 </div>
                 <Button type="submit" variant="primary" className="w-full" icon={<Landmark className="w-4 h-4" />}>
@@ -357,7 +357,7 @@ export const FinanceTreasuryPage: React.FC<{ initialTab?: TreasuryTab }> = ({
                       min={1}
                       value={trfAmt}
                       onChange={(e) => setTrfAmt(e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                       required
                     />
                   </div>
@@ -367,7 +367,7 @@ export const FinanceTreasuryPage: React.FC<{ initialTab?: TreasuryTab }> = ({
                       value={trfRef}
                       onChange={(e) => setTrfRef(e.target.value)}
                       placeholder="TRF-REF-01"
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                     />
                   </div>
                 </div>
@@ -377,7 +377,7 @@ export const FinanceTreasuryPage: React.FC<{ initialTab?: TreasuryTab }> = ({
                     value={trfDesc}
                     onChange={(e) => setTrfDesc(e.target.value)}
                     placeholder="شارژ صندوق نقدی از حساب بانکی"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
                   />
                 </div>
                 <Button type="submit" variant="primary" className="w-full" icon={<ArrowLeftRight className="w-4 h-4" />}>
@@ -462,20 +462,20 @@ export const FinanceTreasuryPage: React.FC<{ initialTab?: TreasuryTab }> = ({
                         value={rowDesc}
                         onChange={(e) => setRowDesc(e.target.value)}
                         placeholder="شرح ردیف صورت‌حساب دمو"
-                        className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px]"
+                        className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px]"
                       />
                       <input
                         value={rowRef}
                         onChange={(e) => setRowRef(e.target.value)}
                         placeholder="کد پیگیری"
-                        className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px]"
+                        className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px]"
                       />
                       <input
                         type="number"
                         value={rowAmt}
                         onChange={(e) => setRowAmt(e.target.value)}
                         placeholder="مبلغ (+ واریز / − برداشت)"
-                        className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                        className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                       />
                       <Button
                         variant="subtle"
@@ -561,7 +561,7 @@ export const FinanceTreasuryPage: React.FC<{ initialTab?: TreasuryTab }> = ({
                   value={recTitle}
                   onChange={(e) => setRecTitle(e.target.value)}
                   placeholder="عنوان جلسه (مثلاً آذر ۱۴۰۵)"
-                  className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px]"
+                  className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px]"
                   required
                 />
                 <input
@@ -569,7 +569,7 @@ export const FinanceTreasuryPage: React.FC<{ initialTab?: TreasuryTab }> = ({
                   value={recStmtBal}
                   onChange={(e) => setRecStmtBal(e.target.value)}
                   placeholder="مانده پایان صورت‌حساب بانکی (تومان)"
-                  className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px] font-mono"
+                  className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px] font-mono"
                   required
                 />
                 <Button type="submit" variant="primary" size="sm" className="w-full" icon={<ShieldCheck className="w-4 h-4" />}>

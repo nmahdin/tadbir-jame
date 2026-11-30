@@ -200,7 +200,7 @@ export function PurchaseCreatePage() {
       {error && (
         <div
           role="alert"
-          className="bg-[#FDF1F2] border border-[#F1CDD2] text-[#A83240] rounded-2xl px-4 py-3 text-[13px]"
+          className="bg-[var(--tadbir-error-bg)] border border-[var(--tadbir-error-border)] text-[var(--tadbir-error-fg)] rounded-2xl px-4 py-3 text-[13px]"
         >
           {error}
         </div>
@@ -209,7 +209,7 @@ export function PurchaseCreatePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-6">
           <section className="woodsy-card p-5 space-y-4">
-            <h2 className="text-[15.5px] font-semibold text-[#171F2E] pb-3 border-b border-[#EDF0F6]">
+            <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)] pb-3 border-b border-[var(--tadbir-border-subtle)]">
               مشخصات تأمین‌کننده و انبار ورود
             </h2>
 
@@ -251,10 +251,10 @@ export function PurchaseCreatePage() {
           </section>
 
           <section className="woodsy-card overflow-hidden">
-            <div className="p-5 border-b border-[#EDF0F6] space-y-3">
+            <div className="p-5 border-b border-[var(--tadbir-border-subtle)] space-y-3">
               <div>
-                <h2 className="text-[15.5px] font-semibold text-[#171F2E]">اقلام خریداری‌شده</h2>
-                <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+                <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">اقلام خریداری‌شده</h2>
+                <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                   کالاهای ثبت‌شده در سیستم را جستجو و به این فاکتور خرید اضافه کنید.
                 </p>
               </div>
@@ -276,11 +276,11 @@ export function PurchaseCreatePage() {
                     <div className="flex items-center gap-2.5 min-w-0">
                       <ProductThumb src={p.imageUrl} alt={p.name} size="sm" />
                       <div className="min-w-0">
-                        <p className="text-[13px] font-medium text-[#171F2E] truncate">{p.name}</p>
-                        <p className="text-[11.5px] text-[#6F7A90] font-mono">{p.sku}</p>
+                        <p className="text-[13px] font-medium text-[var(--tadbir-text-primary)] truncate">{p.name}</p>
+                        <p className="text-[11.5px] text-[var(--tadbir-text-muted)] font-mono">{p.sku}</p>
                       </div>
                     </div>
-                    <span className="text-[12px] text-[#354B7C] tabular-nums shrink-0">
+                    <span className="text-[12px] text-[var(--tadbir-primary-text)] tabular-nums shrink-0">
                       آخرین خرید: {formatToman(p.pricing.lastPurchasePrice)}
                     </span>
                   </div>
@@ -309,7 +309,7 @@ export function PurchaseCreatePage() {
                 }
               />
             ) : (
-              <div className="divide-y divide-[#EDF0F6]">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                 <AnimatePresence initial={false}>
                   {rows.map((row) => (
                     <motion.div
@@ -318,15 +318,15 @@ export function PurchaseCreatePage() {
                       initial={{ opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
-                      className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#F8FAFD]"
+                      className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[var(--tadbir-surface-hover)]"
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <ProductThumb src={row.imageUrl} alt={row.productName} size="sm" />
                         <div className="min-w-0">
-                          <p className="text-[13.5px] font-medium text-[#171F2E] truncate">
+                          <p className="text-[13.5px] font-medium text-[var(--tadbir-text-primary)] truncate">
                             {row.productName}
                           </p>
-                          <p className="text-[11.5px] text-[#6F7A90] font-mono">{row.sku}</p>
+                          <p className="text-[11.5px] text-[var(--tadbir-text-muted)] font-mono">{row.sku}</p>
                         </div>
                       </div>
 
@@ -365,7 +365,7 @@ export function PurchaseCreatePage() {
                           />
                         </div>
 
-                        <span className="w-28 text-left text-[13.5px] font-semibold text-[#171F2E] tabular-nums">
+                        <span className="w-28 text-left text-[13.5px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums">
                           {formatToman(row.quantity * row.unitCost)}
                         </span>
 
@@ -375,7 +375,7 @@ export function PurchaseCreatePage() {
                           onClick={() =>
                             setRows((prev) => prev.filter((r) => r.productId !== row.productId))
                           }
-                          className="p-1.5 rounded-lg text-[#8A94A8] hover:text-[#C23B4B] hover:bg-[#FDF1F2] cursor-pointer"
+                          className="p-1.5 rounded-lg text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -389,13 +389,13 @@ export function PurchaseCreatePage() {
 
           {/* Multi-Stage Purchase Settlement Plan Builder */}
           <section className="woodsy-card p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EDF0F6]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--tadbir-border-subtle)]">
               <div>
-                <h2 className="text-[15.5px] font-semibold text-[#171F2E] flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#354B7C]" />
+                <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)] flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                   <span>برنامه پرداخت مرحله‌ای به تأمین‌کننده</span>
                 </h2>
-                <p className="text-[12.5px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12.5px] text-[var(--tadbir-text-muted)] mt-0.5">
                   مبلغ فاکتور خرید را به ۲، ۳ یا ۴ قسط با سررسید شمسی مشخص تقسیم کنید تا در جزئیات خرید قابل پیگیری و تسویه باشد.
                 </p>
               </div>
@@ -415,7 +415,7 @@ export function PurchaseCreatePage() {
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[12px] text-[#6F7A90] ml-1">تقسیم خودکار:</span>
+                    <span className="text-[12px] text-[var(--tadbir-text-muted)] ml-1">تقسیم خودکار:</span>
                     {[2, 3, 4].map((n) => (
                       <Button
                         key={n}
@@ -455,7 +455,7 @@ export function PurchaseCreatePage() {
                     {planStages.map((stg, idx) => (
                       <div
                         key={stg.id}
-                        className="p-3 rounded-xl bg-[#FAFBFD] border border-[#E5EAF3] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
+                        className="p-3 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
                       >
                         <div className="sm:col-span-4">
                           <Input
@@ -505,7 +505,7 @@ export function PurchaseCreatePage() {
                               onClick={() =>
                                 setPlanStages((prev) => prev.filter((s) => s.id !== stg.id))
                               }
-                              className="p-1.5 rounded-lg text-[#8A94A8] hover:text-[#C23B4B] hover:bg-[#FDF1F2] cursor-pointer"
+                              className="p-1.5 rounded-lg text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -516,10 +516,10 @@ export function PurchaseCreatePage() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EDF0F6] text-[12.5px]">
-                  <span className="tabular-nums text-[#535E73]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--tadbir-border-subtle)] text-[12.5px]">
+                  <span className="tabular-nums text-[var(--tadbir-text-secondary)]">
                     جمع مراحل تعریف‌شده:{' '}
-                    <strong className={stagedDiff === 0 ? 'text-[#1D7A56]' : 'text-[#C23B4B]'}>
+                    <strong className={stagedDiff === 0 ? 'text-[var(--tadbir-success-fg)]' : 'text-[var(--tadbir-error-fg)]'}>
                       {formatToman(stagedSum)}
                     </strong>{' '}
                     از {formatToman(totalAmount)}
@@ -528,7 +528,7 @@ export function PurchaseCreatePage() {
                     <button
                       type="button"
                       onClick={handleAutoBalanceLastStage}
-                      className="text-[#354B7C] font-medium hover:underline cursor-pointer"
+                      className="text-[var(--tadbir-primary-text)] font-medium hover:underline cursor-pointer"
                     >
                       تطبیق خودکار مرحله آخر ({formatToman(Math.abs(stagedDiff))} اختلاف)
                     </button>
@@ -551,12 +551,12 @@ export function PurchaseCreatePage() {
 
         <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
           <section className="woodsy-card p-5 space-y-4">
-            <h2 className="text-[15.5px] font-semibold text-[#171F2E] pb-3 border-b border-[#EDF0F6]">
+            <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)] pb-3 border-b border-[var(--tadbir-border-subtle)]">
               خلاصه و تسویه خرید
             </h2>
 
             <div className="space-y-2.5 text-[13px]">
-              <div className="flex items-center justify-between text-[#535E73]">
+              <div className="flex items-center justify-between text-[var(--tadbir-text-secondary)]">
                 <span>تعداد اقلام</span>
                 <span className="tabular-nums">
                   {formatPersianNumber(rows.length)} کالا ·{' '}
@@ -564,9 +564,9 @@ export function PurchaseCreatePage() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-[#EDF0F6]">
-                <span className="font-semibold text-[#171F2E]">جمع کل فاکتور خرید</span>
-                <span className="text-[17px] font-bold text-[#354B7C] tabular-nums">
+              <div className="flex items-center justify-between pt-2 border-t border-[var(--tadbir-border-subtle)]">
+                <span className="font-semibold text-[var(--tadbir-text-primary)]">جمع کل فاکتور خرید</span>
+                <span className="text-[17px] font-bold text-[var(--tadbir-primary-text)] tabular-nums">
                   {formatToman(totalAmount)}
                 </span>
               </div>
@@ -594,9 +594,9 @@ export function PurchaseCreatePage() {
               </Field>
             )}
 
-            <div className="flex items-center justify-between text-[13px] pt-2 border-t border-[#EDF0F6]">
-              <span className="text-[#535E73]">مانده بستانکاری تأمین‌کننده</span>
-              <span className="font-semibold text-[#A86B14] tabular-nums">
+            <div className="flex items-center justify-between text-[13px] pt-2 border-t border-[var(--tadbir-border-subtle)]">
+              <span className="text-[var(--tadbir-text-secondary)]">مانده بستانکاری تأمین‌کننده</span>
+              <span className="font-semibold text-[var(--tadbir-warning-fg)] tabular-nums">
                 {formatToman(Math.max(0, totalAmount - paidAmount))}
               </span>
             </div>

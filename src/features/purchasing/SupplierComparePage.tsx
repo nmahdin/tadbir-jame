@@ -107,28 +107,28 @@ export function SupplierComparePage() {
       />
 
       {/* Top KPI Strip */}
-      <div className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#E8ECF4]">
+      <div className="woodsy-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[var(--tadbir-border-subtle)]">
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">برترین تأمین‌کننده (امتیاز کل)</p>
-          <p className="text-[15.5px] font-bold text-[#354B7C] mt-1 truncate">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">برترین تأمین‌کننده (امتیاز کل)</p>
+          <p className="text-[15.5px] font-bold text-[var(--tadbir-primary-text)] mt-1 truncate">
             {topSupplier?.supplierName ?? '—'}
           </p>
-          <p className="text-[12px] text-[#1D7A56] mt-0.5 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-success-fg)] mt-0.5 tabular-nums">
             امتیاز {formatPersianNumber(topSupplier?.overallScore ?? 0)} از ۱۰۰
           </p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">کل حجم خرید ثبت‌شده</p>
-          <p className="text-[19px] font-bold text-[#171F2E] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">کل حجم خرید ثبت‌شده</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-text-primary)] mt-1 tabular-nums">
             {formatToman(metrics.reduce((s, m) => s + m.totalPurchaseVolume, 0))}
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5 tabular-nums">
             {formatPersianNumber(metrics.reduce((s, m) => s + m.purchaseOrdersCount, 0))} سند خرید
           </p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">میانگین زمان تحویل کل</p>
-          <p className="text-[19px] font-bold text-[#171F2E] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">میانگین زمان تحویل کل</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-text-primary)] mt-1 tabular-nums">
             {formatPersianNumber(
               metrics.length > 0
                 ? Math.round(
@@ -138,14 +138,14 @@ export function SupplierComparePage() {
             )}{' '}
             روز
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5">از ثبت سفارش تا ورود انبار</p>
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">از ثبت سفارش تا ورود انبار</p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-[12px] text-[#6F7A90]">مانده بستانکاری تأمین‌کنندگان</p>
-          <p className="text-[19px] font-bold text-[#A86B14] mt-1 tabular-nums">
+          <p className="text-[12px] text-[var(--tadbir-text-muted)]">مانده بستانکاری تأمین‌کنندگان</p>
+          <p className="text-[19px] font-bold text-[var(--tadbir-warning-fg)] mt-1 tabular-nums">
             {formatToman(metrics.reduce((s, m) => s + m.payableBalance, 0))}
           </p>
-          <p className="text-[12px] text-[#5B657A] mt-0.5">قابل پیگیری در تقویم سررسید</p>
+          <p className="text-[12px] text-[var(--tadbir-text-secondary)] mt-0.5">قابل پیگیری در تقویم سررسید</p>
         </div>
       </div>
 
@@ -175,20 +175,20 @@ export function SupplierComparePage() {
             <div className="woodsy-card p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-[#171F2E]">
+                  <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                     مقایسه شاخص‌های امتیاز عملکرد (قیمت، سرعت تحویل و امتیاز کل)
                   </h2>
-                  <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                     مقیاس ۰ تا ۱۰۰ — امتیاز بالاتر نشان‌دهنده ترکیب بهتر قیمت، سرعت و سابقه همکاری است
                   </p>
                 </div>
-                <div className="flex items-center gap-4 text-[12px] text-[#5B657A]">
+                <div className="flex items-center gap-4 text-[12px] text-[var(--tadbir-text-secondary)]">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-[#354B7C]" />
+                    <span className="w-2.5 h-2.5 rounded-sm bg-[var(--tadbir-primary)]" />
                     امتیاز کل
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-[#1D7A56]" />
+                    <span className="w-2.5 h-2.5 rounded-sm bg-[var(--tadbir-success-fg)]" />
                     رقابت‌پذیری قیمت
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -200,18 +200,18 @@ export function SupplierComparePage() {
               <div className="h-[250px] w-full" dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E8ECF4" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--tadbir-border)" />
                     <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#3A4458' }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#6F7A90' }} />
+                    <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: 'var(--tadbir-text-muted)' }} />
                     <Tooltip
                       contentStyle={{
                         borderRadius: '12px',
-                        borderColor: '#DCE2EE',
+                        borderColor: 'var(--tadbir-glass-border)', backgroundColor: 'var(--tadbir-glass-elevated)', color: 'var(--tadbir-text-primary)',
                         fontSize: '12px',
                         direction: 'rtl',
                       }}
                     />
-                    <Bar dataKey="overallScore" name="امتیاز کل" fill="#354B7C" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="overallScore" name="امتیاز کل" fill="var(--tadbir-primary)" radius={[6, 6, 0, 0]} />
                     <Bar dataKey="priceScore" name="رقابت‌پذیری قیمت" fill="#1D7A56" radius={[6, 6, 0, 0]} />
                     <Bar dataKey="speedScore" name="سرعت تحویل" fill="#5D7CC2" radius={[6, 6, 0, 0]} />
                   </BarChart>
@@ -223,7 +223,7 @@ export function SupplierComparePage() {
             <div className="woodsy-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-[13px] min-w-[860px]">
-                  <thead className="bg-[#F7F9FC] border-b border-[#E8ECF4] text-[12px] text-[#5B657A]">
+                  <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
                     <tr>
                       <th className="py-3 px-4 text-right font-medium">تأمین‌کننده</th>
                       <th className="py-3 px-4 text-center font-medium">امتیاز کل</th>
@@ -234,42 +234,42 @@ export function SupplierComparePage() {
                       <th className="py-3 px-4 text-left font-medium">عملیات</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF0F6]">
+                  <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
                     {metrics.map((m, idx) => (
-                      <tr key={m.supplierId} className="hover:bg-[#FAFBFD]">
+                      <tr key={m.supplierId} className="hover:bg-[var(--tadbir-glass-subtle)]">
                         <td className="py-3.5 px-4">
                           <Link
                             to={`/parties/${m.supplierId}`}
-                            className="font-semibold text-[#171F2E] hover:text-[#354B7C]"
+                            className="font-semibold text-[var(--tadbir-text-primary)] hover:text-[var(--tadbir-primary-text)]"
                           >
                             {idx === 0 ? '★ ' : ''}
                             {m.supplierName}
                           </Link>
-                          <p className="text-[11.5px] text-[#6F7A90]">
+                          <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                             {m.city} · {m.contactPerson} · آخرین خرید: {m.lastPurchaseDateJalali}
                           </p>
                         </td>
                         <td className="py-3.5 px-4 text-center">
-                          <span className="text-[15px] font-bold text-[#354B7C] tabular-nums">
+                          <span className="text-[15px] font-bold text-[var(--tadbir-primary-text)] tabular-nums">
                             {formatPersianNumber(m.overallScore)}
                           </span>
-                          <span className="text-[11px] text-[#6F7A90]"> / ۱۰۰</span>
+                          <span className="text-[11px] text-[var(--tadbir-text-muted)]"> / ۱۰۰</span>
                         </td>
-                        <td className="py-3.5 px-4 text-center tabular-nums text-[#3A4458]">
+                        <td className="py-3.5 px-4 text-center tabular-nums text-[var(--tadbir-text-secondary)]">
                           <span className="inline-flex items-center gap-1">
-                            <Truck className="w-3.5 h-3.5 text-[#5B657A]" />
+                            <Truck className="w-3.5 h-3.5 text-[var(--tadbir-text-secondary)]" />
                             {formatPersianNumber(m.avgLeadTimeDays)} روز
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-center tabular-nums">
                           {formatPersianNumber(m.suppliedSkusCount)} کالا ·{' '}
-                          <strong className="text-[#1D7A56]">
+                          <strong className="text-[var(--tadbir-success-fg)]">
                             {formatPersianNumber(m.bestPriceSkusCount)} کمترین نرخ
                           </strong>
                         </td>
-                        <td className="py-3.5 px-4 text-left tabular-nums font-semibold text-[#171F2E] whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-left tabular-nums font-semibold text-[var(--tadbir-text-primary)] whitespace-nowrap">
                           {formatToman(m.totalPurchaseVolume)}
-                          <span className="block text-[11px] font-normal text-[#6F7A90]">
+                          <span className="block text-[11px] font-normal text-[var(--tadbir-text-muted)]">
                             {formatPersianNumber(m.totalUnitsPurchased)} عدد ({formatPersianNumber(m.purchaseOrdersCount)} سفارش)
                           </span>
                         </td>
@@ -299,9 +299,9 @@ export function SupplierComparePage() {
         {activeTab === 'offers' && selectedProduct && (
           <div className="space-y-5">
             <div className="woodsy-card p-5 space-y-4">
-              <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[#EDF0F6]">
-                <Calculator className="w-4 h-4 text-[#354B7C]" />
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">
+              <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[var(--tadbir-border-subtle)]">
+                <Calculator className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">
                   ماشین‌حساب هزینه مؤثر خرید به ازای پیشنهادهای تأمین‌کنندگان
                 </h2>
               </div>
@@ -330,7 +330,7 @@ export function SupplierComparePage() {
                     />
                   </Field>
                 </div>
-                <div className="sm:col-span-3 text-[12px] text-[#5B657A] pb-2">
+                <div className="sm:col-span-3 text-[12px] text-[var(--tadbir-text-secondary)] pb-2">
                   فرمول هزینه مؤثر: قیمت واحد + کرایه حمل + اثر تأخیر تحویل − مزیت مهلت پرداخت (اعتباری)
                 </div>
               </div>
@@ -341,16 +341,16 @@ export function SupplierComparePage() {
                 <div
                   key={offer.supplierId}
                   className={`woodsy-card p-5 flex flex-col justify-between gap-4 ${
-                    offer.isRecommended ? 'border-[#354B7C] ring-2 ring-[#354B7C]/20' : ''
+                    offer.isRecommended ? 'border-[var(--tadbir-primary)] ring-2 ring-[var(--tadbir-primary)]/20' : ''
                   }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-[14.5px] font-semibold text-[#171F2E]">
+                        <h3 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">
                           {offer.supplierName}
                         </h3>
-                        <p className="text-[12px] text-[#6F7A90] mt-0.5 tabular-nums">
+                        <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5 tabular-nums">
                           امتیاز سابقه: {formatPersianNumber(offer.reliabilityScore)} از ۱۰۰
                         </p>
                       </div>
@@ -359,12 +359,12 @@ export function SupplierComparePage() {
                       )}
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E8ECF4]">
-                      <span className="text-[12px] text-[#6F7A90] block">هزینه مؤثر واقعی هر واحد</span>
-                      <p className="text-[18px] font-bold text-[#354B7C] tabular-nums mt-0.5">
+                    <div className="p-3.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)]">
+                      <span className="text-[12px] text-[var(--tadbir-text-muted)] block">هزینه مؤثر واقعی هر واحد</span>
+                      <p className="text-[18px] font-bold text-[var(--tadbir-primary-text)] tabular-nums mt-0.5">
                         {formatToman(offer.effectiveUnitCost)}
                       </p>
-                      <span className="text-[11.5px] text-[#5B657A] tabular-nums">
+                      <span className="text-[11.5px] text-[var(--tadbir-text-secondary)] tabular-nums">
                         کل سفارش ({formatPersianNumber(orderQty)} عدد):{' '}
                         {formatCompactToman(offer.totalOrderEffectiveCost)}
                       </span>
@@ -372,24 +372,24 @@ export function SupplierComparePage() {
 
                     <div className="space-y-1.5 text-[12.5px] tabular-nums">
                       <div className="flex justify-between">
-                        <span className="text-[#6F7A90]">قیمت پیشنهادی پایه:</span>
-                        <span className="font-medium text-[#171F2E]">{formatToman(offer.unitPrice)}</span>
+                        <span className="text-[var(--tadbir-text-muted)]">قیمت پیشنهادی پایه:</span>
+                        <span className="font-medium text-[var(--tadbir-text-primary)]">{formatToman(offer.unitPrice)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-[#6F7A90]">هزینه حمل هر واحد:</span>
-                        <span className="text-[#C23B4B]">+ {formatToman(offer.shippingPerUnit)}</span>
+                        <span className="text-[var(--tadbir-text-muted)]">هزینه حمل هر واحد:</span>
+                        <span className="text-[var(--tadbir-error-fg)]">+ {formatToman(offer.shippingPerUnit)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-[#6F7A90]">زمان تحویل ({formatPersianNumber(offer.leadTimeDays)} روز):</span>
-                        <span className="text-[#A86B14]">
+                        <span className="text-[var(--tadbir-text-muted)]">زمان تحویل ({formatPersianNumber(offer.leadTimeDays)} روز):</span>
+                        <span className="text-[var(--tadbir-warning-fg)]">
                           + {formatToman(offer.leadTimeDelayPenaltyPerUnit)}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-[#6F7A90]">
+                        <span className="text-[var(--tadbir-text-muted)]">
                           مزیت مهلت پرداخت ({formatPersianNumber(offer.paymentTermDays)} روزه):
                         </span>
-                        <span className="text-[#1D7A56]">
+                        <span className="text-[var(--tadbir-success-fg)]">
                           − {formatToman(offer.financingBenefitPerUnit)}
                         </span>
                       </div>

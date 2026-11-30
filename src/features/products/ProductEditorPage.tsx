@@ -394,7 +394,7 @@ export function ProductEditorPage() {
         <div className="lg:col-span-8 space-y-6">
           {/* 1. Basic Info */}
           <section className="woodsy-card p-5 space-y-4">
-            <h2 className="text-[15.5px] font-semibold text-[#171F2E] pb-3 border-b border-[#EDF0F6]">
+            <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)] pb-3 border-b border-[var(--tadbir-border-subtle)]">
               ۱. اطلاعات پایه محصول
             </h2>
 
@@ -455,30 +455,30 @@ export function ProductEditorPage() {
 
           {/* 2. Dynamic Product Attributes Builder */}
           <section className="woodsy-card p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EDF0F6]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--tadbir-border-subtle)]">
               <div>
-                <h2 className="text-[15.5px] font-semibold text-[#171F2E] flex items-center gap-2">
-                  <SlidersHorizontal className="w-4 h-4 text-[#354B7C]" />
+                <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)] flex items-center gap-2">
+                  <SlidersHorizontal className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                   <span>۲. ویژگی‌های فنی و مشخصات پویا</span>
                 </h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   هر ویژگی دلخواه را به محصول اضافه، ویرایش یا برای نمایش در فروشگاه woodsytoys.ir فعال کنید.
                 </p>
               </div>
-              <span className="text-[12px] font-medium text-[#354B7C] tabular-nums">
+              <span className="text-[12px] font-medium text-[var(--tadbir-primary-text)] tabular-nums">
                 {formatPersianNumber(attributes.length)} ویژگی ثبت‌شده
               </span>
             </div>
 
             {/* Quick Presets */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11.5px] text-[#6F7A90] ml-1">افزودن سریع:</span>
+              <span className="text-[11.5px] text-[var(--tadbir-text-muted)] ml-1">افزودن سریع:</span>
               {QUICK_ATTRIBUTE_PRESETS.map((preset) => (
                 <button
                   key={preset.label}
                   type="button"
                   onClick={() => handleApplyPreset(preset)}
-                  className="h-7 px-2.5 rounded-lg border border-[#DCE2EE] bg-[#F7F9FC] hover:bg-[#EDF1F9] hover:border-[#C2CDE2] text-[12px] text-[#33405A] transition-colors cursor-pointer"
+                  className="h-7 px-2.5 rounded-lg border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-subtle)] hover:bg-[var(--tadbir-glass-subtle)] hover:border-[#C2CDE2] text-[12px] text-[#33405A] transition-colors cursor-pointer"
                 >
                   + {preset.label}
                 </button>
@@ -486,7 +486,7 @@ export function ProductEditorPage() {
             </div>
 
             {/* Add New Attribute Row */}
-            <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E3E7F0] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div className="p-3.5 rounded-xl bg-[var(--tadbir-glass-subtle)] border border-[var(--tadbir-border-subtle)] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
               <div className="sm:col-span-3">
                 <Field label="گروه ویژگی" htmlFor="new-attr-group">
                   <CustomSelect
@@ -534,8 +534,8 @@ export function ProductEditorPage() {
                   aria-label="تغییر وضعیت نمایش ویژگی در فروشگاه"
                   className={`h-9 w-9 rounded-lg border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                     newAttrVisible
-                      ? 'bg-[#EDF1F9] border-[#C6D2EA] text-[#354B7C]'
-                      : 'bg-white border-[#DCE2EE] text-[#8B96AC]'
+                      ? 'bg-[var(--tadbir-glass-subtle)] border-[#C6D2EA] text-[var(--tadbir-primary-text)]'
+                      : 'bg-[var(--tadbir-surface)] border-[var(--tadbir-control-border)] text-[#8B96AC]'
                   }`}
                 >
                   {newAttrVisible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -556,15 +556,15 @@ export function ProductEditorPage() {
 
             {/* Existing Dynamic Attributes List */}
             {attributes.length === 0 ? (
-              <p className="text-[13px] text-[#6F7A90] py-3 text-center">
+              <p className="text-[13px] text-[var(--tadbir-text-muted)] py-3 text-center">
                 هنوز ویژگی فنی اضافه نشده است. از فرم بالا اولین ویژگی را ثبت کنید.
               </p>
             ) : (
-              <div className="divide-y divide-[#EDF0F6] border border-[#E3E7F0] rounded-xl overflow-hidden">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)] border border-[var(--tadbir-border-subtle)] rounded-xl overflow-hidden">
                 {attributes.map((attr, idx) => (
                   <div
                     key={attr.id}
-                    className="p-3 bg-white hover:bg-[#FAFBFD] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center transition-colors"
+                    className="p-3 bg-[var(--tadbir-surface)] hover:bg-[var(--tadbir-glass-subtle)] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center transition-colors"
                   >
                     <div className="sm:col-span-3">
                       <CustomSelect
@@ -619,8 +619,8 @@ export function ProductEditorPage() {
                         aria-label={`نمایش ویژگی ${attr.label} در فروشگاه`}
                         className={`h-8 px-2 rounded-lg text-[11.5px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
                           attr.showOnStorefront
-                            ? 'bg-[#EDF1F9] text-[#354B7C]'
-                            : 'bg-[#F3F5FA] text-[#7A859C]'
+                            ? 'bg-[var(--tadbir-glass-subtle)] text-[var(--tadbir-primary-text)]'
+                            : 'bg-[#F3F5FA] text-[var(--tadbir-text-muted)]'
                         }`}
                       >
                         {attr.showOnStorefront ? (
@@ -636,7 +636,7 @@ export function ProductEditorPage() {
                         type="button"
                         aria-label={`حذف ویژگی ${attr.label}`}
                         onClick={() => setAttributes((prev) => prev.filter((a) => a.id !== attr.id))}
-                        className="p-1.5 rounded-lg text-[#8B96AC] hover:text-[#C23B4B] hover:bg-[#FDF2F3] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-[#8B96AC] hover:text-[var(--tadbir-error-fg)] hover:bg-[#FDF2F3] transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -649,12 +649,12 @@ export function ProductEditorPage() {
 
           {/* 3. Optional Color & Size Variants */}
           <section id="variants" className="woodsy-card p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EDF0F6] dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--tadbir-border-subtle)]">
               <div>
-                <h2 className="text-[15.5px] font-semibold text-[#171F2E] dark:text-slate-100">
+                <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">
                   ۳. تنوع‌های رنگ و اندازه (اختیاری)
                 </h2>
-                <p className="text-[12px] text-[#6F7A90] dark:text-slate-400 mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   اگر کالا تک‌مدل است، تنوع را غیرفعال بگذارید؛ در غیر این صورت می‌توانید رنگ، اندازه و اختلاف قیمت هر تنوع را تعریف کنید.
                 </p>
               </div>
@@ -739,9 +739,9 @@ export function ProductEditorPage() {
                 {variants.map((variant, idx) => (
                   <div
                     key={variant.id}
-                    className="p-4 rounded-2xl border border-[#E2E8F4] dark:border-slate-700/80 bg-[#FAFBFD] dark:bg-[#111A2B] space-y-3.5"
+                    className="p-4 rounded-2xl border border-[#E2E8F4] dark:border-slate-700/80 bg-[var(--tadbir-glass-subtle)] space-y-3.5"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#EDF0F6] dark:border-slate-800">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--tadbir-border-subtle)]">
                       <div className="flex items-center gap-2 min-w-0">
                         <span
                           className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0"
@@ -764,7 +764,7 @@ export function ProductEditorPage() {
                             return next;
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11.5px] text-[#8B96AC] hover:text-[#C23B4B] hover:bg-[#FFE4E6] dark:hover:bg-rose-500/20 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11.5px] text-[#8B96AC] hover:text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>حذف تنوع</span>
@@ -850,7 +850,7 @@ export function ProductEditorPage() {
                                   )
                                 )
                               }
-                              className="w-10 h-10 p-1 rounded-xl border border-[#DCE2EE] dark:border-slate-700 bg-white dark:bg-slate-900 cursor-pointer shrink-0"
+                              className="w-10 h-10 p-1 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-surface)] cursor-pointer shrink-0"
                             />
                             <Input
                               id={`var-color-${variant.id}`}
@@ -959,7 +959,7 @@ export function ProductEditorPage() {
                             className={`px-2 py-0.5 rounded-lg text-[11px] border transition-colors cursor-pointer ${
                               variant.sizeLabel === sz
                                 ? 'bg-[#EFF6FF] dark:bg-blue-500/20 border-[#2563EB] text-[#1D4ED8] dark:text-blue-200 font-semibold'
-                                : 'bg-white dark:bg-slate-800 border-[#DCE2EE] dark:border-slate-700 text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-slate-700'
+                                : 'bg-white dark:bg-slate-800 border-[var(--tadbir-control-border)] text-[#475569] dark:text-slate-300 hover:bg-[#EFF6FF] dark:hover:bg-slate-700'
                             }`}
                           >
                             {sz}
@@ -975,14 +975,14 @@ export function ProductEditorPage() {
 
           {/* 4. Selling Prices */}
           <section className="woodsy-card p-5 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EDF0F6]">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--tadbir-border-subtle)]">
               <div>
-                <h2 className="text-[15.5px] font-semibold text-[#171F2E]">۴. قیمت‌های فروش</h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)]">۴. قیمت‌های فروش</h2>
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   تغییر قیمت‌ها صرفاً برای فاکتورهای جدید اعمال می‌شود و تاریخچه فاکتورهای قبلی ثابت می‌ماند.
                 </p>
               </div>
-              <Link to="/pricing" className="text-[12.5px] font-medium text-[#354B7C] hover:underline">
+              <Link to="/pricing" className="text-[12.5px] font-medium text-[var(--tadbir-primary-text)] hover:underline">
                 تنظیمات کامل قیمت‌گذاری
               </Link>
             </div>
@@ -1015,22 +1015,22 @@ export function ProductEditorPage() {
             </div>
 
             {existing && existing.pricing.quantityTiers.length > 0 && (
-              <div className="pt-3 border-t border-[#EDF0F6] flex flex-wrap items-center justify-between gap-2">
+              <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-[12.5px] font-medium text-[#33405A] mb-1.5">
                     پله‌های قیمت تعدادی فعال
                   </p>
-                  <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-[#5B657A]">
+                  <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-[var(--tadbir-text-secondary)]">
                     {existing.pricing.quantityTiers.map((t, i) => (
                       <span key={i} className="tabular-nums">
-                        {t.label}: <strong className="text-[#171F2E]">{formatToman(t.unitPrice)}</strong>
+                        {t.label}: <strong className="text-[var(--tadbir-text-primary)]">{formatToman(t.unitPrice)}</strong>
                       </span>
                     ))}
                   </div>
                 </div>
                 <Link
                   to="/pricing"
-                  className="text-[12px] font-medium text-[#354B7C] hover:underline shrink-0"
+                  className="text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:underline shrink-0"
                 >
                   ویرایش پلکانی پیشرفته
                 </Link>
@@ -1040,25 +1040,25 @@ export function ProductEditorPage() {
 
           {/* 5. Warehouse Inventory & Stock Management */}
           <section className="woodsy-card p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EDF0F6]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--tadbir-border-subtle)]">
               <div>
-                <h2 className="text-[15.5px] font-semibold text-[#171F2E] flex items-center gap-2">
-                  <Warehouse className="w-4 h-4 text-[#354B7C]" />
+                <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)] flex items-center gap-2">
+                  <Warehouse className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                   <span>۵. مدیریت انبار و موجودی محصول</span>
                 </h2>
-                <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                   {isNew
                     ? 'موجودی اولیه این محصول را در هر انبار مشخص کنید.'
                     : 'موجودی فیزیکی و رزروشده هر انبار را مستقیم تعدیل کنید؛ تغییرات به شکل خودکار در تاریخچه گردش کالا ثبت می‌شوند.'}
                 </p>
               </div>
               <div className="text-left text-[12.5px] tabular-nums">
-                <span className="text-[#6F7A90]">کل قابل فروش: </span>
-                <strong className="text-[#1D7A56]">
+                <span className="text-[var(--tadbir-text-muted)]">کل قابل فروش: </span>
+                <strong className="text-[var(--tadbir-success-fg)]">
                   {formatPersianNumber(totalDraftAvailable)} عدد
                 </strong>
-                <span className="text-[#CBD3E3] mx-1.5">·</span>
-                <span className="text-[#5B657A]">
+                <span className="text-[var(--tadbir-text-disabled)] mx-1.5">·</span>
+                <span className="text-[var(--tadbir-text-secondary)]">
                   فیزیکی: {formatPersianNumber(totalDraftPhysical)}
                 </span>
               </div>
@@ -1081,18 +1081,18 @@ export function ProductEditorPage() {
                 return (
                   <div
                     key={wh.id}
-                    className="p-3.5 rounded-xl border border-[#E5EAF3] bg-[#FAFBFD] flex flex-col md:flex-row md:items-center justify-between gap-3"
+                    className="p-3.5 rounded-xl border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-glass-subtle)] flex flex-col md:flex-row md:items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="text-[13.5px] font-semibold text-[#171F2E]">{wh.name}</p>
+                        <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)]">{wh.name}</p>
                         {wh.isDefault && (
-                          <span className="text-[11px] text-[#354B7C] font-medium">
+                          <span className="text-[11px] text-[var(--tadbir-primary-text)] font-medium">
                             (انبار پیش‌فرض)
                           </span>
                         )}
                       </div>
-                      <p className="text-[12px] text-[#6F7A90] mt-0.5">
+                      <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-0.5">
                         {wh.city} ·{' '}
                         <StatusText
                           tone={
@@ -1110,8 +1110,8 @@ export function ProductEditorPage() {
 
                     <div className="flex flex-wrap items-center gap-3">
                       <div>
-                        <span className="block text-[11px] text-[#6F7A90] mb-1">موجودی فیزیکی</span>
-                        <div className="inline-flex items-center rounded-xl border border-[#DCE2EE] bg-white overflow-hidden">
+                        <span className="block text-[11px] text-[var(--tadbir-text-muted)] mb-1">موجودی فیزیکی</span>
+                        <div className="inline-flex items-center rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-surface)] overflow-hidden">
                           <button
                             type="button"
                             disabled={disabledAdjust || entry.physicalQty <= 0}
@@ -1119,7 +1119,7 @@ export function ProductEditorPage() {
                             onClick={() =>
                               updateWarehouseDraft(wh.id, { physicalQty: entry.physicalQty - 1 })
                             }
-                            className="w-8 h-8 flex items-center justify-center text-[#5B657A] hover:bg-[#EFF3FA] disabled:opacity-40 cursor-pointer"
+                            className="w-8 h-8 flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-glass-subtle)] disabled:opacity-40 cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
@@ -1135,7 +1135,7 @@ export function ProductEditorPage() {
                                 physicalQty: Math.max(0, Number(e.target.value) || 0),
                               })
                             }
-                            className="w-14 h-8 text-center text-[13px] font-semibold text-[#171F2E] tabular-nums focus:outline-none disabled:bg-[#F3F5FA]"
+                            className="w-14 h-8 text-center text-[13px] font-semibold text-[var(--tadbir-text-primary)] tabular-nums focus:outline-none disabled:bg-[#F3F5FA]"
                           />
                           <button
                             type="button"
@@ -1144,7 +1144,7 @@ export function ProductEditorPage() {
                             onClick={() =>
                               updateWarehouseDraft(wh.id, { physicalQty: entry.physicalQty + 1 })
                             }
-                            className="w-8 h-8 flex items-center justify-center text-[#5B657A] hover:bg-[#EFF3FA] disabled:opacity-40 cursor-pointer"
+                            className="w-8 h-8 flex items-center justify-center text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-glass-subtle)] disabled:opacity-40 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
@@ -1152,7 +1152,7 @@ export function ProductEditorPage() {
                       </div>
 
                       <div>
-                        <span className="block text-[11px] text-[#6F7A90] mb-1">تعداد رزرو</span>
+                        <span className="block text-[11px] text-[var(--tadbir-text-muted)] mb-1">تعداد رزرو</span>
                         <input
                           type="number"
                           dir="ltr"
@@ -1166,7 +1166,7 @@ export function ProductEditorPage() {
                               reservedQty: Math.max(0, Number(e.target.value) || 0),
                             })
                           }
-                          className="w-16 h-8 rounded-xl border border-[#DCE2EE] bg-white text-center text-[13px] text-[#5B657A] tabular-nums focus:border-[#354B7C] focus:outline-none disabled:bg-[#F3F5FA]"
+                          className="w-16 h-8 rounded-xl border border-[var(--tadbir-control-border)] bg-[var(--tadbir-glass-surface)] text-center text-[13px] text-[var(--tadbir-text-secondary)] tabular-nums focus:border-[var(--tadbir-primary)] focus:outline-none disabled:bg-[#F3F5FA]"
                         />
                       </div>
                     </div>
@@ -1176,7 +1176,7 @@ export function ProductEditorPage() {
             </div>
 
             {!isNew && stockDirty && permissions.canAdjustInventory && (
-              <div className="pt-2 border-t border-[#EDF0F6] flex flex-col sm:flex-row sm:items-end gap-3">
+              <div className="pt-2 border-t border-[var(--tadbir-border-subtle)] flex flex-col sm:flex-row sm:items-end gap-3">
                 <div className="flex-1">
                   <Field label="علت تعدیل موجودی (ثبت در سند گردش کالا)" htmlFor="stock-adj-reason">
                     <Input
@@ -1210,7 +1210,7 @@ export function ProductEditorPage() {
 
           {/* 6. SEO Settings */}
           <section className="woodsy-card p-5 space-y-4">
-            <h2 className="text-[15.5px] font-semibold text-[#171F2E] pb-3 border-b border-[#EDF0F6]">
+            <h2 className="text-[15.5px] font-semibold text-[var(--tadbir-text-primary)] pb-3 border-b border-[var(--tadbir-border-subtle)]">
               ۶. تنظیمات سئو فروشگاه (woodsytoys.ir)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1247,7 +1247,7 @@ export function ProductEditorPage() {
         <div className="lg:col-span-4 space-y-6">
           {/* Status & Threshold */}
           <section className="woodsy-card p-5 space-y-4">
-            <h2 className="text-[15px] font-semibold text-[#171F2E] pb-3 border-b border-[#EDF0F6]">
+            <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)] pb-3 border-b border-[var(--tadbir-border-subtle)]">
               وضعیت انتشار
             </h2>
             <Field label="وضعیت در فروشگاه و پنل" htmlFor="p-status">
@@ -1274,8 +1274,8 @@ export function ProductEditorPage() {
 
           {/* Product Images + Media Library Picker */}
           <section className="woodsy-card p-5 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EDF0F6]">
-              <h2 className="text-[15px] font-semibold text-[#171F2E]">تصاویر و گالری محصول</h2>
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--tadbir-border-subtle)]">
+              <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">تصاویر و گالری محصول</h2>
               <Button
                 type="button"
                 variant="subtle"
@@ -1289,13 +1289,13 @@ export function ProductEditorPage() {
 
             <div className="flex items-center gap-4">
               <ProductThumb src={imageUrl} alt={name || 'تصویر محصول'} size="lg" />
-              <div className="text-[12.5px] text-[#6F7A90] space-y-1.5 min-w-0">
-                <p className="font-medium text-[#171F2E]">تصویر شاخص محصول</p>
+              <div className="text-[12.5px] text-[var(--tadbir-text-muted)] space-y-1.5 min-w-0">
+                <p className="font-medium text-[var(--tadbir-text-primary)]">تصویر شاخص محصول</p>
                 <p className="text-[12px]">نسبت مربعی ۱:۱ با پس‌زمینه خنثی</p>
                 <button
                   type="button"
                   onClick={() => setMediaPickerMode('main')}
-                  className="text-[12px] font-medium text-[#354B7C] hover:underline cursor-pointer"
+                  className="text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
                 >
                   تغییر تصویر شاخص از کتابخانه رسانه
                 </button>
@@ -1303,7 +1303,7 @@ export function ProductEditorPage() {
             </div>
 
             {/* Gallery Strip */}
-            <div className="pt-2 border-t border-[#EDF0F6] space-y-2.5">
+            <div className="pt-2 border-t border-[var(--tadbir-border-subtle)] space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[12.5px] font-medium text-[#33405A]">
                   گالری تصاویر ({formatPersianNumber(gallery.length)})
@@ -1311,7 +1311,7 @@ export function ProductEditorPage() {
                 <button
                   type="button"
                   onClick={() => setMediaPickerMode('gallery')}
-                  className="inline-flex items-center gap-1 text-[12px] font-medium text-[#354B7C] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--tadbir-primary-text)] hover:underline cursor-pointer"
                 >
                   <ImagePlus className="w-3.5 h-3.5" />
                   <span>افزودن به گالری</span>
@@ -1323,7 +1323,7 @@ export function ProductEditorPage() {
                   <div
                     key={`${url}-${idx}`}
                     className={`relative group rounded-lg p-0.5 border-2 transition-colors ${
-                      imageUrl === url ? 'border-[#354B7C]' : 'border-[#E3E7F0]'
+                      imageUrl === url ? 'border-[var(--tadbir-primary)]' : 'border-[var(--tadbir-border-subtle)]'
                     }`}
                   >
                     <button
@@ -1363,21 +1363,21 @@ export function ProductEditorPage() {
           {/* Inventory Summary per Warehouse */}
           {existing && (
             <section className="woodsy-card p-5 space-y-3">
-              <div className="flex items-center justify-between pb-3 border-b border-[#EDF0F6]">
-                <h2 className="text-[15px] font-semibold text-[#171F2E]">خلاصه موجودی انبارها</h2>
-                <Link to="/inventory" className="text-[12px] text-[#354B7C] hover:underline">
+              <div className="flex items-center justify-between pb-3 border-b border-[var(--tadbir-border-subtle)]">
+                <h2 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)]">خلاصه موجودی انبارها</h2>
+                <Link to="/inventory" className="text-[12px] text-[var(--tadbir-primary-text)] hover:underline">
                   مدیریت انبار
                 </Link>
               </div>
 
-              <div className="divide-y divide-[#EDF0F6]">
+              <div className="divide-y divide-[var(--tadbir-border-subtle)]">
                 {warehouses.map((wh) => {
                   const st = computeProductStockSummary(stocks, existing.id, wh.id);
                   return (
                     <div key={wh.id} className="py-2.5 flex items-center justify-between text-[13px]">
                       <div>
-                        <p className="font-medium text-[#171F2E]">{wh.name}</p>
-                        <p className="text-[11.5px] text-[#6F7A90] tabular-nums">
+                        <p className="font-medium text-[var(--tadbir-text-primary)]">{wh.name}</p>
+                        <p className="text-[11.5px] text-[var(--tadbir-text-muted)] tabular-nums">
                           فیزیکی {formatPersianNumber(st.physicalQty)} · رزرو{' '}
                           {formatPersianNumber(st.reservedQty)}
                         </p>
@@ -1391,7 +1391,7 @@ export function ProductEditorPage() {
                 })}
               </div>
 
-              <div className="pt-2 border-t border-[#EDF0F6] text-[12px] text-[#5B657A]">
+              <div className="pt-2 border-t border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
                 لیست‌های قیمت فعال مرتبط: {formatPersianNumber(priceLists.length)} لیست
               </div>
             </section>

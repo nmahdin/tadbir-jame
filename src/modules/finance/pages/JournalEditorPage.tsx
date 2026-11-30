@@ -191,7 +191,7 @@ export const JournalEditorPage: React.FC = () => {
             <input
               value={entryDate}
               onChange={(e) => setEntryDate(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+              className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
             />
           </div>
           <div>
@@ -229,7 +229,7 @@ export const JournalEditorPage: React.FC = () => {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="مثلاً ثبت خرید تجهیزات دفتری از بانک اصلی"
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px]"
+              className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px]"
             />
           </div>
         </div>
@@ -271,7 +271,7 @@ export const JournalEditorPage: React.FC = () => {
                     value={row.description}
                     onChange={(e) => updateRow(idx, { description: e.target.value })}
                     placeholder="شرح عملیات این ردیف..."
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[12.5px]"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[12.5px]"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -285,7 +285,7 @@ export const JournalEditorPage: React.FC = () => {
                       updateRow(idx, { debitToman: e.target.value, creditToman: e.target.value ? '' : row.creditToman })
                     }
                     placeholder="0"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -299,7 +299,7 @@ export const JournalEditorPage: React.FC = () => {
                       updateRow(idx, { creditToman: e.target.value, debitToman: e.target.value ? '' : row.debitToman })
                     }
                     placeholder="0"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[13px] font-mono"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[var(--tadbir-glass-surface)] text-[13px] font-mono"
                   />
                 </div>
                 <div className="md:col-span-1 flex justify-end">
