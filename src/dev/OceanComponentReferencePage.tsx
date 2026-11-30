@@ -47,7 +47,15 @@ import {
   PageHeader,
   PageSurface,
 } from '../shared/ocean-ui/OceanPrimitives';
-import { toPersianDigits } from '../core/logic/platformRules';
+import { formatToman, toPersianDigits } from '../core/logic/platformRules';
+import type { DensityMode } from '../core/types';
+import { OceanDataTable, type OceanBulkAction, type OceanColumn } from '../shared/ocean-ui/OceanDataTable';
+import {
+  OceanKpiStrip,
+  OceanRecordCard,
+  OceanRowActionsMenu,
+} from '../shared/ocean-ui/OceanPresentationPrimitives';
+import type { ActiveFilterChip } from '../shared/ocean-ui/tableEngine';
 
 /**
  * Development-Only Ocean Component & Token Reference (/dev/ocean-reference)
@@ -56,6 +64,48 @@ import { toPersianDigits } from '../core/logic/platformRules';
  * - Uses ONLY synthetic placeholder demo data (zero user/workspace/organization records).
  * - Renders ONLY the real shared production components of TADBIR Comprehensive.
  */
+
+interface DemoOrderRow {
+  id: string;
+  code: string;
+  title: string;
+  account: string;
+  region: 'تهران' | 'اصفهان' | 'شیراز' | 'تبریز';
+  status: 'approved' | 'pending' | 'blocked';
+  amountToman: number | null;
+  dueJalali: string | null;
+}
+
+const DEMO_P06_STATUS_META: Record<
+  DemoOrderRow['status'],
+  { label: string; tone: 'success' | 'warning' | 'danger' }
+> = {
+  approved: { label: 'تأییدشده', tone: 'success' },
+  pending: { label: 'در انتظار بررسی', tone: 'warning' },
+  blocked: { label: 'متوقف', tone: 'danger' },
+};
+
+const DEMO_P06_REGIONS: DemoOrderRow['region'][] = ['تهران', 'اصفهان', 'شیراز', 'تبریز'];
+const DEMO_P06_STATUSES: DemoOrderRow['status'][] = ['approved', 'pending', 'blocked'];
+
+const DEMO_P06_ROWS: DemoOrderRow[] = Array.from({ length: 25 }, (_, i) => {
+  const num = 101 + i;
+  const region = DEMO_P06_REGIONS[i % DEMO_P06_REGIONS.length];
+  const status = DEMO_P06_STATUSES[i % DEMO_P06_STATUSES.length];
+  return {
+    id: `demo-ord-${num}`,
+    code: `ORD-1404-${num}`,
+    title:
+      i % 5 === 0
+        ? `تمدید اشتراک سازمانی بسته‌ی ${toPersianDigits(num)} (Contract Renewal)`
+        : `سفارش آزمایشی یکپارچه‌سازی ماژول شماره ${toPersianDigits(num)}`,
+    account: `شرکت نمونه ${toPersianDigits((i % 7) + 1)} · ${region}`,
+    region,
+    status,
+    amountToman: i % 9 === 0 ? null : (i + 2) * 8_500_000,
+    dueJalali: i % 8 === 0 ? null : `1404/0${(i % 6) + 1}/${String((i % 20) + 10).padStart(2, '0')}`,
+  };
+});
 
 const DEMO_SELECT_OPTIONS: CustomSelectOption[] = [
   { value: 'opt-1', label: 'فروش سازمانی (پیشنهادی)', description: 'مناسب تیم‌های بیش از ۲۰ نفر' },
@@ -117,6 +167,195 @@ export default function OceanComponentReferencePage() {
   // Section 10: Motion & Tooltip Demo states
   const [motionTab, setMotionTab] = useState<'timing' | 'surfaces' | 'skeleton'>('timing');
   const [demoToastVisible, setDemoToastVisible] = useState(false);
+
+  // Section 11: P06 Information Presentation Playground states
+  const [p06Density, setP06Density] = useState<DensityMode>('balanced');
+  const [p06SimState, setP06SimState] = useState<
+    'ready' | 'initial_loading' | 'refreshing' | 'empty_catalog' | 'empty_filtered' | 'error' | 'unavailable' | 'restricted'
+  >('ready');
+  const [p06CanManageBulk, setP06CanManageBulk] = useState(true);
+  const [p06RegionFilter, setP06RegionFilter] = useState<string>('all');
+  const [p06StatusFilter, setP06StatusFilter] = useState<string>('all');
+  const [p06SelectedIds, setP06SelectedIds] = useState<string[]>([]);
+  const [p06BulkFeedback, setP06BulkFeedback] = useState<string | null>(null);
+
+  const p06FilteredRows = useMemo(() => {
+    if (p06SimState === 'empty_catalog' || p06SimState === 'empty_filtered') return [];
+    return DEMO_P06_ROWS.filter((r) => {
+      if (p06RegionFilter !== 'all' && r.region !== p06RegionFilter) return false;
+      if (p06StatusFilter !== 'all' && r.status !== p06StatusFilter) return false;
+      return true;
+    });
+  }, [p06SimState, p06RegionFilter, p06StatusFilter]);
+
+  const p06TotalAmount = useMemo(
+    () => p06FilteredRows.reduce((acc, r) => acc + (r.amountToman ?? 0), 0),
+    [p06FilteredRows]
+  );
+
+  const p06FilterChips = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (p06RegionFilter !== 'all') {
+      chips.push({
+        id: 'p06-region',
+        label: 'منطقه',
+        valueLabel: p06RegionFilter,
+        onRemove: () => setP06RegionFilter('all'),
+      });
+    }
+    if (p06StatusFilter !== 'all') {
+      chips.push({
+        id: 'p06-status',
+        label: 'وضعیت',
+        valueLabel: DEMO_P06_STATUS_META[p06StatusFilter as DemoOrderRow['status']].label,
+        onRemove: () => setP06StatusFilter('all'),
+      });
+    }
+    if (p06SimState === 'empty_filtered') {
+      chips.push({
+        id: 'p06-sim-filtered',
+        label: 'حالت نمایش',
+        valueLabel: 'فیلتر بدون نتیجه',
+        onRemove: () => setP06SimState('ready'),
+      });
+    }
+    return chips;
+  }, [p06RegionFilter, p06StatusFilter, p06SimState]);
+
+  const p06Columns = useMemo<OceanColumn<DemoOrderRow>[]>(
+    () => [
+      {
+        id: 'code',
+        label: 'کد پرونده',
+        mandatory: true,
+        sortable: true,
+        sortValue: (r) => r.code,
+        csvValue: (r) => r.code,
+        render: (r) => (
+          <span
+            dir="ltr"
+            className="font-mono text-[12px] font-semibold text-[var(--tadbir-text-primary)] whitespace-nowrap"
+          >
+            {r.code}
+          </span>
+        ),
+      },
+      {
+        id: 'title',
+        label: 'عنوان رکورد',
+        mandatory: true,
+        sortable: true,
+        sortValue: (r) => r.title,
+        csvValue: (r) => r.title,
+        render: (r) => (
+          <div className="min-w-0">
+            <p className="font-semibold text-[var(--tadbir-text-primary)] truncate max-w-[260px]">
+              {r.title}
+            </p>
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate">{r.account}</p>
+          </div>
+        ),
+      },
+      {
+        id: 'region',
+        label: 'منطقه',
+        sortable: true,
+        sortValue: (r) => r.region,
+        groupValue: (r) => r.region,
+        hideInSimple: true,
+        render: (r) => <span className="text-[var(--tadbir-text-secondary)]">{r.region}</span>,
+      },
+      {
+        id: 'status',
+        label: 'وضعیت',
+        groupValue: (r) => DEMO_P06_STATUS_META[r.status].label,
+        render: (r) => {
+          const meta = DEMO_P06_STATUS_META[r.status];
+          return <OceanStatusBadge tone={meta.tone} label={meta.label} />;
+        },
+      },
+      {
+        id: 'amount',
+        label: 'مبلغ (تومان)',
+        sortable: true,
+        sortValue: (r) => r.amountToman,
+        csvValue: (r) => r.amountToman ?? '',
+        render: (r) =>
+          r.amountToman === null ? (
+            <span className="text-[11.5px] text-[var(--tadbir-text-muted)] whitespace-nowrap">
+              ثبت‌نشده
+            </span>
+          ) : (
+            <span className="tabular-nums font-medium text-[var(--tadbir-text-primary)] whitespace-nowrap">
+              {formatToman(r.amountToman)}
+            </span>
+          ),
+      },
+      {
+        id: 'due',
+        label: 'سررسید',
+        sortable: true,
+        sortValue: (r) => r.dueJalali,
+        hideInSimple: true,
+        render: (r) => (
+          <span className="tabular-nums text-[var(--tadbir-text-muted)] whitespace-nowrap">
+            {r.dueJalali ? toPersianDigits(r.dueJalali) : '—'}
+          </span>
+        ),
+      },
+      {
+        id: 'actions',
+        label: 'اقدام',
+        align: 'left',
+        render: (r) => (
+          <OceanRowActionsMenu
+            label={`اقدامات ${r.code}`}
+            items={[
+              {
+                id: 'inspect',
+                label: 'مشاهده جزئیات آزمایشی',
+                onSelect: () => setP06BulkFeedback(`بازبینی رکورد ${r.code}`),
+              },
+              {
+                id: 'archive',
+                label: 'بایگانی آزمایشی',
+                danger: true,
+                disabled: !p06CanManageBulk,
+                onSelect: () => setP06BulkFeedback(`درخواست بایگانی ${r.code} (داده مصنوعی)`),
+              },
+            ]}
+          />
+        ),
+      },
+    ],
+    [p06CanManageBulk]
+  );
+
+  const p06BulkActions = useMemo<OceanBulkAction<DemoOrderRow>[]>(
+    () => [
+      {
+        id: 'demo-approve',
+        label: 'تأیید گروهی آزمایشی',
+        variant: 'primary',
+        disabled: !p06CanManageBulk,
+        onClick: (rows, clearSelection) => {
+          setP06BulkFeedback(`تعداد ${toPersianDigits(rows.length)} رکورد مصنوعی تأیید شد.`);
+          clearSelection();
+        },
+      },
+      {
+        id: 'demo-archive',
+        label: 'بایگانی انتخاب‌شده‌ها',
+        variant: 'danger',
+        hidden: !p06CanManageBulk,
+        onClick: (rows, clearSelection) => {
+          setP06BulkFeedback(`بایگانی آزمایشی برای ${toPersianDigits(rows.length)} رکورد اجرا شد.`);
+          clearSelection();
+        },
+      },
+    ],
+    [p06CanManageBulk]
+  );
 
   const toggleThemeMode = () => {
     const next = !darkPreview;
@@ -976,6 +1215,222 @@ export default function OceanComponentReferencePage() {
               </motion.div>
             )}
           </AnimatePresence>
+        </div>
+      </OceanPanel>
+
+      {/* 11. P06 Information Presentation, Data Tables, Cards, Filters & View Management */}
+      <OceanPanel
+        title="۱۱. الگوهای ارائه اطلاعات، جداول، کارت‌ها و فهرست‌ها (TADBIR-UX-P06)"
+        subtitle="نمایش تعاملی چگالی ردیف‌ها (۴۴ / ۵۶ / ۶۸ پیکسل)، قفل ستون‌های الزامی، وضعیت‌های بارگذاری/خطا/خالی، مرتب‌سازی nulls-last و تغییر نمای جدول/کارت/فهرست روی داده‌های مصنوعی."
+      >
+        <div className="space-y-4">
+          {/* Interactive P06 Control Strip */}
+          <div className="rounded-[14px] border border-[var(--tadbir-border)] bg-[var(--tadbir-surface-subtle)] p-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <OceanSelect
+                size="sm"
+                fullWidth={false}
+                aria-label="چگالی آزمایشی جدول P06"
+                data-testid="ref-p06-density"
+                value={p06Density}
+                onValueChange={(val) => setP06Density(val as DensityMode)}
+                options={[
+                  { value: 'professional', label: 'چگالی حرفه‌ای / فشرده (۴۴px)' },
+                  { value: 'balanced', label: 'چگالی متعادل (۵۶px)' },
+                  { value: 'simple', label: 'چگالی ساده / باز (۶۸px)' },
+                ]}
+              />
+              <OceanSelect
+                size="sm"
+                fullWidth={false}
+                aria-label="شبیه‌ساز وضعیت جدول P06"
+                data-testid="ref-p06-state-sim"
+                value={p06SimState}
+                onValueChange={(val) =>
+                  setP06SimState(
+                    val as
+                      | 'ready'
+                      | 'initial_loading'
+                      | 'refreshing'
+                      | 'empty_catalog'
+                      | 'empty_filtered'
+                      | 'error'
+                      | 'unavailable'
+                      | 'restricted'
+                  )
+                }
+                options={[
+                  { value: 'ready', label: 'وضعیت: آماده (۲۵ رکورد)' },
+                  { value: 'initial_loading', label: 'وضعیت: بارگذاری اولیه (Skeleton)' },
+                  { value: 'refreshing', label: 'وضعیت: در حال تازه‌سازی (Refreshing)' },
+                  { value: 'empty_catalog', label: 'وضعیت: کاتالوگ خالی' },
+                  { value: 'empty_filtered', label: 'وضعیت: فیلتر بدون نتیجه' },
+                  { value: 'error', label: 'وضعیت: خطای بازیابی‌پذیر' },
+                  { value: 'unavailable', label: 'وضعیت: موقتاً خارج از دسترس' },
+                  { value: 'restricted', label: 'وضعیت: عدم دسترسی (۴۰۳)' },
+                ]}
+              />
+            </div>
+
+            <div className="flex items-center gap-3">
+              <ToggleSwitch
+                checked={p06CanManageBulk}
+                onChange={setP06CanManageBulk}
+                label="مجوز عملیات گروهی (Bulk)"
+              />
+            </div>
+          </div>
+
+          {p06BulkFeedback && (
+            <div
+              role="status"
+              className="rounded-[12px] border border-[var(--tadbir-primary-border)] bg-[var(--tadbir-primary-subtle)] px-3.5 py-2 text-[12px] text-[var(--tadbir-primary-text)] flex items-center justify-between gap-2"
+            >
+              <span>{p06BulkFeedback}</span>
+              <OceanButton variant="ghost" size="xs" onClick={() => setP06BulkFeedback(null)}>
+                بستن
+              </OceanButton>
+            </div>
+          )}
+
+          <OceanKpiStrip
+            items={[
+              {
+                id: 'p06-kpi-count',
+                label: 'تعداد پرونده‌های فعال',
+                value: p06FilteredRows.length,
+                helper: `از مجموع ${toPersianDigits(DEMO_P06_ROWS.length)} رکورد مصنوعی`,
+                tone: 'info',
+              },
+              {
+                id: 'p06-kpi-amount',
+                label: 'جمع کل ارزش نما',
+                value: formatToman(p06TotalAmount),
+                helper: 'محاسبه پویا با اعداد هم‌عرض',
+                tone: 'success',
+              },
+              {
+                id: 'p06-kpi-pending',
+                label: 'در انتظار بررسی',
+                value: p06FilteredRows.filter((r) => r.status === 'pending').length,
+                tone: 'warning',
+              },
+              {
+                id: 'p06-kpi-blocked',
+                label: 'موارد متوقف',
+                value: p06FilteredRows.filter((r) => r.status === 'blocked').length,
+                tone: 'danger',
+              },
+            ]}
+          />
+
+          <OceanDataTable<DemoOrderRow>
+            tableId="dev-p06-reference-table"
+            rows={p06FilteredRows}
+            totalUnfilteredCount={
+              p06SimState === 'empty_catalog' ? 0 : DEMO_P06_ROWS.length
+            }
+            columns={p06Columns}
+            mandatoryColumnIds={['code', 'title']}
+            densityOverride={p06Density}
+            defaultSort={{ key: 'amount', dir: 'desc' }}
+            defaultPageSize={10}
+            searchPlaceholder="جستجو با نرمال‌سازی فارسی/عربی (مثلاً ک/ك یا ی/ي) و کد..."
+            progressiveFilters={
+              <>
+                <OceanSelect
+                  size="sm"
+                  fullWidth={false}
+                  aria-label="فیلتر منطقه P06"
+                  value={p06RegionFilter}
+                  onValueChange={setP06RegionFilter}
+                  options={[
+                    { value: 'all', label: 'همه مناطق' },
+                    ...DEMO_P06_REGIONS.map((r) => ({ value: r, label: r })),
+                  ]}
+                />
+                <OceanSelect
+                  size="sm"
+                  fullWidth={false}
+                  aria-label="فیلتر وضعیت P06"
+                  value={p06StatusFilter}
+                  onValueChange={setP06StatusFilter}
+                  options={[
+                    { value: 'all', label: 'همه وضعیت‌ها' },
+                    { value: 'approved', label: 'تأییدشده' },
+                    { value: 'pending', label: 'در انتظار بررسی' },
+                    { value: 'blocked', label: 'متوقف' },
+                  ]}
+                />
+              </>
+            }
+            activeFilterChips={p06FilterChips}
+            onResetFilters={() => {
+              setP06RegionFilter('all');
+              setP06StatusFilter('all');
+              if (p06SimState === 'empty_filtered') setP06SimState('ready');
+            }}
+            selectable
+            selectedIds={p06SelectedIds}
+            onSelectedIdsChange={setP06SelectedIds}
+            bulkActions={p06BulkActions}
+            partialAccessNotice={
+              !p06CanManageBulk
+                ? 'شما در حالت شبیه‌سازی فقط‌خواندنی هستید؛ برخی اقدامات گروهی غیرفعال شده‌اند.'
+                : undefined
+            }
+            viewModes={['table', 'cards', 'list']}
+            renderCard={(row, { selected, onToggleSelect }) => {
+              const meta = DEMO_P06_STATUS_META[row.status];
+              return (
+                <OceanRecordCard
+                  title={row.title}
+                  subtitle={`${row.code} · ${row.account}`}
+                  status={{ tone: meta.tone, label: meta.label }}
+                  selected={selected}
+                  onSelectChange={() => onToggleSelect()}
+                  metadata={[
+                    { label: 'منطقه', value: row.region },
+                    {
+                      label: 'مبلغ',
+                      value: row.amountToman !== null ? formatToman(row.amountToman) : 'ثبت‌نشده',
+                    },
+                    { label: 'سررسید', value: row.dueJalali ? toPersianDigits(row.dueJalali) : '—' },
+                  ]}
+                  primaryAction={{
+                    label: 'بازبینی',
+                    onClick: () => setP06BulkFeedback(`بازبینی کارت ${row.code}`),
+                  }}
+                />
+              );
+            }}
+            renderCompactItem={(row) => {
+              const meta = DEMO_P06_STATUS_META[row.status];
+              return {
+                id: row.id,
+                title: row.title,
+                subtitle: `${row.code} · ${row.account}`,
+                metaText: row.amountToman !== null ? formatToman(row.amountToman) : 'بدون مبلغ',
+                status: { tone: meta.tone, label: meta.label },
+                primaryAction: {
+                  label: 'بازبینی',
+                  variant: 'secondary',
+                  onClick: () => setP06BulkFeedback(`بازبینی فهرست ${row.code}`),
+                },
+              };
+            }}
+            footerSummary={
+              <span className="tabular-nums">جمع مبلغ فیلترشده: {formatToman(p06TotalAmount)}</span>
+            }
+            loading={p06SimState === 'initial_loading'}
+            refreshing={p06SimState === 'refreshing'}
+            error={p06SimState === 'error'}
+            onRetry={() => setP06SimState('ready')}
+            unavailable={p06SimState === 'unavailable'}
+            restricted={p06SimState === 'restricted'}
+            restrictedPermissionKey="demo.p06.read"
+            csvFilename="dev-p06-demo.csv"
+          />
         </div>
       </OceanPanel>
 

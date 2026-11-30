@@ -31,6 +31,21 @@ import {
   OceanWidget,
 } from '../../../../shared/ocean-ui/OceanPrimitives';
 import { OceanDataTable, type OceanColumn } from '../../../../shared/ocean-ui/OceanDataTable';
+import {
+  OceanActiveFilterChips,
+  OceanCompactList,
+  OceanDataStateShell,
+  OceanPaginationFooter,
+  OceanProgressiveFilters,
+  OceanTimelineList,
+  OceanViewSwitcher,
+} from '../../../../shared/ocean-ui/OceanPresentationPrimitives';
+import {
+  DEFAULT_PAGE_SIZE,
+  matchesNormalizedQuery,
+  paginateRows,
+  type ActiveFilterChip,
+} from '../../../../shared/ocean-ui/tableEngine';
 import { Checkbox } from '../../../../components/ui/Checkbox';
 import { ToggleSwitch } from '../../../../components/ui/ToggleSwitch';
 import { isActivityOverdue } from '../../rules';
@@ -135,7 +150,14 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
   const [noteEntityId, setNoteEntityId] = useState(crm.wsActiveContacts[0]?.id ?? '');
   const [noteContent, setNoteContent] = useState('');
 
-  const filteredActivities = useMemo(() => {
+  const [actSearch, setActSearch] = useState('');
+  const [actTypeFilter, setActTypeFilter] = useState<string>('all');
+  const [actOwnerFilter, setActOwnerFilter] = useState<string>('all');
+  const [actViewMode, setActViewMode] = useState<'list' | 'table'>('list');
+  const [actPage, setActPage] = useState(1);
+  const [actPageSize, setActPageSize] = useState(DEFAULT_PAGE_SIZE);
+
+  const tabFilteredActivities = useMemo(() => {
     return crm.wsCrmActivities.filter((a) => {
       const ext = v2.activityExtensions.find((e) => e.activityId === a.id);
       if (subTab === 'all') return true;
@@ -146,6 +168,59 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
       return true;
     });
   }, [crm.wsCrmActivities, v2.activityExtensions, subTab, today]);
+
+  const filteredActivities = useMemo(() => {
+    return tabFilteredActivities.filter((a) => {
+      if (actTypeFilter !== 'all' && a.activityType !== actTypeFilter) return false;
+      if (actOwnerFilter !== 'all' && (a.assignedUserId ?? '') !== actOwnerFilter) return false;
+      if (
+        actSearch.trim() &&
+        !matchesNormalizedQuery(
+          [a.title, a.assignedUserName, ACTIVITY_TYPE_LABELS[a.activityType], a.outcome],
+          actSearch
+        )
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [tabFilteredActivities, actTypeFilter, actOwnerFilter, actSearch]);
+
+  const actFilterChips = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (actSearch.trim()) {
+      chips.push({
+        id: 'act-search',
+        label: 'جستجو',
+        valueLabel: actSearch.trim(),
+        onRemove: () => setActSearch(''),
+      });
+    }
+    if (actTypeFilter !== 'all') {
+      chips.push({
+        id: 'act-type',
+        label: 'نوع',
+        valueLabel: ACTIVITY_TYPE_LABELS[actTypeFilter as CRMActivityType] ?? actTypeFilter,
+        onRemove: () => setActTypeFilter('all'),
+      });
+    }
+    if (actOwnerFilter !== 'all') {
+      const ownerLabel =
+        crm.eligibleUsers.find((u) => u.userId === actOwnerFilter)?.fullName ?? actOwnerFilter;
+      chips.push({
+        id: 'act-owner',
+        label: 'مسئول',
+        valueLabel: ownerLabel,
+        onRemove: () => setActOwnerFilter('all'),
+      });
+    }
+    return chips;
+  }, [actSearch, actTypeFilter, actOwnerFilter, crm.eligibleUsers]);
+
+  const paginatedActivities = useMemo(
+    () => paginateRows({ rows: filteredActivities, page: actPage, pageSize: actPageSize }),
+    [filteredActivities, actPage, actPageSize]
+  );
 
   const activeAct = useMemo(
     () => crm.wsCrmActivities.find((a) => a.id === activeActId) ?? filteredActivities[0] ?? null,
@@ -185,7 +260,7 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
 
       {/* Create Activity Form */}
       {showCreateAct && (
-        <OceanPanel className="p-4 space-y-3 border-[#2563EB]/40 bg-blue-50/20 dark:bg-blue-950/10">
+        <OceanPanel className="p-4 space-y-3 !border-[var(--tadbir-primary-border)] !bg-[var(--tadbir-info-bg)]">
           <h3 className="text-[14px] font-bold text-[var(--ocean-ink)]">برنامه‌ریزی فعالیت / پیگیری جدید مشتری</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <OceanField label="نوع فعالیت">
@@ -290,7 +365,7 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
           <OceanPanel className="p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[14px] font-bold text-[var(--ocean-ink)] inline-flex items-center gap-1.5">
-                <MessageSquare className="w-4 h-4 text-[#2563EB]" />
+                <MessageSquare className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
                 <span>ثبت دستی گزارش ارتباط (Communication Log)</span>
               </h3>
               <span className="text-[11px] text-[var(--ocean-ink-muted)]">
@@ -347,25 +422,27 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
             />
           </OceanPanel>
 
-          <div className="space-y-2">
-            {crm.wsInteractions.map((item) => (
-              <OceanPanel key={item.id} className="p-3.5 flex flex-wrap items-start justify-between gap-2 text-[12px]">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold text-[var(--ocean-ink)]">{INTERACTION_TYPE_LABELS[item.interactionType]}</span>
-                    <OceanStatusBadge
-                      tone={COMM_MODE_META[item.communicationMode].tone}
-                      label={COMM_MODE_META[item.communicationMode].label}
-                    />
-                  </div>
-                  <p className="text-[var(--ocean-ink-secondary)]">{item.summary}</p>
-                  <p className="text-[11px] text-[var(--ocean-ink-muted)]">
-                    ثبت‌کننده: {item.recordedByName} · تاریخ: {item.occurredAt}
-                  </p>
-                </div>
-              </OceanPanel>
-            ))}
-          </div>
+            <div className="space-y-2">
+              {crm.wsInteractions.length === 0 ? (
+                <OceanPanel className="p-6 text-center text-[12.5px] text-[var(--tadbir-text-muted)]">
+                  هنوز گزارش ارتباطی در این فضای کاری ثبت نشده است.
+                </OceanPanel>
+              ) : (
+                <OceanTimelineList
+                  items={crm.wsInteractions.map((item) => ({
+                    id: item.id,
+                    title: INTERACTION_TYPE_LABELS[item.interactionType],
+                    body: item.summary,
+                    actor: item.recordedByName,
+                    timestamp: item.occurredAt,
+                    status: {
+                      tone: COMM_MODE_META[item.communicationMode].tone,
+                      label: COMM_MODE_META[item.communicationMode].label,
+                    },
+                  }))}
+                />
+              )}
+            </div>
         </div>
       )}
 
@@ -374,7 +451,7 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
         <div className="space-y-4">
           <OceanPanel className="p-4 space-y-3">
             <h3 className="text-[14px] font-bold text-[var(--ocean-ink)] inline-flex items-center gap-1.5">
-              <StickyNote className="w-4 h-4 text-[#2563EB]" />
+              <StickyNote className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
               <span>ثبت یادداشت داخلی CRM</span>
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -440,50 +517,265 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
 
       {/* Activities Queue + Workbench */}
       {subTab !== 'comm_log' && subTab !== 'notes' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-          <div className="xl:col-span-7 space-y-2">
-            {filteredActivities.length === 0 ? (
-              <OceanPanel className="p-6 text-center text-[12.5px] text-[var(--ocean-ink-muted)]">
-                فعالیتی در این فیلتر ثبت نشده است.
-              </OceanPanel>
-            ) : (
-              filteredActivities.map((act) => {
-                const overdue = isActivityOverdue(act, today);
-                const ext = v2.activityExtensions.find((e) => e.activityId === act.id);
-                return (
-                  <button
-                    key={act.id}
-                    type="button"
-                    onClick={() => setActiveActId(act.id)}
-                    className={`w-full text-right rounded-2xl border p-3.5 transition-all cursor-pointer ${
-                      activeAct?.id === act.id
-                        ? 'border-[#2563EB] bg-blue-50/50 dark:bg-blue-950/30'
-                        : 'border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] hover:border-[#2563EB]/50'
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-[13px] text-[var(--ocean-ink)]">{act.title}</span>
-                        <OceanStatusBadge tone="neutral" label={ACTIVITY_TYPE_LABELS[act.activityType]} />
-                        {act.status === 'completed' && <OceanStatusBadge tone="success" label="تکمیل‌شده" />}
-                        {act.status === 'cancelled' && <OceanStatusBadge tone="neutral" label="لغوشده" />}
-                        {overdue && <OceanStatusBadge tone="danger" label="معوق" />}
-                        {ext?.isBlocked && <OceanStatusBadge tone="warning" label="مسدود (Blocked)" />}
-                      </div>
-                      <span className="text-[11px] text-[var(--ocean-ink-muted)] tabular-nums">
-                        {act.scheduledAt ?? 'بدون تاریخ'}
-                      </span>
-                    </div>
-                    <p className="text-[11.5px] text-[var(--ocean-ink-muted)] mt-1">
-                      مسئول: {act.assignedUserName ?? 'تخصیص‌نیافته'}
-                      {act.outcome ? ` · نتیجه: ${act.outcome}` : ''}
-                      {ext?.blockedReason ? ` · دلیل مسدودی: ${ext.blockedReason}` : ''}
-                    </p>
-                  </button>
-                );
-              })
-            )}
+        <div className="space-y-3.5">
+          {/* Toolbar: Search, Progressive Filters, View Switcher */}
+          <div className="ocean-panel p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+                <div className="flex-1 min-w-[200px] max-w-sm">
+                  <OceanInput
+                    controlSize="sm"
+                    clearable
+                    value={actSearch}
+                    onChange={(e) => {
+                      setActSearch(e.target.value);
+                      setActPage(1);
+                    }}
+                    placeholder="جستجو در عنوان فعالیت، مسئول یا نتیجه..."
+                    aria-label="جستجو در فعالیت‌ها"
+                  />
+                </div>
+                <OceanProgressiveFilters
+                  activeCount={actFilterChips.filter((c) => c.id !== 'act-search').length}
+                  onResetFilters={() => {
+                    setActSearch('');
+                    setActTypeFilter('all');
+                    setActOwnerFilter('all');
+                    setActPage(1);
+                  }}
+                >
+                  <OceanSelect
+                    size="sm"
+                    fullWidth={false}
+                    aria-label="فیلتر نوع فعالیت"
+                    value={actTypeFilter}
+                    onValueChange={(v) => {
+                      setActTypeFilter(v);
+                      setActPage(1);
+                    }}
+                    options={[
+                      { value: 'all', label: 'همه انواع فعالیت' },
+                      ...(Object.keys(ACTIVITY_TYPE_LABELS) as CRMActivityType[]).map((k) => ({
+                        value: k,
+                        label: ACTIVITY_TYPE_LABELS[k],
+                      })),
+                    ]}
+                  />
+                  <OceanSelect
+                    size="sm"
+                    fullWidth={false}
+                    aria-label="فیلتر مسئول فعالیت"
+                    value={actOwnerFilter}
+                    onValueChange={(v) => {
+                      setActOwnerFilter(v);
+                      setActPage(1);
+                    }}
+                    options={[
+                      { value: 'all', label: 'همه مسئولان' },
+                      ...crm.eligibleUsers.map((u) => ({ value: u.userId, label: u.fullName })),
+                    ]}
+                  />
+                </OceanProgressiveFilters>
+              </div>
+              <OceanViewSwitcher
+                modes={['list', 'table']}
+                value={actViewMode}
+                onChange={(m) => setActViewMode(m === 'table' ? 'table' : 'list')}
+                ariaLabel="نحوه نمایش فعالیت‌ها"
+              />
+            </div>
+
+            <OceanActiveFilterChips
+              chips={actFilterChips}
+              onResetAll={
+                actFilterChips.length > 0
+                  ? () => {
+                      setActSearch('');
+                      setActTypeFilter('all');
+                      setActOwnerFilter('all');
+                      setActPage(1);
+                    }
+                  : undefined
+              }
+            />
           </div>
+
+          {actViewMode === 'table' ? (
+            <OceanDataTable<CRMActivity>
+              tableId="crm2-activities-table"
+              rows={filteredActivities}
+              totalUnfilteredCount={tabFilteredActivities.length}
+              columns={[
+                {
+                  id: 'title',
+                  label: 'عنوان فعالیت',
+                  mandatory: true,
+                  sortable: true,
+                  sortValue: (a) => a.title,
+                  render: (a) => (
+                    <div className="space-y-0.5">
+                      <span className="font-semibold text-[var(--tadbir-text-primary)]">{a.title}</span>
+                      <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
+                        {ACTIVITY_TYPE_LABELS[a.activityType]} · مسئول: {a.assignedUserName ?? 'تخصیص‌نیافته'}
+                      </p>
+                    </div>
+                  ),
+                },
+                {
+                  id: 'status',
+                  label: 'وضعیت',
+                  groupValue: (a) =>
+                    a.status === 'completed'
+                      ? 'تکمیل‌شده'
+                      : a.status === 'cancelled'
+                        ? 'لغوشده'
+                        : isActivityOverdue(a, today)
+                          ? 'معوق'
+                          : 'در جریان',
+                  render: (a) => {
+                    const overdue = isActivityOverdue(a, today);
+                    const ext = v2.activityExtensions.find((e) => e.activityId === a.id);
+                    if (a.status === 'completed') return <OceanStatusBadge tone="success" label="تکمیل‌شده" />;
+                    if (a.status === 'cancelled') return <OceanStatusBadge tone="neutral" label="لغوشده" />;
+                    if (overdue) return <OceanStatusBadge tone="danger" label="معوق" />;
+                    if (ext?.isBlocked) return <OceanStatusBadge tone="warning" label="مسدود" />;
+                    return <OceanStatusBadge tone="info" label="باز" />;
+                  },
+                },
+                {
+                  id: 'due',
+                  label: 'سررسید',
+                  sortable: true,
+                  sortValue: (a) => a.scheduledAt ?? null,
+                  render: (a) => (
+                    <span className="tabular-nums text-[12px] text-[var(--tadbir-text-secondary)]">
+                      {a.scheduledAt ?? 'بدون تاریخ'}
+                    </span>
+                  ),
+                },
+                {
+                  id: 'actions',
+                  label: 'اقدامات',
+                  align: 'left',
+                  render: (a) => (
+                    <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <OceanButton
+                        size="sm"
+                        variant={a.status !== 'completed' ? 'primary' : 'secondary'}
+                        disabled={!v2.hasPermission('manage_activities') || a.status === 'completed'}
+                        onClick={() => crm.completeActivity(a.id, 'completed', 'تکمیل سریع')}
+                      >
+                        تکمیل
+                      </OceanButton>
+                      <OceanButton
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setActiveActId(a.id)}
+                      >
+                        جزئیات
+                      </OceanButton>
+                    </div>
+                  ),
+                },
+              ]}
+              onRowClick={(a) => setActiveActId(a.id)}
+              emptyTitle="فعالیتی در این فیلتر یافت نشد"
+              emptyDescription="فیلترها را تغییر دهید یا فعالیت جدید برنامه‌ریزی کنید."
+            />
+          ) : (
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+              <div className="xl:col-span-7 space-y-3">
+                <OceanDataStateShell
+                  state={
+                    filteredActivities.length === 0
+                      ? tabFilteredActivities.length === 0 && actFilterChips.length === 0
+                        ? 'empty_catalog'
+                        : 'empty_filtered'
+                      : 'ready'
+                  }
+                  emptyCatalogTitle="فعالیتی در این دسته ثبت نشده است"
+                  emptyCatalogDescription="برای شروع پیگیری مشتریان، یک فعالیت جدید برنامه‌ریزی کنید."
+                  onResetFilters={() => {
+                    setActSearch('');
+                    setActTypeFilter('all');
+                    setActOwnerFilter('all');
+                    setActPage(1);
+                  }}
+                >
+                  <OceanCompactList
+                    ariaLabel="صف فعالیت‌های CRM"
+                    items={paginatedActivities.items.map((act) => {
+                      const overdue = isActivityOverdue(act, today);
+                      const ext = v2.activityExtensions.find((e) => e.activityId === act.id);
+                      const canManage = v2.hasPermission('manage_activities');
+                      const status =
+                        act.status === 'completed'
+                          ? { tone: 'success' as const, label: 'تکمیل‌شده' }
+                          : act.status === 'cancelled'
+                            ? { tone: 'neutral' as const, label: 'لغوشده' }
+                            : overdue
+                              ? { tone: 'danger' as const, label: 'معوق' }
+                              : ext?.isBlocked
+                                ? { tone: 'warning' as const, label: 'مسدود (Blocked)' }
+                                : { tone: 'info' as const, label: ACTIVITY_TYPE_LABELS[act.activityType] };
+                      return {
+                        id: act.id,
+                        title: act.title,
+                        subtitle: `${ACTIVITY_TYPE_LABELS[act.activityType]} · مسئول: ${act.assignedUserName ?? 'تخصیص‌نیافته'}${act.outcome ? ` · نتیجه: ${act.outcome}` : ''}`,
+                        metaText: act.scheduledAt ?? 'بدون تاریخ سررسید',
+                        status,
+                        primaryAction:
+                          act.status === 'completed' || act.status === 'cancelled'
+                            ? {
+                                label: activeAct?.id === act.id ? 'جزئیات باز' : 'مشاهده جزئیات',
+                                variant: activeAct?.id === act.id ? 'primary' : 'secondary',
+                                onClick: () => setActiveActId(act.id),
+                              }
+                            : {
+                                label: 'تکمیل',
+                                variant: 'primary',
+                                disabled: !canManage,
+                                onClick: () => crm.completeActivity(act.id, 'completed', 'تکمیل از صف فعالیت'),
+                              },
+                        overflowActions: [
+                          {
+                            id: 'open-workbench',
+                            label: 'باز کردن پنل جزئیات و زمان‌بندی',
+                            onSelect: () => setActiveActId(act.id),
+                          },
+                          {
+                            id: 'toggle-block',
+                            label: ext?.isBlocked ? 'رفع مسدودی' : 'ثبت وضعیت مسدود',
+                            disabled: !canManage,
+                            onSelect: () => v2.toggleActivityBlocked(act.id, !ext?.isBlocked, ext?.blockedReason || 'نیازمند بررسی'),
+                          },
+                          {
+                            id: 'cancel-act',
+                            label: 'لغو فعالیت',
+                            danger: true,
+                            disabled: !canManage || act.status === 'cancelled',
+                            onSelect: () => v2.cancelActivity(act.id, 'لغو توسط کاربر'),
+                          },
+                        ],
+                      };
+                    })}
+                  />
+                  <OceanPaginationFooter
+                    page={paginatedActivities.page}
+                    pageSize={paginatedActivities.pageSize}
+                    totalPages={paginatedActivities.totalPages}
+                    totalFilteredItems={filteredActivities.length}
+                    totalUnfilteredItems={tabFilteredActivities.length}
+                    startIndex={paginatedActivities.startIndex}
+                    endIndex={paginatedActivities.endIndex}
+                    onPageChange={setActPage}
+                    onPageSizeChange={(sz) => {
+                      setActPageSize(sz);
+                      setActPage(1);
+                    }}
+                  />
+                </OceanDataStateShell>
+              </div>
 
           {activeAct && (
             <OceanPanel className="xl:col-span-5 p-4 space-y-4">
@@ -588,6 +880,8 @@ export const CrmActivitiesSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =
               </div>
             </OceanPanel>
           )}
+        </div>
+      )}
         </div>
       )}
     </div>

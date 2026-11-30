@@ -435,20 +435,17 @@ export function WorkspaceHomePage() {
                     className="group px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[var(--tadbir-surface-hover)] transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:bg-[var(--tadbir-surface-hover)]"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span
-                          aria-hidden="true"
-                          className={`w-2 h-2 rounded-full shrink-0 ${
-                            item.urgency === 'high'
-                              ? 'bg-[var(--tadbir-warning-icon)]'
-                              : 'bg-[var(--tadbir-primary)]'
-                          }`}
-                        />
+                      <div className="flex items-center gap-2 min-w-0">
                         <p className="text-[13.5px] font-semibold text-[var(--tadbir-text-primary)] group-hover:text-[var(--tadbir-primary-text)] truncate transition-colors">
                           {item.title}
                         </p>
+                        {item.urgency === 'high' && (
+                          <span className="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-[7px] bg-[var(--tadbir-warning-bg)] border border-[var(--tadbir-warning-border)] text-[var(--tadbir-warning-fg)]">
+                            اولویت بالا
+                          </span>
+                        )}
                       </div>
-                      <div className="text-[12px] text-[var(--tadbir-text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5 pr-4">
+                      <div className="text-[12px] text-[var(--tadbir-text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span className="font-medium text-[var(--tadbir-text-secondary)] shrink-0">
                           {item.sourceLabel}
                         </span>

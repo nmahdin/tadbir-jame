@@ -35,6 +35,16 @@ import {
 import { OceanDialog } from '../../../../shared/ocean-ui/OceanOverlays';
 import { formatCrmStageDisplayName } from '../../displayFormatters';
 import { OceanDataTable, type OceanColumn } from '../../../../shared/ocean-ui/OceanDataTable';
+import {
+  OceanActiveFilterChips,
+  OceanDataStateShell,
+  OceanRowActionsMenu,
+  OceanViewSwitcher,
+} from '../../../../shared/ocean-ui/OceanPresentationPrimitives';
+import {
+  matchesNormalizedQuery,
+  type ActiveFilterChip,
+} from '../../../../shared/ocean-ui/tableEngine';
 import { Checkbox } from '../../../../components/ui/Checkbox';
 import { ToggleSwitch } from '../../../../components/ui/ToggleSwitch';
 import { computeWeightedValueToman } from '../../rules';
@@ -130,12 +140,17 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
   const [srcChannel, setSrcChannel] = useState<CRMLeadSourceType>('referral');
   const [srcDesc, setSrcDesc] = useState('');
 
+  const [leadSourceFilter, setLeadSourceFilter] = useState<string>('all');
+  const [leadPriorityFilter, setLeadPriorityFilter] = useState<string>('all');
+
   const getExtendedStage = (lead: CRMLead): CRMExtendedLeadStage =>
     v2.leadExtensions.find((e) => e.leadId === lead.id)?.extendedStage ?? lead.status;
 
   const filteredLeads = useMemo(() => {
     return crm.wsLeads.filter((l) => {
       const extStage = getExtendedStage(l);
+      if (leadSourceFilter !== 'all' && l.sourceType !== leadSourceFilter) return false;
+      if (leadPriorityFilter !== 'all' && l.priority !== leadPriorityFilter) return false;
       if (queueFilter === 'all') return true;
       if (queueFilter === 'new') return extStage === 'new';
       if (queueFilter === 'unassigned') return !l.assignedUserId && l.status !== 'converted' && l.status !== 'closed';
@@ -146,7 +161,28 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
       if (queueFilter === 'disqualified') return l.status === 'unqualified' || l.status === 'closed';
       return true;
     });
-  }, [crm.wsLeads, v2.leadExtensions, queueFilter]);
+  }, [crm.wsLeads, v2.leadExtensions, queueFilter, leadSourceFilter, leadPriorityFilter]);
+
+  const leadFilterChips = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (leadSourceFilter !== 'all') {
+      chips.push({
+        id: 'source',
+        label: 'منبع',
+        valueLabel: LEAD_SOURCE_LABELS[leadSourceFilter as CRMLeadSourceType] ?? leadSourceFilter,
+        onRemove: () => setLeadSourceFilter('all'),
+      });
+    }
+    if (leadPriorityFilter !== 'all') {
+      chips.push({
+        id: 'priority',
+        label: 'اولویت',
+        valueLabel: PRIORITY_LABELS[leadPriorityFilter as CRMLeadPriority] ?? leadPriorityFilter,
+        onRemove: () => setLeadPriorityFilter('all'),
+      });
+    }
+    return chips;
+  }, [leadSourceFilter, leadPriorityFilter]);
 
   const selectedLead = useMemo(
     () => crm.wsLeads.find((l) => l.id === selectedLeadId) ?? filteredLeads[0] ?? crm.wsLeads[0] ?? null,
@@ -186,6 +222,7 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
     {
       id: 'stage',
       label: 'مرحله چرخه عمر',
+      groupValue: (l) => EXTENDED_LEAD_STAGE_META[getExtendedStage(l)].label,
       render: (l) => {
         const st = getExtendedStage(l);
         return <OceanStatusBadge tone={EXTENDED_LEAD_STAGE_META[st].tone} label={EXTENDED_LEAD_STAGE_META[st].label} />;
@@ -197,7 +234,7 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
       sortable: true,
       sortValue: (l) => l.qualification.score,
       render: (l) => (
-        <span className="font-bold tabular-nums text-[#2563EB]">
+        <span className="font-bold tabular-nums text-[var(--tadbir-primary-text)]">
           {toPersianDigits(l.qualification.score)} / ۱۰۰
         </span>
       ),
@@ -205,6 +242,9 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
     {
       id: 'value',
       label: 'ارزش برآوردی',
+      sortable: true,
+      sortValue: (l) => l.expectedValueToman ?? null,
+      hideInSimple: true,
       render: (l) => (
         <span className="text-[12px] tabular-nums">
           {l.expectedValueToman !== null ? formatToman(l.expectedValueToman) : 'نامشخص'}
@@ -216,17 +256,41 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
       label: 'عملیات',
       align: 'left',
       render: (l) => (
-        <OceanButton
-          size="sm"
-          variant={selectedLead?.id === l.id ? 'primary' : 'secondary'}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedLeadId(l.id);
-            setShowConvertBox(false);
-          }}
-        >
-          {selectedLead?.id === l.id ? 'در حال بررسی' : 'صلاحیت‌سنجی'}
-        </OceanButton>
+        <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+          <OceanButton
+            size="sm"
+            variant={selectedLead?.id === l.id ? 'primary' : 'secondary'}
+            onClick={() => {
+              setSelectedLeadId(l.id);
+              setShowConvertBox(false);
+            }}
+          >
+            {selectedLead?.id === l.id ? 'در حال بررسی' : 'صلاحیت‌سنجی'}
+          </OceanButton>
+          <OceanRowActionsMenu
+            label={`عملیات ${l.title}`}
+            items={[
+              {
+                id: 'assign-rule',
+                label: 'تخصیص بر اساس قاعده',
+                disabled: !v2.hasPermission('manage_leads') || l.status === 'converted',
+                onSelect: () => v2.assignLeadViaRules(l.id),
+              },
+              {
+                id: 'convert-lead',
+                label: 'تبدیل به فرصت فروش',
+                disabled:
+                  !v2.hasPermission('convert_leads') ||
+                  l.status !== 'qualified' ||
+                  Boolean(l.convertedOpportunityId),
+                onSelect: () => {
+                  setSelectedLeadId(l.id);
+                  openConvertWorkbench(l);
+                },
+              },
+            ]}
+          />
+        </div>
       ),
     },
   ];
@@ -271,7 +335,7 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
 
       {/* Inline Create Lead V2 Workbench */}
       {showCreateLead && (
-        <OceanPanel className="p-4 space-y-4 border-[#2563EB]/40 bg-blue-50/20 dark:bg-blue-950/10">
+        <OceanPanel className="p-4 space-y-4 !border-[var(--tadbir-primary-border)] !bg-[var(--tadbir-info-bg)]">
           <h3 className="text-[14px] font-bold text-[var(--ocean-ink)]">فرم ثبت سرنخ فروش جدید (با تخصیص هوشمند)</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <OceanField label="عنوان سرنخ" required>
@@ -459,13 +523,96 @@ export const CrmLeadsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
           <OceanDataTable<CRMLead>
             tableId="crm2-leads-table"
             rows={filteredLeads}
+            totalUnfilteredCount={crm.wsLeads.length}
             columns={leadColumns}
+            viewModes={['table', 'list']}
+            renderCompactItem={(l) => {
+              const st = getExtendedStage(l);
+              return {
+                id: l.id,
+                title: l.title,
+                subtitle: `منبع: ${LEAD_SOURCE_LABELS[l.sourceType]} · مسئول: ${l.assignedUserName ?? 'تخصیص‌نیافته'}`,
+                metaText: `امتیاز ${toPersianDigits(l.qualification.score)}/۱۰۰ · ${
+                  l.expectedValueToman !== null ? formatToman(l.expectedValueToman) : 'ارزش نامشخص'
+                }`,
+                status: {
+                  tone: EXTENDED_LEAD_STAGE_META[st].tone,
+                  label: EXTENDED_LEAD_STAGE_META[st].label,
+                },
+                primaryAction: {
+                  label: selectedLead?.id === l.id ? 'در حال بررسی' : 'صلاحیت‌سنجی',
+                  variant: selectedLead?.id === l.id ? 'primary' : 'secondary',
+                  onClick: () => {
+                    setSelectedLeadId(l.id);
+                    setShowConvertBox(false);
+                  },
+                },
+                overflowActions: [
+                  {
+                    id: 'assign-list',
+                    label: 'تخصیص بر اساس قاعده',
+                    disabled: !v2.hasPermission('manage_leads') || l.status === 'converted',
+                    onSelect: () => v2.assignLeadViaRules(l.id),
+                  },
+                  {
+                    id: 'convert-list',
+                    label: 'تبدیل به فرصت فروش',
+                    disabled:
+                      !v2.hasPermission('convert_leads') ||
+                      l.status !== 'qualified' ||
+                      Boolean(l.convertedOpportunityId),
+                    onSelect: () => {
+                      setSelectedLeadId(l.id);
+                      openConvertWorkbench(l);
+                    },
+                  },
+                ],
+              };
+            }}
             searchPlaceholder="جستجو در عنوان سرنخ، مسئول یا منبع..."
             searchPredicate={(l, q) =>
-              `${l.title} ${l.assignedUserName ?? ''} ${LEAD_SOURCE_LABELS[l.sourceType]}`
-                .toLowerCase()
-                .includes(q.toLowerCase())
+              matchesNormalizedQuery(
+                [l.title, l.assignedUserName, LEAD_SOURCE_LABELS[l.sourceType]],
+                q
+              )
             }
+            progressiveFilters={
+              <>
+                <OceanSelect
+                  size="sm"
+                  fullWidth={false}
+                  aria-label="فیلتر منبع سرنخ"
+                  value={leadSourceFilter}
+                  onValueChange={setLeadSourceFilter}
+                  options={[
+                    { value: 'all', label: 'همه منابع' },
+                    ...(Object.keys(LEAD_SOURCE_LABELS) as CRMLeadSourceType[]).map((k) => ({
+                      value: k,
+                      label: LEAD_SOURCE_LABELS[k],
+                    })),
+                  ]}
+                />
+                <OceanSelect
+                  size="sm"
+                  fullWidth={false}
+                  aria-label="فیلتر اولویت سرنخ"
+                  value={leadPriorityFilter}
+                  onValueChange={setLeadPriorityFilter}
+                  options={[
+                    { value: 'all', label: 'همه اولویت‌ها' },
+                    ...(Object.keys(PRIORITY_LABELS) as CRMLeadPriority[]).map((k) => ({
+                      value: k,
+                      label: PRIORITY_LABELS[k],
+                    })),
+                  ]}
+                />
+              </>
+            }
+            activeFilterChips={leadFilterChips}
+            onResetFilters={() => {
+              setLeadSourceFilter('all');
+              setLeadPriorityFilter('all');
+            }}
             onRowClick={(l) => {
               setSelectedLeadId(l.id);
               setShowConvertBox(false);
@@ -779,10 +926,60 @@ export const CrmOpportunitiesSection: React.FC<{
     () => (activePipeline ? crm.wsStages.filter((s) => s.pipelineId === activePipeline.id) : []),
     [activePipeline, crm.wsStages]
   );
+  const [oppViewMode, setOppViewMode] = useState<'board' | 'table'>('board');
+  const [oppSearch, setOppSearch] = useState('');
+  const [oppStatusFilter, setOppStatusFilter] = useState<'all' | 'open' | 'won' | 'lost'>('all');
+  const [oppOwnerFilter, setOppOwnerFilter] = useState<string>('all');
+
   const pipeOpps = useMemo(
     () => (activePipeline ? crm.wsOpportunities.filter((o) => o.pipelineId === activePipeline.id) : crm.wsOpportunities),
     [activePipeline, crm.wsOpportunities]
   );
+
+  const visiblePipeOpps = useMemo(() => {
+    return pipeOpps.filter((o) => {
+      if (oppStatusFilter !== 'all' && o.status !== oppStatusFilter) return false;
+      if (oppOwnerFilter !== 'all' && o.ownerUserId !== oppOwnerFilter) return false;
+      if (
+        oppSearch.trim() &&
+        !matchesNormalizedQuery([o.title, o.ownerName, o.description], oppSearch)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [pipeOpps, oppStatusFilter, oppOwnerFilter, oppSearch]);
+
+  const oppFilterChips = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (oppSearch.trim()) {
+      chips.push({
+        id: 'opp-search',
+        label: 'جستجو',
+        valueLabel: oppSearch.trim(),
+        onRemove: () => setOppSearch(''),
+      });
+    }
+    if (oppStatusFilter !== 'all') {
+      chips.push({
+        id: 'opp-status',
+        label: 'وضعیت',
+        valueLabel: CRM_OPPORTUNITY_STATUS_LABELS[oppStatusFilter],
+        onRemove: () => setOppStatusFilter('all'),
+      });
+    }
+    if (oppOwnerFilter !== 'all') {
+      const ownerLabel =
+        crm.eligibleUsers.find((u) => u.userId === oppOwnerFilter)?.fullName ?? oppOwnerFilter;
+      chips.push({
+        id: 'opp-owner',
+        label: 'مالک',
+        valueLabel: ownerLabel,
+        onRemove: () => setOppOwnerFilter('all'),
+      });
+    }
+    return chips;
+  }, [oppSearch, oppStatusFilter, oppOwnerFilter, crm.eligibleUsers]);
 
   const [selectedOppId, setSelectedOppId] = useState<string>(pipeOpps[0]?.id ?? crm.wsOpportunities[0]?.id ?? '');
   const selectedOpp = useMemo(
@@ -858,15 +1055,75 @@ export const CrmOpportunitiesSection: React.FC<{
             <span>{showStageManager ? 'بستن مدیریت مراحل' : 'مدیریت پایپ‌لاین و مراحل'}</span>
           </OceanButton>
         </div>
-        <OceanButton
-          size="sm"
-          variant="primary"
-          disabled={!v2.hasPermission('manage_opportunities') || !activePipeline}
-          onClick={() => setShowCreateOpp((s) => !s)}
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>{showCreateOpp ? 'بستن فرم فرصت' : 'ثبت فرصت فروش جدید'}</span>
-        </OceanButton>
+        <div className="flex items-center gap-2 flex-wrap">
+          <OceanViewSwitcher
+            modes={['board', 'table']}
+            value={oppViewMode}
+            onChange={(m) => setOppViewMode(m === 'table' ? 'table' : 'board')}
+            ariaLabel="حالت نمایش فرصت‌های فروش"
+          />
+          <OceanButton
+            size="sm"
+            variant="primary"
+            disabled={!v2.hasPermission('manage_opportunities') || !activePipeline}
+            onClick={() => setShowCreateOpp((s) => !s)}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>{showCreateOpp ? 'بستن فرم فرصت' : 'ثبت فرصت فروش جدید'}</span>
+          </OceanButton>
+        </div>
+      </div>
+
+      {/* Shared Opportunity Filter Strip (governs both Kanban Board and Table Views) */}
+      <div className="ocean-panel p-3 space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex-1 min-w-[200px] max-w-sm">
+            <OceanInput
+              controlSize="sm"
+              clearable
+              value={oppSearch}
+              onChange={(e) => setOppSearch(e.target.value)}
+              placeholder="جستجو در عنوان فرصت یا مالک..."
+              aria-label="جستجو در فرصت‌های فروش"
+            />
+          </div>
+          <OceanSelect
+            size="sm"
+            fullWidth={false}
+            aria-label="فیلتر وضعیت فرصت"
+            value={oppStatusFilter}
+            onValueChange={(v) => setOppStatusFilter(v as 'all' | 'open' | 'won' | 'lost')}
+            options={[
+              { value: 'all', label: 'همه وضعیت‌ها' },
+              { value: 'open', label: 'باز' },
+              { value: 'won', label: 'موفق (Won)' },
+              { value: 'lost', label: 'از دست رفته (Lost)' },
+            ]}
+          />
+          <OceanSelect
+            size="sm"
+            fullWidth={false}
+            aria-label="فیلتر مالک فرصت"
+            value={oppOwnerFilter}
+            onValueChange={setOppOwnerFilter}
+            options={[
+              { value: 'all', label: 'همه مالکان' },
+              ...crm.eligibleUsers.map((u) => ({ value: u.userId, label: u.fullName })),
+            ]}
+          />
+        </div>
+        <OceanActiveFilterChips
+          chips={oppFilterChips}
+          onResetAll={
+            oppFilterChips.length > 0
+              ? () => {
+                  setOppSearch('');
+                  setOppStatusFilter('all');
+                  setOppOwnerFilter('all');
+                }
+              : undefined
+          }
+        />
       </div>
 
       {/* Pipeline & Stage Manager (Reorder + Safe Stage Removal with Migration) */}
@@ -1003,7 +1260,7 @@ export const CrmOpportunitiesSection: React.FC<{
 
       {/* Create Opportunity Form */}
       {showCreateOpp && activePipeline && (
-        <OceanPanel className="p-4 space-y-3 border-[#2563EB]/40 bg-blue-50/20 dark:bg-blue-950/10">
+        <OceanPanel className="p-4 space-y-3 !border-[var(--tadbir-primary-border)] !bg-[var(--tadbir-info-bg)]">
           <h3 className="text-[14px] font-bold text-[var(--ocean-ink)]">ثبت فرصت فروش مستقیم در «{activePipeline.name}»</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <OceanField label="عنوان فرصت فروش" required>
@@ -1068,59 +1325,223 @@ export const CrmOpportunitiesSection: React.FC<{
         </OceanPanel>
       )}
 
-      {/* Stage Kanban Board */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
-        {pipeStages.map((stage) => {
-          const stageOpps = pipeOpps.filter((o) => o.stageId === stage.id);
-          const stageSum = stageOpps.reduce((s, o) => s + o.expectedValueToman, 0);
-          return (
-            <div
-              key={stage.id}
-              className="rounded-2xl border border-[var(--ocean-border-subtle)] bg-[var(--ocean-surface-muted)]/60 p-3 space-y-2.5 flex flex-col"
-            >
-              <div className="pb-2 border-b border-[var(--ocean-border-subtle)]">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[12.5px] font-bold text-[var(--tadbir-text-primary)] truncate">
-                    {formatCrmStageDisplayName(stage.name)}
-                  </span>
-                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 tabular-nums">
-                    {toPersianDigits(stageOpps.length)}
-                  </span>
+      {/* Stage Kanban Board OR Table View over the exact same filtered dataset */}
+      {oppViewMode === 'table' ? (
+        <OceanDataTable<CRMOpportunity>
+          tableId="crm2-opportunities-table"
+          rows={visiblePipeOpps}
+          totalUnfilteredCount={pipeOpps.length}
+          onResetFilters={() => {
+            setOppSearch('');
+            setOppStatusFilter('all');
+            setOppOwnerFilter('all');
+          }}
+          columns={[
+            {
+              id: 'title',
+              label: 'عنوان فرصت فروش',
+              mandatory: true,
+              sortable: true,
+              sortValue: (o) => o.title,
+              render: (o) => (
+                <div className="space-y-0.5">
+                  <span className="font-semibold text-[var(--tadbir-text-primary)]">{o.title}</span>
+                  <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
+                    مالک: {o.ownerName}
+                  </p>
                 </div>
-                <p className="text-[11px] text-[var(--ocean-ink-muted)] tabular-nums mt-0.5">
-                  {formatToman(stageSum)} · احتمال {toPersianDigits(stage.defaultProbabilityPercent)}٪
-                </p>
-              </div>
-              <div className="space-y-2 flex-1">
-                {stageOpps.map((opp) => (
-                  <button
-                    key={opp.id}
-                    type="button"
-                    onClick={() => setSelectedOppId(opp.id)}
-                    className={`w-full text-right rounded-xl border p-2.5 transition-all cursor-pointer ${
-                      selectedOpp?.id === opp.id
-                        ? 'border-[#2563EB] bg-blue-50/70 dark:bg-blue-950/35 shadow-sm'
-                        : 'border-[var(--ocean-border-subtle)] bg-[var(--tadbir-glass-surface)] hover:border-[#2563EB]/50'
-                    }`}
-                  >
-                    <p className="text-[12px] font-bold text-[var(--ocean-ink)] line-clamp-2">{opp.title}</p>
-                    <p className="text-[11.5px] font-semibold text-[#2563EB] tabular-nums mt-1">
-                      {formatToman(opp.expectedValueToman)}
+              ),
+            },
+            {
+              id: 'stage',
+              label: 'مرحله فعلی',
+              groupValue: (o) => {
+                const st = pipeStages.find((s) => s.id === o.stageId);
+                return st ? formatCrmStageDisplayName(st.name) : 'نامشخص';
+              },
+              render: (o) => {
+                const st = pipeStages.find((s) => s.id === o.stageId);
+                return (
+                  <span className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
+                    {st ? formatCrmStageDisplayName(st.name) : '—'}
+                  </span>
+                );
+              },
+            },
+            {
+              id: 'value',
+              label: 'ارزش برآوردی',
+              sortable: true,
+              sortValue: (o) => o.expectedValueToman,
+              render: (o) => (
+                <span className="font-semibold tabular-nums text-[var(--tadbir-primary-text)]">
+                  {formatToman(o.expectedValueToman)}
+                </span>
+              ),
+            },
+            {
+              id: 'weighted',
+              label: 'ارزش وزنی',
+              sortable: true,
+              sortValue: (o) => computeWeightedValueToman(o.expectedValueToman, o.probabilityPercent),
+              hideInSimple: true,
+              render: (o) => (
+                <span className="tabular-nums text-[12px] text-[var(--tadbir-text-secondary)]">
+                  {formatToman(computeWeightedValueToman(o.expectedValueToman, o.probabilityPercent))} (
+                  {toPersianDigits(o.probabilityPercent)}٪)
+                </span>
+              ),
+            },
+            {
+              id: 'status',
+              label: 'وضعیت',
+              render: (o) => (
+                <OceanStatusBadge
+                  tone={o.status === 'won' ? 'success' : o.status === 'lost' ? 'danger' : 'info'}
+                  label={CRM_OPPORTUNITY_STATUS_LABELS[o.status]}
+                />
+              ),
+            },
+            {
+              id: 'actions',
+              label: 'اتاق معامله',
+              align: 'left',
+              render: (o) => (
+                <OceanButton
+                  size="sm"
+                  variant={selectedOpp?.id === o.id ? 'primary' : 'secondary'}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedOppId(o.id);
+                  }}
+                >
+                  {selectedOpp?.id === o.id ? 'فعال' : 'بررسی معامله'}
+                </OceanButton>
+              ),
+            },
+          ]}
+          onRowClick={(o) => setSelectedOppId(o.id)}
+          emptyTitle="فرصت فروشی با معیارهای فعلی یافت نشد"
+          emptyDescription="فیلترهای بالا را پاک کنید یا فرصت جدید ایجاد نمایید."
+        />
+      ) : (
+        <OceanDataStateShell
+          state={
+            visiblePipeOpps.length === 0
+              ? pipeOpps.length === 0 && oppFilterChips.length === 0
+                ? 'empty_catalog'
+                : 'empty_filtered'
+              : 'ready'
+          }
+          emptyCatalogTitle="فرصت فروشی در این پایپ‌لاین ثبت نشده است"
+          emptyCatalogDescription="اولین فرصت فروش را در این پایپ‌لاین ایجاد کنید."
+          onResetFilters={() => {
+            setOppSearch('');
+            setOppStatusFilter('all');
+            setOppOwnerFilter('all');
+          }}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+            {pipeStages.map((stage) => {
+              const stageOpps = visiblePipeOpps.filter((o) => o.stageId === stage.id);
+              const stageSum = stageOpps.reduce((s, o) => s + o.expectedValueToman, 0);
+              return (
+                <div
+                  key={stage.id}
+                  className="rounded-[18px] border border-[var(--tadbir-border)] bg-[var(--tadbir-surface-subtle)] p-3 space-y-2.5 flex flex-col"
+                >
+                  <div className="pb-2 border-b border-[var(--tadbir-border-subtle)]">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="text-[12.5px] font-bold text-[var(--tadbir-text-primary)] truncate">
+                        {formatCrmStageDisplayName(stage.name)}
+                      </span>
+                      <span className="text-[11.5px] font-bold text-[var(--tadbir-text-secondary)] tabular-nums shrink-0">
+                        {toPersianDigits(stageOpps.length)}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums mt-0.5">
+                      {formatToman(stageSum)} · احتمال {toPersianDigits(stage.defaultProbabilityPercent)}٪
                     </p>
-                    <p className="text-[10.5px] text-[var(--ocean-ink-muted)] mt-0.5">
-                      وزنی: {formatToman(computeWeightedValueToman(opp.expectedValueToman, opp.probabilityPercent))} ·{' '}
-                      {opp.ownerName}
-                    </p>
-                  </button>
-                ))}
-                {stageOpps.length === 0 && (
-                  <p className="text-[11px] text-[var(--ocean-ink-muted)] text-center py-4">بدون فرصت</p>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+                  </div>
+                  <div className="space-y-2 flex-1">
+                    {stageOpps.map((opp) => {
+                      const isSelected = selectedOpp?.id === opp.id;
+                      const canQuickMove =
+                        opp.status === 'open' && v2.hasPermission('manage_opportunities');
+                      return (
+                        <article
+                          key={opp.id}
+                          className={`rounded-[14px] border p-2.5 space-y-2 transition-colors ${
+                            isSelected
+                              ? 'border-[var(--tadbir-primary)] bg-[var(--tadbir-surface-selected)] shadow-xs'
+                              : 'border-[var(--tadbir-border)] bg-[var(--tadbir-surface)] hover:border-[var(--tadbir-control-border-hover)]'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOppId(opp.id)}
+                            className="w-full text-right cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tadbir-focus-ring)] rounded"
+                          >
+                            <p className="text-[12.5px] font-bold text-[var(--tadbir-text-primary)] line-clamp-2">
+                              {opp.title}
+                            </p>
+                            <p className="text-[12px] font-semibold text-[var(--tadbir-primary-text)] tabular-nums mt-1">
+                              {formatToman(opp.expectedValueToman)}
+                            </p>
+                            <p className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums mt-0.5">
+                              وزنی:{' '}
+                              {formatToman(
+                                computeWeightedValueToman(opp.expectedValueToman, opp.probabilityPercent)
+                              )}{' '}
+                              · {opp.ownerName}
+                            </p>
+                          </button>
+
+                          {canQuickMove && (
+                            <div className="pt-1.5 border-t border-[var(--tadbir-border-subtle)]">
+                              <OceanSelect
+                                size="xs"
+                                aria-label={`تغییر مرحله ${opp.title}`}
+                                value={opp.stageId}
+                                onValueChange={(nextStageId) => {
+                                  if (!nextStageId || nextStageId === opp.stageId) return;
+                                  const dest = pipeStages.find((s) => s.id === nextStageId);
+                                  if (
+                                    dest?.stageCategory === 'lost' &&
+                                    v2.settings.requireLossReasonOnLost
+                                  ) {
+                                    setSelectedOppId(opp.id);
+                                    setTargetStageId(nextStageId);
+                                    return;
+                                  }
+                                  const res = crm.moveOpportunityStage({
+                                    opportunityId: opp.id,
+                                    toStageId: nextStageId,
+                                  });
+                                  if (res.ok) setSelectedOppId(opp.id);
+                                }}
+                                options={pipeStages.map((s) => ({
+                                  value: s.id,
+                                  label: formatCrmStageDisplayName(s.name),
+                                }))}
+                              />
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
+                    {stageOpps.length === 0 && (
+                      <p className="text-[11px] text-[var(--tadbir-text-muted)] text-center py-4">
+                        بدون فرصت در این مرحله
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </OceanDataStateShell>
+      )}
 
       {/* Selected Opportunity 360 Deal Room */}
       {selectedOpp && (
@@ -1641,7 +2062,9 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
         rows={v2.proposals}
         columns={proposalColumns}
         searchPlaceholder="جستجو بر اساس شماره پیشنهاد یا نام طرف تجاری..."
-        searchPredicate={(p, q) => `${p.proposalNumber} ${p.customerPartyReference}`.toLowerCase().includes(q.toLowerCase())}
+        searchPredicate={(p, q) =>
+          matchesNormalizedQuery([p.proposalNumber, p.customerPartyReference], q)
+        }
         onRowClick={(p) => setSelectedPropId(p.id)}
         emptyTitle="پیشنهاد فروشی ثبت نشده است"
         emptyDescription="برای فرصت‌های باز خود پیشنهاد تجاری با ردیف‌های قیمت‌گذاری ایجاد کنید."

@@ -16,6 +16,7 @@ import {
 } from '../../shared/ocean-ui/OceanPrimitives';
 import { OceanBackendNotice, OceanDialog } from '../../shared/ocean-ui/OceanOverlays';
 import { OceanColumn, OceanDataTable } from '../../shared/ocean-ui/OceanDataTable';
+import { matchesNormalizedQuery, type ActiveFilterChip } from '../../shared/ocean-ui/tableEngine';
 
 export const WorkspacesListPage: React.FC<{ filterOrganizationId?: string }> = ({
   filterOrganizationId,
@@ -217,13 +218,30 @@ export const WorkspacesListPage: React.FC<{ filterOrganizationId?: string }> = (
         <OceanDataTable
           tableId={filterOrganizationId ? `org-ws-${filterOrganizationId}` : 'all-workspaces'}
           rows={visibleWorkspaces}
+          totalUnfilteredCount={workspaces.filter((ws) =>
+            filterOrganizationId
+              ? ws.ownerType === 'organization' && ws.ownerId === filterOrganizationId
+              : true
+          ).length}
+          mandatoryColumnIds={['name']}
           columns={columns}
           searchPlaceholder="جستجو در نام فضای کاری یا مالک..."
           searchPredicate={(w, q) =>
-            w.name.toLowerCase().includes(q) ||
-            w.ownerName.toLowerCase().includes(q) ||
-            w.description.toLowerCase().includes(q)
+            matchesNormalizedQuery([w.name, w.ownerName, w.description], q)
           }
+          activeFilterChips={
+            !filterOrganizationId && typeFilter !== 'all'
+              ? ([
+                  {
+                    id: 'ws-type',
+                    label: 'نوع فضا',
+                    valueLabel: typeFilter === 'personal' ? 'فضای شخصی' : 'فضای سازمانی',
+                    onRemove: () => setTypeFilter('all'),
+                  },
+                ] satisfies ActiveFilterChip[])
+              : []
+          }
+          onResetFilters={() => setTypeFilter('all')}
           filters={
             !filterOrganizationId ? (
               <OceanSelect

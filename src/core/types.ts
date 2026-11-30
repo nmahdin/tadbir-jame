@@ -446,6 +446,7 @@ export interface OpsBackupRecord {
 export interface SavedTableView {
   id: string;
   tableId: string;
+  workspaceId?: string;
   name: string;
   visibility: 'personal' | 'team' | 'workspace_default';
   visibleColumnIds: string[];
@@ -453,6 +454,8 @@ export interface SavedTableView {
   sortKey: string | null;
   sortDir: 'asc' | 'desc';
   groupByKey: string | null;
+  pageSize?: number;
+  density?: DensityMode;
 }
 
 export interface ApiDependencyRecord {

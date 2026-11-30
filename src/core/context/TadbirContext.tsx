@@ -841,6 +841,7 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (view: Omit<SavedTableView, 'id'>) => {
       const created: SavedTableView = {
         ...view,
+        workspaceId: view.workspaceId ?? activeWorkspaceId,
         id: `view-${Date.now()}`,
       };
       setSavedViews((prev) => {
@@ -855,10 +856,10 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       pushToast({
         tone: 'success',
         title: 'نمای جدول ذخیره شد',
-        description: `نمای «${view.name}» در تنظیمات نمایش مرورگر ذخیره شد.`,
+        description: `نمای «${view.name}» در تنظیمات محلی مرورگر برای فضای کاری فعلی ذخیره شد.`,
       });
     },
-    [pushToast]
+    [activeWorkspaceId, pushToast]
   );
 
   const deleteTableView = useCallback((viewId: string) => {
@@ -999,6 +1000,10 @@ export const TadbirProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   return <TadbirContext.Provider value={value}>{children}</TadbirContext.Provider>;
 };
+
+export function useOptionalTadbir() {
+  return useContext(TadbirContext);
+}
 
 export function useTadbir() {
   const ctx = useContext(TadbirContext);

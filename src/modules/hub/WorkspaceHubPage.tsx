@@ -11,10 +11,7 @@ import {
   FlaskConical,
   Layers,
   LayoutDashboard,
-  LayoutGrid,
-  List,
   Plus,
-  Search,
   ShieldAlert,
   User,
   Users,
@@ -31,6 +28,13 @@ import {
 } from '../../core/dashboard/workspaceHomeModel';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
+import { OceanInput, OceanSelect, OceanStatusBadge } from '../../shared/ocean-ui/OceanPrimitives';
+import { OceanDataTable, type OceanColumn } from '../../shared/ocean-ui/OceanDataTable';
+import {
+  OceanActiveFilterChips,
+  OceanViewSwitcher,
+} from '../../shared/ocean-ui/OceanPresentationPrimitives';
+import type { ActiveFilterChip } from '../../shared/ocean-ui/tableEngine';
 
 export function WorkspaceHubPage() {
   const navigate = useNavigate();
@@ -121,6 +125,133 @@ export function WorkspaceHubPage() {
         statusFilter,
       }),
     [workspaces, ownerFilter, wsSearchQuery, statusFilter]
+  );
+
+  const hubFilterChips = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (ownerFilter !== 'all') {
+      chips.push({
+        id: 'hub-owner',
+        label: 'مالک',
+        valueLabel: selectedOwnerOption?.label ?? 'انتخاب‌شده',
+        onRemove: () => setOwnerFilter('all'),
+      });
+    }
+    if (statusFilter !== 'all') {
+      chips.push({
+        id: 'hub-status',
+        label: 'وضعیت',
+        valueLabel: statusFilter === 'active' ? 'فقط فضاهای فعال' : 'عبور از سهمیه',
+        onRemove: () => setStatusFilter('all'),
+      });
+    }
+    if (wsSearchQuery.trim()) {
+      chips.push({
+        id: 'hub-search',
+        label: 'جستجو',
+        valueLabel: wsSearchQuery.trim(),
+        onRemove: () => setWsSearchQuery(''),
+      });
+    }
+    return chips;
+  }, [ownerFilter, selectedOwnerOption, statusFilter, wsSearchQuery]);
+
+  const workspaceColumns = useMemo<OceanColumn<Workspace>[]>(
+    () => [
+      {
+        id: 'name',
+        label: 'نام فضای کاری',
+        mandatory: true,
+        sortable: true,
+        sortValue: (ws) => ws.name,
+        render: (ws) => {
+          const isCurrent = strictActiveWorkspace?.id === ws.id;
+          return (
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-[var(--tadbir-text-primary)] truncate">
+                  {ws.name}
+                </span>
+                {isCurrent && (
+                  <OceanStatusBadge tone="info" label="فعال" />
+                )}
+              </div>
+              <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate max-w-xs">
+                {ws.description}
+              </p>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'owner',
+        label: 'مالک',
+        sortable: true,
+        sortValue: (ws) => (ws.ownerType === 'personal' ? 'حساب شخصی' : ws.ownerName),
+        groupValue: (ws) => (ws.ownerType === 'personal' ? 'حساب شخصی' : ws.ownerName),
+        render: (ws) => (
+          <span className="text-[var(--tadbir-text-secondary)]">
+            {ws.ownerType === 'personal' ? 'حساب شخصی' : ws.ownerName}
+          </span>
+        ),
+      },
+      {
+        id: 'role',
+        label: 'نقش شما',
+        hideInSimple: true,
+        render: (ws) => (
+          <span className="text-[var(--tadbir-text-muted)]">{ws.myWorkspaceRoleTitle}</span>
+        ),
+      },
+      {
+        id: 'modules',
+        label: 'ماژول‌های فعال',
+        sortable: true,
+        sortValue: (ws) => ws.activatedModuleKeys.length,
+        render: (ws) => (
+          <span className="tabular-nums text-[var(--tadbir-text-secondary)]">
+            {toPersianDigits(ws.activatedModuleKeys.length)} از{' '}
+            {toPersianDigits(ws.entitledModuleKeys.length)}
+          </span>
+        ),
+      },
+      {
+        id: 'status',
+        label: 'وضعیت',
+        groupValue: (ws) => (ws.status === 'read_only_over_quota' ? 'عبور از سهمیه' : 'فعال'),
+        render: (ws) =>
+          ws.status === 'read_only_over_quota' ? (
+            <OceanStatusBadge tone="danger" label="عبور از سهمیه" />
+          ) : (
+            <OceanStatusBadge tone="success" label="فعال" />
+          ),
+      },
+      {
+        id: 'actions',
+        label: 'اقدام',
+        align: 'left',
+        render: (ws) => (
+          <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+            <Button
+              variant="primary"
+              size="xs"
+              onClick={() => handleEnterWorkspace(ws)}
+            >
+              خانه فضا
+            </Button>
+            <Button
+              variant="secondary"
+              size="xs"
+              onClick={() => handleOpenConsole(ws)}
+            >
+              ماژول‌ها
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [strictActiveWorkspace]
   );
 
   // Current inspected owner context (selected owner or active workspace's owner)
@@ -503,17 +634,15 @@ export function WorkspaceHubPage() {
               {ownerDropdownOpen && (
                 <div className="absolute right-0 mt-1.5 w-full sm:w-80 rounded-2xl bg-[var(--tadbir-surface-elevated)] border border-[var(--tadbir-border)] shadow-lg z-30 overflow-hidden">
                   <div className="p-2.5 border-b border-[var(--tadbir-border-subtle)]">
-                    <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        type="search"
-                        value={ownerSearchQuery}
-                        onChange={(e) => setOwnerSearchQuery(e.target.value)}
-                        placeholder="جستجوی حساب یا سازمان..."
-                        autoFocus
-                        className="w-full h-9 pr-8 pl-3 rounded-lg bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border)] text-[12.5px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-primary)] focus:outline-none"
-                      />
-                    </div>
+                    <OceanInput
+                      controlSize="sm"
+                      clearable
+                      value={ownerSearchQuery}
+                      onChange={(e) => setOwnerSearchQuery(e.target.value)}
+                      placeholder="جستجوی حساب یا سازمان..."
+                      aria-label="جستجوی حساب یا سازمان"
+                      autoFocus
+                    />
                   </div>
                   <ul
                     role="listbox"
@@ -564,67 +693,55 @@ export function WorkspaceHubPage() {
             </div>
 
             {/* Workspace Search Input */}
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="w-4 h-4 text-[var(--tadbir-text-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
+            <div className="flex-1 min-w-[200px]">
+              <OceanInput
+                controlSize="sm"
+                clearable
                 value={wsSearchQuery}
                 onChange={(e) => setWsSearchQuery(e.target.value)}
                 placeholder="جستجوی فضای کاری بر اساس نام، مالک یا نقش..."
                 aria-label="جستجوی فضاهای کاری"
-                className="w-full h-10 pr-9 pl-3 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-primary)] focus:outline-none"
               />
             </div>
 
             {/* Status Filter */}
-            <select
+            <OceanSelect
+              size="sm"
+              fullWidth={false}
               aria-label="فیلتر وضعیت فضای کاری"
               value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(e.target.value as 'all' | 'active' | 'read_only_over_quota')
+              onValueChange={(val) =>
+                setStatusFilter(val as 'all' | 'active' | 'read_only_over_quota')
               }
-              className="h-10 px-3 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] text-[12.5px] text-[var(--tadbir-text-secondary)] focus:border-[var(--tadbir-primary)] focus:outline-none"
-            >
-              <option value="all">همه وضعیت‌ها</option>
-              <option value="active">فقط فضاهای فعال</option>
-              <option value="read_only_over_quota">فقط عبور از سهمیه</option>
-            </select>
+              options={[
+                { value: 'all', label: 'همه وضعیت‌ها' },
+                { value: 'active', label: 'فقط فضاهای فعال' },
+                { value: 'read_only_over_quota', label: 'فقط عبور از سهمیه' },
+              ]}
+            />
           </div>
 
-          {/* Cards vs List View Toggle */}
-          <div
-            role="group"
-            aria-label="نحوه نمایش فضاهای کاری"
-            className="inline-flex items-center rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] p-1 shrink-0 self-start"
-          >
-            <button
-              type="button"
-              aria-pressed={viewMode === 'cards'}
-              onClick={() => setViewMode('cards')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors ${
-                viewMode === 'cards'
-                  ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)]'
-                  : 'text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)]'
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>کارت</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === 'list'}
-              onClick={() => setViewMode('list')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors ${
-                viewMode === 'list'
-                  ? 'bg-[var(--tadbir-primary)] text-[var(--tadbir-text-on-primary)]'
-                  : 'text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)]'
-              }`}
-            >
-              <List className="w-3.5 h-3.5" />
-              <span>فهرست</span>
-            </button>
-          </div>
+          {/* Cards vs Table View Toggle */}
+          <OceanViewSwitcher
+            modes={['cards', 'table']}
+            value={viewMode === 'list' ? 'table' : 'cards'}
+            onChange={(m) => setViewMode(m === 'table' ? 'list' : 'cards')}
+            ariaLabel="نحوه نمایش فضاهای کاری"
+          />
         </div>
+
+        <OceanActiveFilterChips
+          chips={hubFilterChips}
+          onResetAll={
+            hubFilterChips.length > 0
+              ? () => {
+                  setOwnerFilter('all');
+                  setWsSearchQuery('');
+                  setStatusFilter('all');
+                }
+              : undefined
+          }
+        />
 
         {/* Workspace Results */}
         {visibleWorkspaces.length === 0 ? (
@@ -727,85 +844,15 @@ export function WorkspaceHubPage() {
             })}
           </div>
         ) : (
-          <div className="rounded-2xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] overflow-x-auto shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-            <table className="w-full text-right text-[13px] min-w-[680px]">
-              <thead>
-                <tr className="border-b border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface-subtle)] text-[12px] font-semibold text-[var(--tadbir-text-secondary)]">
-                  <th className="py-3 px-4">نام فضای کاری</th>
-                  <th className="py-3 px-4">مالک</th>
-                  <th className="py-3 px-4">نقش شما</th>
-                  <th className="py-3 px-4">ماژول‌های فعال</th>
-                  <th className="py-3 px-4">وضعیت</th>
-                  <th className="py-3 px-4 text-left">اقدام</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
-                {visibleWorkspaces.map((ws) => {
-                  const isCurrent = strictActiveWorkspace?.id === ws.id;
-                  const isOver = ws.status === 'read_only_over_quota';
-                  return (
-                    <tr
-                      key={ws.id}
-                      className="hover:bg-[var(--tadbir-surface-hover)] transition-colors"
-                    >
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-[var(--tadbir-text-primary)]">
-                          {ws.name}
-                          {isCurrent && (
-                            <span className="mr-2 text-[11px] font-semibold text-[var(--tadbir-primary-text)]">
-                              (فعال)
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate max-w-xs">
-                          {ws.description}
-                        </p>
-                      </td>
-                      <td className="py-3.5 px-4 text-[var(--tadbir-text-secondary)]">
-                        {ws.ownerType === 'personal' ? 'حساب شخصی' : ws.ownerName}
-                      </td>
-                      <td className="py-3.5 px-4 text-[var(--tadbir-text-muted)]">
-                        {ws.myWorkspaceRoleTitle}
-                      </td>
-                      <td className="py-3.5 px-4 tabular-nums text-[var(--tadbir-text-secondary)]">
-                        {toPersianDigits(ws.activatedModuleKeys.length)} از{' '}
-                        {toPersianDigits(ws.entitledModuleKeys.length)}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        {isOver ? (
-                          <span className="text-[12px] font-semibold text-[var(--tadbir-error-fg)]">
-                            عبور از سهمیه
-                          </span>
-                        ) : (
-                          <span className="text-[12px] font-medium text-[var(--tadbir-success-fg)]">
-                            فعال
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleEnterWorkspace(ws)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--tadbir-primary)] hover:bg-[var(--tadbir-primary-hover)] text-[var(--tadbir-text-on-primary)] text-[12px] font-semibold transition-colors"
-                          >
-                            <span>خانه فضا</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenConsole(ws)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--tadbir-border)] text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] text-[12px] font-medium transition-colors"
-                          >
-                            <span>ماژول‌ها</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <OceanDataTable<Workspace>
+            tableId="hub-workspaces-table"
+            rows={visibleWorkspaces}
+            totalUnfilteredCount={workspaces.filter((w) => w.status !== 'archived').length}
+            columns={workspaceColumns}
+            onRowClick={(ws) => handleEnterWorkspace(ws)}
+            emptyTitle="فضای کاری مطابق فیلترها یافت نشد"
+            emptyDescription="فیلتر مالک، وضعیت یا جستجو را تغییر دهید."
+          />
         )}
       </section>
 
@@ -898,22 +945,21 @@ export function WorkspaceHubPage() {
             >
               بستر مالکیت فضای کاری
             </label>
-            <select
+            <OceanSelect
               id="hub-ws-owner"
               value={wsOwnerChoice}
-              onChange={(e) => {
-                setWsOwnerChoice(e.target.value);
+              onValueChange={(val) => {
+                setWsOwnerChoice(val);
                 setWsFormError(null);
               }}
-              className="w-full h-10 px-3 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] text-[13px] text-[var(--tadbir-text-primary)] focus:border-[var(--tadbir-primary)] focus:outline-none"
-            >
-              <option value="personal">حساب شخصی ({user.fullName})</option>
-              {organizations.map((org) => (
-                <option key={org.id} value={`org:${org.id}`}>
-                  سازمان: {org.name} ({org.subscriptionPlanName})
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: 'personal', label: `حساب شخصی (${user.fullName})` },
+                ...organizations.map((org) => ({
+                  value: `org:${org.id}`,
+                  label: `سازمان: ${org.name} (${org.subscriptionPlanName})`,
+                })),
+              ]}
+            />
           </div>
 
           <div

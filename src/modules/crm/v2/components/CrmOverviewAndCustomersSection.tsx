@@ -38,7 +38,19 @@ import {
   OceanWidget,
 } from '../../../../shared/ocean-ui/OceanPrimitives';
 import { OceanDialog, OceanEmptyState } from '../../../../shared/ocean-ui/OceanOverlays';
-import { OceanDataTable, type OceanColumn } from '../../../../shared/ocean-ui/OceanDataTable';
+import {
+  OceanDataTable,
+  type OceanBulkAction,
+  type OceanColumn,
+} from '../../../../shared/ocean-ui/OceanDataTable';
+import {
+  OceanRecordCard,
+  OceanRowActionsMenu,
+} from '../../../../shared/ocean-ui/OceanPresentationPrimitives';
+import {
+  matchesNormalizedQuery,
+  type ActiveFilterChip,
+} from '../../../../shared/ocean-ui/tableEngine';
 import { Checkbox } from '../../../../components/ui/Checkbox';
 import { ToggleSwitch } from '../../../../components/ui/ToggleSwitch';
 import { findContactMergeConflicts, isActivityOverdue } from '../../rules';
@@ -527,6 +539,13 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
   const [bulkOwnerId, setBulkOwnerId] = useState<string>(crm.eligibleUsers[0]?.userId ?? '');
   const [bulkTagName, setBulkTagName] = useState('');
 
+  // Filters for Contacts & Companies
+  const [contactLifecycleFilter, setContactLifecycleFilter] = useState<string>('all');
+  const [contactOwnerFilter, setContactOwnerFilter] = useState<string>('all');
+  const [includeArchivedContacts, setIncludeArchivedContacts] = useState<boolean>(true);
+  const [companyClassFilter, setCompanyClassFilter] = useState<string>('all');
+  const [companyStatusFilter, setCompanyStatusFilter] = useState<string>('all');
+
   // Inline Create Contact Workbench (rich multi-field editor)
   const [showCreateContact, setShowCreateContact] = useState(false);
   const [ncFirst, setNcFirst] = useState('');
@@ -671,28 +690,103 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
     [selectedCompany, v2]
   );
 
+  const filteredContactRows = useMemo(() => {
+    return crm.wsContacts.filter((c) => {
+      if (c.status === 'merged') return false;
+      if (!includeArchivedContacts && c.status === 'archived') return false;
+      if (contactLifecycleFilter !== 'all') {
+        const prof = v2.contactProfiles.find((p) => p.contactId === c.id);
+        if ((prof?.lifecycleStatus ?? 'lead') !== contactLifecycleFilter) return false;
+      }
+      if (contactOwnerFilter !== 'all' && (c.ownerUserId ?? '') !== contactOwnerFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [
+    crm.wsContacts,
+    includeArchivedContacts,
+    contactLifecycleFilter,
+    contactOwnerFilter,
+    v2.contactProfiles,
+  ]);
+
+  const contactFilterChips = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (contactLifecycleFilter !== 'all') {
+      chips.push({
+        id: 'lifecycle',
+        label: 'چرخه عمر',
+        valueLabel:
+          LIFECYCLE_STATUS_LABELS[contactLifecycleFilter as CRMContactLifecycleStatus] ??
+          contactLifecycleFilter,
+        onRemove: () => setContactLifecycleFilter('all'),
+      });
+    }
+    if (contactOwnerFilter !== 'all') {
+      const ownerLabel =
+        crm.eligibleUsers.find((u) => u.userId === contactOwnerFilter)?.fullName ??
+        contactOwnerFilter;
+      chips.push({
+        id: 'owner',
+        label: 'مالک',
+        valueLabel: ownerLabel,
+        onRemove: () => setContactOwnerFilter('all'),
+      });
+    }
+    if (!includeArchivedContacts) {
+      chips.push({
+        id: 'archived',
+        label: 'وضعیت',
+        valueLabel: 'فقط مخاطبان فعال',
+        onRemove: () => setIncludeArchivedContacts(true),
+      });
+    }
+    return chips;
+  }, [contactLifecycleFilter, contactOwnerFilter, includeArchivedContacts, crm.eligibleUsers]);
+
+  const contactBulkActions: OceanBulkAction<CRMContact>[] = useMemo(() => {
+    const canManage = v2.hasPermission('manage_contacts');
+    const selectedOwnerName =
+      crm.eligibleUsers.find((u) => u.userId === bulkOwnerId)?.fullName ?? 'مالک منتخب';
+    return [
+      {
+        id: 'reassign-owner',
+        label: `تخصیص به ${selectedOwnerName}`,
+        variant: 'secondary',
+        disabled: !canManage || !bulkOwnerId,
+        onClick: (selectedRows, clear) => {
+          const res = v2.bulkReassignContacts(
+            selectedRows.map((r) => r.id),
+            bulkOwnerId
+          );
+          if (res.ok) clear();
+        },
+      },
+      {
+        id: 'apply-tag',
+        label: bulkTagName.trim() ? `افزودن برچسب «${bulkTagName.trim()}»` : 'افزودن برچسب گروهی',
+        variant: 'primary',
+        disabled: !canManage || !bulkTagName.trim(),
+        onClick: (selectedRows, clear) => {
+          const res = v2.bulkTagContacts(
+            selectedRows.map((r) => r.id),
+            bulkTagName
+          );
+          if (res.ok) {
+            setBulkTagName('');
+            clear();
+          }
+        },
+      },
+    ];
+  }, [v2, crm.eligibleUsers, bulkOwnerId, bulkTagName]);
+
   const contactColumns: OceanColumn<CRMContact>[] = [
-    {
-      id: 'pick',
-      label: 'انتخاب گروهی',
-      render: (c) => (
-        <div onClick={(e) => e.stopPropagation()}>
-          <Checkbox
-            size="sm"
-            checked={bulkSelectedIds.includes(c.id)}
-            ariaLabel={`انتخاب ${c.displayName}`}
-            onChange={(checked) =>
-              setBulkSelectedIds((prev) =>
-                checked ? [...prev.filter((x) => x !== c.id), c.id] : prev.filter((x) => x !== c.id)
-              )
-            }
-          />
-        </div>
-      ),
-    },
     {
       id: 'name',
       label: 'نام، کد و چرخه عمر',
+      mandatory: true,
       sortable: true,
       sortValue: (c) => c.displayName,
       render: (c) => {
@@ -722,6 +816,15 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
     {
       id: 'lifecycle',
       label: 'وضعیت چرخه عمر',
+      sortable: true,
+      sortValue: (c) => {
+        const prof = v2.contactProfiles.find((p) => p.contactId === c.id);
+        return LIFECYCLE_STATUS_LABELS[prof?.lifecycleStatus ?? 'lead'];
+      },
+      groupValue: (c) => {
+        const prof = v2.contactProfiles.find((p) => p.contactId === c.id);
+        return LIFECYCLE_STATUS_LABELS[prof?.lifecycleStatus ?? 'lead'];
+      },
       render: (c) => {
         const prof = v2.contactProfiles.find((p) => p.contactId === c.id);
         const st = prof?.lifecycleStatus ?? 'lead';
@@ -736,8 +839,9 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
     {
       id: 'channels',
       label: 'راه‌های ارتباطی',
+      hideInSimple: true,
       render: (c) => (
-        <div className="text-[11.5px] text-[var(--ocean-ink-secondary)] space-y-0.5" dir="ltr">
+        <div className="text-[11.5px] text-[var(--ocean-ink-secondary)] space-y-0.5 tabular-nums" dir="ltr">
           <div>{c.emailAddresses[0]?.value ?? '—'}</div>
           <div className="text-[var(--ocean-ink-muted)]">{c.phoneNumbers[0]?.value ?? '—'}</div>
         </div>
@@ -746,32 +850,97 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
     {
       id: 'owner',
       label: 'مالک',
+      sortable: true,
+      sortValue: (c) => c.ownerName ?? '',
+      groupValue: (c) => c.ownerName ?? 'بدون مالک',
       render: (c) => <span className="text-[12px]">{c.ownerName ?? 'بدون مالک'}</span>,
     },
     {
       id: 'open',
-      label: 'پرونده ۳۶۰',
+      label: 'اقدامات',
       align: 'left',
       render: (c) => (
-        <OceanButton
-          size="sm"
-          variant={selectedContact?.id === c.id ? 'primary' : 'secondary'}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedContactId(c.id);
-            setEditContactMode(false);
-          }}
-        >
-          {selectedContact?.id === c.id ? 'فعال' : 'نمایش پرونده'}
-        </OceanButton>
+        <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+          <OceanButton
+            size="sm"
+            variant={selectedContact?.id === c.id ? 'primary' : 'secondary'}
+            onClick={() => {
+              setSelectedContactId(c.id);
+              setEditContactMode(false);
+            }}
+          >
+            {selectedContact?.id === c.id ? 'پرونده فعال' : 'نمایش پرونده'}
+          </OceanButton>
+          <OceanRowActionsMenu
+            label={`عملیات ${c.displayName}`}
+            items={[
+              {
+                id: 'edit',
+                label: 'ویرایش پرونده ۳۶۰',
+                disabled: !v2.hasPermission('manage_contacts'),
+                onSelect: () => {
+                  setSelectedContactId(c.id);
+                  openContactEditor(c);
+                },
+              },
+              {
+                id: 'archive',
+                label: c.status === 'active' ? 'بایگانی مخاطب' : 'بازیابی مخاطب',
+                disabled: !v2.hasPermission('manage_contacts'),
+                onSelect: () =>
+                  crm.updateContactStatus(c.id, c.status === 'active' ? 'archived' : 'active'),
+              },
+            ]}
+          />
+        </div>
       ),
     },
   ];
+
+  const filteredCompanyRows = useMemo(() => {
+    return crm.wsCompanies.filter((co) => {
+      if (co.status === 'merged') return false;
+      const prof = v2.companyProfiles.find((p) => p.companyId === co.id);
+      if (companyClassFilter !== 'all' && (prof?.classification ?? 'mid_market') !== companyClassFilter) {
+        return false;
+      }
+      if (companyStatusFilter !== 'all' && (prof?.customerStatus ?? 'prospect') !== companyStatusFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [crm.wsCompanies, companyClassFilter, companyStatusFilter, v2.companyProfiles]);
+
+  const companyFilterChips = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (companyClassFilter !== 'all') {
+      chips.push({
+        id: 'class',
+        label: 'رده‌بندی',
+        valueLabel:
+          COMPANY_CLASS_LABELS[companyClassFilter as CRMCompanyProfileExtension['classification']] ??
+          companyClassFilter,
+        onRemove: () => setCompanyClassFilter('all'),
+      });
+    }
+    if (companyStatusFilter !== 'all') {
+      chips.push({
+        id: 'status',
+        label: 'وضعیت مشتری',
+        valueLabel:
+          COMPANY_STATUS_LABELS[companyStatusFilter as CRMCompanyProfileExtension['customerStatus']] ??
+          companyStatusFilter,
+        onRemove: () => setCompanyStatusFilter('all'),
+      });
+    }
+    return chips;
+  }, [companyClassFilter, companyStatusFilter]);
 
   const companyColumns: OceanColumn<CRMCompany>[] = [
     {
       id: 'name',
       label: 'نام شرکت و کد حساب',
+      mandatory: true,
       sortable: true,
       sortValue: (co) => co.name,
       render: (co) => {
@@ -794,6 +963,10 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
     {
       id: 'class',
       label: 'رده‌بندی و وضعیت',
+      groupValue: (co) => {
+        const prof = v2.companyProfiles.find((p) => p.companyId === co.id);
+        return COMPANY_CLASS_LABELS[prof?.classification ?? 'mid_market'];
+      },
       render: (co) => {
         const prof = v2.companyProfiles.find((p) => p.companyId === co.id);
         return (
@@ -819,6 +992,10 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
     {
       id: 'stats',
       label: 'مخاطبان / فرصت‌ها',
+      sortable: true,
+      sortValue: (co) =>
+        crm.wsContacts.filter((c) => c.companyId === co.id && c.status !== 'merged').length,
+      hideInSimple: true,
       render: (co) => {
         const ctCount = crm.wsContacts.filter((c) => c.companyId === co.id && c.status !== 'merged').length;
         const oppCount = crm.wsOpportunities.filter((o) => o.companyId === co.id).length;
@@ -831,20 +1008,35 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
     },
     {
       id: 'open',
-      label: 'حساب ۳۶۰',
+      label: 'اقدامات',
       align: 'left',
       render: (co) => (
-        <OceanButton
-          size="sm"
-          variant={selectedCompany?.id === co.id ? 'primary' : 'secondary'}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedCompanyId(co.id);
-            setEditCompanyMode(false);
-          }}
-        >
-          {selectedCompany?.id === co.id ? 'فعال' : 'پرونده شرکت'}
-        </OceanButton>
+        <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+          <OceanButton
+            size="sm"
+            variant={selectedCompany?.id === co.id ? 'primary' : 'secondary'}
+            onClick={() => {
+              setSelectedCompanyId(co.id);
+              setEditCompanyMode(false);
+            }}
+          >
+            {selectedCompany?.id === co.id ? 'حساب فعال' : 'پرونده شرکت'}
+          </OceanButton>
+          <OceanRowActionsMenu
+            label={`عملیات ${co.name}`}
+            items={[
+              {
+                id: 'edit-co',
+                label: 'ویرایش مشخصات حساب',
+                disabled: !v2.hasPermission('manage_companies'),
+                onSelect: () => {
+                  setSelectedCompanyId(co.id);
+                  openCompanyEditor(co);
+                },
+              },
+            ]}
+          />
+        </div>
       ),
     },
   ];
@@ -998,72 +1190,158 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
             </OceanPanel>
           )}
 
-          {/* Bulk Operations Bar */}
+          {/* Bulk Parameter Selector (shown when rows selected so table bulkActions can execute cleanly) */}
           {bulkSelectedIds.length > 0 && (
-            <OceanPanel className="p-3 !bg-[var(--tadbir-info-bg)] !border-[var(--tadbir-info-border)] flex flex-wrap items-center justify-between gap-3">
-              <div className="text-[12.5px] font-bold text-[var(--tadbir-info-fg)]">
-                {toPersianDigits(bulkSelectedIds.length)} مخاطب برای عملیات گروهی انتخاب شده‌اند
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <OceanSelect
-                  value={bulkOwnerId}
-                  onValueChange={setBulkOwnerId}
-                  className="w-44"
-                  options={crm.eligibleUsers.map((u) => ({ value: u.userId, label: u.fullName }))}
-                />
-                <OceanButton
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    const res = v2.bulkReassignContacts(bulkSelectedIds, bulkOwnerId);
-                    if (res.ok) setBulkSelectedIds([]);
-                  }}
-                >
-                  بازتخصیص گروهی مالک
-                </OceanButton>
+            <OceanPanel className="p-3 flex flex-wrap items-center gap-2.5">
+              <span className="text-[12px] font-medium text-[var(--tadbir-text-secondary)]">
+                تنظیمات عملیات گروهی:
+              </span>
+              <OceanSelect
+                size="sm"
+                fullWidth={false}
+                aria-label="مالک مقصد عملیات گروهی"
+                value={bulkOwnerId}
+                onValueChange={setBulkOwnerId}
+                className="w-44"
+                options={crm.eligibleUsers.map((u) => ({ value: u.userId, label: u.fullName }))}
+              />
+              <div className="w-full sm:w-56">
                 <OceanInput
+                  controlSize="sm"
                   value={bulkTagName}
                   onChange={(e) => setBulkTagName(e.target.value)}
-                  placeholder="نام برچسب گروهی..."
-                  className="w-36"
+                  placeholder="برچسب گروهی دلخواه..."
+                  aria-label="برچسب گروهی مخاطبان"
                 />
-                <OceanButton
-                  size="sm"
-                  variant="primary"
-                  disabled={!bulkTagName.trim()}
-                  onClick={() => {
-                    const res = v2.bulkTagContacts(bulkSelectedIds, bulkTagName);
-                    if (res.ok) {
-                      setBulkTagName('');
-                      setBulkSelectedIds([]);
-                    }
-                  }}
-                >
-                  افزودن برچسب گروهی
-                </OceanButton>
-                <OceanButton size="sm" variant="secondary" onClick={() => setBulkSelectedIds([])}>
-                  لغو انتخاب
-                </OceanButton>
               </div>
             </OceanPanel>
           )}
 
           <OceanDataTable<CRMContact>
             tableId="crm2-contacts-table"
-            rows={crm.wsContacts.filter((c) => c.status !== 'merged')}
+            rows={filteredContactRows}
+            totalUnfilteredCount={crm.wsContacts.filter((c) => c.status !== 'merged').length}
             columns={contactColumns}
+            selectable
+            selectedIds={bulkSelectedIds}
+            onSelectedIdsChange={setBulkSelectedIds}
+            bulkActions={contactBulkActions}
+            viewModes={['table', 'cards']}
+            renderCard={(c, { selected, onToggleSelect }) => {
+              const prof = v2.contactProfiles.find((p) => p.contactId === c.id);
+              const st = prof?.lifecycleStatus ?? 'lead';
+              const companyName = c.companyId
+                ? crm.wsCompanies.find((co) => co.id === c.companyId)?.name ?? 'شرکت'
+                : 'مخاطب مستقل';
+              return (
+                <OceanRecordCard
+                  title={c.displayName}
+                  subtitle={`${c.jobTitle || 'بدون سمت'} · ${companyName}`}
+                  selected={selected}
+                  onSelectChange={onToggleSelect}
+                  status={{
+                    tone: st === 'customer' || st === 'evangelist' ? 'success' : st === 'inactive' ? 'neutral' : 'info',
+                    label: LIFECYCLE_STATUS_LABELS[st],
+                  }}
+                  metadata={[
+                    { label: 'کد مخاطب', value: prof?.contactCode ?? '—', ltr: true },
+                    { label: 'مالک', value: c.ownerName ?? 'بدون مالک' },
+                    { label: 'ایمیل', value: c.emailAddresses[0]?.value ?? '—', ltr: true },
+                    { label: 'تلفن', value: c.phoneNumbers[0]?.value ?? '—', ltr: true },
+                  ]}
+                  primaryAction={{
+                    label: selectedContact?.id === c.id ? 'پرونده فعال' : 'نمایش پرونده ۳۶۰',
+                    onClick: () => {
+                      setSelectedContactId(c.id);
+                      setEditContactMode(false);
+                    },
+                  }}
+                  overflowActions={[
+                    {
+                      id: 'edit-card',
+                      label: 'ویرایش پرونده',
+                      disabled: !v2.hasPermission('manage_contacts'),
+                      onSelect: () => {
+                        setSelectedContactId(c.id);
+                        openContactEditor(c);
+                      },
+                    },
+                    {
+                      id: 'archive-card',
+                      label: c.status === 'active' ? 'بایگانی مخاطب' : 'بازیابی مخاطب',
+                      disabled: !v2.hasPermission('manage_contacts'),
+                      onSelect: () =>
+                        crm.updateContactStatus(c.id, c.status === 'active' ? 'archived' : 'active'),
+                    },
+                  ]}
+                />
+              );
+            }}
             searchPlaceholder="جستجو بر اساس نام، ایمیل، تلفن، سمت یا برچسب مخاطب..."
             searchPredicate={(c, q) =>
-              `${c.displayName} ${c.jobTitle} ${c.emailAddresses.map((e) => e.value).join(' ')} ${c.phoneNumbers.map((p) => p.value).join(' ')} ${c.tags.join(' ')}`
-                .toLowerCase()
-                .includes(q.toLowerCase())
+              matchesNormalizedQuery(
+                [
+                  c.displayName,
+                  c.jobTitle,
+                  ...c.emailAddresses.map((e) => e.value),
+                  ...c.phoneNumbers.map((p) => p.value),
+                  ...c.tags,
+                ],
+                q
+              )
             }
+            progressiveFilters={
+              <>
+                <OceanSelect
+                  size="sm"
+                  fullWidth={false}
+                  aria-label="فیلتر وضعیت چرخه عمر"
+                  value={contactLifecycleFilter}
+                  onValueChange={setContactLifecycleFilter}
+                  options={[
+                    { value: 'all', label: 'همه مراحل چرخه عمر' },
+                    ...(Object.keys(LIFECYCLE_STATUS_LABELS) as CRMContactLifecycleStatus[]).map((k) => ({
+                      value: k,
+                      label: LIFECYCLE_STATUS_LABELS[k],
+                    })),
+                  ]}
+                />
+                <OceanSelect
+                  size="sm"
+                  fullWidth={false}
+                  aria-label="فیلتر مالک مخاطب"
+                  value={contactOwnerFilter}
+                  onValueChange={setContactOwnerFilter}
+                  options={[
+                    { value: 'all', label: 'همه مالکان' },
+                    ...crm.eligibleUsers.map((u) => ({ value: u.userId, label: u.fullName })),
+                  ]}
+                />
+                <OceanSelect
+                  size="sm"
+                  fullWidth={false}
+                  aria-label="نمایش بایگانی‌شده‌ها"
+                  value={includeArchivedContacts ? 'with_archived' : 'active_only'}
+                  onValueChange={(v) => setIncludeArchivedContacts(v === 'with_archived')}
+                  options={[
+                    { value: 'with_archived', label: 'شامل مخاطبان بایگانی‌شده' },
+                    { value: 'active_only', label: 'فقط مخاطبان فعال' },
+                  ]}
+                />
+              </>
+            }
+            activeFilterChips={contactFilterChips}
+            onResetFilters={() => {
+              setContactLifecycleFilter('all');
+              setContactOwnerFilter('all');
+              setIncludeArchivedContacts(true);
+            }}
             onRowClick={(c) => {
               setSelectedContactId(c.id);
               setEditContactMode(false);
             }}
-            emptyTitle="مخاطبی در این فضای کاری وجود ندارد"
-            emptyDescription="برای شروع مدیریت روابط مشتریان، اولین مخاطب خود را ثبت کنید."
+            emptyTitle="مخاطبی مطابق معیارها یافت نشد"
+            emptyDescription="فیلترها را تغییر دهید یا اولین مخاطب خود را در این فضای کاری ثبت کنید."
           />
 
           {/* Selected Contact Full 360 Workbench */}
@@ -1522,7 +1800,7 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
       {subTab === 'companies' && (
         <div className="space-y-4">
           {showCreateCompany && (
-            <OceanPanel className="p-4 space-y-4 border-[#2563EB]/40 bg-blue-50/20 dark:bg-blue-950/10">
+            <OceanPanel className="p-4 space-y-4 !border-[var(--tadbir-primary-border)] !bg-[var(--tadbir-info-bg)]">
               <div className="flex items-center justify-between">
                 <h3 className="text-[14px] font-bold text-[var(--ocean-ink)]">
                   ثبت شرکت / حساب جدید (مستقل از سازمان تدبیر)
@@ -1595,20 +1873,108 @@ export const CrmCustomersSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
 
           <OceanDataTable<CRMCompany>
             tableId="crm2-companies-table"
-            rows={crm.wsCompanies.filter((c) => c.status !== 'merged')}
+            rows={filteredCompanyRows}
+            totalUnfilteredCount={crm.wsCompanies.filter((c) => c.status !== 'merged').length}
             columns={companyColumns}
+            viewModes={['table', 'cards']}
+            renderCard={(co) => {
+              const prof = v2.companyProfiles.find((p) => p.companyId === co.id);
+              const ctCount = crm.wsContacts.filter((c) => c.companyId === co.id && c.status !== 'merged').length;
+              const oppCount = crm.wsOpportunities.filter((o) => o.companyId === co.id).length;
+              return (
+                <OceanRecordCard
+                  title={co.name}
+                  subtitle={`${co.industry || 'صنعت ثبت‌نشده'} · ${co.location || 'موقعیت ثبت‌نشده'}`}
+                  status={{
+                    tone:
+                      prof?.customerStatus === 'active_customer'
+                        ? 'success'
+                        : prof?.customerStatus === 'at_risk'
+                          ? 'warning'
+                          : 'neutral',
+                    label: COMPANY_STATUS_LABELS[prof?.customerStatus ?? 'prospect'],
+                  }}
+                  metadata={[
+                    { label: 'کد حساب', value: prof?.accountCode ?? '—', ltr: true },
+                    {
+                      label: 'رده‌بندی',
+                      value: COMPANY_CLASS_LABELS[prof?.classification ?? 'mid_market'],
+                    },
+                    { label: 'مخاطبان', value: `${toPersianDigits(ctCount)} نفر` },
+                    { label: 'فرصت‌ها', value: `${toPersianDigits(oppCount)} مورد` },
+                  ]}
+                  primaryAction={{
+                    label: selectedCompany?.id === co.id ? 'حساب فعال' : 'پرونده ۳۶۰ شرکت',
+                    onClick: () => {
+                      setSelectedCompanyId(co.id);
+                      setEditCompanyMode(false);
+                    },
+                  }}
+                  overflowActions={[
+                    {
+                      id: 'edit-co-card',
+                      label: 'ویرایش مشخصات حساب',
+                      disabled: !v2.hasPermission('manage_companies'),
+                      onSelect: () => {
+                        setSelectedCompanyId(co.id);
+                        openCompanyEditor(co);
+                      },
+                    },
+                  ]}
+                />
+              );
+            }}
             searchPlaceholder="جستجو بر اساس نام شرکت، صنعت یا شهر..."
             searchPredicate={(co, q) =>
-              `${co.name} ${co.industry ?? ''} ${co.location ?? ''} ${co.website ?? ''}`
-                .toLowerCase()
-                .includes(q.toLowerCase())
+              matchesNormalizedQuery([co.name, co.industry, co.location, co.website], q)
             }
+            progressiveFilters={
+              <>
+                <OceanSelect
+                  size="sm"
+                  fullWidth={false}
+                  aria-label="فیلتر رده‌بندی حساب"
+                  value={companyClassFilter}
+                  onValueChange={setCompanyClassFilter}
+                  options={[
+                    { value: 'all', label: 'همه رده‌ها' },
+                    ...(Object.keys(COMPANY_CLASS_LABELS) as Array<
+                      CRMCompanyProfileExtension['classification']
+                    >).map((k) => ({
+                      value: k,
+                      label: COMPANY_CLASS_LABELS[k],
+                    })),
+                  ]}
+                />
+                <OceanSelect
+                  size="sm"
+                  fullWidth={false}
+                  aria-label="فیلتر وضعیت مشتری"
+                  value={companyStatusFilter}
+                  onValueChange={setCompanyStatusFilter}
+                  options={[
+                    { value: 'all', label: 'همه وضعیت‌ها' },
+                    ...(Object.keys(COMPANY_STATUS_LABELS) as Array<
+                      CRMCompanyProfileExtension['customerStatus']
+                    >).map((k) => ({
+                      value: k,
+                      label: COMPANY_STATUS_LABELS[k],
+                    })),
+                  ]}
+                />
+              </>
+            }
+            activeFilterChips={companyFilterChips}
+            onResetFilters={() => {
+              setCompanyClassFilter('all');
+              setCompanyStatusFilter('all');
+            }}
             onRowClick={(co) => {
               setSelectedCompanyId(co.id);
               setEditCompanyMode(false);
             }}
-            emptyTitle="شرکتی در این فضای کاری ثبت نشده است"
-            emptyDescription="حساب‌های شرکتی و سازمانی مشتریان خود را ثبت کنید."
+            emptyTitle="شرکتی در این فیلتر یافت نشد"
+            emptyDescription="فیلترها را تغییر دهید یا حساب شرکتی جدید ثبت کنید."
           />
 
           {selectedCompany && (
