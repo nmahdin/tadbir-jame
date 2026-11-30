@@ -248,7 +248,7 @@ export const CRM_VERIFIED_ROUTES: readonly string[] = [
 export const MODULE_SHELL_CATALOG: Record<string, ModuleShellDescriptor> = {
   crm: {
     moduleKey: 'crm',
-    shortLabelFa: 'مشتریان',
+    shortLabelFa: 'مشتریان و فروش',
     iconKey: 'handshake',
     rootPath: '/crm',
     capabilityCategory: 'customers_growth',
@@ -313,7 +313,7 @@ export const MODULE_SHELL_CATALOG: Record<string, ModuleShellDescriptor> = {
   },
   notes: {
     moduleKey: 'notes',
-    shortLabelFa: 'یادداشت',
+    shortLabelFa: 'یادداشت‌ها',
     iconKey: 'bookOpen',
     rootPath: '/notes',
     capabilityCategory: 'knowledge_content',
@@ -348,7 +348,7 @@ export const MODULE_SHELL_CATALOG: Record<string, ModuleShellDescriptor> = {
   },
   hrm: {
     moduleKey: 'hrm',
-    shortLabelFa: 'منابع',
+    shortLabelFa: 'منابع انسانی',
     iconKey: 'briefcase',
     rootPath: '/hrm',
     capabilityCategory: 'operations_finance',
@@ -413,7 +413,7 @@ export const MODULE_SHELL_CATALOG: Record<string, ModuleShellDescriptor> = {
   },
   'operational-records': {
     moduleKey: 'operational-records',
-    shortLabelFa: 'سوابق',
+    shortLabelFa: 'سوابق عملیاتی',
     iconKey: 'folderCog',
     rootPath: '/operational-records',
     capabilityCategory: 'operations_finance',
@@ -465,7 +465,7 @@ export const MODULE_SHELL_CATALOG: Record<string, ModuleShellDescriptor> = {
   },
   dam: {
     moduleKey: 'dam',
-    shortLabelFa: 'دارایی‌ها',
+    shortLabelFa: 'دارایی دیجیتال',
     iconKey: 'fileImage',
     rootPath: '/dam',
     capabilityCategory: 'knowledge_content',
@@ -527,7 +527,7 @@ export const MODULE_SHELL_CATALOG: Record<string, ModuleShellDescriptor> = {
   },
   surveys: {
     moduleKey: 'surveys',
-    shortLabelFa: 'نظرسنجی',
+    shortLabelFa: 'نظرسنجی‌ها',
     iconKey: 'barChart',
     rootPath: '/surveys',
     capabilityCategory: 'customers_growth',
@@ -776,7 +776,7 @@ function buildCrmPilotGroups(): RegistryNavGroup[] {
           to: '/crm/customers',
           end: true,
           moduleKey: 'crm',
-          keywords: ['contacts', 'accounts', 'مخاطبان', 'شرکت‌ها', 'ادغام'],
+          keywords: ['contacts', 'accounts', 'customer', 'مشتری', 'مشتریان', 'مخاطبان', 'شرکت‌ها', 'ادغام'],
         },
         {
           label: 'فعالیت‌ها و پیگیری‌ها',
@@ -816,7 +816,7 @@ function buildCrmPilotGroups(): RegistryNavGroup[] {
           to: '/crm/opportunities',
           end: true,
           moduleKey: 'crm',
-          keywords: ['pipeline', 'opportunities', 'deals', 'فرصت‌های فروش', 'جریان فروش'],
+          keywords: ['pipeline', 'opportunities', 'deals', 'پایپ‌لاین', 'فرصت‌های فروش', 'جریان فروش'],
         },
         {
           label: 'پیشنهادهای فروش',
@@ -864,11 +864,11 @@ function buildCrmPilotGroups(): RegistryNavGroup[] {
           keywords: ['reports', 'targets', 'forecast', 'گزارش فروش', 'اهداف فروش'],
         },
         {
-          label: 'تنظیمات و قواعد ماژول',
+          label: 'تنظیمات و قواعد ارتباط با مشتریان',
           to: '/crm/admin',
           end: true,
           moduleKey: 'crm',
-          keywords: ['settings', 'rules', 'audit', 'تنظیمات', 'قواعد'],
+          keywords: ['settings', 'rules', 'audit', 'تنظیمات', 'قواعد', 'ممیزی'],
         },
       ],
     },

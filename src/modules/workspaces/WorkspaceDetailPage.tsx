@@ -734,7 +734,7 @@ export const WorkspaceModuleBoundaryPage: React.FC = () => {
               <div className="pt-1">
                 <Link
                   to={linkedModuleRoute.to}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ocean-primary)] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[var(--ocean-primary-hover)] transition-colors"
+                  className="btn-brand-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[12.5px] font-semibold"
                 >
                   <span>{linkedModuleRoute.label}</span>
                   <ArrowLeft className="w-3.5 h-3.5" />

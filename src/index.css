@@ -36,6 +36,7 @@
   --tadbir-text-on-primary: var(--tadbir-primary-fg);
   --tadbir-primary-subtle: #EFF5FF;
   --tadbir-primary-border: #BFDBFE;
+  --tadbir-primary-control-border: #1D4ED8;
   --tadbir-primary-text: #1D4ED8;
   --tadbir-secondary-bg: #F8FAFD;
   --tadbir-secondary-hover: #EEF4FC;
@@ -144,6 +145,7 @@
   --tadbir-text-on-primary: var(--tadbir-primary-fg);
   --tadbir-primary-subtle: #172B54;
   --tadbir-primary-border: #2B4F91;
+  --tadbir-primary-control-border: #60A5FA;
   --tadbir-primary-text: #7AB8FF;
   --tadbir-secondary-bg: #182647;
   --tadbir-secondary-hover: #22355F;
@@ -413,7 +415,7 @@
 .dark .btn-brand-primary,
 .dark .ocean-btn-primary {
   background-color: var(--tadbir-primary);
-  border-color: rgba(96, 165, 250, 0.25);
+  border-color: var(--tadbir-primary-control-border);
   box-shadow: 0 2px 7px -2px rgba(37, 99, 235, 0.3);
 }
 

@@ -31,10 +31,10 @@ const BADGE_TONE_CLASSES: Record<
   NonNullable<ContextualSearchItem['badgeTone']>,
   string
 > = {
-  primary: 'bg-[#EFF6FF] dark:bg-blue-500/20 text-[#2563EB] dark:text-blue-300',
-  success: 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300',
-  warning: 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300',
-  neutral: 'bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300',
+  primary: 'bg-[var(--tadbir-info-bg)] text-[var(--tadbir-info-fg)] border border-[var(--tadbir-info-border)]',
+  success: 'bg-[var(--tadbir-success-bg)] text-[var(--tadbir-success-fg)] border border-[var(--tadbir-success-border)]',
+  warning: 'bg-[var(--tadbir-warning-bg)] text-[var(--tadbir-warning-fg)] border border-[var(--tadbir-warning-border)]',
+  neutral: 'bg-[var(--tadbir-neutral-bg)] text-[var(--tadbir-neutral-fg)] border border-[var(--tadbir-neutral-border)]',
 };
 
 export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
@@ -119,14 +119,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     if (items.length === 0) return null;
     return (
       <div>
-        <p className="text-[12px] font-medium text-[#64748B] dark:text-slate-400 mb-1.5 flex items-center gap-1.5">
+        <p className="text-[12px] font-medium text-[var(--tadbir-text-muted)] mb-1.5 flex items-center gap-1.5">
           {icon}
           <span>{title}</span>
         </p>
         <div
           role="listbox"
           aria-label={title}
-          className="divide-y divide-[#EDF0F6] dark:divide-slate-800/80 border border-[#E3E7F0] dark:border-slate-800 rounded-2xl overflow-hidden"
+          className="divide-y divide-[var(--tadbir-border-subtle)] border border-[var(--tadbir-border)] rounded-2xl overflow-hidden"
         >
           {items.map((item, localIdx) => {
             const flatIdx = startOffset + localIdx;
@@ -145,19 +145,19 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                 }}
                 className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-right transition-colors cursor-pointer ${
                   isHighlighted
-                    ? 'bg-[#EFF6FF] dark:bg-blue-500/18'
-                    : 'bg-white dark:bg-[#151F33] hover:bg-[#F4F7FE] dark:hover:bg-slate-800/60'
+                    ? 'bg-[var(--tadbir-surface-selected)]'
+                    : 'bg-[var(--tadbir-surface)] hover:bg-[var(--tadbir-surface-hover)]'
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-7.5 h-7.5 rounded-xl bg-[#EFF6FF] dark:bg-blue-500/20 text-[#2563EB] dark:text-blue-400 flex items-center justify-center shrink-0">
+                  <span className="w-7.5 h-7.5 rounded-xl bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] flex items-center justify-center shrink-0">
                     <Icon className="w-3.5 h-3.5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-[#0F172A] dark:text-slate-100 truncate">
+                    <p className="text-[13px] font-semibold text-[var(--tadbir-text-primary)] truncate">
                       {item.label}
                     </p>
-                    <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 truncate">
+                    <p className="text-[11.5px] text-[var(--tadbir-text-muted)] truncate">
                       {item.subtitle}
                     </p>
                   </div>
@@ -172,7 +172,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                       {item.badge}
                     </span>
                   )}
-                  <ArrowLeft className="w-3.5 h-3.5 text-[#8A94A8]" />
+                  <ArrowLeft className="w-3.5 h-3.5 text-[var(--tadbir-text-muted)]" />
                 </div>
               </button>
             );
@@ -196,60 +196,60 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     >
       <div className="space-y-4" onKeyDown={handleKeyDown}>
         <div className="relative flex items-center">
-          <Search className="w-4 h-4 text-[#7A859C] dark:text-slate-400 absolute right-3.5 pointer-events-none" />
+          <Search className="w-4 h-4 text-[var(--tadbir-text-muted)] absolute right-3.5 pointer-events-none" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="عبارت جستجوی سریع"
-            placeholder="مثلاً: پروژه‌ها، وظایف، یادداشت، مشتریان، آوا پارس یا اشتراک..."
-            className="w-full h-11 bg-[#F4F7FE] dark:bg-[#0F172A] border border-[#D4DFF2] dark:border-slate-700/80 rounded-xl pr-10 pl-4 text-[14px] text-[#0F172A] dark:text-slate-100 placeholder:text-[#8A94A8] dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#111B31] focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none transition-colors"
+            placeholder="مثلاً: پروژه‌ها، وظایف، مخاطبان، فاکتور، تأیید یا اشتراک..."
+            className="w-full h-11 bg-[var(--tadbir-surface-subtle)] border border-[var(--tadbir-border-strong)] rounded-xl pr-10 pl-4 text-[14px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:bg-[var(--tadbir-surface)] focus:border-[var(--tadbir-focus-ring)] focus:outline-none transition-colors"
           />
         </div>
 
         <div className="space-y-4 max-h-[56vh] overflow-y-auto sidebar-scroll">
           {renderSection(
             `صفحات و ماژول‌های ${model.environmentLabelFa}`,
-            <Compass className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />,
+            <Compass className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />,
             results.currentEnv,
             0
           )}
 
           {renderSection(
             'فضاهای کاری مجاز',
-            <Layers className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />,
+            <Layers className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />,
             results.workspaces,
             wsOffset
           )}
 
           {renderSection(
             'سازمان‌های مجاز',
-            <Building2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />,
+            <Building2 className="w-3.5 h-3.5 text-[var(--tadbir-pending-icon)]" />,
             results.organizations,
             orgOffset
           )}
 
           {renderSection(
             'انتقال به محیط عملیاتی دیگر',
-            <ArrowLeftRight className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />,
+            <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--tadbir-warning-icon)]" />,
             results.crossEnv,
             crossOffset
           )}
 
           {results.totalCount === 0 && (
             <div className="text-center py-8 space-y-1.5">
-              <p className="text-[13.5px] font-medium text-[#334155] dark:text-slate-200">
+              <p className="text-[13.5px] font-medium text-[var(--tadbir-text-secondary)]">
                 نتیجه مجازی برای «{query}» در محیط فعلی یافت نشد.
               </p>
-              <p className="text-[12px] text-[#64748B] dark:text-slate-400">
+              <p className="text-[12px] text-[var(--tadbir-text-muted)]">
                 ماژول‌های غیرفعال یا خارج از اشتراک این فضای کاری در نتایج نمایش داده نمی‌شوند.
               </p>
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E6ECF8] dark:border-slate-800 text-[11px] text-[#64748B] dark:text-slate-400">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--tadbir-border-subtle)] text-[11px] text-[var(--tadbir-text-muted)]">
           <span>جابه‌جایی با کلیدهای جهت‌دار ↑ ↓ و انتخاب با Enter</span>
           <span className="font-mono">Esc بستن</span>
         </div>

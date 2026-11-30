@@ -44,17 +44,17 @@ const SECTION_META: Record<
 > = {
   overview: {
     path: '/crm',
-    label: 'نمای کلی و کارتابل من',
-    title: 'نمای کلی ارتباط با مشتریان',
+    label: 'نمای کلی و کارتابل فروش',
+    title: 'نمای کلی و کارتابل فروش',
     subtitle:
-      'کارتابل روزانه، پیگیری‌های امروز، خلاصه پایپ‌لاین، اهداف فروش و موارد نیازمند توجه فضای کاری.',
+      'کارتابل روزانه، پیگیری‌های امروز، خلاصه جریان فروش، اهداف و موارد نیازمند توجه فضای کاری.',
   },
   customers: {
     path: '/crm/customers',
     label: 'مخاطبان و شرکت‌ها',
     title: 'مخاطبان و شرکت‌ها',
     subtitle:
-      'مدیریت پرونده‌های ۳۶۰ مخاطبان و حساب‌های شرکتی، راه‌های ارتباطی، روابط سازمانی، گروه‌ها و ادغام موارد تکراری.',
+      'مدیریت پرونده‌های جامع مخاطبان و حساب‌های شرکتی، راه‌های ارتباطی، روابط سازمانی، گروه‌ها و ادغام موارد تکراری.',
   },
   leads: {
     path: '/crm/leads',
@@ -65,10 +65,10 @@ const SECTION_META: Record<
   },
   opportunities: {
     path: '/crm/opportunities',
-    label: 'فرصت‌ها و پایپ‌لاین',
-    title: 'فرصت‌ها و پایپ‌لاین فروش',
+    label: 'فرصت‌ها و جریان فروش',
+    title: 'فرصت‌ها و جریان فروش',
     subtitle:
-      'مدیریت پایپ‌لاین‌ها و مراحل فروش، برد کانبان فرصت‌ها، ذی‌نفعان معامله و پیگیری نتیجه معاملات.',
+      'مدیریت جریان‌های فروش و مراحل معامله، نمای ستونی فرصت‌ها، ذی‌نفعان معامله و پیگیری نتیجه معاملات.',
   },
   proposals: {
     path: '/crm/proposals',
@@ -79,38 +79,38 @@ const SECTION_META: Record<
   },
   activities: {
     path: '/crm/activities',
-    label: 'فعالیت‌ها و ارتباطات',
-    title: 'فعالیت‌ها و ارتباطات',
+    label: 'فعالیت‌ها و پیگیری‌ها',
+    title: 'فعالیت‌ها و پیگیری‌ها',
     subtitle:
       'مدیریت تماس‌ها، جلسات، پیگیری‌های معوق و زمان‌بندی‌شده به همراه تاریخچه ارتباطات مشتریان.',
   },
   marketing: {
     path: '/crm/marketing',
-    label: 'بازاریابی و جذب',
-    title: 'بازاریابی و جذب مخاطب',
+    label: 'بازاریابی و دسته‌بندی مخاطبان',
+    title: 'بازاریابی و دسته‌بندی مخاطبان',
     subtitle:
-      'همگام‌سازی مخاطبان با کمپین‌ها، فرم‌ها، ثبت‌نام‌ها، رویدادها و سگمنت‌بندی پویا و ایستا.',
+      'همگام‌سازی مخاطبان با کمپین‌ها، فرم‌ها، ثبت‌نام‌ها، رویدادها و دسته‌بندی پویا و ایستا.',
   },
   'service-cases': {
     path: '/crm/service-cases',
-    label: 'خدمات مشتری',
+    label: 'پرونده‌های خدمات مشتری',
     title: 'پرونده‌های خدمات مشتری',
     subtitle:
       'ثبت و پیگیری درخواست‌ها، شکایات و خدمات پس از فروش مشتریان در بستر فضای کاری.',
   },
   reports: {
     path: '/crm/reports',
-    label: 'گزارش‌ها و اهداف',
+    label: 'گزارش‌ها و اهداف فروش',
     title: 'گزارش‌ها و اهداف فروش',
     subtitle:
       'تحلیل قیف تبدیل، چرخه فروش، عملکرد تیم، تحقق اهداف و مقایسه با درآمد وصول‌شده مالی.',
   },
   admin: {
     path: '/crm/admin',
-    label: 'تنظیمات و ممیزی',
-    title: 'تنظیمات و ممیزی ارتباط با مشتریان',
+    label: 'تنظیمات و قواعد ارتباط با مشتریان',
+    title: 'تنظیمات و قواعد ارتباط با مشتریان',
     subtitle:
-      'پیکربندی قواعد تخصیص، معیارهای صلاحیت‌سنجی، فیلدهای سفارشی، مجوزهای محلی، ورود و برون‌ریزی و گزارش مهاجرت.',
+      'پیکربندی قواعد تخصیص، معیارهای صلاحیت‌سنجی، فیلدهای سفارشی، مجوزهای محلی، ورود و برون‌ریزی و گزارش انتقال داده.',
   },
 };
 
@@ -141,19 +141,19 @@ export const CrmModulePage: React.FC<{ section?: CrmSectionId }> = ({ section = 
 
   const eyebrow =
     section === 'admin'
-      ? `فضای کاری فعال: ${v2.crm.activeWorkspace.name} · تنظیمات فنی (Schema v${v2.schemaVersion})`
+      ? `فضای کاری فعال: ${v2.crm.activeWorkspace.name} · تنظیمات ارتباط با مشتریان`
       : `فضای کاری فعال: ${v2.crm.activeWorkspace.name} · ارتباط با مشتریان`;
 
   const headerActions =
     section === 'overview' ? (
       <OceanButton size="sm" variant="primary" onClick={() => navigate('/crm/activities')}>
         <CalendarClock className="w-3.5 h-3.5" />
-        <span>پیگیری‌ها و فعالیت‌ها</span>
+        <span>فعالیت‌ها و پیگیری‌ها</span>
       </OceanButton>
     ) : !isLocalShellActive && section !== 'opportunities' ? (
       <OceanButton size="sm" variant="primary" onClick={() => navigate('/crm/opportunities')}>
         <Kanban className="w-3.5 h-3.5" />
-        <span>پایپ‌لاین فروش</span>
+        <span>فرصت‌ها و جریان فروش</span>
       </OceanButton>
     ) : undefined;
 
@@ -175,16 +175,16 @@ export const CrmModulePage: React.FC<{ section?: CrmSectionId }> = ({ section = 
           onChange={handleNavigateSection}
           ariaLabel="بخش‌های ارتباط با مشتریان"
           tabs={[
-            { id: 'overview', label: 'نمای کلی' },
+            { id: 'overview', label: 'نمای کلی و کارتابل فروش' },
             { id: 'customers', label: 'مخاطبان و شرکت‌ها', count: v2.crm.wsActiveContacts.length },
-            { id: 'leads', label: 'سرنخ‌ها', count: v2.crm.wsLeads.length },
-            { id: 'opportunities', label: 'پایپ‌لاین', count: v2.crm.wsOpportunities.length },
-            { id: 'proposals', label: 'پیشنهادها', count: v2.proposals.length },
-            { id: 'activities', label: 'فعالیت‌ها', count: v2.crm.wsCrmActivities.length },
-            { id: 'marketing', label: 'بازاریابی' },
-            { id: 'service-cases', label: 'خدمات مشتری', count: v2.serviceCases.length },
-            { id: 'reports', label: 'گزارش‌ها' },
-            { id: 'admin', label: 'تنظیمات و ممیزی' },
+            { id: 'leads', label: 'سرنخ‌ها و صلاحیت‌سنجی', count: v2.crm.wsLeads.length },
+            { id: 'opportunities', label: 'فرصت‌ها و جریان فروش', count: v2.crm.wsOpportunities.length },
+            { id: 'proposals', label: 'پیشنهادهای فروش', count: v2.proposals.length },
+            { id: 'activities', label: 'فعالیت‌ها و پیگیری‌ها', count: v2.crm.wsCrmActivities.length },
+            { id: 'marketing', label: 'بازاریابی و دسته‌بندی مخاطبان' },
+            { id: 'service-cases', label: 'پرونده‌های خدمات مشتری', count: v2.serviceCases.length },
+            { id: 'reports', label: 'گزارش‌ها و اهداف فروش' },
+            { id: 'admin', label: 'تنظیمات و قواعد ارتباط با مشتریان' },
           ]}
         />
       )}

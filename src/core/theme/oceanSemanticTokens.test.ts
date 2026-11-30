@@ -1,12 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   auditOceanContrast,
   contrastRatio,
+  flattenOceanSemanticTokensToCssVars,
   LEGACY_TOKEN_COMPATIBILITY_MAP,
   OCEAN_SEMANTIC_TOKENS,
   type SemanticStateName,
 } from './oceanSemanticTokens';
+
+function extractCssBlockVars(css: string, selectorRegex: RegExp): Record<string, string> {
+  const match = selectorRegex.exec(css);
+  assert.ok(match && match[1], `Could not locate CSS block matching ${selectorRegex}`);
+  const block = match[1];
+  const vars: Record<string, string> = {};
+  const propRegex = /(--[a-z0-9-]+)\s*:\s*([^;]+);/gi;
+  let m: RegExpExecArray | null;
+  while ((m = propRegex.exec(block)) !== null) {
+    vars[m[1]] = m[2].trim();
+  }
+  return vars;
+}
+
+function listSourceFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...listSourceFiles(full));
+    } else if (/\.(ts|tsx|css)$/.test(entry.name) && !entry.name.endsWith('.test.ts')) {
+      out.push(full);
+    }
+  }
+  return out;
+}
 
 test('Ocean identity anchors remain preserved in light and dark modes', () => {
   assert.equal(OCEAN_SEMANTIC_TOKENS.light.brand.primary, '#2563EB');
@@ -40,12 +69,10 @@ test('All 7 semantic states define complete fg/bg/border/icon roles in light and
 });
 
 test('Light mode candidate semantic colors meet WCAG 2.2 AA and neutral #64748B deviation is documented & verified', () => {
-  // Candidates that pass AA on subtle light surfaces
   assert.equal(OCEAN_SEMANTIC_TOKENS.light.semantic.success.fg, '#15803D');
   assert.equal(OCEAN_SEMANTIC_TOKENS.light.semantic.warning.fg, '#B45309');
   assert.equal(OCEAN_SEMANTIC_TOKENS.light.semantic.error.fg, '#B91C1C');
 
-  // Verify why candidate #64748B was adjusted for neutral badges & canvas
   assert.ok(
     contrastRatio('#64748B', '#F1F5F9') < 4.5,
     'Candidate #64748B fails AA 4.5:1 on subtle neutral surface #F1F5F9'
@@ -63,19 +90,114 @@ test('Light mode candidate semantic colors meet WCAG 2.2 AA and neutral #64748B 
   );
 });
 
-test('Every light and dark canonical color pair passes WCAG 2.2 AA contrast audit', () => {
+test('Every light and dark canonical color pair passes WCAG 2.2 AA & 1.4.11 non-text contrast audit', () => {
   for (const mode of ['light', 'dark'] as const) {
     const results = auditOceanContrast(mode);
-    assert.ok(results.length >= 25, `Expected comprehensive audit pairs for ${mode}`);
+    assert.ok(results.length >= 30, `Expected comprehensive audit pairs for ${mode}`);
     const failures = results.filter((r) => !r.passes);
     assert.deepEqual(
       failures,
       [],
-      `WCAG AA contrast failures in ${mode} mode:\n${failures
+      `WCAG AA / 1.4.11 contrast failures in ${mode} mode:\n${failures
         .map((f) => `  - ${f.id}: ${f.fg} on ${f.bg} = ${f.ratio}:1 (min ${f.minRatio}:1)`)
         .join('\n')}`
     );
   }
+
+  // Explicitly document why primaryControlBorder is mandatory on dark elevated surfaces:
+  // #2563EB fill alone on #19294B measures 2.78:1 (< 3.0:1), while #60A5FA control border measures 5.66:1 (>= 3.0:1).
+  assert.ok(
+    contrastRatio(
+      OCEAN_SEMANTIC_TOKENS.dark.brand.primary,
+      OCEAN_SEMANTIC_TOKENS.dark.foundations.surfaceElevated
+    ) < 3.0
+  );
+  assert.ok(
+    contrastRatio(
+      OCEAN_SEMANTIC_TOKENS.dark.brand.primaryControlBorder,
+      OCEAN_SEMANTIC_TOKENS.dark.foundations.surfaceElevated
+    ) >= 3.0
+  );
+});
+
+test('src/index.css :root and .dark declarations are 100% synchronized 1:1 with OCEAN_SEMANTIC_TOKENS & LEGACY_TOKEN_COMPATIBILITY_MAP', () => {
+  const indexCssPath = path.resolve(process.cwd(), 'src/index.css');
+  const css = fs.readFileSync(indexCssPath, 'utf8');
+
+  const rootVars = extractCssBlockVars(css, /:root\s*\{([\s\S]*?)\n\}/);
+  const darkVars = extractCssBlockVars(css, /\.dark\s*\{([\s\S]*?)\n\}/);
+
+  const expectedLight = flattenOceanSemanticTokensToCssVars('light');
+  const expectedDark = flattenOceanSemanticTokensToCssVars('dark');
+
+  for (const [token, expectedHex] of Object.entries(expectedLight)) {
+    assert.equal(
+      rootVars[token]?.toUpperCase(),
+      expectedHex.toUpperCase(),
+      `Light token drift for ${token}: index.css has "${rootVars[token]}", TS contract has "${expectedHex}"`
+    );
+  }
+
+  for (const [token, expectedHex] of Object.entries(expectedDark)) {
+    assert.equal(
+      darkVars[token]?.toUpperCase(),
+      expectedHex.toUpperCase(),
+      `Dark token drift for ${token}: index.css has "${darkVars[token]}", TS contract has "${expectedHex}"`
+    );
+  }
+
+  for (const entry of LEGACY_TOKEN_COMPATIBILITY_MAP) {
+    assert.equal(
+      rootVars[entry.legacyToken],
+      `var(${entry.canonicalToken})`,
+      `Legacy alias drift for ${entry.legacyToken}: expected var(${entry.canonicalToken}), got ${rootVars[entry.legacyToken]}`
+    );
+  }
+});
+
+test('Zero undefined --tadbir-*, --app-*, or --ocean-* CSS variables are referenced anywhere in src/', () => {
+  const indexCssPath = path.resolve(process.cwd(), 'src/index.css');
+  const css = fs.readFileSync(indexCssPath, 'utf8');
+  const rootVars = extractCssBlockVars(css, /:root\s*\{([\s\S]*?)\n\}/);
+  const definedNames = new Set(Object.keys(rootVars));
+
+  const srcDir = path.resolve(process.cwd(), 'src');
+  const undefinedRefs: string[] = [];
+  const varRefRegex = /var\((--(?:tadbir|app|ocean)-[a-z0-9-]+)\)/g;
+
+  for (const file of listSourceFiles(srcDir)) {
+    const content = fs.readFileSync(file, 'utf8');
+    let m: RegExpExecArray | null;
+    while ((m = varRefRegex.exec(content)) !== null) {
+      if (!definedNames.has(m[1])) {
+        undefinedRefs.push(`${path.relative(process.cwd(), file)}: ${m[1]}`);
+      }
+    }
+  }
+
+  assert.deepEqual(
+    undefinedRefs,
+    [],
+    `Found undefined semantic CSS variables:\n${undefinedRefs.join('\n')}`
+  );
+});
+
+test('No button/link combines bg-[var(--ocean-primary)] with text-white (dark-mode 2.07:1 contrast hazard)', () => {
+  const srcDir = path.resolve(process.cwd(), 'src');
+  const hazards: string[] = [];
+  for (const file of listSourceFiles(srcDir)) {
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    lines.forEach((line, idx) => {
+      if (line.includes('bg-[var(--ocean-primary)]') && line.includes('text-white')) {
+        hazards.push(`${path.relative(process.cwd(), file)}:${idx + 1}`);
+      }
+    });
+  }
+  assert.deepEqual(
+    hazards,
+    [],
+    `Found bg-[var(--ocean-primary)] + text-white dark-mode contrast hazard at:\n${hazards.join('\n')}`
+  );
 });
 
 test('Legacy --app-* and --ocean-* token compatibility map covers all existing families', () => {

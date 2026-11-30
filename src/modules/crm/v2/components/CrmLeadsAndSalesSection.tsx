@@ -823,10 +823,10 @@ export const CrmOpportunitiesSection: React.FC<{
       {/* Explicit Accounting Boundary Callout */}
       <div className="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20 px-4 py-2.5 text-[12px] text-[var(--ocean-ink-secondary)] flex flex-wrap items-center justify-between gap-2">
         <span>
-          <strong>مرز دقیق فروش و حسابداری:</strong> برنده‌شدن یک فرصت (Won) در CRM به‌هیچ‌وجه فاکتور مالی، درآمد شناسایی‌شده یا وصول نقدی خودکار ایجاد نمی‌کند؛ مرجع رسمی حسابداری ماژول مالی (Finance) است.
+          <strong>مرز فروش و حسابداری:</strong> نهایی‌شدن موفق یک فرصت در ارتباط با مشتریان به‌صورت خودکار فاکتور مالی یا سند درآمد ثبت نمی‌کند؛ مرجع رسمی صدور فاکتور و حسابداری، بخش مالی است.
         </span>
         <OceanButton size="sm" variant="secondary" onClick={() => onNavigateSection('proposals')}>
-          مدیریت پیشنهادهای فروش (Proposals)
+          مدیریت پیشنهادهای فروش
         </OceanButton>
       </div>
 
@@ -915,7 +915,7 @@ export const CrmOpportunitiesSection: React.FC<{
               {/* Safe Stage Removal with Migration */}
               <div className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/20 p-3 space-y-2">
                 <p className="text-[12px] font-bold text-amber-800 dark:text-amber-300">
-                  حذف مرحله کاری با انتقال اجباری فرصت‌ها (بدون تخریب CRMStageHistory)
+                  حذف مرحله کاری با انتقال اجباری فرصت‌ها و حفظ تاریخچه مراحل
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <OceanSelect
@@ -971,7 +971,7 @@ export const CrmOpportunitiesSection: React.FC<{
                   onClick={() => {
                     const r = crm.createPipeline({
                       name: newPipeName,
-                      description: 'پایپ‌لاین تخصصی ساخته‌شده در CRM 2.0',
+                      description: 'جریان فروش اختصاصی فضای کاری',
                       stageNames: newPipeStages.split(','),
                     });
                     if (r.ok && r.id) {
@@ -1160,7 +1160,7 @@ export const CrmOpportunitiesSection: React.FC<{
                     value={lossReasonCode}
                     onValueChange={setLossReasonCode}
                     options={[
-                      { value: '', label: 'دلیل شکست (در صورت Lost)...' },
+                      { value: '', label: 'دلیل از دست رفتن معامله (در صورت شکست)...' },
                       ...v2.lossReasons.map((lr) => ({ value: lr.label, label: lr.label })),
                     ]}
                   />
@@ -1199,7 +1199,7 @@ export const CrmOpportunitiesSection: React.FC<{
               <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20 p-3 space-y-2.5">
                 <p className="text-[12.5px] font-bold text-amber-800 dark:text-amber-300 inline-flex items-center gap-1.5">
                   <RefreshCw className="w-3.5 h-3.5" />
-                  <span>بازگشایی کنترل‌شده معامله بسته‌شده (Controlled Reopen)</span>
+                  <span>بازگشایی کنترل‌شده معامله بسته‌شده</span>
                 </p>
                 {selectedOpp.lostReason && (
                   <p className="text-[11.5px] text-rose-700 dark:text-rose-300">دلیل شکست ثبت‌شده: {selectedOpp.lostReason}</p>
@@ -1241,8 +1241,8 @@ export const CrmOpportunitiesSection: React.FC<{
             {/* Opportunity Stakeholders */}
             <div className="rounded-xl border border-[var(--ocean-border-subtle)] bg-white dark:bg-slate-900/50 p-3 space-y-2.5">
               <p className="text-[12.5px] font-bold text-[var(--ocean-ink)] inline-flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-[#2563EB]" />
-                <span>ذی‌نفعان و تصمیم‌گیرندگان معامله (Stakeholders)</span>
+                <Users className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+                <span>ذی‌نفعان و تصمیم‌گیرندگان معامله</span>
               </p>
               <div className="space-y-1.5">
                 {v2.stakeholders
@@ -1353,8 +1353,8 @@ export const CrmOpportunitiesSection: React.FC<{
 
             <div className="space-y-2 pt-3 border-t border-[var(--ocean-border-subtle)]">
               <h4 className="text-[13.5px] font-bold text-[var(--ocean-ink)] inline-flex items-center gap-1.5">
-                <History className="w-4 h-4 text-[#2563EB]" />
-                <span>تاریخچه تغییرات مرحله (CRMStageHistory)</span>
+                <History className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+                <span>تاریخچه تغییرات مرحله</span>
               </h4>
               <div className="space-y-1.5 max-h-64 overflow-y-auto">
                 {crm.wsStageHistories

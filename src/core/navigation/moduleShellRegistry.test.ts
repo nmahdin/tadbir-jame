@@ -402,3 +402,123 @@ test('cross-module links inside CRM are strictly permission/activation gated and
     { label: 'ارتباط با مشتریان' },
   ]);
 });
+
+test('P03B rail terminology: منابع انسانی is never abbreviated to منابع and ambiguous module shortLabels are clarified', () => {
+  assert.equal(MODULE_SHELL_CATALOG.hrm.shortLabelFa, 'منابع انسانی');
+  assert.notEqual(MODULE_SHELL_CATALOG.hrm.shortLabelFa, 'منابع');
+  assert.equal(MODULE_SHELL_CATALOG.crm.shortLabelFa, 'مشتریان و فروش');
+  assert.equal(MODULE_SHELL_CATALOG.dam.shortLabelFa, 'دارایی دیجیتال');
+  assert.equal(MODULE_SHELL_CATALOG['operational-records'].shortLabelFa, 'سوابق عملیاتی');
+  assert.equal(MODULE_SHELL_CATALOG.notes.shortLabelFa, 'یادداشت‌ها');
+  assert.equal(MODULE_SHELL_CATALOG.surveys.shortLabelFa, 'نظرسنجی‌ها');
+
+  // Every module rail shortLabelFa must be pure Persian with no English acronyms
+  for (const desc of Object.values(MODULE_SHELL_CATALOG)) {
+    assert.equal(
+      /[A-Za-z]/.test(desc.shortLabelFa),
+      false,
+      `Unexpected English text in rail shortLabelFa for ${desc.moduleKey}: ${desc.shortLabelFa}`
+    );
+  }
+});
+
+test('P03B 1:1 CRM label parity across ModuleLocalSidebar, Contextual Navigation/Search, Breadcrumbs, and CrmModulePage', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { buildContextualNavigation, searchContextualDestinations } = await import(
+    './navigationRegistry'
+  );
+  const { DEV_FIXTURE_USER } = await import('../api/devFixtureAdapter');
+
+  const navModel = buildContextualNavigation({
+    pathname: '/crm',
+    user: DEV_FIXTURE_USER,
+    activeWorkspace: wsAvaSales,
+    activeOrganizationId: wsAvaSales.ownerId,
+    workspaces: DEV_FIXTURE_WORKSPACES,
+    organizations: DEV_FIXTURE_ORGANIZATIONS,
+  });
+
+  const crmNavItems = navModel.sections
+    .flatMap((s) => s.groups)
+    .filter((g) => g.moduleKey === 'crm')
+    .flatMap((g) => g.items);
+
+  const crmPageSource = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/modules/crm/pages/CrmModulePage.tsx'),
+    'utf8'
+  );
+
+  for (const route of CRM_VERIFIED_ROUTES) {
+    const shell = resolveActiveModuleShell({
+      pathname: route,
+      activeWorkspace: wsAvaSales,
+    });
+    assert.ok(shell, `Expected CRM shell for ${route}`);
+
+    const registryItem = crmNavItems.find((i) => i.to === route);
+    assert.ok(registryItem, `Expected CRM registry item for ${route}`);
+
+    const crumbs = resolveContextualBreadcrumbs({
+      pathname: route,
+      activeWorkspace: wsAvaSales,
+    });
+    const leafCrumb = crumbs[crumbs.length - 1]?.label;
+
+    assert.equal(
+      shell.activeItemLabel,
+      registryItem.label,
+      `Sidebar vs Registry label mismatch on ${route}`
+    );
+    assert.equal(
+      leafCrumb,
+      shell.activeItemLabel,
+      `Breadcrumb vs Sidebar label mismatch on ${route}`
+    );
+    assert.ok(
+      crmPageSource.includes(`title: '${shell.activeItemLabel}'`),
+      `CrmModulePage SECTION_META missing exact canonical H1 title '${shell.activeItemLabel}' for ${route}`
+    );
+  }
+
+  // Verify customer, invoice, and pending approval discoverability via Global Search in ws-ava-sales
+  const customerHits = searchContextualDestinations({
+    query: 'مشتری',
+    model: navModel,
+    user: DEV_FIXTURE_USER,
+    workspaces: DEV_FIXTURE_WORKSPACES,
+    organizations: DEV_FIXTURE_ORGANIZATIONS,
+    activeWorkspace: wsAvaSales,
+  });
+  assert.ok(
+    customerHits.currentEnv.some((i) => i.to === '/crm/customers'),
+    'Global search for مشتری must find /crm/customers'
+  );
+
+  const invoiceHits = searchContextualDestinations({
+    query: 'فاکتور',
+    model: navModel,
+    user: DEV_FIXTURE_USER,
+    workspaces: DEV_FIXTURE_WORKSPACES,
+    organizations: DEV_FIXTURE_ORGANIZATIONS,
+    activeWorkspace: wsAvaSales,
+  });
+  assert.ok(
+    invoiceHits.currentEnv.some((i) => i.to === '/finance/receivables'),
+    'Global search for فاکتور must find /finance/receivables'
+  );
+
+  const approvalHits = searchContextualDestinations({
+    query: 'تأیید',
+    model: navModel,
+    user: DEV_FIXTURE_USER,
+    workspaces: DEV_FIXTURE_WORKSPACES,
+    organizations: DEV_FIXTURE_ORGANIZATIONS,
+    activeWorkspace: wsAvaSales,
+  });
+  assert.ok(
+    approvalHits.currentEnv.some((i) => i.to === '/workflows') ||
+      approvalHits.crossEnv.some((i) => i.to === '/inbox'),
+    'Global search for تأیید must find /workflows or /inbox'
+  );
+});

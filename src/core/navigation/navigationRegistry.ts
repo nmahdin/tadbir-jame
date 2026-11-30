@@ -1153,16 +1153,16 @@ function buildWorkspaceSections(params: {
       defaultPath: '/crm',
       moduleKey: 'crm',
       items: [
-        { label: 'نمای کلی و کارتابل فروش', to: '/crm', end: true, moduleKey: 'crm', keywords: ['crm', 'مشتریان', 'فروش'] },
-        { label: 'مخاطبان، شرکت‌ها و ادغام', to: '/crm/customers', end: true, moduleKey: 'crm', keywords: ['contacts', 'accounts', 'مخاطبان', 'شرکت‌ها'] },
-        { label: 'سرنخ‌ها و صلاحیت‌سنجی', to: '/crm/leads', end: true, moduleKey: 'crm', keywords: ['leads', 'سرنخ‌ها'] },
-        { label: 'پایپ‌لاین و فرصت‌های فروش', to: '/crm/opportunities', end: true, moduleKey: 'crm', keywords: ['pipeline', 'deals', 'فرصت‌های فروش'] },
-        { label: 'پیشنهادهای فروش و بازنگری', to: '/crm/proposals', end: true, moduleKey: 'crm', keywords: ['proposals', 'quotes', 'پیشنهاد فروش'] },
-        { label: 'فعالیت‌ها، پیگیری و ارتباطات', to: '/crm/activities', end: true, moduleKey: 'crm', keywords: ['activities', 'پیگیری'] },
-        { label: 'بازاریابی و دسته‌بندی مخاطبان', to: '/crm/marketing', end: true, moduleKey: 'crm', keywords: ['segments', 'بازاریابی'] },
-        { label: 'پرونده‌های خدمات مشتری', to: '/crm/service-cases', end: true, moduleKey: 'crm', keywords: ['cases', 'خدمات مشتری'] },
-        { label: 'گزارش‌ها و اهداف فروش', to: '/crm/reports', end: true, moduleKey: 'crm', keywords: ['crm reports', 'گزارش فروش'] },
-        { label: 'تنظیمات و قواعد ارتباط با مشتری', to: '/crm/admin', end: true, moduleKey: 'crm', keywords: ['crm admin', 'تنظیمات crm'] },
+        { label: 'نمای کلی و کارتابل فروش', to: '/crm', end: true, moduleKey: 'crm', keywords: ['crm', 'مشتریان', 'فروش', 'کارتابل فروش'] },
+        { label: 'مخاطبان و شرکت‌ها', to: '/crm/customers', end: true, moduleKey: 'crm', keywords: ['contacts', 'accounts', 'customer', 'مشتری', 'مشتریان', 'مخاطبان', 'شرکت‌ها', 'ادغام'] },
+        { label: 'سرنخ‌ها و صلاحیت‌سنجی', to: '/crm/leads', end: true, moduleKey: 'crm', keywords: ['leads', 'qualification', 'سرنخ‌ها', 'صلاحیت‌سنجی'] },
+        { label: 'فرصت‌ها و جریان فروش', to: '/crm/opportunities', end: true, moduleKey: 'crm', keywords: ['pipeline', 'opportunities', 'deals', 'پایپ‌لاین', 'فرصت‌های فروش', 'جریان فروش'] },
+        { label: 'پیشنهادهای فروش', to: '/crm/proposals', end: true, moduleKey: 'crm', keywords: ['proposals', 'quotes', 'پیشنهاد فروش', 'پیش‌فاکتور', 'بازنگری'] },
+        { label: 'فعالیت‌ها و پیگیری‌ها', to: '/crm/activities', end: true, moduleKey: 'crm', keywords: ['activities', 'follow-up', 'فعالیت‌ها', 'پیگیری', 'ارتباطات', 'تماس'] },
+        { label: 'بازاریابی و دسته‌بندی مخاطبان', to: '/crm/marketing', end: true, moduleKey: 'crm', keywords: ['marketing', 'segments', 'بازاریابی', 'دسته‌بندی مخاطبان'] },
+        { label: 'پرونده‌های خدمات مشتری', to: '/crm/service-cases', end: true, moduleKey: 'crm', keywords: ['cases', 'service', 'خدمات مشتری', 'پرونده'] },
+        { label: 'گزارش‌ها و اهداف فروش', to: '/crm/reports', end: true, moduleKey: 'crm', keywords: ['crm reports', 'targets', 'گزارش فروش', 'اهداف فروش'] },
+        { label: 'تنظیمات و قواعد ارتباط با مشتریان', to: '/crm/admin', end: true, moduleKey: 'crm', keywords: ['crm admin', 'تنظیمات crm', 'قواعد', 'ممیزی'] },
       ],
     });
   }
@@ -1226,8 +1226,8 @@ function buildWorkspaceSections(params: {
         { label: 'نمای کلی مالی', to: '/finance', end: true, moduleKey: 'finance', keywords: ['finance', 'مالی', 'حسابداری'] },
         { label: 'حسابداری، اسناد و دفتر کل', to: '/finance/accounting', moduleKey: 'finance', keywords: ['accounting', 'ledger', 'دفتر کل'] },
         { label: 'ثبت سند حسابداری جدید', to: '/finance/journals/new', end: true, moduleKey: 'finance', keywords: ['journal', 'سند حسابداری'] },
-        { label: 'حساب‌های دریافتنی و فروش', to: '/finance/receivables', moduleKey: 'finance', keywords: ['ar', 'receivables', 'دریافتنی'] },
-        { label: 'حساب‌های پرداختنی و خرید', to: '/finance/payables', moduleKey: 'finance', keywords: ['ap', 'payables', 'پرداختنی'] },
+        { label: 'حساب‌های دریافتنی و فروش', to: '/finance/receivables', moduleKey: 'finance', keywords: ['ar', 'receivables', 'invoice', 'invoices', 'فاکتور', 'فاکتور فروش', 'دریافتنی'] },
+        { label: 'حساب‌های پرداختنی و خرید', to: '/finance/payables', moduleKey: 'finance', keywords: ['ap', 'payables', 'bill', 'invoice', 'فاکتور خرید', 'پرداختنی'] },
         { label: 'خزانه‌داری، بانک و تطبیق', to: '/finance/treasury', moduleKey: 'finance', keywords: ['treasury', 'bank', 'خزانه‌داری'] },
         { label: 'درآمدها، هزینه‌ها و تکرارشونده', to: '/finance/income-expenses', moduleKey: 'finance', keywords: ['expenses', 'درآمد', 'هزینه'] },
         { label: 'بودجه، مراکز هزینه و پروژه‌ها', to: '/finance/budgets', moduleKey: 'finance', keywords: ['budgets', 'بودجه', 'مراکز هزینه'] },
@@ -1300,7 +1300,7 @@ function buildWorkspaceSections(params: {
       defaultPath: '/workflows',
       moduleKey: 'workflows',
       items: [
-        { label: 'مرکز گردش کار و اجراها', to: '/workflows', end: true, moduleKey: 'workflows', keywords: ['workflows', 'approvals', 'گردش کار'] },
+        { label: 'مرکز گردش کار و اجراها', to: '/workflows', end: true, moduleKey: 'workflows', keywords: ['workflows', 'approvals', 'approval', 'گردش کار', 'تأیید', 'تأییدیه', 'تایید'] },
         { label: 'طراحی گردش کار جدید', to: '/workflows/new', end: true, moduleKey: 'workflows', keywords: ['workflow designer', 'طراحی گردش کار'] },
       ],
     });
@@ -1572,7 +1572,7 @@ function buildWorkspaceSections(params: {
     iconKey: 'userCog',
     defaultPath: '/inbox',
     items: [
-      { label: 'صندوق اقدامات و دعوت‌ها', to: '/inbox', keywords: ['inbox', 'core-req', 'صندوق اقدامات', 'دعوت‌ها'] },
+      { label: 'صندوق اقدامات و دعوت‌ها', to: '/inbox', keywords: ['inbox', 'core-req', 'approvals', 'approval', 'صندوق اقدامات', 'دعوت‌ها', 'تأیید', 'تأییدیه', 'تایید'] },
       { label: 'پیام‌های سیستمی', to: '/messages', keywords: ['messages', 'sys-msg', 'پیام‌های سیستمی'] },
       { label: 'پشتیبانی و تیکت‌ها', to: '/support', keywords: ['support', 'sup', 'پشتیبانی', 'تیکت'] },
       { label: 'پروفایل، امنیت و نشست‌ها', to: '/account/settings', keywords: ['profile', 'account', 'پروفایل', 'امنیت'] },
@@ -2466,15 +2466,15 @@ export function resolveContextualBreadcrumbs(params: {
   if (pathname.startsWith('/crm')) {
     const map: Record<string, string> = {
       '/crm': 'نمای کلی و کارتابل فروش',
-      '/crm/customers': 'مخاطبان، شرکت‌ها و ادغام',
+      '/crm/customers': 'مخاطبان و شرکت‌ها',
       '/crm/leads': 'سرنخ‌ها و صلاحیت‌سنجی',
-      '/crm/opportunities': 'پایپ‌لاین و فرصت‌های فروش',
-      '/crm/proposals': 'پیشنهادهای فروش و بازنگری',
-      '/crm/activities': 'فعالیت‌ها، پیگیری و ارتباطات',
+      '/crm/opportunities': 'فرصت‌ها و جریان فروش',
+      '/crm/proposals': 'پیشنهادهای فروش',
+      '/crm/activities': 'فعالیت‌ها و پیگیری‌ها',
       '/crm/marketing': 'بازاریابی و دسته‌بندی مخاطبان',
       '/crm/service-cases': 'پرونده‌های خدمات مشتری',
       '/crm/reports': 'گزارش‌ها و اهداف فروش',
-      '/crm/admin': 'تنظیمات و قواعد ارتباط با مشتری',
+      '/crm/admin': 'تنظیمات و قواعد ارتباط با مشتریان',
     };
     return [{ label: 'ارتباط با مشتریان', to: '/crm' }, { label: map[pathname] ?? 'ارتباط با مشتریان' }];
   }

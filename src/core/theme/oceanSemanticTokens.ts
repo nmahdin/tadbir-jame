@@ -51,6 +51,7 @@ export interface OceanThemeTokenSet {
     primaryFg: string;
     primarySubtle: string;
     primaryBorder: string;
+    primaryControlBorder: string;
     primaryText: string;
     secondaryBg: string;
     secondaryHover: string;
@@ -89,6 +90,7 @@ export const OCEAN_SEMANTIC_TOKENS: Record<ThemeMode, OceanThemeTokenSet> = {
       primaryFg: '#FFFFFF',
       primarySubtle: '#EFF5FF',
       primaryBorder: '#BFDBFE',
+      primaryControlBorder: '#1D4ED8',
       primaryText: '#1D4ED8',
       secondaryBg: '#F8FAFD',
       secondaryHover: '#EEF4FC',
@@ -170,6 +172,7 @@ export const OCEAN_SEMANTIC_TOKENS: Record<ThemeMode, OceanThemeTokenSet> = {
       primaryFg: '#FFFFFF',
       primarySubtle: '#172B54',
       primaryBorder: '#2B4F91',
+      primaryControlBorder: '#60A5FA',
       primaryText: '#7AB8FF',
       secondaryBg: '#182647',
       secondaryHover: '#22355F',
@@ -267,6 +270,64 @@ export const LEGACY_TOKEN_COMPATIBILITY_MAP: readonly LegacyTokenMappingEntry[] 
   { legacyToken: '--ocean-primary-soft', canonicalToken: '--tadbir-primary-subtle', scope: 'ocean' },
 ];
 
+/**
+ * Flattens `OCEAN_SEMANTIC_TOKENS[mode]` into the exact CSS custom-property
+ * dictionary expected in `src/index.css` (`:root` for light, `.dark` for dark).
+ * Enables automated 1:1 CSS <-> TypeScript sync verification.
+ */
+export function flattenOceanSemanticTokensToCssVars(mode: ThemeMode): Record<string, string> {
+  const { foundations: f, brand: b, semantic: s } = OCEAN_SEMANTIC_TOKENS[mode];
+  const vars: Record<string, string> = {
+    '--tadbir-canvas': f.canvas,
+    '--tadbir-surface': f.surface,
+    '--tadbir-surface-subtle': f.surfaceSubtle,
+    '--tadbir-surface-elevated': f.surfaceElevated,
+    '--tadbir-surface-hover': f.surfaceHover,
+    '--tadbir-surface-selected': f.surfaceSelected,
+    '--tadbir-border': f.border,
+    '--tadbir-border-subtle': f.borderSubtle,
+    '--tadbir-border-strong': f.borderStrong,
+    '--tadbir-text-primary': f.textPrimary,
+    '--tadbir-text-secondary': f.textSecondary,
+    '--tadbir-text-muted': f.textMuted,
+    '--tadbir-text-disabled': f.textDisabled,
+    '--tadbir-surface-disabled': f.surfaceDisabled,
+    '--tadbir-primary': b.primary,
+    '--tadbir-primary-hover': b.primaryHover,
+    '--tadbir-primary-pressed': b.primaryPressed,
+    '--tadbir-primary-fg': b.primaryFg,
+    '--tadbir-primary-subtle': b.primarySubtle,
+    '--tadbir-primary-border': b.primaryBorder,
+    '--tadbir-primary-control-border': b.primaryControlBorder,
+    '--tadbir-primary-text': b.primaryText,
+    '--tadbir-secondary-bg': b.secondaryBg,
+    '--tadbir-secondary-hover': b.secondaryHover,
+    '--tadbir-secondary-border': b.secondaryBorder,
+    '--tadbir-secondary-fg': b.secondaryFg,
+    '--tadbir-link': b.link,
+    '--tadbir-link-hover': b.linkHover,
+    '--tadbir-focus-ring': b.focusRing,
+    '--tadbir-selection-indicator': b.selectionIndicator,
+  };
+
+  const stateNames: SemanticStateName[] = [
+    'success',
+    'warning',
+    'error',
+    'info',
+    'neutral',
+    'pending',
+    'disabled',
+  ];
+  for (const state of stateNames) {
+    vars[`--tadbir-${state}-fg`] = s[state].fg;
+    vars[`--tadbir-${state}-bg`] = s[state].bg;
+    vars[`--tadbir-${state}-border`] = s[state].border;
+    vars[`--tadbir-${state}-icon`] = s[state].icon;
+  }
+  return vars;
+}
+
 /* ==================== WCAG 2.2 AA Contrast Utilities ==================== */
 
 export function parseHexColor(hex: string): { r: number; g: number; b: number } {
@@ -325,17 +386,23 @@ export function auditOceanContrast(mode: ThemeMode): ContrastAuditPair[] {
     { id: `${mode}-text-muted-canvas`, mode, label: 'Muted text on canvas', fg: f.textMuted, bg: f.canvas, minRatio: 4.5, kind: 'normal-text' },
     { id: `${mode}-text-muted-subtle`, mode, label: 'Muted text on subtle surface', fg: f.textMuted, bg: f.surfaceSubtle, minRatio: 4.5, kind: 'normal-text' },
     { id: `${mode}-border-strong-surface`, mode, label: 'Strong UI border on surface', fg: f.borderStrong, bg: f.surface, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-border-strong-subtle`, mode, label: 'Strong UI border on subtle surface', fg: f.borderStrong, bg: f.surfaceSubtle, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-border-strong-elevated`, mode, label: 'Strong UI border on elevated surface', fg: f.borderStrong, bg: f.surfaceElevated, minRatio: 3.0, kind: 'large-text-or-ui' },
 
     // Brand & Interaction
     { id: `${mode}-primary-button`, mode, label: 'Primary button text on primary fill', fg: b.primaryFg, bg: b.primary, minRatio: 4.5, kind: 'normal-text' },
     { id: `${mode}-primary-button-hover`, mode, label: 'Primary button text on hover fill', fg: b.primaryFg, bg: b.primaryHover, minRatio: 4.5, kind: 'normal-text' },
     { id: `${mode}-primary-button-pressed`, mode, label: 'Primary button text on pressed fill', fg: b.primaryFg, bg: b.primaryPressed, minRatio: 4.5, kind: 'normal-text' },
+    { id: `${mode}-primary-control-border-surface`, mode, label: 'Primary control boundary on surface', fg: b.primaryControlBorder, bg: f.surface, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-primary-control-border-subtle`, mode, label: 'Primary control boundary on subtle surface', fg: b.primaryControlBorder, bg: f.surfaceSubtle, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-primary-control-border-elevated`, mode, label: 'Primary control boundary on elevated surface', fg: b.primaryControlBorder, bg: f.surfaceElevated, minRatio: 3.0, kind: 'large-text-or-ui' },
     { id: `${mode}-secondary-button`, mode, label: 'Secondary button text on secondary surface', fg: b.secondaryFg, bg: b.secondaryBg, minRatio: 4.5, kind: 'normal-text' },
     { id: `${mode}-link-surface`, mode, label: 'Interactive link on surface', fg: b.link, bg: f.surface, minRatio: 4.5, kind: 'normal-text' },
     { id: `${mode}-link-selected`, mode, label: 'Interactive/selected label on selected surface', fg: b.primaryText, bg: f.surfaceSelected, minRatio: 4.5, kind: 'normal-text' },
     { id: `${mode}-link-subtle`, mode, label: 'Primary text on primary subtle tint', fg: b.primaryText, bg: b.primarySubtle, minRatio: 4.5, kind: 'normal-text' },
     { id: `${mode}-focus-ring-surface`, mode, label: 'Focus ring on surface', fg: b.focusRing, bg: f.surface, minRatio: 3.0, kind: 'large-text-or-ui' },
     { id: `${mode}-focus-ring-canvas`, mode, label: 'Focus ring on canvas', fg: b.focusRing, bg: f.canvas, minRatio: 3.0, kind: 'large-text-or-ui' },
+    { id: `${mode}-focus-ring-elevated`, mode, label: 'Focus ring on elevated surface', fg: b.focusRing, bg: f.surfaceElevated, minRatio: 3.0, kind: 'large-text-or-ui' },
 
     // Semantic States (fg on state bg + fg on neutral surface + icon on state bg)
     { id: `${mode}-success-badge`, mode, label: 'Success text on success surface', fg: s.success.fg, bg: s.success.bg, minRatio: 4.5, kind: 'normal-text' },

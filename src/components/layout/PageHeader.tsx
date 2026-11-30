@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BarChart3,
   Bell,
+  BookOpen,
   Bot,
   Boxes,
   Briefcase,
@@ -12,6 +13,11 @@ import {
   CalendarDays,
   ClipboardList,
   CreditCard,
+  FileImage,
+  FileText,
+  Flame,
+  FolderCog,
+  FolderKanban,
   FolderOpen,
   GitBranch,
   Globe,
@@ -20,15 +26,18 @@ import {
   Layers,
   LayoutDashboard,
   Megaphone,
+  MessageSquare,
   ReceiptText,
   Settings,
   ShieldCheck,
   ShoppingBag,
+  ShoppingCart,
   Tag,
   Target,
   Trophy,
   UserCheck,
   Users,
+  Video,
   Wallet,
 } from 'lucide-react';
 import { ButtonSizeScopeContext } from '../ui/Button';
@@ -75,30 +84,114 @@ const MODULE_ACCENT_STYLES: Record<
 function resolveRoutePresentation(
   pathname: string
 ): { eyebrow: string; icon: React.ReactNode; accent: ModuleAccent } {
-  if (pathname === '/') {
+  if (pathname === '/' || pathname === '/dashboard') {
     return {
-      eyebrow: 'نمای عملیاتی وودزی تویز',
+      eyebrow: 'خانه فضای کاری',
       icon: <LayoutDashboard className="w-5 h-5" />,
       accent: 'blue',
     };
   }
   if (pathname.startsWith('/notifications')) {
     return {
-      eyebrow: 'اعلان‌ها و هشدارهای سامانه',
+      eyebrow: 'اعلان‌ها و هشدارها',
       icon: <Bell className="w-5 h-5" />,
       accent: 'coral',
     };
   }
+  if (pathname.startsWith('/projects')) {
+    return {
+      eyebrow: 'پروژه‌ها و برنامه‌ریزی',
+      icon: <FolderKanban className="w-5 h-5" />,
+      accent: 'blue',
+    };
+  }
+  if (pathname.startsWith('/tasks')) {
+    return {
+      eyebrow: 'کارتابل وظایف',
+      icon: <ClipboardList className="w-5 h-5" />,
+      accent: 'blue',
+    };
+  }
+  if (pathname.startsWith('/calendar')) {
+    return {
+      eyebrow: 'تقویم و زمان‌بندی',
+      icon: <CalendarDays className="w-5 h-5" />,
+      accent: 'teal',
+    };
+  }
+  if (pathname.startsWith('/meetings')) {
+    return {
+      eyebrow: 'جلسات و مصوبات',
+      icon: <Video className="w-5 h-5" />,
+      accent: 'indigo',
+    };
+  }
+  if (pathname.startsWith('/goals')) {
+    return {
+      eyebrow: 'اهداف و نتایج کلیدی',
+      icon: <Target className="w-5 h-5" />,
+      accent: 'blue',
+    };
+  }
+  if (pathname.startsWith('/habits')) {
+    return {
+      eyebrow: 'عادت‌ها و پایش روزانه',
+      icon: <Flame className="w-5 h-5" />,
+      accent: 'amber',
+    };
+  }
+  if (pathname.startsWith('/notes')) {
+    return {
+      eyebrow: 'یادداشت‌ها و پایگاه دانش',
+      icon: <BookOpen className="w-5 h-5" />,
+      accent: 'teal',
+    };
+  }
+  if (pathname.startsWith('/dam')) {
+    return {
+      eyebrow: 'دارایی‌های دیجیتال',
+      icon: <FileImage className="w-5 h-5" />,
+      accent: 'sky',
+    };
+  }
+  if (pathname.startsWith('/content')) {
+    return {
+      eyebrow: 'عملیات و تقویم محتوا',
+      icon: <FileText className="w-5 h-5" />,
+      accent: 'violet',
+    };
+  }
+  if (pathname.startsWith('/chat')) {
+    return {
+      eyebrow: 'گفتگو و همکاری تیمی',
+      icon: <MessageSquare className="w-5 h-5" />,
+      accent: 'blue',
+    };
+  }
+  if (pathname.startsWith('/operational-records')) {
+    return {
+      eyebrow: 'سوابق عملیاتی',
+      icon: <FolderCog className="w-5 h-5" />,
+      accent: 'indigo',
+    };
+  }
+  if (pathname.startsWith('/procurement')) {
+    return {
+      eyebrow: 'تدارکات و خرید',
+      icon: <ShoppingCart className="w-5 h-5" />,
+      accent: 'teal',
+    };
+  }
   if (pathname.startsWith('/sales')) {
     return {
-      eyebrow: 'مدیریت فروش و صدور فاکتور',
+      eyebrow: 'فروش و صدور فاکتور',
       icon: <ReceiptText className="w-5 h-5" />,
       accent: 'blue',
     };
   }
   if (pathname.startsWith('/pricing')) {
     return {
-      eyebrow: 'موتور قیمت‌گذاری و لیست‌های تعرفه',
+      eyebrow: 'قیمت‌گذاری و فهرست تعرفه‌ها',
       icon: <Tag className="w-5 h-5" />,
       accent: 'teal',
     };
@@ -109,70 +202,70 @@ function resolveRoutePresentation(
     pathname.startsWith('/inventory')
   ) {
     return {
-      eyebrow: 'کاتالوگ کالا و مدیریت انبارها',
+      eyebrow: 'فهرست کالا و انبارها',
       icon: <Boxes className="w-5 h-5" />,
       accent: 'teal',
     };
   }
   if (pathname.startsWith('/cms')) {
     return {
-      eyebrow: 'مدیریت محتوای سایت woodsytoys.ir',
+      eyebrow: 'مدیریت صفحات وب‌سایت',
       icon: <Globe className="w-5 h-5" />,
       accent: 'violet',
     };
   }
   if (pathname.startsWith('/media')) {
     return {
-      eyebrow: 'کتابخانه مرکزی فایل‌ها و رسانه',
+      eyebrow: 'کتابخانه فایل‌ها و رسانه',
       icon: <FolderOpen className="w-5 h-5" />,
       accent: 'coral',
     };
   }
   if (pathname.startsWith('/purchasing')) {
     return {
-      eyebrow: 'تأمین کالا و کارگاه‌های تولیدی',
+      eyebrow: 'خرید و تأمین کالا',
       icon: <ShoppingBag className="w-5 h-5" />,
       accent: 'teal',
     };
   }
   if (pathname.startsWith('/finance')) {
     return {
-      eyebrow: 'خزانه‌داری، حساب‌ها و تراکنش‌ها',
+      eyebrow: 'مالی و حسابداری',
       icon: <Wallet className="w-5 h-5" />,
       accent: 'amber',
     };
   }
   if (pathname.startsWith('/parties')) {
     return {
-      eyebrow: 'مشتریان، همکاران و تأمین‌کنندگان',
+      eyebrow: 'اشخاص، مشتریان و تأمین‌کنندگان',
       icon: <Users className="w-5 h-5" />,
       accent: 'sky',
     };
   }
   if (pathname.startsWith('/reports')) {
     return {
-      eyebrow: 'تحلیل و هوش تجاری وودزی تویز',
+      eyebrow: 'گزارش‌ها و تحلیل عملکرد',
       icon: <BarChart3 className="w-5 h-5" />,
       accent: 'indigo',
     };
   }
   if (pathname.startsWith('/operations')) {
     return {
-      eyebrow: 'عملیات هوشمند، مغایرت و اتوماسیون',
+      eyebrow: 'عملیات، کنترل و خودکارسازی',
       icon: <Bot className="w-5 h-5" />,
       accent: 'coral',
     };
   }
   if (pathname.startsWith('/settings/roles')) {
     return {
-      eyebrow: 'کنترل دسترسی و امنیت سازمانی',
+      eyebrow: 'کنترل دسترسی و نقش‌ها',
       icon: <ShieldCheck className="w-5 h-5" />,
       accent: 'indigo',
     };
   }
   if (pathname.startsWith('/settings')) {
     return {
-      eyebrow: 'پیکربندی سامانه و تیم مدیریت',
+      eyebrow: 'تنظیمات و مدیریت تیم',
       icon: <Settings className="w-5 h-5" />,
       accent: 'indigo',
     };
@@ -202,28 +295,28 @@ function resolveRoutePresentation(
     pathname.startsWith('/support')
   ) {
     return {
-      eyebrow: 'اشتراک، صورت‌حساب و خدمات هسته',
+      eyebrow: 'اشتراک، اقدامات و خدمات حساب',
       icon: <CreditCard className="w-5 h-5" />,
       accent: 'teal',
     };
   }
   if (pathname.startsWith('/forms')) {
     return {
-      eyebrow: 'ماژول فرم‌ساز (Forms)',
+      eyebrow: 'فرم‌ساز و دریافت اطلاعات',
       icon: <ClipboardList className="w-5 h-5" />,
       accent: 'blue',
     };
   }
   if (pathname.startsWith('/registrations')) {
     return {
-      eyebrow: 'سیستم ثبت‌نام و تیم‌ها',
+      eyebrow: 'ثبت‌نام‌ها و تیم‌ها',
       icon: <UserCheck className="w-5 h-5" />,
       accent: 'sky',
     };
   }
   if (pathname.startsWith('/surveys')) {
     return {
-      eyebrow: 'نظرسنجی و تحلیل آمار',
+      eyebrow: 'نظرسنجی و تحلیل نتایج',
       icon: <BarChart3 className="w-5 h-5" />,
       accent: 'indigo',
     };
@@ -237,42 +330,42 @@ function resolveRoutePresentation(
   }
   if (pathname.startsWith('/competitions')) {
     return {
-      eyebrow: 'مدیریت مسابقات و داوری',
+      eyebrow: 'مسابقات و داوری',
       icon: <Trophy className="w-5 h-5" />,
       accent: 'amber',
     };
   }
   if (pathname.startsWith('/challenges')) {
     return {
-      eyebrow: 'مدیریت چالش‌ها و پیشرفت',
+      eyebrow: 'چالش‌ها و پیگیری پیشرفت',
       icon: <Target className="w-5 h-5" />,
       accent: 'violet',
     };
   }
   if (pathname.startsWith('/campaigns')) {
     return {
-      eyebrow: 'مدیریت کمپین‌ها (Campaigns)',
+      eyebrow: 'مدیریت کمپین‌ها',
       icon: <Megaphone className="w-5 h-5" />,
       accent: 'coral',
     };
   }
   if (pathname.startsWith('/crm')) {
     return {
-      eyebrow: 'مدیریت ارتباط با مشتریان',
+      eyebrow: 'ارتباط با مشتریان',
       icon: <Handshake className="w-5 h-5" />,
       accent: 'blue',
     };
   }
   if (pathname.startsWith('/hrm')) {
     return {
-      eyebrow: 'مدیریت منابع انسانی (HRM)',
+      eyebrow: 'منابع انسانی',
       icon: <Briefcase className="w-5 h-5" />,
       accent: 'violet',
     };
   }
   if (pathname.startsWith('/workflows')) {
     return {
-      eyebrow: 'موتور فرآیند و گردش کار (Workflows)',
+      eyebrow: 'گردش کار و تأییدها',
       icon: <GitBranch className="w-5 h-5" />,
       accent: 'indigo',
     };
@@ -285,7 +378,7 @@ function resolveRoutePresentation(
     };
   }
   return {
-    eyebrow: 'سامانه یکپارچه تدبیر جامع',
+    eyebrow: 'تدبیر جامع',
     icon: <LayoutDashboard className="w-5 h-5" />,
     accent: 'blue',
   };
