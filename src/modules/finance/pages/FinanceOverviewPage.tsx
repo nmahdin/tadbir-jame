@@ -87,7 +87,7 @@ export const FinanceOverviewPage: React.FC = () => {
 
         <div className="woodsy-card p-4 space-y-1.5">
           <div className="flex items-center justify-between text-[12px] text-slate-500 dark:text-slate-400">
-            <span>دریافتنی‌های باز (AR)</span>
+            <span>دریافتنی‌های باز</span>
             <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-[16px] font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
@@ -100,7 +100,7 @@ export const FinanceOverviewPage: React.FC = () => {
 
         <div className="woodsy-card p-4 space-y-1.5">
           <div className="flex items-center justify-between text-[12px] text-slate-500 dark:text-slate-400">
-            <span>پرداختنی‌های باز (AP)</span>
+            <span>پرداختنی‌های باز</span>
             <ArrowUpRight className="w-4 h-4 text-amber-600" />
           </div>
           <div className="text-[16px] font-bold text-amber-700 dark:text-amber-400 tabular-nums">

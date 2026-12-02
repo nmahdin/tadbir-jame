@@ -28,6 +28,7 @@ import {
   OceanTextarea,
   PageSurface,
 } from '../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { CustomSelect } from '../../../components/ui/CustomSelect';
 import { Checkbox } from '../../../components/ui/Checkbox';
 import { toPersianDigits } from '../../../core/logic/platformRules';
@@ -308,39 +309,55 @@ export const GoalsOverviewPage: React.FC = () => {
         </OceanPanel>
       )}
 
-      {/* Filter Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <OceanInput
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="جستجو بر اساس عنوان یا کد هدف..."
-        />
-        <CustomSelect
-          value={statusFilter}
-          onChange={(v) => setStatusFilter(v as typeof statusFilter)}
-          options={[
-            { value: 'all', label: 'همه وضعیت‌های چرخه حیات' },
-            ...Object.entries(GOAL_STATUS_LABELS).map(([k, v]) => ({ value: k, label: v })),
-          ]}
-        />
-        <CustomSelect
-          value={typeFilter}
-          onChange={(v) => setTypeFilter(v as typeof typeFilter)}
-          options={[
-            { value: 'all', label: 'همه انواع هدف' },
-            ...Object.entries(GOAL_TYPE_LABELS).map(([k, v]) => ({ value: k, label: v })),
-          ]}
-        />
-        <CustomSelect
-          value={cycleFilter}
-          onChange={setCycleFilter}
-          options={[
-            { value: 'all', label: 'همه چرخه‌های OKR' },
-            { value: 'none', label: 'اهداف بدون چرخه' },
-            ...gh.wsCycles.map((c) => ({ value: c.id, label: c.name })),
-          ]}
-        />
-      </div>
+      {/* Unified Filter Bar */}
+      <OceanFilterBar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="جستجو بر اساس عنوان یا کد هدف..."
+        activeFilterCount={
+          (statusFilter !== 'all' ? 1 : 0) +
+          (typeFilter !== 'all' ? 1 : 0) +
+          (cycleFilter !== 'all' ? 1 : 0)
+        }
+        onResetFilters={() => {
+          setStatusFilter('all');
+          setTypeFilter('all');
+          setCycleFilter('all');
+        }}
+        filterColumns={3}
+      >
+        <OceanField label="وضعیت چرخه حیات">
+          <CustomSelect
+            value={statusFilter}
+            onChange={(v) => setStatusFilter(v as typeof statusFilter)}
+            options={[
+              { value: 'all', label: 'همه وضعیت‌های چرخه حیات' },
+              ...Object.entries(GOAL_STATUS_LABELS).map(([k, v]) => ({ value: k, label: v })),
+            ]}
+          />
+        </OceanField>
+        <OceanField label="نوع هدف">
+          <CustomSelect
+            value={typeFilter}
+            onChange={(v) => setTypeFilter(v as typeof typeFilter)}
+            options={[
+              { value: 'all', label: 'همه انواع هدف' },
+              ...Object.entries(GOAL_TYPE_LABELS).map(([k, v]) => ({ value: k, label: v })),
+            ]}
+          />
+        </OceanField>
+        <OceanField label="چرخه هدف‌گذاری">
+          <CustomSelect
+            value={cycleFilter}
+            onChange={setCycleFilter}
+            options={[
+              { value: 'all', label: 'همه چرخه‌های هدف‌گذاری' },
+              { value: 'none', label: 'اهداف بدون چرخه' },
+              ...gh.wsCycles.map((c) => ({ value: c.id, label: c.name })),
+            ]}
+          />
+        </OceanField>
+      </OceanFilterBar>
 
       {/* Goals Master Table / Cards */}
       <OceanPanel className="p-0 overflow-hidden">
@@ -352,7 +369,7 @@ export const GoalsOverviewPage: React.FC = () => {
                 <th className="py-3 px-3">نوع و مالک</th>
                 <th className="py-3 px-3">پیشرفت واقعی</th>
                 <th className="py-3 px-3">وضعیت چرخه حیات</th>
-                <th className="py-3 px-3">سلامت (Health)</th>
+                <th className="py-3 px-3">سلامت هدف</th>
                 <th className="py-3 px-3">سررسید</th>
                 <th className="py-3 px-4 text-left">اقدام</th>
               </tr>

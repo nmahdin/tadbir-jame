@@ -70,13 +70,13 @@ export function Checkbox({
 
   return (
     <div
-      className={`inline-flex items-start gap-2.5 select-none ${
+      className={`inline-flex ${description ? 'items-start' : 'items-center'} gap-2.5 select-none ${
         disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
       } ${className}`}
       onClick={() => !disabled && onChange(!checked)}
     >
       <span
-        className="mt-0.5"
+        className={`inline-flex items-center shrink-0 ${description ? 'mt-[1px]' : ''}`}
         onClick={(e) => {
           e.stopPropagation();
         }}
@@ -149,11 +149,11 @@ export function RadioGroup({
           <label
             key={opt.value}
             htmlFor={optionId}
-            className={`inline-flex items-start gap-2.5 select-none ${
+            className={`inline-flex ${opt.description ? 'items-start' : 'items-center'} gap-2.5 select-none ${
               isDisabled ? 'opacity-55 cursor-not-allowed' : 'cursor-pointer'
             }`}
           >
-            <span className="relative mt-0.5 inline-flex items-center justify-center shrink-0">
+            <span className={`relative ${opt.description ? 'mt-[1px]' : ''} inline-flex items-center justify-center shrink-0`}>
               <input
                 id={optionId}
                 type="radio"

@@ -30,6 +30,7 @@ import {
   OceanTextarea,
   PageSurface,
 } from '../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import { KnowledgeModuleHeader } from '../components/KnowledgeNavHeaders';
 import { StructuredBlockEditor } from '../components/StructuredBlockEditor';
@@ -248,7 +249,7 @@ export const NotesWorkspacePage: React.FC = () => {
           </div>
         </OceanPanel>
         <OceanPanel>
-          <div className="text-xs text-slate-500">یادداشت‌های بدون پیوند (Orphan)</div>
+          <div className="text-xs text-slate-500">یادداشت‌های بدون پیوند</div>
           <div className="text-2xl font-bold text-amber-700 dark:text-amber-400 mt-1 tabular-nums">
             {toPersianDigits(ko.orphanNotes.length)}
           </div>
@@ -261,30 +262,39 @@ export const NotesWorkspacePage: React.FC = () => {
         <div className="lg:col-span-4 space-y-3">
           <OceanPanel title="فهرست یادداشت‌ها">
             <div className="space-y-2.5">
-              <OceanInput
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="جستجو در عنوان یا کد یادداشت..."
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <CustomSelect
-                  value={statusFilter}
-                  onChange={setStatusFilter}
-                  options={[
-                    { value: 'all', label: 'همه وضعیت‌ها' },
-                    ...Object.entries(NOTE_STATUS_LABELS).map(([value, label]) => ({ value, label })),
-                  ]}
-                />
-                <CustomSelect
-                  value={notebookFilter}
-                  onChange={setNotebookFilter}
-                  options={[
-                    { value: 'all', label: 'همه دفترچه‌ها' },
-                    { value: 'none', label: 'بدون دفترچه' },
-                    ...ko.notebooks.map((nb) => ({ value: nb.id, label: nb.name })),
-                  ]}
-                />
-              </div>
+              <OceanFilterBar
+                searchValue={searchTerm}
+                onSearchChange={setSearchTerm}
+                searchPlaceholder="جستجو در عنوان یا کد یادداشت..."
+                activeFilterCount={(statusFilter !== 'all' ? 1 : 0) + (notebookFilter !== 'all' ? 1 : 0)}
+                onResetFilters={() => {
+                  setStatusFilter('all');
+                  setNotebookFilter('all');
+                }}
+                filterColumns={2}
+              >
+                <OceanField label="وضعیت یادداشت">
+                  <CustomSelect
+                    value={statusFilter}
+                    onChange={setStatusFilter}
+                    options={[
+                      { value: 'all', label: 'همه وضعیت‌ها' },
+                      ...Object.entries(NOTE_STATUS_LABELS).map(([value, label]) => ({ value, label })),
+                    ]}
+                  />
+                </OceanField>
+                <OceanField label="دفترچه">
+                  <CustomSelect
+                    value={notebookFilter}
+                    onChange={setNotebookFilter}
+                    options={[
+                      { value: 'all', label: 'همه دفترچه‌ها' },
+                      { value: 'none', label: 'بدون دفترچه' },
+                      ...ko.notebooks.map((nb) => ({ value: nb.id, label: nb.name })),
+                    ]}
+                  />
+                </OceanField>
+              </OceanFilterBar>
 
               <div className="space-y-2 max-h-[540px] overflow-y-auto pt-1">
                 {filteredNotes.length === 0 ? (

@@ -22,10 +22,12 @@ import {
   OceanInput,
   OceanPanel,
   OceanSegmentedTabs,
+  OceanSelect,
   OceanStatusBadge,
   PageHeader,
   PageSurface,
 } from '../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import {
   appendPlatformDomainEventIdempotent,
   buildProcurementPartialPayment,
@@ -58,10 +60,26 @@ export const ProcurementWorkspacePage: React.FC = () => {
 
   const [tab, setTab] = useState<'requests' | 'rfq' | 'po_receipt' | 'invoices_ap' | 'suppliers'>('requests');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [reqSearch, setReqSearch] = useState('');
+  const [reqStatusFilter, setReqStatusFilter] = useState('all');
 
   // Scoped Procurement Data
   const suppliers = useMemo(() => (repo.procSuppliers ?? []).filter((s) => s.workspaceId === wsId), [repo.procSuppliers, wsId]);
   const requests = useMemo(() => (repo.procPurchaseRequests ?? []).filter((r) => r.workspaceId === wsId), [repo.procPurchaseRequests, wsId]);
+  const filteredRequests = useMemo(
+    () =>
+      requests.filter((r) => {
+        if (reqStatusFilter !== 'all' && r.status !== reqStatusFilter) return false;
+        const q = reqSearch.trim().toLowerCase();
+        if (!q) return true;
+        return (
+          r.title.toLowerCase().includes(q) ||
+          r.requestCode.toLowerCase().includes(q) ||
+          r.itemName.toLowerCase().includes(q)
+        );
+      }),
+    [requests, reqSearch, reqStatusFilter]
+  );
   const rfqs = useMemo(() => (repo.procRfqs ?? []).filter((r) => r.workspaceId === wsId), [repo.procRfqs, wsId]);
   const quotations = useMemo(() => (repo.procQuotations ?? []).filter((q) => q.workspaceId === wsId), [repo.procQuotations, wsId]);
   const purchaseOrders = useMemo(() => (repo.procPurchaseOrders ?? []).filter((p) => p.workspaceId === wsId), [repo.procPurchaseOrders, wsId]);
@@ -533,13 +551,13 @@ export const ProcurementWorkspacePage: React.FC = () => {
   return (
     <PageSurface>
       <PageHeader
-        eyebrow="تدارکات و خرید سازمانی (Procurement 2.0)"
-        title="چرخه یکپارچه خرید تا پرداخت (Purchase-to-Pay)"
+        eyebrow="تدارکات و خرید سازمانی"
+        title="چرخه یکپارچه خرید تا پرداخت"
         subtitle="درخواست خرید ← تأیید گردش کار ← استعلام و پیشنهاد قیمت ← سفارش خرید و تعهد مالی ← رسید جزئی کالا ← تطبیق سه‌جانبه ← پرداختنی مالی"
         actions={
           <Link to="/finance">
             <Button variant="secondary" size="sm">
-              مشاهده دفتر مالی و AP
+              مشاهده دفتر مالی و پرداختنی‌ها
             </Button>
           </Link>
         }
@@ -561,7 +579,7 @@ export const ProcurementWorkspacePage: React.FC = () => {
           </div>
         </OceanPanel>
         <OceanPanel>
-          <div className="text-xs text-slate-500">سفارش‌های خرید (PO)</div>
+          <div className="text-xs text-slate-500">سفارش‌های خرید</div>
           <div className="text-2xl font-bold text-blue-700 dark:text-blue-400 mt-1 tabular-nums">
             {toPersianDigits(purchaseOrders.length)}
           </div>
@@ -585,8 +603,8 @@ export const ProcurementWorkspacePage: React.FC = () => {
         onChange={(id) => setTab(id as typeof tab)}
         tabs={[
           { id: 'requests', label: 'درخواست خرید و تأیید', count: requests.length },
-          { id: 'rfq', label: 'استعلام و پیشنهاد قیمت (RFQ)', count: rfqs.length },
-          { id: 'po_receipt', label: 'سفارش خرید (PO) و رسید کالا', count: purchaseOrders.length },
+          { id: 'rfq', label: 'استعلام و پیشنهاد قیمت', count: rfqs.length },
+          { id: 'po_receipt', label: 'سفارش خرید و رسید کالا', count: purchaseOrders.length },
           { id: 'invoices_ap', label: 'تطبیق سه‌جانبه و پرداخت مالی', count: supplierInvoices.length },
           { id: 'suppliers', label: 'تأمین‌کنندگان و ممیزی', count: suppliers.length },
         ]}
@@ -632,9 +650,44 @@ export const ProcurementWorkspacePage: React.FC = () => {
             </div>
           </OceanPanel>
 
-          <OceanPanel title="فهرست درخواست‌های خرید">
+          <OceanPanel
+            title={`فهرست درخواست‌های خرید (${toPersianDigits(filteredRequests.length)})`}
+            className="space-y-3.5"
+          >
+            <OceanFilterBar
+              searchValue={reqSearch}
+              onSearchChange={setReqSearch}
+              searchPlaceholder="جستجو بر اساس عنوان، کد درخواست یا نام کالا..."
+              activeFilterCount={reqStatusFilter !== 'all' ? 1 : 0}
+              onResetFilters={() => {
+                setReqSearch('');
+                setReqStatusFilter('all');
+              }}
+              filterColumns={2}
+            >
+              <OceanField label="وضعیت درخواست" htmlFor="proc-req-status">
+                <OceanSelect
+                  id="proc-req-status"
+                  value={reqStatusFilter}
+                  onChange={(e) => setReqStatusFilter(e.target.value)}
+                >
+                  <option value="all">همه وضعیت‌ها</option>
+                  {(Object.keys(PROC_REQUEST_STATUS_LABELS) as Array<keyof typeof PROC_REQUEST_STATUS_LABELS>).map((k) => (
+                    <option key={k} value={k}>
+                      {PROC_REQUEST_STATUS_LABELS[k]}
+                    </option>
+                  ))}
+                </OceanSelect>
+              </OceanField>
+            </OceanFilterBar>
+
             <div className="space-y-2.5">
-              {requests.map((req) => (
+              {filteredRequests.length === 0 && (
+                <p className="text-center text-[12.5px] text-slate-500 py-6">
+                  درخواست خریدی مطابق جستجو و فیلتر فعلی یافت نشد.
+                </p>
+              )}
+              {filteredRequests.map((req) => (
                 <div
                   key={req.id}
                   className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs"

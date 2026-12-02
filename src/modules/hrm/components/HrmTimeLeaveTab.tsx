@@ -24,6 +24,8 @@ import {
   LEAVE_STATUS_LABELS,
   TIMESHEET_STATUS_LABELS,
 } from '../types';
+import { HrmJalaliDatePicker } from './HrmJalaliDatePicker';
+import { formatHrmDateJalali } from '../hrmDateBridge';
 
 type HrmState = ReturnType<typeof useHrm>;
 
@@ -195,7 +197,7 @@ export const HrmTimeContractsTab: React.FC<{ hrm: HrmState }> = ({ hrm }) => {
               </OceanSelect>
             </OceanField>
             <OceanField label="تاریخ">
-              <OceanInput type="date" dir="ltr" value={attDate} onChange={(e) => setAttDate(e.target.value)} />
+              <HrmJalaliDatePicker value={attDate} onChange={setAttDate} />
             </OceanField>
             <OceanField label="ورود">
               <OceanInput type="time" dir="ltr" value={attIn} onChange={(e) => setAttIn(e.target.value)} />
@@ -444,10 +446,10 @@ export const HrmLeaveHolidaysTab: React.FC<{ hrm: HrmState }> = ({ hrm }) => {
               />
             </OceanField>
             <OceanField label="از تاریخ">
-              <OceanInput type="date" dir="ltr" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              <HrmJalaliDatePicker value={startDate} onChange={setStartDate} />
             </OceanField>
             <OceanField label="تا تاریخ">
-              <OceanInput type="date" dir="ltr" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+              <HrmJalaliDatePicker value={endDate} onChange={setEndDate} />
             </OceanField>
             <OceanButton type="submit" variant="primary" size="sm">
               ارسال درخواست مرخصی
@@ -467,8 +469,8 @@ export const HrmLeaveHolidaysTab: React.FC<{ hrm: HrmState }> = ({ hrm }) => {
                     <p className="font-bold text-[var(--ocean-ink)]">
                       {emp?.fullName ?? '—'} · {lt?.name}
                     </p>
-                    <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
-                      <span dir="ltr">{req.startDate} تا {req.endDate}</span> ·{' '}
+                    <p className="text-[11.5px] text-[var(--ocean-ink-muted)] tabular-nums">
+                      {formatHrmDateJalali(req.startDate)} تا {formatHrmDateJalali(req.endDate)} ·{' '}
                       <strong>{toPersianDigits(req.requestedWorkingDays)} روز کاری</strong>
                       {req.excludedHolidayDates.length > 0
                         ? ` (${toPersianDigits(req.excludedHolidayDates.length)} روز تعطیل حذف شد)`
@@ -513,7 +515,7 @@ export const HrmLeaveHolidaysTab: React.FC<{ hrm: HrmState }> = ({ hrm }) => {
           </h3>
           <form onSubmit={handleAddHoliday} className="space-y-2.5">
             <OceanField label="تاریخ تعطیل">
-              <OceanInput type="date" dir="ltr" value={holDate} onChange={(e) => setHolDate(e.target.value)} />
+              <HrmJalaliDatePicker value={holDate} onChange={setHolDate} />
             </OceanField>
             <OceanField label="عنوان مناسبت">
               <OceanInput

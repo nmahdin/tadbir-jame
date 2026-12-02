@@ -109,7 +109,7 @@ export const HabitsOverviewPage: React.FC = () => {
     <PageSurface className="space-y-5">
       <HabitsNavHeader
         title="میز امروز عادت‌ها و ثبت پیگیری سریع"
-        subtitle="ثبت روزانه عادت‌های فردی با تجمیع خودکار مدت‌زمان و مقدار، تأیید صریح عادت‌های پرهیزی و محاسبه دقیق رشته (Streak) بر اساس دوره‌های واجد شرایط."
+        subtitle="ثبت روزانه عادت‌های فردی با تجمیع خودکار مدت‌زمان و مقدار، تأیید صریح عادت‌های پرهیزی و محاسبه دقیق رشته پیوسته بر اساس دوره‌های واجد شرایط."
         demoDate={gh.habitDemoDate}
         demoTime={gh.habitDemoTime}
         onChangeDemoClock={gh.setHabitDemoClock}
@@ -1290,7 +1290,7 @@ export const HabitsReportsPage: React.FC = () => {
   return (
     <PageSurface className="space-y-5">
       <HabitsNavHeader
-        title="گزارش‌های ثبات، رشته‌ها (Streaks) و حجم فعالیت"
+        title="گزارش‌های ثبات، رشته‌های پیوسته و حجم فعالیت"
         subtitle="دوره‌های آینده هرگز وارد مخرج نرخ تکمیل نمی‌شوند و دوره‌های معاف طبق سیاست عادت بدون شکستن رشته محاسبه می‌گردند."
         demoDate={gh.habitDemoDate}
         demoTime={gh.habitDemoTime}

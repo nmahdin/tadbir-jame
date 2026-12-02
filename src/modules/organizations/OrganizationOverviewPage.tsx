@@ -26,7 +26,7 @@ import {
   PageHeader,
   PageSurface,
 } from '../../shared/ocean-ui/OceanPrimitives';
-import { OceanBackendNotice, OceanForbiddenState } from '../../shared/ocean-ui/OceanOverlays';
+import { OceanForbiddenState } from '../../shared/ocean-ui/OceanOverlays';
 
 export const OrganizationOverviewPage: React.FC = () => {
   const { organizationId } = useParams<{ organizationId: string }>();
@@ -38,7 +38,6 @@ export const OrganizationOverviewPage: React.FC = () => {
     orgInvitations,
     subscriptions,
     plans,
-    isBackendConnected,
     activeOrganizationId,
     setActiveOrganizationId,
     switchEnvironment,
@@ -128,10 +127,6 @@ export const OrganizationOverviewPage: React.FC = () => {
           </div>
         }
       />
-
-      {!isBackendConnected && (
-        <OceanBackendNotice endpoint={`GET /api/v1/organizations/${org.id}`} compact />
-      )}
 
       {/* Key Organizational Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

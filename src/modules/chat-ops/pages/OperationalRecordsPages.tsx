@@ -23,9 +23,11 @@ import {
   OceanField,
   OceanInput,
   OceanPanel,
+  OceanSegmentedTabs,
   OceanStatusBadge,
   OceanTextarea,
 } from '../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import { ChatOpsHeader } from '../components/ChatOpsHeaders';
 import { CO_DEMO_VIEWERS, useChatOps } from '../useChatOps';
@@ -131,7 +133,7 @@ export const OperationalRecordsDashboardPage: React.FC = () => {
     <div className="space-y-5">
       <ChatOpsHeader
         domain="operational-records"
-        title="مدیریت سوابق و پرونده‌های عملیاتی (Operational Records 2.0)"
+        title="مدیریت سوابق و پرونده‌های عملیاتی"
         subtitle="دفاتر ثبت قابل پیکربندی، اسکیماهای نسخه‌بندی‌شده تغییرناپذیر، چرخه عمر کنترل‌شده، اقدامات اصلاحی، شواهد و تصاعد تأخیر."
         actions={
           <Button
@@ -152,7 +154,7 @@ export const OperationalRecordsDashboardPage: React.FC = () => {
           { label: 'کل پرونده‌های مجاز', value: co.opsReport.totalRecords, sub: `${toPersianDigits(co.wsRegistries.length)} دفتر ثبت` },
           { label: 'پرونده‌های باز', value: co.opsReport.openRecords, sub: `${toPersianDigits(co.opsReport.actionsTotal - co.opsReport.actionsCompleted)} اقدام باز` },
           { label: 'معوق نسبت به تاریخ مرجع', value: co.opsReport.overdueRecords, sub: `تاریخ مرجع: ${co.referenceDate}` },
-          { label: 'نرخ اختتام (Closure)', value: co.opsReport.closureRatePercent !== null ? `${toPersianDigits(co.opsReport.closureRatePercent)}٪` : '—', sub: `${toPersianDigits(co.opsReport.resolvedOrClosedCount)} حل یا مختومه‌شده` },
+          { label: 'نرخ اختتام پرونده‌ها', value: co.opsReport.closureRatePercent !== null ? `${toPersianDigits(co.opsReport.closureRatePercent)}٪` : '—', sub: `${toPersianDigits(co.opsReport.resolvedOrClosedCount)} حل یا مختومه‌شده` },
         ].map((kpi) => (
           <OceanPanel key={kpi.label} className="p-4">
             <div className="text-xs text-slate-500 dark:text-slate-400">{kpi.label}</div>
@@ -297,37 +299,31 @@ export const OperationalRecordsDashboardPage: React.FC = () => {
       {/* Filter Bar */}
       <OceanPanel className="p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          {[
-            { key: 'all', label: 'همه پرونده‌ها' },
-            { key: 'mine', label: 'ارجاع‌شده به من / مالکیت من' },
-            { key: 'overdue', label: 'معوق (گذشته از سررسید)' },
-            { key: 'high', label: 'اولویت بالا و بحرانی' },
-          ].map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => setQuickFilter(f.key as typeof quickFilter)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 border transition-colors ${
-                quickFilter === f.key
-                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300'
-                  : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+          <OceanSegmentedTabs
+            activeId={quickFilter}
+            onChange={(id) => setQuickFilter(id as typeof quickFilter)}
+            ariaLabel="فیلتر سریع پرونده‌ها"
+            tabs={[
+              { id: 'all', label: 'همه پرونده‌ها' },
+              { id: 'mine', label: 'ارجاع‌شده به من / مالکیت من' },
+              { id: 'overdue', label: 'معوق (گذشته از سررسید)' },
+              { id: 'high', label: 'اولویت بالا و بحرانی' },
+            ]}
+          />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-6">
-            <OceanInput
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="جستجو بر اساس شماره پرونده (INC-2026-...) یا عنوان..."
-              aria-label="جستجوی پرونده‌های عملیاتی"
-            />
-          </div>
-          <div className="md:col-span-3">
+        <OceanFilterBar
+          searchValue={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="جستجو بر اساس شماره پرونده یا عنوان..."
+          activeFilterCount={(registryFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0)}
+          onResetFilters={() => {
+            setRegistryFilter('all');
+            setStatusFilter('all');
+          }}
+          filterColumns={2}
+        >
+          <OceanField label="دفتر ثبت">
             <CustomSelect
               value={registryFilter}
               onChange={setRegistryFilter}
@@ -336,8 +332,8 @@ export const OperationalRecordsDashboardPage: React.FC = () => {
                 ...co.wsRegistries.map((rg) => ({ value: rg.id, label: rg.name })),
               ]}
             />
-          </div>
-          <div className="md:col-span-3">
+          </OceanField>
+          <OceanField label="وضعیت پرونده">
             <CustomSelect
               value={statusFilter}
               onChange={setStatusFilter}
@@ -351,8 +347,8 @@ export const OperationalRecordsDashboardPage: React.FC = () => {
                 { value: 'closed', label: 'بسته‌شده' },
               ]}
             />
-          </div>
-        </div>
+          </OceanField>
+        </OceanFilterBar>
       </OceanPanel>
 
       {/* Records Table */}

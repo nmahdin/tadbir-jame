@@ -24,6 +24,7 @@ import {
   PageSurface,
 } from '../../../shared/ocean-ui/OceanPrimitives';
 import { OceanEmptyState } from '../../../shared/ocean-ui/OceanOverlays';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import { ProjectsNavigationBar } from '../components/ProjectsNavigationBar';
 import { ProjectGanttAndCpmView } from '../components/ProjectGanttAndCpmView';
@@ -270,6 +271,23 @@ export const ProjectsDirectoryPage: React.FC = () => {
   const pm = useProjects();
   const navigate = useNavigate();
 
+  // Directory filters
+  const [dirSearch, setDirSearch] = useState('');
+  const [dirStatusFilter, setDirStatusFilter] = useState('all');
+  const [dirHealthFilter, setDirHealthFilter] = useState('all');
+
+  const filteredProjects = pm.projects.filter((p) => {
+    if (dirStatusFilter !== 'all' && p.status !== dirStatusFilter) return false;
+    if (dirHealthFilter !== 'all' && p.health !== dirHealthFilter) return false;
+    const q = dirSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      p.name.toLowerCase().includes(q) ||
+      p.code.toLowerCase().includes(q) ||
+      p.ownerName.toLowerCase().includes(q)
+    );
+  });
+
   // Template studio state
   const [tplId, setTplId] = useState(pm.templates[0]?.id ?? '');
   const [tplProjName, setTplProjName] = useState('');
@@ -341,7 +359,7 @@ export const ProjectsDirectoryPage: React.FC = () => {
 
       {/* Quick Create from Reusable Template Studio */}
       <OceanPanel
-        title="ایجاد سریع پروژه از الگوی استاندارد (Template Instantiation)"
+        title="ایجاد سریع پروژه از الگوی استاندارد"
         subtitle="فازها، مایلستون‌ها، تحویل‌شدنی‌های الزامی، زنجیره وابستگی وظایف و ریسک‌های پایه به‌صورت خودکار ساخته می‌شوند."
       >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
@@ -470,7 +488,54 @@ export const ProjectsDirectoryPage: React.FC = () => {
       )}
 
       {/* Projects Table */}
-      <OceanPanel title={`فهرست کل پروژه‌های فضای کاری (${toPersianDigits(pm.projects.length)})`}>
+      <OceanPanel
+        title={`فهرست کل پروژه‌های فضای کاری (${toPersianDigits(filteredProjects.length)})`}
+        className="space-y-4"
+      >
+        <OceanFilterBar
+          searchValue={dirSearch}
+          onSearchChange={setDirSearch}
+          searchPlaceholder="جستجو بر اساس نام پروژه، کد یا نام مالک..."
+          activeFilterCount={
+            (dirStatusFilter !== 'all' ? 1 : 0) + (dirHealthFilter !== 'all' ? 1 : 0)
+          }
+          onResetFilters={() => {
+            setDirSearch('');
+            setDirStatusFilter('all');
+            setDirHealthFilter('all');
+          }}
+          filterColumns={2}
+        >
+          <OceanField label="وضعیت پروژه" htmlFor="prj-dir-status">
+            <OceanSelect
+              id="prj-dir-status"
+              value={dirStatusFilter}
+              onChange={(e) => setDirStatusFilter(e.target.value)}
+            >
+              <option value="all">همه وضعیت‌ها</option>
+              {(Object.keys(PROJECT_STATUS_LABELS) as Array<keyof typeof PROJECT_STATUS_LABELS>).map((k) => (
+                <option key={k} value={k}>
+                  {PROJECT_STATUS_LABELS[k]}
+                </option>
+              ))}
+            </OceanSelect>
+          </OceanField>
+          <OceanField label="وضعیت سلامت" htmlFor="prj-dir-health">
+            <OceanSelect
+              id="prj-dir-health"
+              value={dirHealthFilter}
+              onChange={(e) => setDirHealthFilter(e.target.value)}
+            >
+              <option value="all">همه وضعیت‌های سلامت</option>
+              {(Object.keys(PROJECT_HEALTH_LABELS) as Array<keyof typeof PROJECT_HEALTH_LABELS>).map((k) => (
+                <option key={k} value={k}>
+                  {PROJECT_HEALTH_LABELS[k]}
+                </option>
+              ))}
+            </OceanSelect>
+          </OceanField>
+        </OceanFilterBar>
+
         <div className="overflow-x-auto">
           <table className="w-full text-[12.5px]">
             <thead>
@@ -485,7 +550,7 @@ export const ProjectsDirectoryPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--ocean-border-subtle)]">
-              {pm.projects.map((p) => {
+              {filteredProjects.map((p) => {
                 const prog = pm.projectProgressMap.get(p.id) ?? 0;
                 const canView = pm.checkProjectPermission(p, 'view_project');
                 return (

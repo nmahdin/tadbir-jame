@@ -17,6 +17,10 @@ import {
 import { OceanBackendNotice, OceanDialog } from '../../shared/ocean-ui/OceanOverlays';
 import { OceanColumn, OceanDataTable } from '../../shared/ocean-ui/OceanDataTable';
 import { matchesNormalizedQuery, type ActiveFilterChip } from '../../shared/ocean-ui/tableEngine';
+import {
+  WORKSPACE_TEMPLATES,
+  type WorkspaceTemplateDefinition,
+} from '../../core/templates/workspaceTemplates';
 
 export const WorkspacesListPage: React.FC<{ filterOrganizationId?: string }> = ({
   filterOrganizationId,
@@ -41,6 +45,8 @@ export const WorkspacesListPage: React.FC<{ filterOrganizationId?: string }> = (
   const [wsOwnerChoice, setWsOwnerChoice] = useState<string>(
     filterOrganizationId ? `org:${filterOrganizationId}` : 'personal'
   );
+  const [wsTemplateId, setWsTemplateId] =
+    useState<WorkspaceTemplateDefinition['id']>('event_program');
   const [formError, setFormError] = useState<string | null>(null);
 
   const visibleWorkspaces = useMemo(() => {
@@ -84,6 +90,7 @@ export const WorkspacesListPage: React.FC<{ filterOrganizationId?: string }> = (
       description: wsDesc,
       ownerType,
       ownerId,
+      templateId: wsTemplateId,
     });
     if (!res.ok) {
       setFormError(res.message);
@@ -329,6 +336,34 @@ export const WorkspacesListPage: React.FC<{ filterOrganizationId?: string }> = (
               placeholder="مثلاً: عملیات فروش تهران"
             />
           </OceanField>
+
+          <div className="space-y-2">
+            <p className="text-[12.5px] font-medium text-[var(--ocean-ink-secondary)]">
+              انتخاب قالب آماده فضای کاری
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {WORKSPACE_TEMPLATES.map((tpl) => {
+                const selected = wsTemplateId === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => setWsTemplateId(tpl.id)}
+                    className={`text-right rounded-[12px] border p-2.5 transition-all cursor-pointer ${
+                      selected
+                        ? 'border-[#2563EB] bg-[#EFF6FF]/75 dark:bg-blue-950/35'
+                        : 'border-[var(--ocean-border)] bg-[var(--ocean-surface)] hover:bg-[var(--tadbir-surface-hover)]'
+                    }`}
+                  >
+                    <p className="text-[12.5px] font-bold text-[var(--ocean-ink)]">{tpl.titleFa}</p>
+                    <p className="text-[11px] text-[var(--ocean-ink-muted)] line-clamp-2 mt-0.5">
+                      {tpl.subtitleFa}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <OceanField label="توضیحات کوتاه" htmlFor="ws-desc">
             <OceanTextarea

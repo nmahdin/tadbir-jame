@@ -20,12 +20,9 @@ import {
   PageHeader,
   PageSurface,
 } from '../../shared/ocean-ui/OceanPrimitives';
-import {
-  OceanBackendNotice,
-  OceanConfirmDialog,
-  OceanForbiddenState,
-} from '../../shared/ocean-ui/OceanOverlays';
-import { OceanColumn, OceanDataTable } from '../../shared/ocean-ui/OceanDataTable';
+import { OceanFilterBar } from '../../shared/ocean-ui/OceanFilterBar';
+import { OceanTable, type OceanColumn } from '../../shared/ocean-ui/OceanTable';
+import { OceanConfirmDialog, OceanForbiddenState } from '../../shared/ocean-ui/OceanOverlays';
 
 export const OrganizationInvitationsPage: React.FC = () => {
   const { organizationId } = useParams<{ organizationId: string }>();
@@ -36,7 +33,6 @@ export const OrganizationInvitationsPage: React.FC = () => {
     roles,
     subscriptions,
     plans,
-    isBackendConnected,
     runBackendAction,
   } = useTadbir();
 
@@ -49,6 +45,34 @@ export const OrganizationInvitationsPage: React.FC = () => {
   const [roleKey, setRoleKey] = useState('org_member');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [revokeTarget, setRevokeTarget] = useState<OrganizationInvitation | null>(null);
+
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | OrganizationInvitation['status']>('all');
+  const [roleFilter, setRoleFilter] = useState('all');
+
+  const invitations = useMemo(
+    () => (org ? orgInvitations.filter((i) => i.organizationId === org.id) : []),
+    [org, orgInvitations]
+  );
+
+  const assignableRoles = useMemo(
+    () => roles.filter((r) => r.scope === 'organization' && r.key !== 'org_owner'),
+    [roles]
+  );
+
+  const filteredInvitations = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return invitations.filter((inv) => {
+      if (statusFilter !== 'all' && inv.status !== statusFilter) return false;
+      if (roleFilter !== 'all' && inv.roleTitle !== roleFilter) return false;
+      if (!q) return true;
+      return (
+        inv.email.toLowerCase().includes(q) ||
+        inv.invitedByName.toLowerCase().includes(q) ||
+        inv.roleTitle.toLowerCase().includes(q)
+      );
+    });
+  }, [invitations, query, statusFilter, roleFilter]);
 
   if (!org) {
     return (
@@ -76,11 +100,9 @@ export const OrganizationInvitationsPage: React.FC = () => {
   }
 
   const members = orgMembers.filter((m) => m.organizationId === org.id);
-  const invitations = orgInvitations.filter((i) => i.organizationId === org.id);
   const orgSub = subscriptions.find((s) => s.ownerType === 'organization' && s.ownerId === org.id);
   const planSpec = plans.find((p) => p.code === orgSub?.planCode);
   const memberLimit = planSpec?.limits.members ?? FREE_PLAN_LIMITS.organization.members;
-  const assignableRoles = roles.filter((r) => r.scope === 'organization' && r.key !== 'org_owner');
 
   const handleSendInvitation = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,33 +124,30 @@ export const OrganizationInvitationsPage: React.FC = () => {
       body: { email: email.trim().toLowerCase(), roleKey },
       operationLabelFa: `ارسال دعوت‌نامه برای ${email.trim()}`,
     });
+    setEmail('');
   };
 
   const columns: OceanColumn<OrganizationInvitation>[] = [
     {
-      id: 'email',
-      label: 'ایمیل دعوت‌شده',
-      sortable: true,
-      sortValue: (row) => row.email,
+      key: 'email',
+      header: 'ایمیل دعوت‌شده',
       render: (row) => (
         <div className="min-w-0">
-          <p dir="ltr" className="font-mono text-[12.5px] font-medium text-[var(--ocean-ink)] text-right">
+          <p dir="ltr" className="font-mono text-[12.5px] font-medium text-[var(--tadbir-text-primary)] text-right">
             {row.email}
           </p>
-          <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">دعوت‌کننده: {row.invitedByName}</p>
+          <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">دعوت‌کننده: {row.invitedByName}</p>
         </div>
       ),
     },
     {
-      id: 'role',
-      label: 'نقش پیشنهادی',
-      groupValue: (row) => row.roleTitle,
-      render: (row) => <span>{row.roleTitle}</span>,
+      key: 'role',
+      header: 'نقش پیشنهادی',
+      render: (row) => <span className="text-[var(--tadbir-text-secondary)]">{row.roleTitle}</span>,
     },
     {
-      id: 'status',
-      label: 'وضعیت',
-      groupValue: (row) => row.status,
+      key: 'status',
+      header: 'وضعیت',
       render: (row) => {
         if (row.status === 'pending') return <OceanStatusBadge tone="warning" label="در انتظار پاسخ" />;
         if (row.status === 'accepted') return <OceanStatusBadge tone="success" label="پذیرفته‌شده" />;
@@ -137,26 +156,25 @@ export const OrganizationInvitationsPage: React.FC = () => {
       },
     },
     {
-      id: 'dates',
-      label: 'ارسال / انقضا',
-      hideInSimple: true,
+      key: 'dates',
+      header: 'ارسال / انقضا',
       render: (row) => (
-        <div className="text-[12px] text-[var(--ocean-ink-muted)]">
+        <div className="text-[12px] text-[var(--tadbir-text-muted)]">
           <p>ارسال: {row.sentAtJalali}</p>
           <p>انقضا: {row.expiresAtJalali}</p>
         </div>
       ),
     },
     {
-      id: 'actions',
-      label: 'اقدامات',
-      align: 'left',
+      key: 'actions',
+      header: 'اقدامات',
+      align: 'end',
       render: (row) => (
         <div className="flex items-center justify-end gap-1.5">
           {(row.status === 'pending' || row.status === 'expired') && (
             <OceanButton
               variant="secondary"
-              size="sm"
+              size="xs"
               icon={<RefreshCw className="w-3.5 h-3.5" />}
               onClick={() =>
                 runBackendAction({
@@ -172,8 +190,8 @@ export const OrganizationInvitationsPage: React.FC = () => {
           {row.status === 'pending' && (
             <OceanButton
               variant="ghost"
-              size="sm"
-              icon={<XCircle className="w-3.5 h-3.5 text-[#C03546]" />}
+              size="xs"
+              icon={<XCircle className="w-3.5 h-3.5 text-[var(--tadbir-error-fg)]" />}
               onClick={() => setRevokeTarget(row)}
             >
               لغو
@@ -186,24 +204,21 @@ export const OrganizationInvitationsPage: React.FC = () => {
 
   const activeCount = members.filter((m) => m.status === 'active').length;
   const pendingCount = invitations.filter((i) => i.status === 'pending').length;
+  const activeFilterCount = (statusFilter !== 'all' ? 1 : 0) + (roleFilter !== 'all' ? 1 : 0);
 
   return (
     <PageSurface className="space-y-6">
       <PageHeader
         eyebrow={`مدیریت سازمان · ${org.name}`}
         title="دعوت‌نامه‌های عضویت"
-        subtitle={`ظرفیت اعضای طرح فعلی: ${toPersianDigits(activeCount)} عضو فعال + ${toPersianDigits(pendingCount)} دعوت در انتظار از سقف ${toPersianDigits(memberLimit)} نفر.`}
+        subtitle={`ظرفیت اعضای طرح فعلی: ${toPersianDigits(activeCount)} عضو فعال و ${toPersianDigits(pendingCount)} دعوت در انتظار از سقف ${toPersianDigits(memberLimit)} نفر.`}
       />
-
-      {!isBackendConnected && (
-        <OceanBackendNotice endpoint={`POST /api/v1/organizations/${org.id}/invitations`} compact />
-      )}
 
       {/* Invitation Composer */}
       <OceanWidget className="space-y-4">
         <div className="flex items-center gap-2">
-          <MailPlus className="w-4 h-4 text-[var(--ocean-primary)]" />
-          <h2 className="text-[15px] font-bold text-[var(--ocean-ink)]">ارسال دعوت‌نامه جدید</h2>
+          <MailPlus className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+          <h2 className="text-[15px] font-bold text-[var(--tadbir-text-primary)]">ارسال دعوت‌نامه جدید</h2>
         </div>
 
         <form onSubmit={handleSendInvitation} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -248,20 +263,56 @@ export const OrganizationInvitationsPage: React.FC = () => {
         {validationError && (
           <div
             role="alert"
-            className="rounded-[12px] border border-[#F2C6CB] dark:border-rose-800/50 bg-[#FCEEEF] dark:bg-rose-950/35 px-3.5 py-2.5 text-[12.5px] text-[#A92B3A] dark:text-rose-200"
+            className="rounded-[12px] border border-[var(--tadbir-error-border)] bg-[var(--tadbir-error-bg)] px-3.5 py-2.5 text-[12.5px] text-[var(--tadbir-error-fg)]"
           >
             {validationError}
           </div>
         )}
       </OceanWidget>
 
-      <OceanDataTable
-        tableId={`org-invitations-${org.id}`}
-        rows={invitations}
+      <OceanFilterBar
+        searchValue={query}
+        onSearchChange={setQuery}
+        searchPlaceholder="جستجو بر اساس ایمیل یا نام دعوت‌کننده..."
+        activeFilterCount={activeFilterCount}
+        onResetFilters={() => {
+          setStatusFilter('all');
+          setRoleFilter('all');
+        }}
+        filterColumns={2}
+      >
+        <OceanField label="وضعیت دعوت‌نامه">
+          <OceanSelect
+            value={statusFilter}
+            onChange={(e) =>
+              setStatusFilter(e.target.value as 'all' | OrganizationInvitation['status'])
+            }
+            options={[
+              { value: 'all', label: 'همه وضعیت‌ها' },
+              { value: 'pending', label: 'در انتظار پاسخ' },
+              { value: 'accepted', label: 'پذیرفته‌شده' },
+              { value: 'expired', label: 'منقضی‌شده' },
+              { value: 'revoked', label: 'لغوشده' },
+            ]}
+          />
+        </OceanField>
+        <OceanField label="نقش پیشنهادی">
+          <OceanSelect
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            options={[
+              { value: 'all', label: 'همه نقش‌ها' },
+              ...assignableRoles.map((r) => ({ value: r.title, label: r.title })),
+            ]}
+          />
+        </OceanField>
+      </OceanFilterBar>
+
+      <OceanTable
+        data={filteredInvitations}
         columns={columns}
-        searchPlaceholder="جستجوی ایمیل دعوت‌شده..."
-        searchPredicate={(row, q) => row.email.toLowerCase().includes(q)}
-        emptyTitle="دعوت‌نامه‌ای ثبت نشده است"
+        keyExtractor={(row) => row.id}
+        emptyTitle="دعوت‌نامه‌ای یافت نشد"
         emptyDescription="برای افزودن همکاران جدید به این سازمان، از فرم بالای صفحه دعوت‌نامه ارسال کنید."
       />
 
@@ -275,6 +326,7 @@ export const OrganizationInvitationsPage: React.FC = () => {
             endpoint: `/api/v1/organizations/${org.id}/invitations/${revokeTarget.id}`,
             operationLabelFa: `لغو دعوت‌نامه ${revokeTarget.email}`,
           });
+          setRevokeTarget(null);
         }}
         danger
         title="تأیید لغو دعوت‌نامه"
@@ -292,7 +344,7 @@ export const OrganizationInvitationsPage: React.FC = () => {
 export const InvitationAcceptPage: React.FC = () => {
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
-  const { orgInvitations, organizations, isBackendConnected, runBackendAction } = useTadbir();
+  const { orgInvitations, organizations, runBackendAction } = useTadbir();
 
   const matched = orgInvitations.find((i) => i.tokenPreview === token);
   const org = matched ? organizations.find((o) => o.id === matched.organizationId) : null;
@@ -302,26 +354,22 @@ export const InvitationAcceptPage: React.FC = () => {
       <PageHeader
         eyebrow="پذیرش دعوت‌نامه سازمانی"
         title="بررسی و تأیید دعوت به سازمان"
-        subtitle="اعتبارسنجی نهایی توکن دعوت‌نامه و ثبت عضویت منحصراً توسط سرور بک‌اند انجام می‌شود."
+        subtitle="جزئیات دعوت‌نامه ارسالی را بررسی کرده و عضویت خود در سازمان را تأیید کنید."
       />
-
-      {!isBackendConnected && (
-        <OceanBackendNotice endpoint={`POST /api/v1/invitations/${token ?? ':token'}/accept`} compact />
-      )}
 
       {!matched ? (
         <OceanPanel className="space-y-2">
-          <p className="text-[14px] font-semibold text-[var(--ocean-ink)]">
-            اطلاعات دعوت‌نامه در داده‌های مرجع محلی یافت نشد
+          <p className="text-[14px] font-semibold text-[var(--tadbir-text-primary)]">
+            اطلاعات دعوت‌نامه یافت نشد یا منقضی شده است
           </p>
-          <p className="text-[12.5px] text-[var(--ocean-ink-muted)]">
-            شناسه توکن: <code dir="ltr" className="font-mono">{token}</code>. در محیط متصل به سرور، اعتبار توکن بررسی و وضعیت منقضی یا معتبر بودن نمایش داده می‌شود.
+          <p className="text-[12.5px] text-[var(--tadbir-text-muted)]">
+            از مدیر سازمان بخواهید لینک دعوت جدیدی برای شما ارسال کند.
           </p>
         </OceanPanel>
       ) : (
         <OceanWidget className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[16px] font-bold text-[var(--ocean-ink)]">
+            <h2 className="text-[16px] font-bold text-[var(--tadbir-text-primary)]">
               دعوت به {org?.name ?? 'سازمان'}
             </h2>
             <OceanStatusBadge
@@ -329,7 +377,7 @@ export const InvitationAcceptPage: React.FC = () => {
               label={matched.status === 'pending' ? 'در انتظار پذیرش' : 'منقضی‌شده'}
             />
           </div>
-          <div className="space-y-1.5 text-[13px] text-[var(--ocean-ink-secondary)]">
+          <div className="space-y-1.5 text-[13px] text-[var(--tadbir-text-secondary)]">
             <p>نشانی ایمیل دعوت‌شده: <span dir="ltr" className="font-mono">{matched.email}</span></p>
             <p>نقش پیشنهادی: {matched.roleTitle}</p>
             <p>تاریخ انقضا: {matched.expiresAtJalali}</p>
@@ -337,6 +385,7 @@ export const InvitationAcceptPage: React.FC = () => {
           <div className="flex items-center gap-2 pt-2">
             <OceanButton
               variant="primary"
+              size="sm"
               icon={<CheckCircle2 className="w-4 h-4" />}
               disabled={matched.status !== 'pending'}
               onClick={() =>
@@ -349,7 +398,7 @@ export const InvitationAcceptPage: React.FC = () => {
             >
               پذیرش عضویت در سازمان
             </OceanButton>
-            <OceanButton variant="secondary" onClick={() => navigate('/organizations')}>
+            <OceanButton variant="secondary" size="sm" onClick={() => navigate('/organizations')}>
               بازگشت به سازمان‌ها
             </OceanButton>
           </div>

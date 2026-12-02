@@ -58,13 +58,13 @@ export function ToggleSwitch({
 
   return (
     <div
-      className={`inline-flex items-start gap-2.5 select-none ${
+      className={`inline-flex ${description ? 'items-start' : 'items-center'} gap-2.5 select-none ${
         disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
       } ${className}`}
       onClick={() => !disabled && onChange(!checked)}
     >
       <span
-        className="mt-0.5"
+        className={`inline-flex items-center shrink-0 ${description ? 'mt-[1px]' : ''}`}
         onClick={(e) => {
           e.stopPropagation();
         }}

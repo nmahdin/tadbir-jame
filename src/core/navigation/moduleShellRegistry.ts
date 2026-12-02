@@ -1210,7 +1210,8 @@ const LOCAL_MODULE_SPECS: Record<string, LocalModuleSpec> = {
           { label: 'کارکنان و پرونده‌ها', to: '/hrm/employees', end: true },
           { label: 'ساختار سازمانی و سمت‌ها', to: '/hrm/organization', end: true },
           { label: 'جذب و استخدام', to: '/hrm/recruitment', end: true },
-          { label: 'قراردادها و چرخه همکاری', to: '/hrm/contracts', end: true },
+          { label: 'آغاز و خاتمه همکاری', to: '/hrm/lifecycle', end: true },
+          { label: 'قراردادها و سوابق', to: '/hrm/contracts', end: true },
         ],
       },
       {

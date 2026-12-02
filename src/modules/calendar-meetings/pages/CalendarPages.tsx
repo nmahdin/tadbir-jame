@@ -225,9 +225,7 @@ export const CalendarOverviewPage: React.FC = () => {
     <PageSurface>
       <CalendarNavHeader
         title="تقویم جامع فضای کاری"
-        subtitle={`منطقه زمانی فعال: ${cm.calSettings.defaultTimezone} · ساعت شبیه‌ساز یادآور: ${toPersianDigits(
-          formatInstantInTimezone(cm.calSettings.demoClockIso, cm.calSettings.defaultTimezone).display
-        )}`}
+        subtitle={`منطقه زمانی فعال: ${cm.calSettings.defaultTimezone}`}
         simulatedRole={cm.simulatedRole}
         onChangeRole={cm.setSimulatedRole}
         actions={
@@ -730,18 +728,8 @@ export const CalendarOverviewPage: React.FC = () => {
           </OceanPanel>
 
           <OceanPanel
-            title="یادآورها و ساعت شبیه‌ساز"
-            subtitle="پردازش قطعی یادآورهای سررسیدشده در محیط محلی"
-            actions={
-              <OceanButton
-                size="xs"
-                variant="secondary"
-                icon={<FastForward className="w-3.5 h-3.5" />}
-                onClick={() => cm.advanceDemoClockAndProcessReminders(24)}
-              >
-                +۲۴ ساعت
-              </OceanButton>
-            }
+            title="یادآورهای فعال"
+            subtitle="یادآورهای زمان‌بندی‌شده و موعدرسیده تقویم"
           >
             <div className="space-y-2">
               {cm.reminders.filter((r) => r.status === 'pending' || r.status === 'triggered').length === 0 ? (
@@ -1116,7 +1104,7 @@ export const TeamPlanningPage: React.FC = () => {
     <PageSurface>
       <CalendarNavHeader
         title="برنامه‌ریزی تیم، ساعات کاری و موتور تشخیص تداخل"
-        subtitle="ارزیابی هم‌زمان تداخل نیمه‌باز [شروع، پایان)، ساعات کاری، تعطیلات، مرخصی‌های تأییدشده HRM و منابع"
+        subtitle="ارزیابی هم‌زمان تداخل نیمه‌باز [شروع، پایان)، ساعات کاری، تعطیلات، مرخصی‌های تأییدشده منابع انسانی و منابع"
         simulatedRole={cm.simulatedRole}
         onChangeRole={cm.setSimulatedRole}
       />
@@ -1661,8 +1649,8 @@ export const CalendarAdminPage: React.FC = () => {
   return (
     <PageSurface>
       <CalendarNavHeader
-        title="تنظیمات تقویم، ورود/خروج ICS و وضعیت مهاجرت v11"
-        subtitle="پیکربندی منطقه زمانی و سیاست تغییر ساعت تابستانی (DST)، ورود ایمن داده و گزارش ممیزی"
+        title="تنظیمات تقویم، ورود و خروجی و وضعیت انتقال داده‌ها"
+        subtitle="پیکربندی منطقه زمانی و سیاست تغییر ساعت تابستانی، ورود ایمن داده و گزارش ممیزی"
         simulatedRole={cm.simulatedRole}
         onChangeRole={cm.setSimulatedRole}
       />

@@ -22,7 +22,6 @@ import {
   type OceanStatusTone,
 } from './OceanPrimitives';
 import {
-  OceanDrawer,
   OceanEmptyState,
   OceanForbiddenState,
   OceanSkeleton,
@@ -528,95 +527,43 @@ export const OceanProgressiveFilters: React.FC<{
   activeCount?: number;
   onResetFilters?: () => void;
   title?: string;
-}> = ({ children, activeCount = 0, onResetFilters, title = 'فیلترهای پیشرفته' }) => {
-  const [desktopOpen, setDesktopOpen] = useState(activeCount > 0);
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+}> = ({ children, activeCount = 0, onResetFilters, title = 'فیلترها' }) => {
+  const [open, setOpen] = useState(activeCount > 0);
 
   return (
     <>
-      {/* Desktop progressive toggle */}
-      <div className="hidden sm:inline-flex items-center">
+      <div className="inline-flex items-center gap-2 shrink-0">
         <OceanButton
-          variant={desktopOpen || activeCount > 0 ? 'subtle' : 'secondary'}
+          variant={open || activeCount > 0 ? 'subtle' : 'secondary'}
           size="sm"
           icon={<SlidersHorizontal className="w-3.5 h-3.5" />}
-          aria-expanded={desktopOpen}
-          onClick={() => setDesktopOpen((v) => !v)}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
         >
-          <span>فیلترها</span>
+          <span>{title === 'فیلترهای پیشرفته' ? 'فیلترها' : title}</span>
           {activeCount > 0 && (
-            <span className="tabular-nums font-semibold text-[var(--tadbir-primary-text)]">
-              ({toPersianDigits(activeCount)})
+            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-[6px] bg-[var(--tadbir-primary)] text-[var(--tadbir-primary-fg)] text-[10.5px] font-bold tabular-nums">
+              {toPersianDigits(activeCount)}
             </span>
           )}
         </OceanButton>
+        {activeCount > 0 && onResetFilters && (
+          <OceanButton
+            variant="ghost"
+            size="sm"
+            icon={<RotateCcw className="w-3.5 h-3.5" />}
+            onClick={onResetFilters}
+          >
+            پاک‌سازی
+          </OceanButton>
+        )}
       </div>
 
-      {/* Mobile drawer trigger */}
-      <div className="sm:hidden inline-flex items-center">
-        <OceanButton
-          variant={activeCount > 0 ? 'subtle' : 'secondary'}
-          size="sm"
-          icon={<SlidersHorizontal className="w-3.5 h-3.5" />}
-          aria-expanded={mobileDrawerOpen}
-          onClick={() => setMobileDrawerOpen(true)}
-        >
-          <span>فیلترها</span>
-          {activeCount > 0 && (
-            <span className="tabular-nums font-semibold">({toPersianDigits(activeCount)})</span>
-          )}
-        </OceanButton>
-      </div>
-
-      {/* Desktop expandable tray */}
-      {desktopOpen && (
-        <div className="hidden sm:flex basis-full flex-wrap items-center gap-2.5 pt-2.5 mt-1 border-t border-[var(--tadbir-border-subtle)]">
+      {open && (
+        <div className="basis-full flex flex-wrap items-end gap-2.5 pt-3 mt-1.5 border-t border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface-subtle)]/40 rounded-[12px] p-3">
           {children}
-          {activeCount > 0 && onResetFilters && (
-            <OceanButton
-              variant="ghost"
-              size="sm"
-              icon={<RotateCcw className="w-3.5 h-3.5" />}
-              onClick={onResetFilters}
-            >
-              بازنشانی فیلترها
-            </OceanButton>
-          )}
         </div>
       )}
-
-      {/* Mobile bottom/slide-over filter drawer */}
-      <OceanDrawer
-        open={mobileDrawerOpen}
-        onClose={() => setMobileDrawerOpen(false)}
-        title={title}
-        subtitle="فیلترهای فعال فقط روی نمای فعلی اعمال می‌شوند"
-        footer={
-          <>
-            {onResetFilters && (
-              <OceanButton
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  onResetFilters();
-                  setMobileDrawerOpen(false);
-                }}
-              >
-                پاک کردن فیلترها
-              </OceanButton>
-            )}
-            <OceanButton
-              variant="primary"
-              size="sm"
-              onClick={() => setMobileDrawerOpen(false)}
-            >
-              بستن و مشاهده نتایج
-            </OceanButton>
-          </>
-        }
-      >
-        <div className="space-y-3 flex flex-col">{children}</div>
-      </OceanDrawer>
     </>
   );
 };
@@ -677,14 +624,6 @@ export const OceanPaginationFooter: React.FC<{
               ·
             </span>
             <span className="text-[var(--tadbir-text-primary)] font-medium">{footerSummary}</span>
-          </>
-        )}
-        {densityLabel && (
-          <>
-            <span aria-hidden="true" className="text-[var(--tadbir-border-strong)]">
-              ·
-            </span>
-            <span>چگالی: {densityLabel}</span>
           </>
         )}
       </div>

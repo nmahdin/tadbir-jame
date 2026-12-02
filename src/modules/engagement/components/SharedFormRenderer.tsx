@@ -506,14 +506,14 @@ export const SharedFormRenderer: React.FC<SharedFormRendererProps> = ({
 
       case 'consent':
         return (
-          <label className="flex items-start gap-2.5 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={Boolean(val)}
               onChange={(e) => setValue(field.id, e.target.checked)}
-              className="mt-1 w-4 h-4 rounded accent-[#2563EB] cursor-pointer"
+              className="m-0 w-4 h-4 rounded accent-[#2563EB] cursor-pointer shrink-0"
             />
-            <span className="text-[13px] text-[var(--ocean-ink)] leading-relaxed">
+            <span className="text-[13px] text-[var(--ocean-ink)] leading-snug">
               {field.label}
             </span>
           </label>

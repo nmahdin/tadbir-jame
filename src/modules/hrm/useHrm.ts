@@ -886,6 +886,69 @@ export function useHrm() {
     [activeWorkspaceId, updateRepo]
   );
 
+  const updateJobOpening = useCallback(
+    (
+      openingId: string,
+      patch: Partial<
+        Pick<
+          JobOpening,
+          | 'title'
+          | 'departmentId'
+          | 'positionId'
+          | 'hiringManagerEmployeeId'
+          | 'employmentType'
+          | 'workMode'
+          | 'locationLabel'
+          | 'headcountTarget'
+          | 'status'
+          | 'description'
+          | 'requirements'
+          | 'closesAt'
+        >
+      >
+    ): MutationOutcome => {
+      const existing = jobOpenings.find((o) => o.id === openingId);
+      if (!existing) return { ok: false, message: 'موقعیت شغلی یافت نشد.' };
+      if (patch.title !== undefined && !patch.title.trim()) {
+        return { ok: false, message: 'عنوان موقعیت شغلی الزامی است.' };
+      }
+      const now = todayIso();
+      updateRepo((prev) => ({
+        ...prev,
+        hrmJobOpenings: prev.hrmJobOpenings.map((o) =>
+          o.id === openingId && o.workspaceId === activeWorkspaceId
+            ? {
+                ...o,
+                ...patch,
+                title: patch.title !== undefined ? patch.title.trim() : o.title,
+                locationLabel:
+                  patch.locationLabel !== undefined ? patch.locationLabel.trim() : o.locationLabel,
+                description:
+                  patch.description !== undefined ? patch.description.trim() : o.description,
+                headcountTarget:
+                  patch.headcountTarget !== undefined
+                    ? Math.max(1, patch.headcountTarget)
+                    : o.headcountTarget,
+                updatedAt: now,
+              }
+            : o
+        ),
+        hrmActivityHistory: [
+          buildActivity(
+            'recruitment',
+            openingId,
+            'job_opening_updated',
+            `اطلاعات موقعیت شغلی «${patch.title?.trim() || existing.title}» ویرایش شد.`
+          ),
+          ...prev.hrmActivityHistory,
+        ],
+      }));
+      pushToast({ title: 'تغییرات موقعیت شغلی ذخیره شد.', tone: 'success' });
+      return { ok: true, message: 'تغییرات موقعیت شغلی ذخیره شد.', id: openingId };
+    },
+    [jobOpenings, activeWorkspaceId, updateRepo, buildActivity, pushToast]
+  );
+
   const addCandidateApplication = useCallback(
     (input: {
       jobOpeningId: string;
@@ -1341,6 +1404,64 @@ export function useHrm() {
       return { ok: true, message: 'قرارداد ثبت شد.', id };
     },
     [activeWorkspaceId, contracts.length, employees, updateRepo, buildActivity, pushToast]
+  );
+
+  const updateContract = useCallback(
+    (
+      contractId: string,
+      patch: Partial<
+        Pick<
+          EmploymentContract,
+          | 'title'
+          | 'employmentType'
+          | 'startDate'
+          | 'endDate'
+          | 'probationDays'
+          | 'weeklyHours'
+          | 'workLocationLabel'
+          | 'fictionalCompensationSummary'
+          | 'acknowledgementNote'
+        >
+      >
+    ): MutationOutcome => {
+      const existing = contracts.find((c) => c.id === contractId);
+      if (!existing) return { ok: false, message: 'قرارداد یافت نشد.' };
+      if (patch.title !== undefined && !patch.title.trim()) {
+        return { ok: false, message: 'عنوان قرارداد الزامی است.' };
+      }
+      const now = todayIso();
+      updateRepo((prev) => ({
+        ...prev,
+        hrmContracts: prev.hrmContracts.map((c) =>
+          c.id === contractId && c.workspaceId === activeWorkspaceId
+            ? {
+                ...c,
+                ...patch,
+                title: patch.title !== undefined ? patch.title.trim() : c.title,
+                weeklyHours:
+                  patch.weeklyHours !== undefined ? Math.max(1, patch.weeklyHours) : c.weeklyHours,
+                probationDays:
+                  patch.probationDays !== undefined
+                    ? Math.max(0, patch.probationDays)
+                    : c.probationDays,
+                updatedAt: now,
+              }
+            : c
+        ),
+        hrmActivityHistory: [
+          buildActivity(
+            'contract',
+            contractId,
+            'contract_updated',
+            `مفاد قرارداد ${existing.contractNumber} («${patch.title?.trim() || existing.title}») ویرایش شد.`
+          ),
+          ...prev.hrmActivityHistory,
+        ],
+      }));
+      pushToast({ title: `قرارداد «${patch.title?.trim() || existing.title}» ذخیره شد.`, tone: 'success' });
+      return { ok: true, message: 'تغییرات قرارداد ذخیره شد.', id: contractId };
+    },
+    [contracts, activeWorkspaceId, updateRepo, buildActivity, pushToast]
   );
 
   const transitionContractStatus = useCallback(
@@ -2234,6 +2355,7 @@ export function useHrm() {
     archiveDepartment,
     createJobPosition,
     createJobOpening,
+    updateJobOpening,
     updateJobOpeningStatus,
     addCandidateApplication,
     updateApplicationStage,
@@ -2242,6 +2364,7 @@ export function useHrm() {
     toggleProcessStep,
     completeOffboardingAndTerminate,
     createOrRenewContract,
+    updateContract,
     transitionContractStatus,
     assignScheduleToEmployee,
     recordAttendance,

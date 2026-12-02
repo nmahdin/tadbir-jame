@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   CalendarPlus,
   CheckCircle2,
   ClipboardList,
   Copy,
+  Layers,
   Link2,
   MapPin,
   Plus,
@@ -56,6 +58,7 @@ const FORMAT_LABELS: Record<EventRecord['format'], string> = {
 };
 
 export const EventsModulePage: React.FC = () => {
+  const navigate = useNavigate();
   const { pushToast } = useTadbir();
   const {
     repo,
@@ -296,14 +299,23 @@ export const EventsModulePage: React.FC = () => {
         title="رویدادها، نشست‌ها، ظرفیت و حضور و غیاب"
         subtitle="مدل‌سازی مستقل وضعیت چرخه حیات رویداد از وضعیت باز/بسته بودن ثبت‌نام، مدیریت نشست‌های متعدد، ارتقای صف انتظار، ثبت دقیق حضور و غیاب و نظرسنجی پس از رویداد."
         actions={
-          <OceanButton
-            variant="primary"
-            icon={<CalendarPlus className="w-4 h-4" />}
-            disabled={!canManageRole}
-            onClick={() => setCreateOpen(true)}
-          >
-            ایجاد رویداد جدید
-          </OceanButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <OceanButton
+              variant="secondary"
+              icon={<Layers className="w-4 h-4" />}
+              onClick={() => navigate('/programs')}
+            >
+              میز یکپارچه برنامه‌ها
+            </OceanButton>
+            <OceanButton
+              variant="primary"
+              icon={<CalendarPlus className="w-4 h-4" />}
+              disabled={!canManageRole}
+              onClick={() => setCreateOpen(true)}
+            >
+              ایجاد رویداد جدید
+            </OceanButton>
+          </div>
         }
       />
 

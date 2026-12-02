@@ -857,23 +857,25 @@ export const CrmAdminSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) => {
         </div>
       )}
 
-      {/* Sub-tab 3: CRM Functional Permissions Matrix (Local Simulator) */}
+      {/* Sub-tab 3: CRM Functional Permissions Matrix */}
       {subTab === 'permissions' && (
         <OceanPanel className="p-4 space-y-4">
-          <div className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/50 dark:bg-amber-950/20 px-4 py-2.5 text-[12px] text-amber-800 dark:text-amber-200">
-            <strong>شفافیت امنیتی نمونه اولیه محلی:</strong> این ماتریس دسترسی صرفاً برای شبیه‌سازی مجوزهای نقش‌های فضای کاری در مرورگر (بر اساس نقش نمایشی فعلی: <strong>{v2.demoRole}</strong>) است و جایگزین کنترل دسترسی سمت سرور در نسخه تولیدی نیست.
+          <div className="space-y-1">
+            <h4 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)]">
+              ماتریس دسترسی نقش‌های فضای کاری در بخش ارتباط با مشتریان
+            </h4>
+            <p className="text-[12px] text-[var(--tadbir-text-muted)]">
+              تعیین سطح مجوز هر نقش برای مشاهده، ویرایش، تأیید پیشنهادهای فروش و مدیریت تنظیمات.
+            </p>
           </div>
-          <div className="overflow-x-auto rounded-xl border border-[var(--ocean-border-subtle)]">
+          <div className="overflow-x-auto rounded-xl border border-[var(--tadbir-border-subtle)]">
             <table className="w-full text-[12px] text-right">
-              <thead className="bg-[var(--ocean-surface-muted)] text-[var(--ocean-ink-muted)]">
+              <thead className="bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-text-muted)]">
                 <tr>
-                  <th className="px-3 py-2 font-semibold">مجوز عملیاتی CRM</th>
+                  <th className="px-3 py-2.5 font-semibold">مجوز عملیاتی</th>
                   {v2.permissionRoles.map((role) => (
-                    <th key={role.id} className="px-3 py-2 font-semibold text-center">
+                    <th key={role.id} className="px-3 py-2.5 font-semibold text-center">
                       {role.roleLabelFa}
-                      {role.roleKey === v2.demoRole && (
-                        <span className="block text-[10px] text-[#2563EB]">(نقش فعال)</span>
-                      )}
                     </th>
                   ))}
                 </tr>

@@ -713,6 +713,15 @@ export const WORK_MODE_LABELS: Record<WorkMode, string> = {
   remote: 'دورکار',
 };
 
+export const JOB_OPENING_STATUS_LABELS: Record<JobOpeningStatus, string> = {
+  draft: 'پیش‌نویس',
+  open: 'باز (در حال جذب)',
+  paused: 'متوقف موقت',
+  filled: 'تکمیل ظرفیت',
+  closed: 'بسته‌شده',
+  archived: 'بایگانی‌شده',
+};
+
 export const APPLICATION_STAGE_LABELS: Record<ApplicationStage, string> = {
   applied: 'درخواست ثبت‌شده',
   screening: 'غربالگری اولیه',

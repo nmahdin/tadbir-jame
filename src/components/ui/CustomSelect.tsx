@@ -51,9 +51,9 @@ export interface CustomSelectProps {
 
 const TRIGGER_SIZE_CLASSES: Record<CustomSelectSize, string> = {
   xs: 'h-8 ps-2.5 pe-8 text-[12px] rounded-[10px]',
-  sm: 'h-9 ps-3 pe-9 text-[13px] rounded-[12px]',
-  md: 'h-10 ps-3.5 pe-9 text-[14px] rounded-[14px]',
-  lg: 'h-11 ps-4 pe-10 text-[14px] rounded-[14px]',
+  sm: 'h-9 ps-3 pe-9 text-[13px] rounded-[10px]',
+  md: 'h-10 ps-3.5 pe-9 text-[14px] rounded-[12px]',
+  lg: 'h-11 ps-4 pe-10 text-[14px] rounded-[12px]',
 };
 
 const TRIGGER_CLEARABLE_PADDING: Record<CustomSelectSize, string> = {
@@ -422,25 +422,38 @@ export function CustomSelect({
                             if (!opt.disabled) setHighlightIdx(idx);
                           }}
                           onClick={() => handleSelect(opt)}
+                          style={
+                            isSelected
+                              ? {
+                                  backgroundImage:
+                                    'linear-gradient(270deg, var(--tadbir-accent-from), var(--tadbir-accent-to))',
+                                  boxShadow: '0 2px 8px -2px var(--tadbir-accent-shadow)',
+                                }
+                              : undefined
+                          }
                           className={`w-full text-start px-3 py-2 rounded-[10px] flex items-center justify-between gap-2 transition-all duration-[120ms] motion-reduce:transition-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                             isSelected
-                              ? 'bg-white/92 dark:bg-slate-800/92 text-[var(--tadbir-primary-text)] font-semibold shadow-[0_2px_8px_-4px_rgba(15,23,42,0.12)] ring-1 ring-[var(--tadbir-primary-border)]/75'
+                              ? 'text-white font-semibold'
                               : isHighlighted
-                                ? 'bg-white/75 dark:bg-white/10 text-[var(--tadbir-text-primary)]'
-                                : 'text-[var(--tadbir-text-secondary)] hover:bg-white/75 dark:hover:bg-white/10 hover:text-[var(--tadbir-text-primary)]'
+                                ? 'bg-[var(--tadbir-accent-wash)] text-[var(--tadbir-text-primary)]'
+                                : 'text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-accent-wash)] hover:text-[var(--tadbir-text-primary)]'
                           }`}
                         >
                           <div className="min-w-0 flex-1">
                             <p className="text-[13px] leading-snug break-words">{opt.label}</p>
                             {opt.description && (
-                              <p className="text-[11.5px] text-[var(--tadbir-text-muted)] leading-snug mt-0.5 break-words">
+                              <p
+                                className={`text-[11.5px] leading-snug mt-0.5 break-words ${
+                                  isSelected ? 'text-white/80' : 'text-[var(--tadbir-text-muted)]'
+                                }`}
+                              >
                                 {opt.description}
                               </p>
                             )}
                           </div>
                           {isSelected && (
                             <Check
-                              className="w-4 h-4 text-[var(--tadbir-primary-text)] shrink-0"
+                              className="w-4 h-4 text-white shrink-0"
                               aria-hidden="true"
                             />
                           )}

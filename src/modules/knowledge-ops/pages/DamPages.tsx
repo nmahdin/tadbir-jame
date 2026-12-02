@@ -21,6 +21,7 @@ import {
   OceanStatusBadge,
   PageSurface,
 } from '../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import { KnowledgeModuleHeader } from '../components/KnowledgeNavHeaders';
 import { KO_DEMO_VIEWERS, useKnowledgeOps } from '../useKnowledgeOps';
@@ -39,6 +40,8 @@ export const DamLibraryPage: React.FC = () => {
   const [showRegister, setShowRegister] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
 
   // New Asset Form
   const [title, setTitle] = useState('');
@@ -56,10 +59,12 @@ export const DamLibraryPage: React.FC = () => {
 
   const filteredAssets = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    return ko.assets.filter(
-      (a) => !q || `${a.title} ${a.assetCode} ${a.fileExtension ?? ''}`.toLowerCase().includes(q)
-    );
-  }, [ko.assets, searchTerm]);
+    return ko.assets.filter((a) => {
+      if (typeFilter !== 'all' && a.assetType !== typeFilter) return false;
+      if (statusFilter !== 'all' && a.status !== statusFilter) return false;
+      return !q || `${a.title} ${a.assetCode} ${a.fileExtension ?? ''}`.toLowerCase().includes(q);
+    });
+  }, [ko.assets, searchTerm, typeFilter, statusFilter]);
 
   const activeVersions = useMemo(
     () =>
@@ -117,7 +122,7 @@ export const DamLibraryPage: React.FC = () => {
     <PageSurface>
       <KnowledgeModuleHeader
         domain="dam"
-        title="مدیریت دارایی دیجیتال (DAM 2.0)"
+        title="مدیریت دارایی دیجیتال"
         subtitle="فهرست متادیتای دارایی‌ها، نسخه‌بندی، حقوق مصرف و کنترل ایمن حذف بر اساس نقشه مصرف بین‌ماژولی"
         actions={
           <Button variant="primary" size="sm" onClick={() => setShowRegister((v) => !v)}>
@@ -215,11 +220,38 @@ export const DamLibraryPage: React.FC = () => {
         <div className="lg:col-span-5">
           <OceanPanel title="کتابخانه دارایی‌ها">
             <div className="space-y-3">
-              <OceanInput
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="جستجو در نام، کد یا فایل دارایی..."
-              />
+              <OceanFilterBar
+                searchValue={searchTerm}
+                onSearchChange={setSearchTerm}
+                searchPlaceholder="جستجو در نام، کد یا فایل دارایی..."
+                activeFilterCount={(typeFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0)}
+                onResetFilters={() => {
+                  setTypeFilter('all');
+                  setStatusFilter('all');
+                }}
+                filterColumns={2}
+              >
+                <OceanField label="نوع دارایی">
+                  <CustomSelect
+                    value={typeFilter}
+                    onChange={setTypeFilter}
+                    options={[
+                      { value: 'all', label: 'همه انواع' },
+                      ...Object.entries(ASSET_TYPE_LABELS).map(([value, label]) => ({ value, label })),
+                    ]}
+                  />
+                </OceanField>
+                <OceanField label="وضعیت دارایی">
+                  <CustomSelect
+                    value={statusFilter}
+                    onChange={setStatusFilter}
+                    options={[
+                      { value: 'all', label: 'همه وضعیت‌ها' },
+                      ...Object.entries(ASSET_STATUS_LABELS).map(([value, label]) => ({ value, label })),
+                    ]}
+                  />
+                </OceanField>
+              </OceanFilterBar>
               <div className="space-y-2 max-h-[520px] overflow-y-auto">
                 {filteredAssets.map((asset) => {
                   const ev = ko.getAssetRightsEval(asset);

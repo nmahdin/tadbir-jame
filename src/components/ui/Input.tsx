@@ -12,9 +12,9 @@ export type ControlSize = 'xs' | 'sm' | 'md' | 'lg';
 
 const CONTROL_SIZE_CLASS: Record<ControlSize, string> = {
   xs: 'h-8 px-2.5 text-[12px] rounded-[10px]',
-  sm: 'h-9 px-3 text-[13px] rounded-[12px]',
-  md: 'h-10 px-3.5 text-[14px] rounded-[14px]',
-  lg: 'h-11 px-4 text-[14px] rounded-[14px]',
+  sm: 'h-9 px-3 text-[13px] rounded-[10px]',
+  md: 'h-10 px-3.5 text-[14px] rounded-[12px]',
+  lg: 'h-11 px-4 text-[14px] rounded-[12px]',
 };
 
 const BASE_CONTROL_STYLE =
@@ -476,7 +476,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     <textarea
       ref={ref}
       aria-invalid={ariaInvalid ?? (hasError || undefined)}
-      className={`${BASE_CONTROL_STYLE} px-3.5 py-2.5 text-[14px] rounded-[14px] min-h-[88px] resize-y leading-relaxed ${
+      className={`${BASE_CONTROL_STYLE} px-3.5 py-2.5 text-[14px] rounded-[12px] min-h-[88px] resize-y leading-relaxed ${
         hasError ? ERROR_CONTROL_STYLE : ''
       } ${className}`}
       {...rest}

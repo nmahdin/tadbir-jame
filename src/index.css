@@ -833,8 +833,10 @@
 }
 
 .ocean-btn-secondary:active {
-  transform: scale(0.975);
-  background-color: var(--tadbir-surface-selected);
+  transform: scale(0.98);
+  background-color: var(--tadbir-surface);
+  border-color: rgba(148, 163, 184, 0.36);
+  box-shadow: none;
 }
 
 .dark .ocean-btn-secondary {
@@ -848,6 +850,13 @@
   background-color: rgba(30, 41, 59, 0.92);
   color: var(--tadbir-primary-text);
   border-color: var(--tadbir-primary-border);
+}
+
+.dark .ocean-btn-secondary:active {
+  transform: scale(0.98);
+  background-color: rgba(30, 41, 59, 0.88);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
 }
 
 .sidebar-nav-active,
@@ -914,15 +923,15 @@
 
 .woodsy-skeleton,
 .ocean-skeleton {
-  background: linear-gradient(90deg, #E8EEF9 25%, #F4F7FE 50%, #E8EEF9 75%);
-  background-size: 200% 100%;
-  animation: woodsy-shimmer 1.5s infinite ease-in-out;
+  background: linear-gradient(90deg, rgba(226, 232, 240, 0.72) 25%, rgba(248, 250, 252, 0.96) 50%, rgba(226, 232, 240, 0.72) 75%);
+  background-size: 220% 100%;
+  animation: woodsy-shimmer 1.65s infinite ease-in-out;
 }
 
 .dark .woodsy-skeleton,
 .dark .ocean-skeleton {
-  background: linear-gradient(90deg, #16223D 25%, #1E2E52 50%, #16223D 75%);
-  background-size: 200% 100%;
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.78) 25%, rgba(51, 65, 85, 0.85) 50%, rgba(30, 41, 59, 0.78) 75%);
+  background-size: 220% 100%;
 }
 
 .print-only {

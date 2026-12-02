@@ -478,3 +478,130 @@ export interface ApiActionResult<T = unknown> {
   method?: string;
   data?: T;
 }
+
+export interface PlatformUserRecord {
+  id: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  jobTitle?: string;
+  roleLabel?: string;
+  status: 'active' | 'suspended';
+  mfaEnabled: boolean;
+  organizationsCount: number;
+  personalPlan: string;
+  lastLoginJalali: string;
+  createdAtJalali?: string;
+}
+
+export interface PlatformSettings {
+  platformName: string;
+  supportEmail: string;
+  supportPhone: string;
+  defaultLocale: 'fa-IR' | 'en-US';
+  defaultTimezone: string;
+  allowSelfSignup: boolean;
+  requireEmailVerification: boolean;
+  defaultPersonalPlanCode: string;
+  requireAdminMfa: boolean;
+  stepUpSessionMinutes: number;
+  sessionIdleTimeoutMinutes: number;
+  defaultVatPercent: number;
+  invoicePrefix: string;
+  maintenanceModeEnabled: boolean;
+  maintenanceMessage: string;
+}
+
+export type PlatformSystemPageCategory = 'public' | 'auth' | 'legal' | 'status' | 'help';
+export type PlatformSystemPageStatus = 'published' | 'draft' | 'archived';
+
+export interface PlatformSystemPage {
+  id: string;
+  title: string;
+  slug: string;
+  routePath: string;
+  category: PlatformSystemPageCategory;
+  status: PlatformSystemPageStatus;
+  seoTitle: string;
+  seoDescription: string;
+  heroHeadline: string;
+  heroSubheadline: string;
+  bodyContent: string;
+  showAnnouncementBar: boolean;
+  showPricingWidget: boolean;
+  showFaqSection: boolean;
+  showSupportCta: boolean;
+  updatedAtJalali: string;
+  updatedBy: string;
+}
+
+export type PlatformCmsContentType =
+  | 'article'
+  | 'guide'
+  | 'faq'
+  | 'release_note'
+  | 'announcement';
+export type PlatformCmsContentStatus = 'published' | 'draft' | 'scheduled';
+export type PlatformCmsAudience = 'all' | 'organizations' | 'personal' | 'admins';
+
+export interface PlatformCmsItem {
+  id: string;
+  title: string;
+  slug: string;
+  contentType: PlatformCmsContentType;
+  status: PlatformCmsContentStatus;
+  audience: PlatformCmsAudience;
+  summary: string;
+  body: string;
+  featured: boolean;
+  publishedAtJalali: string;
+  updatedAtJalali: string;
+  authorName: string;
+  viewsCount: number;
+}
+
+export interface PlatformPagesGlobalConfig {
+  siteTagline: string;
+  brandPrimaryLabel: string;
+  footerCopyrightText: string;
+  headerAnnouncementEnabled: boolean;
+  headerAnnouncementText: string;
+  headerAnnouncementLink: string;
+  showPublicStatusLink: boolean;
+  showPricingInPublicNav: boolean;
+  enableHelpCenterSearch: boolean;
+  defaultSeoTitleSuffix: string;
+  defaultOgDescription: string;
+  supportPortalUrl: string;
+}
+
+export type PlatformModuleStatus = 'active' | 'maintenance' | 'disabled';
+
+export interface PlatformModuleGovernanceRecord {
+  moduleKey: string;
+  status: PlatformModuleStatus;
+  isBeta: boolean;
+  defaultEnabledForNewWorkspaces: boolean;
+  minPlanTier: 'free' | 'starter' | 'growth' | 'enterprise';
+  maxStorageMbPerWorkspace: number;
+  rateLimitPerMinute: number;
+  usedStorageMb: number;
+  monthlyApiCalls: number;
+  cpuQuotaPercent: number;
+  memoryUsageMb: number;
+  maintenanceMessage: string;
+  updatedAtJalali: string;
+  updatedBy: string;
+}
+
+export interface PlatformModulesGlobalConfig {
+  autoEnableCoreModules: boolean;
+  enforceResourceQuotas: boolean;
+  allowBetaOptIn: boolean;
+  globalRateLimitPerMinute: number;
+  alertThresholdPercent: number;
+  defaultMaxStorageMbPerWorkspace: number;
+}
+
+
+

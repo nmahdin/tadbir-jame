@@ -14,10 +14,12 @@ import {
 import { Button } from '../../../components/ui/Button';
 import { CustomSelect } from '../../../components/ui/CustomSelect';
 import {
+  OceanField,
   OceanInput,
   OceanPanel,
   OceanStatusBadge,
 } from '../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import type { useWorkflows } from '../useWorkflows';
 import {
@@ -30,6 +32,7 @@ import {
 type WorkflowsState = ReturnType<typeof useWorkflows>;
 
 export const WorkflowTasksInboxTab: React.FC<{ wf: WorkflowsState }> = ({ wf }) => {
+  const [searchQuery, setSearchQuery] = useState('');
   const [scopeFilter, setScopeFilter] = useState<'open' | 'mine' | 'overdue' | 'completed'>('open');
   const [actingUserId, setActingUserId] = useState<string>(wf.currentUser.id);
   const [commentByTask, setCommentByTask] = useState<Record<string, string>>({});
@@ -43,17 +46,21 @@ export const WorkflowTasksInboxTab: React.FC<{ wf: WorkflowsState }> = ({ wf }) 
   const nowMs = Date.parse(wf.demoClockIso);
 
   const filteredTasks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return wf.tasks.filter((t) => {
       const isOpen = t.status === 'available' || t.status === 'claimed' || t.status === 'in_progress';
       const isOverdue = isOpen && Boolean(t.dueAt && Date.parse(t.dueAt) < nowMs);
-      if (scopeFilter === 'open') return isOpen;
-      if (scopeFilter === 'mine') {
-        return isOpen && (t.assigneeUserId === actingUser.userId || t.candidateUserIds.includes(actingUser.userId));
-      }
-      if (scopeFilter === 'overdue') return isOverdue;
-      return !isOpen;
+      let matchesScope = true;
+      if (scopeFilter === 'open') matchesScope = isOpen;
+      else if (scopeFilter === 'mine') {
+        matchesScope = isOpen && (t.assigneeUserId === actingUser.userId || t.candidateUserIds.includes(actingUser.userId));
+      } else if (scopeFilter === 'overdue') matchesScope = isOverdue;
+      else matchesScope = !isOpen;
+      if (!matchesScope) return false;
+      if (!q) return true;
+      return t.title.toLowerCase().includes(q) || (t.description ?? '').toLowerCase().includes(q);
     });
-  }, [wf.tasks, scopeFilter, actingUser.userId, nowMs]);
+  }, [wf.tasks, scopeFilter, actingUser.userId, nowMs, searchQuery]);
 
   const handleDecision = (taskId: string, decision: ApprovalDecisionChoice) => {
     wf.submitTaskDecision({
@@ -69,48 +76,49 @@ export const WorkflowTasksInboxTab: React.FC<{ wf: WorkflowsState }> = ({ wf }) 
   return (
     <div className="space-y-5">
       <OceanPanel className="space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-[15px] font-bold text-[var(--ocean-ink)] flex items-center gap-2">
-              <UserCheck className="w-4.5 h-4.5 text-[#2563EB]" />
-              <span>کارتابل وظایف انسانی و تأییدیه‌ها ({toPersianDigits(filteredTasks.length)})</span>
-            </h2>
-            <p className="text-[12px] text-[var(--ocean-ink-muted)] mt-0.5">
-              وظایف گردش کار مستقل از ماژول وظایف عمومی هستند و تصمیم تأیید فقط با اقدام صریح ثبت می‌شود (مشاهده هرگز به‌معنای تأیید نیست).
-            </p>
-          </div>
+        <div>
+          <h2 className="text-[15px] font-bold text-[var(--ocean-ink)] flex items-center gap-2">
+            <UserCheck className="w-4.5 h-4.5 text-[#2563EB]" />
+            <span>کارتابل وظایف انسانی و تأییدیه‌ها ({toPersianDigits(filteredTasks.length)})</span>
+          </h2>
+          <p className="text-[12px] text-[var(--ocean-ink-muted)] mt-0.5">
+            وظایف گردش کار مستقل از ماژول وظایف عمومی هستند و تصمیم تأیید فقط با اقدام صریح ثبت می‌شود (مشاهده هرگز به‌معنای تأیید نیست).
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-2">
-              <span className="text-[12px] text-[var(--ocean-ink-muted)]">اقدام در نقش کاربر:</span>
-              <CustomSelect
-                value={actingUserId}
-                onChange={setActingUserId}
-                ariaLabel="انتخاب کاربر اقدام‌کننده"
-                size="sm"
-                className="w-[185px]"
-                options={wf.actorDirectory.workspaceUsers.map((u) => ({
-                  value: u.userId,
-                  label: u.fullName,
-                }))}
-              />
-            </div>
-
+        <OceanFilterBar
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجو در عنوان یا شرح وظیفه تأیید..."
+          activeFilterCount={scopeFilter !== 'open' ? 1 : 0}
+          onResetFilters={() => setScopeFilter('open')}
+          filterColumns={2}
+        >
+          <OceanField label="محدوده کارتابل">
             <CustomSelect
               value={scopeFilter}
               onChange={(val) => setScopeFilter(val as 'open' | 'mine' | 'overdue' | 'completed')}
               ariaLabel="فیلتر کارتابل"
-              size="sm"
-              className="w-[170px]"
               options={[
                 { value: 'open', label: 'همه وظایف باز تیم' },
                 { value: 'mine', label: 'ارجاع‌شده به من' },
-                { value: 'overdue', label: 'دارای تأخیر (Overdue)' },
+                { value: 'overdue', label: 'دارای تأخیر در مهلت' },
                 { value: 'completed', label: 'تکمیل / بسته‌شده' },
               ]}
             />
-          </div>
-        </div>
+          </OceanField>
+          <OceanField label="اقدام در نقش کاربر">
+            <CustomSelect
+              value={actingUserId}
+              onChange={setActingUserId}
+              ariaLabel="انتخاب کاربر اقدام‌کننده"
+              options={wf.actorDirectory.workspaceUsers.map((u) => ({
+                value: u.userId,
+                label: u.fullName,
+              }))}
+            />
+          </OceanField>
+        </OceanFilterBar>
 
         {filteredTasks.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[var(--ocean-border)] p-8 text-center">
@@ -155,7 +163,7 @@ export const WorkflowTasksInboxTab: React.FC<{ wf: WorkflowsState }> = ({ wf }) 
                                 ? 'danger'
                                 : 'info'
                           }
-                          label={isOverdue ? 'تأخیر در مهلت (Overdue)' : WORKFLOW_TASK_STATUS_LABELS[task.status]}
+                          label={isOverdue ? 'تأخیر در مهلت' : WORKFLOW_TASK_STATUS_LABELS[task.status]}
                         />
                         {task.approvalMode && (
                           <span className="text-[11px] px-2 py-0.5 rounded-lg bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300 font-medium">

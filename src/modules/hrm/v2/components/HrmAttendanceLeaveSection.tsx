@@ -21,6 +21,8 @@ import { ToggleSwitch } from '../../../../components/ui/ToggleSwitch';
 import { toPersianDigits } from '../../../../core/logic/platformRules';
 import { LEAVE_STATUS_LABELS } from '../../types';
 import { HrmLeaveHolidaysTab, HrmTimeContractsTab } from '../../components/HrmTimeLeaveTab';
+import { HrmJalaliDatePicker } from '../../components/HrmJalaliDatePicker';
+import { formatHrmDateJalali } from '../../hrmDateBridge';
 import { LEAVE_LEDGER_ENTRY_LABELS } from '../types';
 import type { UseHrmV2Return } from '../useHrmV2';
 
@@ -296,7 +298,7 @@ export const HrmAttendanceSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =
                 { value: 'day_off_swap', label: 'جابه‌جایی روز استراحت' },
               ]}
             />
-            <OceanInput type="date" value={excDate} onChange={(e) => setExcDate(e.target.value)} />
+            <HrmJalaliDatePicker value={excDate} onChange={setExcDate} placeholder="تاریخ استثنا..." />
             <OceanInput
               value={excReason}
               onChange={(e) => setExcReason(e.target.value)}
@@ -343,7 +345,7 @@ export const HrmAttendanceSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =
               onValueChange={setSwapTargetEmpId}
               options={v2.hrm.employees.map((e) => ({ value: e.id, label: `جایگزین: ${e.fullName}` }))}
             />
-            <OceanInput type="date" value={swapDate} onChange={(e) => setSwapDate(e.target.value)} />
+            <HrmJalaliDatePicker value={swapDate} onChange={setSwapDate} placeholder="تاریخ جابه‌جایی..." />
             <OceanInput
               value={swapReason}
               onChange={(e) => setSwapReason(e.target.value)}
@@ -410,8 +412,8 @@ export const HrmAttendanceSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =
               ...v2.wsFinanceProjects.map((p) => ({ value: p.id, label: `${p.code} — ${p.name}` })),
             ]}
           />
-          <OceanInput type="date" value={tsStart} onChange={(e) => setTsStart(e.target.value)} />
-          <OceanInput type="date" value={tsEnd} onChange={(e) => setTsEnd(e.target.value)} />
+          <HrmJalaliDatePicker value={tsStart} onChange={setTsStart} placeholder="شروع دوره..." />
+          <HrmJalaliDatePicker value={tsEnd} onChange={setTsEnd} placeholder="پایان دوره..." />
           <OceanButton size="sm" variant="primary" onClick={handleSubmitPeriod}>
             ارسال دوره هفتگی
           </OceanButton>
@@ -423,7 +425,8 @@ export const HrmAttendanceSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =
               <div key={tp.id} className="p-3 rounded-xl border border-[var(--ocean-border)] space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-[var(--ocean-ink)]">
-                    {emp?.fullName ?? tp.employeeId} ({tp.periodStart} تا {tp.periodEnd})
+                    {emp?.fullName ?? tp.employeeId} ({formatHrmDateJalali(tp.periodStart)} تا{' '}
+                    {formatHrmDateJalali(tp.periodEnd)})
                   </span>
                   <OceanStatusBadge
                     tone={tp.status === 'approved' ? 'success' : tp.status === 'rejected' ? 'danger' : 'info'}

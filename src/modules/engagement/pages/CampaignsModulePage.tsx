@@ -121,12 +121,12 @@ const GOAL_METRIC_LABELS: Record<CampaignGoalMetricKey, string> = {
 };
 
 const RESOURCE_TYPE_LABELS: Record<CampaignResourceType, string> = {
-  event: 'رویداد (Event)',
+  event: 'رویداد',
   registrationProgram: 'برنامه ثبت‌نام',
-  form: 'فرم (Form)',
-  survey: 'نظرسنجی (Survey)',
-  competition: 'مسابقه (Competition)',
-  challenge: 'چالش (Challenge)',
+  form: 'فرم',
+  survey: 'نظرسنجی',
+  competition: 'مسابقه',
+  challenge: 'چالش',
   task: 'وظیفه',
   content: 'محتوا',
   digitalAsset: 'دارایی دیجیتال',

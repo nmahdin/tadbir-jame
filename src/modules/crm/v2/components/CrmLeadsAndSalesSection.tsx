@@ -76,9 +76,9 @@ const EXTENDED_LEAD_STAGE_META: Record<
   new: { label: 'جدید', tone: 'info' },
   assigned: { label: 'تخصیص‌یافته', tone: 'info' },
   contacted: { label: 'تماس گرفته شده', tone: 'info' },
-  nurturing: { label: 'در حال پرورش (Nurturing)', tone: 'warning' },
+  nurturing: { label: 'در حال پرورش', tone: 'warning' },
   in_qualification: { label: 'در حال صلاحیت‌سنجی', tone: 'warning' },
-  qualified: { label: 'واجد شرایط (Qualified)', tone: 'success' },
+  qualified: { label: 'واجد شرایط', tone: 'success' },
   unqualified: { label: 'فاقد شرایط', tone: 'danger' },
   converted: { label: 'تبدیل‌شده به فرصت', tone: 'success' },
   closed: { label: 'بسته‌شده', tone: 'neutral' },
@@ -2250,8 +2250,8 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
 
           {/* Lifecycle Action Bar */}
           <div className="rounded-xl bg-[var(--ocean-surface-muted)] p-3 space-y-2.5">
-            <p className="text-[12px] font-bold text-[var(--ocean-ink)]">
-              چرخه تأیید داخلی و ثبت دستی/نمایشی تصمیم مشتری
+            <p className="text-[12px] font-bold text-[var(--tadbir-text-primary)]">
+              چرخه تأیید داخلی و ثبت تصمیم مشتری
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {selectedProp.status === 'draft' && (
@@ -2269,7 +2269,7 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                     disabled={!v2.hasPermission('approve_proposals')}
                     onClick={() => v2.transitionProposalStatus(selectedProp.id, 'approved')}
                   >
-                    تأیید داخلی و قفل اسنپ‌شات
+                    تأیید داخلی و قفل نسخه
                   </OceanButton>
                 </>
               )}
@@ -2289,7 +2289,7 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                   variant="primary"
                   onClick={() => v2.transitionProposalStatus(selectedProp.id, 'presented')}
                 >
-                  ثبت ارائه به مشتری (Presented)
+                  ثبت ارائه به مشتری
                 </OceanButton>
               )}
               {selectedProp.status === 'presented' && (
@@ -2297,7 +2297,7 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                   <OceanInput
                     value={decisionNote}
                     onChange={(e) => setDecisionNote(e.target.value)}
-                    placeholder="شرح تصمیم مشتری (ثبت دستی/نمایشی)..."
+                    placeholder="شرح تصمیم مشتری..."
                     className="max-w-xs"
                   />
                   <OceanButton
@@ -2309,7 +2309,7 @@ export const CrmProposalsSection: React.FC<{ v2: UseCrmV2Return }> = ({ v2 }) =>
                     }}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>ثبت پذیرش دستی مشتری (Accepted)</span>
+                    <span>ثبت پذیرش مشتری</span>
                   </OceanButton>
                   <OceanButton
                     size="sm"

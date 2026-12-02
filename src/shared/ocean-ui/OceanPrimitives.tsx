@@ -204,9 +204,9 @@ export const OceanField: React.FC<{
 
 const OCEAN_INPUT_SIZE_CLASS: Record<ControlSize, string> = {
   xs: 'h-8 px-3 text-[12px] rounded-[10px]',
-  sm: 'h-9 px-3.5 text-[13px] rounded-[12px]',
-  md: 'h-10 px-3.5 text-[14px] rounded-[14px]',
-  lg: 'h-11 px-4 text-[14px] rounded-[14px]',
+  sm: 'h-9 px-3.5 text-[13px] rounded-[10px]',
+  md: 'h-10 px-3.5 text-[14px] rounded-[12px]',
+  lg: 'h-11 px-4 text-[14px] rounded-[12px]',
 };
 
 export interface OceanInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -555,7 +555,7 @@ export const OceanTextarea = React.forwardRef<HTMLTextAreaElement, OceanTextarea
     <textarea
       ref={ref}
       aria-invalid={ariaInvalid ?? (hasError || undefined)}
-      className={`w-full px-3.5 py-2.5 min-h-[88px] rounded-[14px] bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none text-[14px] leading-relaxed text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:outline-none transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none resize-y read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:shadow-none disabled:cursor-not-allowed ${
+      className={`w-full px-3.5 py-2.5 min-h-[88px] rounded-[12px] bg-[var(--tadbir-control-bg)] border shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none text-[14px] leading-relaxed text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:outline-none transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none resize-y read-only:bg-[var(--tadbir-surface-subtle)] read-only:text-[var(--tadbir-text-secondary)] disabled:bg-[var(--tadbir-surface-disabled)] disabled:text-[var(--tadbir-text-disabled)] disabled:border-[var(--tadbir-border)] disabled:shadow-none disabled:cursor-not-allowed ${
         hasError
           ? 'border-[var(--tadbir-control-border-error)] hover:border-[var(--tadbir-control-border-error)] focus:border-[var(--tadbir-control-border-error)] focus:ring-[3px] focus:ring-[var(--tadbir-control-border-error)]/16'
           : 'border-[var(--tadbir-control-border)] hover:border-[var(--tadbir-control-border-hover)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16'
@@ -574,7 +574,7 @@ export const OceanSwitch = ToggleSwitch;
 /* ==================== Spring-Animated Segmented Tabs ==================== */
 
 export const OceanSegmentedTabs: React.FC<{
-  tabs: Array<{ id: string; label: string; count?: number }>;
+  tabs: Array<{ id: string; label: string; count?: number; icon?: React.ReactNode }>;
   activeId: string;
   onChange: (id: string) => void;
   ariaLabel?: string;
@@ -591,7 +591,7 @@ export const OceanSegmentedTabs: React.FC<{
       aria-label={ariaLabel}
       className={`${
         wrap ? 'flex flex-wrap w-full' : 'inline-flex overflow-x-auto max-w-full no-scrollbar'
-      } items-center gap-1 p-1.5 rounded-full bg-[var(--tadbir-glass-subtle)] backdrop-blur-md shadow-[inset_0_1px_2px_rgba(15,23,42,0.05)]`}
+      } items-center gap-1 p-1.5 rounded-full bg-white dark:bg-[var(--tadbir-surface)] border border-[var(--tadbir-border-subtle)] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.07)]`}
     >
       {tabs.map((tab) => {
         const active = tab.id === activeId;
@@ -623,6 +623,7 @@ export const OceanSegmentedTabs: React.FC<{
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-1.5">
+              {tab.icon ? <span className="shrink-0" aria-hidden="true">{tab.icon}</span> : null}
               <span>{tab.label}</span>
               {typeof tab.count === 'number' && (
                 <span

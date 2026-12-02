@@ -53,6 +53,7 @@ export interface RegistryNavItem {
   label: string;
   to: string;
   end?: boolean;
+  iconKey?: NavIconKey;
   moduleKey?: string;
   requiredPermission?: string;
   permissionScope?: PermissionScope;
@@ -469,6 +470,7 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
           label: 'نمای کلی پلتفرم',
           to: '/platform',
           end: true,
+          iconKey: 'layoutDashboard',
           requiredPermission: 'platform.overview.view',
           permissionScope: 'platform',
           keywords: ['platform', 'پلتفرم', 'داشبورد', 'نمای کلی'],
@@ -482,6 +484,7 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
     tenantItems.push({
       label: 'کاربران پلتفرم',
       to: '/platform/users',
+      iconKey: 'users',
       requiredPermission: 'platform.users.view',
       permissionScope: 'platform',
       keywords: ['users', 'کاربران', 'پلتفرم'],
@@ -491,6 +494,7 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
     tenantItems.push({
       label: 'سازمان‌های پلتفرم',
       to: '/platform/organizations',
+      iconKey: 'building',
       requiredPermission: 'platform.organizations.view',
       permissionScope: 'platform',
       keywords: ['organizations', 'tenants', 'سازمان‌ها', 'پلتفرم'],
@@ -522,6 +526,7 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
         {
           label: 'طرح‌ها و قیمت‌گذاری',
           to: '/platform/plans',
+          iconKey: 'layers',
           requiredPermission: 'platform.billing.view',
           permissionScope: 'platform',
           keywords: ['plans', 'pricing', 'طرح‌ها', 'قیمت‌گذاری'],
@@ -529,6 +534,7 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
         {
           label: 'مالیات و کدهای تخفیف',
           to: '/platform/tax-promotions',
+          iconKey: 'receipt',
           requiredPermission: 'platform.billing.view',
           permissionScope: 'platform',
           keywords: ['tax', 'promo', 'مالیات', 'تخفیف'],
@@ -536,6 +542,7 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
         {
           label: 'مالی و تطبیق پرداخت',
           to: '/platform/billing',
+          iconKey: 'creditCard',
           requiredPermission: 'platform.billing.view',
           permissionScope: 'platform',
           keywords: ['billing', 'reconciliation', 'پرداخت', 'تطبیق'],
@@ -549,6 +556,7 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
     commsItems.push({
       label: 'پیام‌رسان سراسری',
       to: '/platform/messages',
+      iconKey: 'messageSquare',
       requiredPermission: 'platform.messages.manage',
       permissionScope: 'platform',
       keywords: ['messages', 'sys-msg', 'پیام سراسری', 'اطلاع‌رسانی'],
@@ -558,6 +566,7 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
     commsItems.push({
       label: 'پشتیبانی پلتفرم',
       to: '/platform/support',
+      iconKey: 'inbox',
       requiredPermission: 'platform.support.manage',
       permissionScope: 'platform',
       keywords: ['support', 'tickets', 'پشتیبانی', 'تیکت'],
@@ -581,6 +590,7 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
     opsItems.push({
       label: 'امنیت و نشست‌ها',
       to: '/platform/security',
+      iconKey: 'shieldCheck',
       requiredPermission: 'platform.security.view',
       permissionScope: 'platform',
       keywords: ['security', 'sessions', 'mfa', 'امنیت', 'نشست‌ها'],
@@ -589,15 +599,17 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
   if (can('platform.operations.view')) {
     opsItems.push(
       {
-        label: 'عملیات، رخداد و پشتیبان',
+        label: 'عملیات و پشتیبان‌گیری',
         to: '/platform/operations',
+        iconKey: 'activity',
         requiredPermission: 'platform.operations.view',
         permissionScope: 'platform',
         keywords: ['operations', 'backup', 'incident', 'عملیات', 'رخداد', 'پشتیبان'],
       },
       {
-        label: 'سلامت داده و یکپارچگی ماژول‌ها',
+        label: 'سلامت داده و یکپارچگی',
         to: '/platform/integrity',
+        iconKey: 'clipboard',
         requiredPermission: 'platform.operations.view',
         permissionScope: 'platform',
         keywords: ['integrity', 'health', 'یکپارچگی', 'سلامت داده'],
@@ -617,6 +629,51 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
     });
   }
 
+  const configItems: RegistryNavItem[] = [];
+  if (can('platform.overview.view') || can('platform.operations.view')) {
+    configItems.push({
+      label: 'ماژول‌ها و مصرف منابع',
+      to: '/platform/modules',
+      iconKey: 'layers',
+      requiredPermission: 'platform.overview.view',
+      permissionScope: 'platform',
+      keywords: ['modules', 'resources', 'quotas', 'ماژول‌ها', 'مصرف منابع', 'سهمیه', 'فعال‌سازی'],
+    });
+  }
+  if (can('platform.overview.view') || can('platform.messages.manage')) {
+    configItems.push({
+      label: 'محتوا و صفحات سامانه',
+      to: '/platform/cms',
+      iconKey: 'fileText',
+      requiredPermission: 'platform.overview.view',
+      permissionScope: 'platform',
+      keywords: ['cms', 'pages', 'content', 'seo', 'محتوا', 'صفحات سامانه', 'سئو', 'راهنما'],
+    });
+  }
+  if (can('platform.overview.view') || can('platform.operations.view')) {
+    configItems.push({
+      label: 'تنظیمات پلتفرم',
+      to: '/platform/settings',
+      end: true,
+      iconKey: 'settings',
+      requiredPermission: 'platform.overview.view',
+      permissionScope: 'platform',
+      keywords: ['settings', 'config', 'maintenance', 'تنظیمات پلتفرم', 'پیکربندی'],
+    });
+  }
+  if (configItems.length > 0) {
+    coreGroups.push({
+      id: 'platform_config',
+      label: 'ماژول‌ها، محتوا و تنظیمات',
+      environment: 'platform',
+      sectionId: 'platform_core',
+      sectionLabel: 'کنسول مدیریت پلتفرم',
+      iconKey: 'settings',
+      defaultPath: configItems[0].to,
+      items: configItems,
+    });
+  }
+
   const sections: RegistryNavSection[] = [];
   if (coreGroups.length > 0) {
     sections.push({
@@ -625,30 +682,6 @@ function buildPlatformSections(user: AuthUser): RegistryNavSection[] {
       groups: coreGroups,
     });
   }
-
-  sections.push({
-    id: 'platform_account',
-    label: 'حساب مدیر',
-    groups: [
-      {
-        id: 'platform_account_link',
-        label: 'پروفایل و امنیت حساب',
-        environment: 'platform',
-        sectionId: 'platform_account',
-        sectionLabel: 'حساب مدیر',
-        iconKey: 'userCog',
-        defaultPath: '/account/settings',
-        items: [
-          {
-            label: 'پروفایل و امنیت حساب',
-            to: '/account/settings',
-            targetShell: 'workspace',
-            keywords: ['profile', 'account', 'پروفایل', 'امنیت'],
-          },
-        ],
-      },
-    ],
-  });
 
   return sections;
 }
@@ -825,6 +858,16 @@ function buildOrganizationSections(params: {
       )
     : [];
   const wsItems: RegistryNavItem[] = [
+    ...(activeOrganization
+      ? [
+          {
+            label: 'مدیریت فضاهای کاری سازمان',
+            to: `/organizations/${activeOrganization.id}/workspaces`,
+            end: true,
+            keywords: ['organization workspaces', 'فضاهای کاری سازمان', 'مدیریت فضاها'],
+          } as RegistryNavItem,
+        ]
+      : []),
     ...orgWorkspaces.map((ws) => ({
       label: ws.name,
       to: `/workspaces/${ws.id}`,
@@ -906,6 +949,11 @@ function buildWorkspaceSections(params: {
       to: `/workspaces/${activeWorkspace.id}`,
       end: true,
       keywords: ['modules', 'workspace', 'ماژول‌ها', 'کنسول فضا'],
+    },
+    {
+      label: 'میز یکپارچه برنامه‌ها',
+      to: '/programs',
+      keywords: ['programs', 'event hub', 'میز یکپارچه', 'برنامه', 'رویداد یکپارچه'],
     },
     {
       label: 'فهرست همه فضاهای کاری',
@@ -1216,7 +1264,10 @@ function buildWorkspaceSections(params: {
     engagementItems.push({ label: 'نظرسنجی و تحلیل آمار', to: '/surveys', moduleKey: 'surveys', keywords: ['surveys', 'نظرسنجی'] });
   }
   if (hasMod('events')) {
-    engagementItems.push({ label: 'مدیریت رویدادها', to: '/events', moduleKey: 'events', keywords: ['events', 'رویدادها'] });
+    engagementItems.push(
+      { label: 'مدیریت رویدادها', to: '/events', moduleKey: 'events', keywords: ['events', 'رویدادها'] },
+      { label: 'میز یکپارچه برنامه‌ها', to: '/programs', moduleKey: 'events', keywords: ['programs', 'میز یکپارچه', 'برنامه'] }
+    );
   }
   if (hasMod('competitions')) {
     engagementItems.push({ label: 'مدیریت مسابقات و داوری', to: '/competitions', moduleKey: 'competitions', keywords: ['competitions', 'مسابقات'] });
@@ -1706,18 +1757,18 @@ export function buildContextualPrimaryCtaAndActions(params: {
     }
     if (can('platform.operations.view')) {
       actions.push({
-        id: 'qa-plat-integrity',
-        label: 'سلامت داده و یکپارچگی ماژول‌ها',
-        description: 'پایش مخزن مشترک و وضعیت ۲۲ ماژول ثبت‌شده',
-        to: '/platform/integrity',
-        iconKey: 'activity',
+        id: 'qa-plat-settings',
+        label: 'تنظیمات و سیاست‌های پلتفرم',
+        description: 'هویت سامانه، سیاست‌های امنیتی، مالیات و حالت نگهداری',
+        to: '/platform/settings',
+        iconKey: 'settings',
       });
     }
     actions.push({
       id: 'qa-plat-return-ws',
       label: `بازگشت به «${activeWorkspace.name}»`,
       description: 'خروج از کنسول راهبری و ادامه کار در فضای کاری فعال',
-      to: '/',
+      to: '/dashboard',
       iconKey: 'layers',
       targetShell: 'workspace',
       targetWorkspaceId: activeWorkspace.id,
@@ -2244,6 +2295,12 @@ export function searchContextualDestinations(params: {
         to: '/platform/integrity',
         keywords: ['platform operations', 'integrity', 'یکپارچگی پلتفرم'],
       },
+      {
+        perm: 'platform.overview.view',
+        label: 'تنظیمات پلتفرم',
+        to: '/platform/settings',
+        keywords: ['platform settings', 'تنظیمات پلتفرم', 'حالت نگهداری'],
+      },
     ];
     for (const entry of platformEntries) {
       if (!hasVerifiedPermission(user.platformPermissions, 'platform', entry.perm)) continue;
@@ -2330,18 +2387,98 @@ export function resolveContextualBreadcrumbs(params: {
   }
 
   if (pathname.startsWith('/platform')) {
+    if (pathname.startsWith('/platform/users/')) {
+      return [
+        { label: 'مدیریت پلتفرم', to: '/platform' },
+        { label: 'کاربران پلتفرم', to: '/platform/users' },
+        { label: 'پرونده کاربر' },
+      ];
+    }
+    if (pathname.startsWith('/platform/organizations/')) {
+      return [
+        { label: 'مدیریت پلتفرم', to: '/platform' },
+        { label: 'سازمان‌های پلتفرم', to: '/platform/organizations' },
+        { label: 'جزئیات سازمان' },
+      ];
+    }
+    if (pathname === '/platform/plans/new') {
+      return [
+        { label: 'مدیریت پلتفرم', to: '/platform' },
+        { label: 'طرح‌ها و قیمت‌گذاری', to: '/platform/plans' },
+        { label: 'تعریف طرح جدید' },
+      ];
+    }
+    if (pathname.startsWith('/platform/plans/') && pathname.endsWith('/edit')) {
+      return [
+        { label: 'مدیریت پلتفرم', to: '/platform' },
+        { label: 'طرح‌ها و قیمت‌گذاری', to: '/platform/plans' },
+        { label: 'ویرایش پیشرفته طرح' },
+      ];
+    }
+    if (pathname.startsWith('/platform/plans/')) {
+      return [
+        { label: 'مدیریت پلتفرم', to: '/platform' },
+        { label: 'طرح‌ها و قیمت‌گذاری', to: '/platform/plans' },
+        { label: 'جزئیات و آمار فروش طرح' },
+      ];
+    }
+    if (pathname.startsWith('/platform/support/')) {
+      return [
+        { label: 'مدیریت پلتفرم', to: '/platform' },
+        { label: 'صف پشتیبانی', to: '/platform/support' },
+        { label: 'میز رسیدگی به تیکت' },
+      ];
+    }
+    if (pathname === '/platform/cms/pages/new') {
+      return [
+        { label: 'مدیریت پلتفرم', to: '/platform' },
+        { label: 'محتوا و صفحات سامانه', to: '/platform/cms' },
+        { label: 'ایجاد صفحه جدید' },
+      ];
+    }
+    if (pathname.startsWith('/platform/cms/pages/') && pathname.endsWith('/edit')) {
+      return [
+        { label: 'مدیریت پلتفرم', to: '/platform' },
+        { label: 'محتوا و صفحات سامانه', to: '/platform/cms' },
+        { label: 'ویرایش صفحه سامانه' },
+      ];
+    }
+    if (pathname === '/platform/cms/contents/new') {
+      return [
+        { label: 'مدیریت پلتفرم', to: '/platform' },
+        { label: 'محتوا و صفحات سامانه', to: '/platform/cms' },
+        { label: 'ایجاد محتوای جدید' },
+      ];
+    }
+    if (pathname.startsWith('/platform/cms/contents/') && pathname.endsWith('/edit')) {
+      return [
+        { label: 'مدیریت پلتفرم', to: '/platform' },
+        { label: 'محتوا و صفحات سامانه', to: '/platform/cms' },
+        { label: 'ویرایش محتوای سامانه' },
+      ];
+    }
+    if (pathname.startsWith('/platform/modules/') && pathname.endsWith('/edit')) {
+      return [
+        { label: 'مدیریت پلتفرم', to: '/platform' },
+        { label: 'ماژول‌ها و مصرف منابع', to: '/platform/modules' },
+        { label: 'تنظیمات و منابع ماژول' },
+      ];
+    }
     const labelMap: Record<string, string> = {
       '/platform': 'نمای کلی پلتفرم',
       '/platform/users': 'کاربران پلتفرم',
       '/platform/organizations': 'سازمان‌های پلتفرم',
       '/platform/plans': 'طرح‌ها و قیمت‌گذاری',
       '/platform/tax-promotions': 'مالیات و کدهای تخفیف',
-      '/platform/billing': 'مالی و تطبیق پرداخت',
-      '/platform/messages': 'پیام‌رسان سراسری',
-      '/platform/support': 'پشتیبانی پلتفرم',
+      '/platform/billing': 'عملیات مالی و مغایرت‌ها',
+      '/platform/messages': 'پیام‌های سراسری',
+      '/platform/support': 'صف پشتیبانی',
       '/platform/security': 'امنیت و نشست‌ها',
-      '/platform/operations': 'عملیات، رخداد و پشتیبان',
-      '/platform/integrity': 'سلامت داده و یکپارچگی ماژول‌ها',
+      '/platform/operations': 'عملیات و پشتیبان‌گیری',
+      '/platform/integrity': 'سلامت داده و یکپارچگی',
+      '/platform/cms': 'محتوا و صفحات سامانه',
+      '/platform/modules': 'ماژول‌ها و مصرف منابع',
+      '/platform/settings': 'تنظیمات پلتفرم',
     };
     return [
       { label: 'مدیریت پلتفرم', to: '/platform' },
@@ -2362,6 +2499,7 @@ export function resolveContextualBreadcrumbs(params: {
     if (!activeOrganization && orgId) {
       return [{ label: 'مدیریت سازمان‌ها', to: '/organizations' }, { label: 'سازمان نامعتبر' }];
     }
+    if (pathname.endsWith('/workspaces')) return [orgRoot, { label: 'فضاهای کاری سازمان' }];
     if (pathname.endsWith('/members')) return [orgRoot, { label: 'اعضای سازمان' }];
     if (pathname.endsWith('/invitations')) return [orgRoot, { label: 'دعوت‌نامه‌های سازمان' }];
     if (pathname.endsWith('/roles')) return [orgRoot, { label: 'نقش‌ها و مجوزها' }];
@@ -2538,11 +2676,14 @@ export function resolveContextualBreadcrumbs(params: {
       '/hrm/employees/new': 'ثبت کارمند جدید',
       '/hrm/organization': 'ساختار سازمانی و سمت‌ها',
       '/hrm/recruitment': 'جذب و استخدام',
+      '/hrm/recruitment/new': 'ایجاد موقعیت شغلی جدید',
       '/hrm/lifecycle': 'آغاز و خاتمه همکاری',
       '/hrm/contracts': 'قراردادها و سوابق حکمی',
+      '/hrm/contracts/new': 'ایجاد قرارداد جدید',
       '/hrm/attendance': 'حضور، شیفت و کارکرد',
       '/hrm/leave': 'مرخصی و مانده استحقاقی',
       '/hrm/performance': 'عملکرد، اهداف و توسعه',
+      '/hrm/performance/new': 'ثبت ارزیابی عملکرد جدید',
       '/hrm/training': 'آموزش و شکاف مهارتی',
       '/hrm/self-service': 'سلف‌سرویس و درخواست‌ها',
       '/hrm/reports': 'گزارش‌های منابع انسانی',
@@ -2554,7 +2695,13 @@ export function resolveContextualBreadcrumbs(params: {
         ? 'ویرایش پرونده کارمند'
         : pathname.startsWith('/hrm/employees/')
           ? 'پرونده جامع کارمند'
-          : 'منابع انسانی');
+          : pathname.startsWith('/hrm/contracts/')
+            ? 'ویرایش قرارداد همکاری'
+            : pathname.startsWith('/hrm/recruitment/')
+              ? 'ویرایش موقعیت شغلی'
+              : pathname.startsWith('/hrm/performance/')
+                ? 'فرم ارزیابی عملکرد'
+                : 'منابع انسانی');
     return [{ label: 'منابع انسانی', to: '/hrm' }, { label: leaf }];
   }
   if (pathname.startsWith('/workflows')) {
@@ -2641,6 +2788,28 @@ export function resolveContextualBreadcrumbs(params: {
       ? 'استودیو طراحی فرم'
       : map[pathname] ?? 'فرم، رویداد و کمپین';
     return [{ label: 'فرم، رویداد و کمپین', to: '/forms' }, { label: leaf }];
+  }
+  if (pathname === '/programs') {
+    return [{ label: 'فضای کاری فعال', to: '/dashboard' }, { label: 'میز یکپارچه برنامه‌ها' }];
+  }
+  if (pathname.startsWith('/programs/')) {
+    const parts = pathname.split('/').filter(Boolean);
+    const sectionKey = parts[2] ?? 'overview';
+    const sectionLabels: Record<string, string> = {
+      overview: 'نمای کلی و کنداکتور',
+      form: 'فرم ثبت‌نام و تنظیمات',
+      audience: 'مخاطبان و اعضای اجرایی',
+      tasks: 'کارها و وضعیت اجرا',
+      finance: 'مالی، بودجه و پرداخت‌ها',
+      procurement: 'خریدها و تدارکات',
+      content: 'محتوا و اطلاع‌رسانی',
+      survey: 'اختتامیه و نظرسنجی',
+      modules: 'ماژول‌ها و امکانات فعال',
+    };
+    return [
+      { label: 'میز یکپارچه برنامه‌ها', to: '/programs' },
+      { label: sectionLabels[sectionKey] ?? 'جزئیات برنامه' },
+    ];
   }
 
   // Legacy storefront/commerce routes

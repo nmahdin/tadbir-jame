@@ -78,6 +78,7 @@ import {
 } from './modules/organizations/OrganizationInvitationsPage';
 import { OrganizationRolesPage } from './modules/organizations/OrganizationRolesPage';
 import { OrganizationSettingsPage } from './modules/organizations/OrganizationSettingsPage';
+import { OrganizationWorkspacesPage } from './modules/organizations/OrganizationWorkspacesPage';
 import { BillingOverviewPage } from './modules/billing/BillingOverviewPage';
 import { PlanCatalogPage } from './modules/billing/PlanCatalogPage';
 import { QuoteOrderCheckoutPage } from './modules/billing/QuoteOrderCheckoutPage';
@@ -92,17 +93,34 @@ import {
   PlatformOrganizationsPage,
   PlatformUsersPage,
 } from './modules/platform/PlatformTenantsPages';
+import { PlatformUserDetailPage } from './modules/platform/PlatformUserDetailPage';
+import {
+  PlatformCmsContentEditorPage,
+  PlatformCmsHubPage,
+  PlatformCmsPageEditorPage,
+} from './modules/platform/PlatformCmsPages';
+import {
+  PlatformModuleEditorPage,
+  PlatformModulesHubPage,
+} from './modules/platform/PlatformModulesPages';
+import { PlatformOrganizationDetailPage } from './modules/platform/PlatformOrganizationDetailPage';
 import {
   PlatformBillingOpsPage,
   PlatformPlansPage,
   PlatformTaxPromotionsPage,
 } from './modules/platform/PlatformBillingPages';
 import {
+  PlatformPlanDetailPage,
+  PlatformPlanEditorPage,
+} from './modules/platform/PlatformPlanPages';
+import {
   PlatformMessagesPage,
   PlatformOperationsPage,
   PlatformSecurityPage,
   PlatformSupportPage,
 } from './modules/platform/PlatformCoreOpsPages';
+import { PlatformTicketDetailPage } from './modules/platform/PlatformTicketDetailPage';
+import { PlatformSettingsPage } from './modules/platform/PlatformSettingsPage';
 import { EngagementProvider } from './modules/engagement/EngagementContext';
 import { FormsModulePage } from './modules/engagement/pages/FormsModulePage';
 import { FormStudioPage } from './modules/engagement/pages/FormStudioPage';
@@ -116,6 +134,11 @@ import { CrmModulePage } from './modules/crm/pages/CrmModulePage';
 import { HrmModulePage } from './modules/hrm/pages/HrmModulePage';
 import { EmployeeEditorPage } from './modules/hrm/pages/EmployeeEditorPage';
 import { EmployeeDetailPage } from './modules/hrm/pages/EmployeeDetailPage';
+import {
+  HrmContractEditorPage,
+  HrmPerformanceReviewEditorPage,
+  HrmRecruitmentJobEditorPage,
+} from './modules/hrm/pages/HrmRichFormPages';
 import { WorkflowsModulePage } from './modules/workflows/pages/WorkflowsModulePage';
 import { WorkflowDesignerPage } from './modules/workflows/pages/WorkflowDesignerPage';
 import { WorkflowInstanceDetailPage } from './modules/workflows/pages/WorkflowInstanceDetailPage';
@@ -210,6 +233,8 @@ import {
 } from './modules/knowledge-ops/pages/ContentPages';
 import { ProcurementWorkspacePage } from './modules/platform-core/pages/ProcurementPage';
 import { PlatformIntegrityConsolePage } from './modules/platform-core/pages/PlatformIntegrityConsolePage';
+import { ProgramHubDirectoryPage } from './modules/programs/ProgramHubDirectoryPage';
+import { ProgramHubWorkspacePage } from './modules/programs/ProgramHubWorkspacePage';
 
 export default function App() {
   return (
@@ -515,6 +540,10 @@ export default function App() {
                 element={<OrganizationRolesPage />}
               />
               <Route
+                path="/organizations/:organizationId/workspaces"
+                element={<OrganizationWorkspacesPage />}
+              />
+              <Route
                 path="/organizations/:organizationId/settings"
                 element={<OrganizationSettingsPage />}
               />
@@ -554,15 +583,29 @@ export default function App() {
               {/* Integrated Platform Management */}
               <Route path="/platform" element={<PlatformShellGuard requiredPermission="platform.overview.view"><PlatformOverviewPage /></PlatformShellGuard>} />
               <Route path="/platform/users" element={<PlatformShellGuard requiredPermission="platform.users.view"><PlatformUsersPage /></PlatformShellGuard>} />
+              <Route path="/platform/users/:userId" element={<PlatformShellGuard requiredPermission="platform.users.view"><PlatformUserDetailPage /></PlatformShellGuard>} />
               <Route path="/platform/organizations" element={<PlatformShellGuard requiredPermission="platform.organizations.view"><PlatformOrganizationsPage /></PlatformShellGuard>} />
+              <Route path="/platform/organizations/:orgId" element={<PlatformShellGuard requiredPermission="platform.organizations.view"><PlatformOrganizationDetailPage /></PlatformShellGuard>} />
               <Route path="/platform/plans" element={<PlatformShellGuard requiredPermission="platform.billing.view"><PlatformPlansPage /></PlatformShellGuard>} />
+              <Route path="/platform/plans/new" element={<PlatformShellGuard requiredPermission="platform.billing.manage"><PlatformPlanEditorPage /></PlatformShellGuard>} />
+              <Route path="/platform/plans/:planId/edit" element={<PlatformShellGuard requiredPermission="platform.billing.manage"><PlatformPlanEditorPage /></PlatformShellGuard>} />
+              <Route path="/platform/plans/:planId" element={<PlatformShellGuard requiredPermission="platform.billing.view"><PlatformPlanDetailPage /></PlatformShellGuard>} />
               <Route path="/platform/tax-promotions" element={<PlatformShellGuard requiredPermission="platform.billing.view"><PlatformTaxPromotionsPage /></PlatformShellGuard>} />
               <Route path="/platform/billing" element={<PlatformShellGuard requiredPermission="platform.billing.view"><PlatformBillingOpsPage /></PlatformShellGuard>} />
               <Route path="/platform/messages" element={<PlatformShellGuard requiredPermission="platform.messages.manage"><PlatformMessagesPage /></PlatformShellGuard>} />
               <Route path="/platform/support" element={<PlatformShellGuard requiredPermission="platform.support.manage"><PlatformSupportPage /></PlatformShellGuard>} />
+              <Route path="/platform/support/:ticketId" element={<PlatformShellGuard requiredPermission="platform.support.manage"><PlatformTicketDetailPage /></PlatformShellGuard>} />
               <Route path="/platform/security" element={<PlatformShellGuard requiredPermission="platform.security.view"><PlatformSecurityPage /></PlatformShellGuard>} />
               <Route path="/platform/operations" element={<PlatformShellGuard requiredPermission="platform.operations.view"><PlatformOperationsPage /></PlatformShellGuard>} />
               <Route path="/platform/integrity" element={<PlatformShellGuard requiredPermission="platform.operations.view"><PlatformIntegrityConsolePage /></PlatformShellGuard>} />
+              <Route path="/platform/cms" element={<PlatformShellGuard requiredPermission="platform.overview.view"><PlatformCmsHubPage /></PlatformShellGuard>} />
+              <Route path="/platform/cms/pages/new" element={<PlatformShellGuard requiredPermission="platform.overview.view"><PlatformCmsPageEditorPage mode="create" /></PlatformShellGuard>} />
+              <Route path="/platform/cms/pages/:pageId/edit" element={<PlatformShellGuard requiredPermission="platform.overview.view"><PlatformCmsPageEditorPage mode="edit" /></PlatformShellGuard>} />
+              <Route path="/platform/cms/contents/new" element={<PlatformShellGuard requiredPermission="platform.overview.view"><PlatformCmsContentEditorPage mode="create" /></PlatformShellGuard>} />
+              <Route path="/platform/cms/contents/:contentId/edit" element={<PlatformShellGuard requiredPermission="platform.overview.view"><PlatformCmsContentEditorPage mode="edit" /></PlatformShellGuard>} />
+              <Route path="/platform/modules" element={<PlatformShellGuard requiredPermission="platform.overview.view"><PlatformModulesHubPage /></PlatformShellGuard>} />
+              <Route path="/platform/modules/:moduleKey/edit" element={<PlatformShellGuard requiredPermission="platform.overview.view"><PlatformModuleEditorPage /></PlatformShellGuard>} />
+              <Route path="/platform/settings" element={<PlatformShellGuard requiredPermission="platform.overview.view"><PlatformSettingsPage /></PlatformShellGuard>} />
 
               {/* Engagement Modules: Forms, Registrations, Surveys, Events, Competitions, Challenges & Campaigns */}
               <Route path="/forms" element={<WorkspaceModuleGuard moduleKey="forms"><FormsModulePage /></WorkspaceModuleGuard>} />
@@ -570,6 +613,9 @@ export default function App() {
               <Route path="/registrations" element={<WorkspaceModuleGuard moduleKey="forms"><RegistrationsModulePage /></WorkspaceModuleGuard>} />
               <Route path="/surveys" element={<WorkspaceModuleGuard moduleKey="surveys"><SurveysModulePage /></WorkspaceModuleGuard>} />
               <Route path="/events" element={<WorkspaceModuleGuard moduleKey="events"><EventsModulePage /></WorkspaceModuleGuard>} />
+              <Route path="/programs" element={<ProgramHubDirectoryPage />} />
+              <Route path="/programs/:programId" element={<ProgramHubWorkspacePage />} />
+              <Route path="/programs/:programId/:section" element={<ProgramHubWorkspacePage />} />
               <Route path="/competitions" element={<WorkspaceModuleGuard moduleKey="competitions"><CompetitionsModulePage /></WorkspaceModuleGuard>} />
               <Route path="/challenges" element={<WorkspaceModuleGuard moduleKey="challenges"><ChallengesModulePage /></WorkspaceModuleGuard>} />
               <Route path="/campaigns" element={<WorkspaceModuleGuard moduleKey="campaigns"><CampaignsModulePage /></WorkspaceModuleGuard>} />
@@ -590,11 +636,17 @@ export default function App() {
               <Route path="/hrm/employees/:employeeId/edit" element={<WorkspaceModuleGuard moduleKey="hrm"><EmployeeEditorPage /></WorkspaceModuleGuard>} />
               <Route path="/hrm/organization" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmModulePage section="organization" /></WorkspaceModuleGuard>} />
               <Route path="/hrm/recruitment" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmModulePage section="recruitment" /></WorkspaceModuleGuard>} />
+              <Route path="/hrm/recruitment/new" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmRecruitmentJobEditorPage /></WorkspaceModuleGuard>} />
+              <Route path="/hrm/recruitment/:jobId/edit" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmRecruitmentJobEditorPage /></WorkspaceModuleGuard>} />
               <Route path="/hrm/lifecycle" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmModulePage section="lifecycle" /></WorkspaceModuleGuard>} />
               <Route path="/hrm/contracts" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmModulePage section="contracts" /></WorkspaceModuleGuard>} />
+              <Route path="/hrm/contracts/new" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmContractEditorPage /></WorkspaceModuleGuard>} />
+              <Route path="/hrm/contracts/:contractId/edit" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmContractEditorPage /></WorkspaceModuleGuard>} />
               <Route path="/hrm/attendance" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmModulePage section="attendance" /></WorkspaceModuleGuard>} />
               <Route path="/hrm/leave" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmModulePage section="leave" /></WorkspaceModuleGuard>} />
               <Route path="/hrm/performance" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmModulePage section="performance" /></WorkspaceModuleGuard>} />
+              <Route path="/hrm/performance/new" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmPerformanceReviewEditorPage /></WorkspaceModuleGuard>} />
+              <Route path="/hrm/performance/:reviewId/edit" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmPerformanceReviewEditorPage /></WorkspaceModuleGuard>} />
               <Route path="/hrm/training" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmModulePage section="training" /></WorkspaceModuleGuard>} />
               <Route path="/hrm/self-service" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmModulePage section="self-service" /></WorkspaceModuleGuard>} />
               <Route path="/hrm/reports" element={<WorkspaceModuleGuard moduleKey="hrm"><HrmModulePage section="reports" /></WorkspaceModuleGuard>} />

@@ -41,6 +41,10 @@ import {
   STAGGER_CONTAINER_MOTION,
   STAGGER_ITEM_MOTION,
 } from '../../components/ui/motionPresets';
+import {
+  WORKSPACE_TEMPLATES,
+  type WorkspaceTemplateDefinition,
+} from '../../core/templates/workspaceTemplates';
 
 const SPOTLIGHT_MODULE_KEYS = ['sales', 'catalog', 'inventory', 'finance', 'crm', 'projects'] as const;
 
@@ -92,6 +96,8 @@ export function WorkspaceHubPage() {
   const [wsName, setWsName] = useState('');
   const [wsDesc, setWsDesc] = useState('');
   const [wsOwnerChoice, setWsOwnerChoice] = useState<string>('personal');
+  const [wsTemplateId, setWsTemplateId] =
+    useState<WorkspaceTemplateDefinition['id']>('event_program');
   const [wsFormError, setWsFormError] = useState<string | null>(null);
 
   // Create Organization Modal State
@@ -421,6 +427,7 @@ export function WorkspaceHubPage() {
       description: wsDesc.trim() || 'فضای کاری ایجادشده از مرکز حساب و فضاها',
       ownerType: modalOwnerTarget.ownerType,
       ownerId: modalOwnerTarget.ownerId,
+      templateId: wsTemplateId,
     });
     if (!res.ok) {
       setWsFormError(res.message);
@@ -481,7 +488,7 @@ export function WorkspaceHubPage() {
           {strictActiveWorkspace && (
             <Link
               to="/dashboard"
-              className="btn-brand-primary inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[13px] font-semibold"
+              className="btn-brand-primary inline-flex items-center justify-center gap-2 h-10 px-5 rounded-[12px] text-[13px] font-semibold"
             >
               <LayoutDashboard className="w-4 h-4" />
               <span>داشبورد «{strictActiveWorkspace.name}»</span>
@@ -647,7 +654,7 @@ export function WorkspaceHubPage() {
               <>
                 <Link
                   to={ownerBilling.billingPath}
-                  className="ocean-btn-secondary inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[12.5px] font-medium"
+                  className="ocean-btn-secondary inline-flex items-center gap-1.5 h-9 px-4 rounded-[10px] text-[12.5px] font-medium"
                 >
                   <CreditCard className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
                   <span>اشتراک و سهمیه</span>
@@ -655,7 +662,7 @@ export function WorkspaceHubPage() {
                 {ownerBilling.plansPath && (
                   <Link
                     to={ownerBilling.plansPath}
-                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--tadbir-primary-subtle)] hover:bg-[var(--tadbir-surface-hover)] text-[var(--tadbir-primary-text)] text-[12.5px] font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[10px] bg-[var(--tadbir-primary-subtle)] hover:bg-[var(--tadbir-surface-hover)] text-[var(--tadbir-primary-text)] text-[12.5px] font-semibold transition-colors"
                   >
                     <span>مقایسه طرح‌ها</span>
                     <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -670,7 +677,7 @@ export function WorkspaceHubPage() {
             {inspectedOwner.ownerType === 'organization' && (
               <Link
                 to={`/organizations/${inspectedOwner.ownerId}`}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors"
               >
                 <Building2 className="w-3.5 h-3.5" />
                 <span>مدیریت سازمان</span>
@@ -679,7 +686,7 @@ export function WorkspaceHubPage() {
             {inspectedOwner.ownerType === 'personal' && (
               <Link
                 to="/personal"
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors"
               >
                 <User className="w-3.5 h-3.5" />
                 <span>حساب شخصی</span>
@@ -908,7 +915,7 @@ export function WorkspaceHubPage() {
                     <button
                       type="button"
                       onClick={() => handleEnterWorkspace(ws)}
-                      className={`inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full text-[12.5px] font-semibold transition-all active:scale-[0.98] cursor-pointer ${
+                      className={`inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-[10px] text-[12.5px] font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                         isCurrent
                           ? 'btn-brand-primary'
                           : 'bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] hover:bg-gradient-to-l hover:from-[#2563EB] hover:to-[#3B82F6] hover:text-white'
@@ -920,7 +927,7 @@ export function WorkspaceHubPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenConsole(ws)}
-                      className="inline-flex items-center gap-1 h-9 px-3.5 rounded-full text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 h-9 px-3.5 rounded-[10px] text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] transition-colors cursor-pointer"
                     >
                       <span>ماژول‌ها و کنسول</span>
                       <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -1029,6 +1036,36 @@ export function WorkspaceHubPage() {
               placeholder="مثلاً: فضای کاری محصول و طراحی"
               className="w-full h-10 px-3 rounded-xl bg-[var(--tadbir-surface)] border border-[var(--tadbir-border)] text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] focus:border-[var(--tadbir-primary)] focus:outline-none"
             />
+          </div>
+
+          <div className="space-y-2">
+            <p className="block text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
+              انتخاب قالب آماده فضای کاری
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {WORKSPACE_TEMPLATES.map((tpl) => {
+                const selected = wsTemplateId === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => setWsTemplateId(tpl.id)}
+                    className={`text-right rounded-[12px] border p-2.5 transition-all cursor-pointer ${
+                      selected
+                        ? 'border-[#2563EB] bg-[#EFF6FF]/75 dark:bg-blue-950/35'
+                        : 'border-[var(--tadbir-border)] bg-[var(--tadbir-surface)] hover:bg-[var(--tadbir-surface-hover)]'
+                    }`}
+                  >
+                    <p className="text-[12.5px] font-bold text-[var(--tadbir-text-primary)]">
+                      {tpl.titleFa}
+                    </p>
+                    <p className="text-[11px] text-[var(--tadbir-text-muted)] line-clamp-2 mt-0.5">
+                      {tpl.subtitleFa}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="space-y-1.5">

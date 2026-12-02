@@ -20,6 +20,7 @@ import {
   OceanStatusBadge,
   PageSurface,
 } from '../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import { KnowledgeModuleHeader } from '../components/KnowledgeNavHeaders';
 import { StructuredBlockEditor } from '../components/StructuredBlockEditor';
@@ -43,6 +44,17 @@ export const ContentDashboardPage: React.FC = () => {
   const [assetToLink, setAssetToLink] = useState(ko.assets[0]?.id ?? '');
   const [draftDoc, setDraftDoc] = useState<StructuredDocument | null>(null);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [editorialFilter, setEditorialFilter] = useState<string>('all');
+
+  const filteredContentItems = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return ko.contentItems.filter((item) => {
+      if (editorialFilter !== 'all' && item.editorialStatus !== editorialFilter) return false;
+      if (!q) return true;
+      return `${item.title} ${item.contentCode}`.toLowerCase().includes(q);
+    });
+  }, [ko.contentItems, searchTerm, editorialFilter]);
 
   const activeItem = useMemo(
     () => ko.contentItems.find((c) => c.id === selectedItemId) ?? ko.contentItems[0] ?? null,
@@ -83,8 +95,8 @@ export const ContentDashboardPage: React.FC = () => {
     <PageSurface>
       <KnowledgeModuleHeader
         domain="content"
-        title="عملیات محتوا و تحریریه (Content Operations 2.0)"
-        subtitle="چرخه کامل تولید محتوا از ایده و بریف تا نسخه‌بندی تحریریه، دروازه حقوق DAM و انتشار شبیه‌سازی‌شده شفاف"
+        title="عملیات محتوا و تحریریه"
+        subtitle="چرخه کامل تولید محتوا از ایده و بریف تا نسخه‌بندی تحریریه، کنترل حقوق دارایی‌های دیجیتال و برنامه‌ریزی انتشار"
         actions={
           <Button variant="primary" size="sm" onClick={() => setShowCreate((v) => !v)}>
             <FilePlus2 className="w-4 h-4 ml-1" />
@@ -168,8 +180,36 @@ export const ContentDashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-4">
           <OceanPanel title="فهرست محتواهای فضای کاری">
-            <div className="space-y-2 max-h-[540px] overflow-y-auto">
-              {ko.contentItems.map((item) => (
+            <div className="space-y-2.5">
+              <OceanFilterBar
+                searchValue={searchTerm}
+                onSearchChange={setSearchTerm}
+                searchPlaceholder="جستجو در عنوان یا کد محتوا..."
+                activeFilterCount={editorialFilter !== 'all' ? 1 : 0}
+                onResetFilters={() => setEditorialFilter('all')}
+                filterColumns={2}
+              >
+                <OceanField label="وضعیت تحریریه">
+                  <CustomSelect
+                    value={editorialFilter}
+                    onChange={setEditorialFilter}
+                    options={[
+                      { value: 'all', label: 'همه وضعیت‌ها' },
+                      ...Object.entries(CONTENT_EDITORIAL_STATUS_LABELS).map(([value, label]) => ({
+                        value,
+                        label,
+                      })),
+                    ]}
+                  />
+                </OceanField>
+              </OceanFilterBar>
+              <div className="space-y-2 max-h-[540px] overflow-y-auto">
+                {filteredContentItems.length === 0 ? (
+                  <div className="text-xs text-slate-500 py-6 text-center">
+                    آیتم محتوایی مطابق با این فیلتر یافت نشد.
+                  </div>
+                ) : (
+                  filteredContentItems.map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -194,8 +234,10 @@ export const ContentDashboardPage: React.FC = () => {
                   <div className="text-[11px] text-slate-500 mt-1">
                     {CONTENT_PUBLICATION_STATUS_LABELS[item.publicationStatus]}
                   </div>
-                </button>
-              ))}
+                  </button>
+                  ))
+                )}
+              </div>
             </div>
           </OceanPanel>
         </div>

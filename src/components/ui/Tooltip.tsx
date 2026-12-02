@@ -208,7 +208,7 @@ export function Tooltip({
                   role="tooltip"
                   dir="rtl"
                   {...OCEAN_TOOLTIP_MOTION}
-                  className={`${maxWidthClass} px-3.5 py-1.5 rounded-full bg-[#0F172A]/92 dark:bg-[#1E293B]/95 backdrop-blur-xl text-white text-[12px] font-medium leading-snug shadow-[0_12px_28px_-8px_rgba(15,23,42,0.45)] whitespace-normal`}
+                  className={`${maxWidthClass} px-3.5 py-2 rounded-[12px] bg-[#0F172A]/94 dark:bg-[#1E293B]/96 backdrop-blur-xl text-white text-[12px] font-medium leading-relaxed shadow-[0_12px_28px_-8px_rgba(15,23,42,0.45)] whitespace-normal`}
                 >
                   {content}
                 </motion.div>

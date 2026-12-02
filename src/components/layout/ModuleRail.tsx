@@ -28,6 +28,7 @@ export interface ModuleRailProps {
   model: ModuleRailModel;
   activeWorkspace: Workspace;
   sidebarCollapsed: boolean;
+  launcherOpen?: boolean;
   onOpenLauncher: () => void;
   onNavigate?: () => void;
   pendingInboxCount?: number;
@@ -47,6 +48,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
   model,
   activeWorkspace,
   sidebarCollapsed,
+  launcherOpen = false,
   onOpenLauncher,
   onNavigate,
   pendingInboxCount = 0,
@@ -59,8 +61,16 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
 
   const [hoveredModule, setHoveredModule] = useState<HoveredModuleState | null>(null);
   const [measuredFlyoutHeight, setMeasuredFlyoutHeight] = useState<number | null>(null);
+  const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const flyoutRef = useRef<HTMLDivElement>(null);
+
+  const cancelOpenTimer = () => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+  };
 
   const cancelCloseTimer = () => {
     if (closeTimerRef.current !== null) {
@@ -70,6 +80,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
   };
 
   const scheduleCloseFlyout = () => {
+    cancelOpenTimer();
     cancelCloseTimer();
     closeTimerRef.current = window.setTimeout(() => {
       setHoveredModule(null);
@@ -78,15 +89,23 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
 
   useEffect(() => {
     if (!sidebarCollapsed) {
+      cancelOpenTimer();
       setHoveredModule(null);
     }
   }, [sidebarCollapsed]);
 
   useEffect(() => {
+    cancelOpenTimer();
     setHoveredModule(null);
   }, [currentPathname]);
 
-  useEffect(() => () => cancelCloseTimer(), []);
+  useEffect(
+    () => () => {
+      cancelOpenTimer();
+      cancelCloseTimer();
+    },
+    []
+  );
 
   const hoveredShell: ActiveModuleShellModel | null = useMemo(() => {
     if (!hoveredModule || !sidebarCollapsed) return null;
@@ -102,12 +121,15 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
   ) => {
     if (!sidebarCollapsed) return;
     cancelCloseTimer();
+    cancelOpenTimer();
     const rect = e.currentTarget.getBoundingClientRect();
-    setHoveredModule({
-      item,
-      anchorTop: rect.top,
-      anchorLeft: rect.left,
-    });
+    openTimerRef.current = window.setTimeout(() => {
+      setHoveredModule({
+        item,
+        anchorTop: rect.top,
+        anchorLeft: rect.left,
+      });
+    }, 200);
   };
 
   const renderModuleLink = (item: ModuleRailItem, isTransient = false) => {
@@ -117,6 +139,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
         key={item.moduleKey}
         to={item.targetPath}
         onClick={() => {
+          cancelOpenTimer();
           setHoveredModule(null);
           onNavigate?.();
         }}
@@ -230,7 +253,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
             </Link>
           </Tooltip>
 
-          {/* THE SINGLE Canonical All-Modules Launcher Button */}
+          {/* THE SINGLE Canonical All-Modules Launcher Button — Hollow Icon (Black in Light / White in Dark), Filled when Open */}
           <Tooltip
             content={`فهرست همه ماژول‌ها (${toPersianDigits(model.totalActiveModules)} فعال)`}
             side="left"
@@ -239,7 +262,12 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
               type="button"
               onClick={onOpenLauncher}
               aria-label="باز کردن فهرست همه ماژول‌ها"
-              className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--tadbir-text-secondary)] bg-[var(--tadbir-glass-subtle)] hover:bg-[var(--tadbir-primary-subtle)] hover:text-[var(--tadbir-primary-text)] transition-all duration-150 active:scale-95 cursor-pointer mb-2.5"
+              aria-pressed={launcherOpen}
+              className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-150 hover:scale-[1.04] active:scale-95 cursor-pointer mb-2.5 ${
+                launcherOpen
+                  ? 'bg-[#18181B] text-white dark:bg-white dark:text-[#0F1115] shadow-[0_3px_10px_-3px_rgba(0,0,0,0.3)]'
+                  : 'bg-transparent text-[#18181B] hover:bg-slate-900/[0.06] dark:text-white dark:hover:bg-white/[0.1]'
+              }`}
             >
               <LayoutGrid className="w-[18px] h-[18px]" />
             </button>

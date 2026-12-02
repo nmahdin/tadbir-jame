@@ -239,10 +239,10 @@ export function FloatingBugReporter({ themeMode }: FloatingBugReporterProps) {
           onClick={handleOpenModal}
           aria-label="گزارش خطا و باگ سامانه"
           title="گزارش خطا و باگ"
-          className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-full backdrop-blur-xl border active:scale-95 flex items-center justify-center transition-all duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+          className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-full backdrop-blur-xl active:scale-95 flex items-center justify-center transition-all duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
             hovered
-              ? 'bg-rose-600 dark:bg-rose-500 text-white border-rose-600 dark:border-rose-500 shadow-[0_6px_18px_-4px_rgba(225,29,72,0.42)] scale-105'
-              : 'bg-white/92 dark:bg-slate-900/90 text-rose-600 dark:text-rose-400 border-rose-200/80 dark:border-rose-500/25 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.16)] hover:bg-rose-600 hover:text-white hover:border-rose-600'
+              ? 'bg-rose-600 dark:bg-rose-500 text-white shadow-[0_6px_18px_-4px_rgba(225,29,72,0.42)] scale-105'
+              : 'bg-white/95 dark:bg-slate-900/92 text-rose-600 dark:text-rose-400 shadow-[0_6px_22px_-8px_rgba(15,23,42,0.18)] hover:bg-rose-600 hover:text-white'
           }`}
         >
           <Bug className="w-5 h-5" />

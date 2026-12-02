@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Award,
   BarChart3,
@@ -6,6 +7,7 @@ import {
   CheckCircle2,
   Database,
   Download,
+  FileEdit,
   GraduationCap,
   Lock,
   RefreshCw,
@@ -32,6 +34,7 @@ import type { UseHrmV2Return } from '../useHrmV2';
 /* ==================== Group I: Performance Templates, Immutable Snapshots, Peer Feedback & Development ==================== */
 
 export const HrmPerformanceSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) => {
+  const navigate = useNavigate();
   const activeTemplate = v2.reviewTemplates[0];
   const [weights, setWeights] = useState<number[]>(
     activeTemplate ? activeTemplate.criteria.map((c) => c.weightPercent) : [45, 30, 25]
@@ -186,12 +189,20 @@ export const HrmPerformanceSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) 
                         {auth.scorePercent !== null ? `${toPersianDigits(auth.scorePercent)}٪` : 'در جریان'}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <OceanButton
+                        size="xs"
+                        variant="secondary"
+                        icon={<FileEdit className="w-3 h-3" />}
+                        onClick={() => navigate(`/hrm/performance/${rev.id}/edit`)}
+                      >
+                        مشاهده و ویرایش
+                      </OceanButton>
                       {auth.isFrozenSnapshot ? (
                         <>
-                          <OceanStatusBadge tone="success" label="قفل اسنپ‌شات (Immutable)" />
+                          <OceanStatusBadge tone="success" label="نسخه نهایی قفل‌شده" />
                           <OceanButton
-                            size="sm"
+                            size="xs"
                             variant="ghost"
                             onClick={() => setRevReqTargetId(revReqTargetId === rev.id ? null : rev.id)}
                           >
@@ -200,11 +211,11 @@ export const HrmPerformanceSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) 
                         </>
                       ) : v2.activePermission.canFinalizeReviews ? (
                         <OceanButton
-                          size="sm"
+                          size="xs"
                           variant="primary"
                           onClick={() => v2.finalizeReviewWithImmutableSnapshot(rev.id, activeTemplate?.id)}
                         >
-                          نهایی‌سازی + قفل اسنپ‌شات
+                          نهایی‌سازی و قفل
                         </OceanButton>
                       ) : (
                         <OceanStatusBadge tone="warning" label="نیازمند مجوز نهایی‌سازی" />
@@ -936,16 +947,16 @@ export const HrmAdminSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) => {
         </div>
       </OceanPanel>
 
-      {/* Non-Destructive Schema Sync & Backup */}
+      {/* Data Sync & Backup */}
       <OceanPanel className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h4 className="text-[13.5px] font-bold text-[var(--ocean-ink)] flex items-center gap-1.5">
-              <Database className="w-4 h-4 text-[#2563EB]" />
-              وضعیت مخزن و مهاجرت غیرمخرب نسخه {toPersianDigits(v2.schemaVersion)} (localStorage)
+            <h4 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)] flex items-center gap-1.5">
+              <Database className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+              مدیریت و پشتیبان‌گیری داده‌های منابع انسانی
             </h4>
-            <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
-              تمامی رکوردهای قبلی حفظ شده‌اند؛ اجرای مجدد همگام‌سازی تکرارپذیر (Idempotent) است و نسخه اسکیمای مخزن را هرگز کاهش نمی‌دهد.
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
+              همگام‌سازی یکپارچه سوابق منابع انسانی و دریافت خروجی پشتیبان از پرونده‌ها و تنظیمات این فضای کاری.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -955,7 +966,7 @@ export const HrmAdminSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) => {
               icon={<RefreshCw className="w-3.5 h-3.5" />}
               onClick={v2.reRunSchemaV8Migration}
             >
-              همگام‌سازی غیرمخرب (نسخه {toPersianDigits(v2.schemaVersion)})
+              همگام‌سازی داده‌ها
             </OceanButton>
             <OceanButton
               size="sm"
@@ -963,7 +974,7 @@ export const HrmAdminSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) => {
               icon={<Download className="w-3.5 h-3.5" />}
               onClick={v2.exportHrmV2BackupJson}
             >
-              پشتیبان نمایشی JSON
+              دریافت فایل پشتیبان
             </OceanButton>
           </div>
         </div>

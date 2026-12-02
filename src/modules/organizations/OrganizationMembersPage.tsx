@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { MailPlus, ShieldAlert, Trash2, UserCheck } from 'lucide-react';
+import { MailPlus, ShieldAlert, Trash2, UserCheck, Users } from 'lucide-react';
 import { useTadbir } from '../../core/context/TadbirContext';
 import {
   canRemoveOrganizationMember,
@@ -14,32 +14,57 @@ import {
   OceanPanel,
   OceanSelect,
   OceanStatusBadge,
+  OceanWidget,
   PageHeader,
   PageSurface,
 } from '../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../shared/ocean-ui/OceanFilterBar';
+import { OceanTable, type OceanColumn } from '../../shared/ocean-ui/OceanTable';
 import {
-  OceanBackendNotice,
   OceanConfirmDialog,
-  OceanDrawer,
+  OceanDialog,
   OceanForbiddenState,
 } from '../../shared/ocean-ui/OceanOverlays';
-import { OceanColumn, OceanDataTable } from '../../shared/ocean-ui/OceanDataTable';
 
 export const OrganizationMembersPage: React.FC = () => {
   const { organizationId } = useParams<{ organizationId: string }>();
   const navigate = useNavigate();
-  const { organizations, orgMembers, roles, isBackendConnected, runBackendAction } = useTadbir();
+  const { organizations, orgMembers, roles, runBackendAction } = useTadbir();
 
   const org = useMemo(
     () => organizations.find((o) => o.id === organizationId) ?? null,
     [organizations, organizationId]
   );
 
+  const [query, setQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedMember, setSelectedMember] = useState<OrganizationMember | null>(null);
   const [pendingRoleKey, setPendingRoleKey] = useState('');
   const [removeTarget, setRemoveTarget] = useState<OrganizationMember | null>(null);
+
+  const allOrgMembers = useMemo(
+    () => (org ? orgMembers.filter((m) => m.organizationId === org.id) : []),
+    [org, orgMembers]
+  );
+  const orgScopedRoles = useMemo(
+    () => roles.filter((r) => r.scope === 'organization'),
+    [roles]
+  );
+
+  const filteredMembers = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return allOrgMembers.filter((m) => {
+      if (roleFilter !== 'all' && m.roleKey !== roleFilter) return false;
+      if (statusFilter !== 'all' && m.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        m.fullName.toLowerCase().includes(q) ||
+        m.email.toLowerCase().includes(q) ||
+        m.roleTitle.toLowerCase().includes(q)
+      );
+    });
+  }, [allOrgMembers, query, roleFilter, statusFilter]);
 
   if (!org) {
     return (
@@ -64,16 +89,7 @@ export const OrganizationMembersPage: React.FC = () => {
     );
   }
 
-  const allOrgMembers = orgMembers.filter((m) => m.organizationId === org.id);
-  const orgScopedRoles = roles.filter((r) => r.scope === 'organization');
-
-  const filteredMembers = allOrgMembers.filter((m) => {
-    if (roleFilter !== 'all' && m.roleKey !== roleFilter) return false;
-    if (statusFilter !== 'all' && m.status !== statusFilter) return false;
-    return true;
-  });
-
-  const openMemberDrawer = (member: OrganizationMember) => {
+  const openMemberModal = (member: OrganizationMember) => {
     setSelectedMember(member);
     setPendingRoleKey(member.roleKey);
   };
@@ -90,6 +106,7 @@ export const OrganizationMembersPage: React.FC = () => {
       body: { roleKey: pendingRoleKey },
       operationLabelFa: `تغییر نقش ${selectedMember.fullName}`,
     });
+    setSelectedMember(null);
   };
 
   const handleConfirmRemove = async () => {
@@ -103,42 +120,43 @@ export const OrganizationMembersPage: React.FC = () => {
     setSelectedMember(null);
   };
 
+  const activeMembersCount = allOrgMembers.filter((m) => m.status === 'active').length;
+  const suspendedCount = allOrgMembers.filter((m) => m.status !== 'active').length;
+  const activeFilterCount = (roleFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0);
+
   const columns: OceanColumn<OrganizationMember>[] = [
     {
-      id: 'member',
-      label: 'نام و ایمیل عضو',
-      sortable: true,
-      sortValue: (row) => row.fullName,
+      key: 'member',
+      header: 'نام و ایمیل عضو',
       render: (row) => (
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-[var(--ocean-ink)]">{row.fullName}</span>
+            <span className="font-semibold text-[var(--tadbir-text-primary)]">{row.fullName}</span>
             {row.isOwner && <OceanStatusBadge tone="info" label="مالک" />}
           </div>
-          <p dir="ltr" className="text-[11.5px] font-mono text-[var(--ocean-ink-muted)] text-right">
+          <p dir="ltr" className="text-[11.5px] font-mono text-[var(--tadbir-text-muted)] text-right">
             {row.email}
           </p>
         </div>
       ),
     },
     {
-      id: 'role',
-      label: 'نقش سازمانی',
-      sortable: true,
-      sortValue: (row) => row.roleTitle,
-      groupValue: (row) => row.roleTitle,
-      render: (row) => <span>{row.roleTitle}</span>,
+      key: 'role',
+      header: 'نقش سازمانی',
+      render: (row) => <span className="text-[var(--tadbir-text-secondary)]">{row.roleTitle}</span>,
     },
     {
-      id: 'workspaces',
-      label: 'فضاهای کاری مجاز',
-      hideInSimple: true,
-      render: (row) => <span className="tabular-nums">{toPersianDigits(row.workspaceCount)} فضا</span>,
+      key: 'workspaces',
+      header: 'فضاهای کاری مجاز',
+      render: (row) => (
+        <span className="tabular-nums text-[var(--tadbir-text-secondary)]">
+          {toPersianDigits(row.workspaceCount)} فضا
+        </span>
+      ),
     },
     {
-      id: 'status',
-      label: 'وضعیت عضویت',
-      groupValue: (row) => (row.status === 'active' ? 'فعال' : 'تعلیق‌شده'),
+      key: 'status',
+      header: 'وضعیت عضویت',
       render: (row) =>
         row.status === 'active' ? (
           <OceanStatusBadge tone="success" label="فعال" />
@@ -147,12 +165,28 @@ export const OrganizationMembersPage: React.FC = () => {
         ),
     },
     {
-      id: 'joined',
-      label: 'تاریخ عضویت',
-      hideInSimple: true,
-      sortable: true,
-      sortValue: (row) => row.joinedAtJalali,
-      render: (row) => <span className="text-[12px] text-[var(--ocean-ink-muted)]">{row.joinedAtJalali}</span>,
+      key: 'joined',
+      header: 'تاریخ عضویت',
+      render: (row) => (
+        <span className="text-[12px] text-[var(--tadbir-text-muted)]">{row.joinedAtJalali}</span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'مدیریت',
+      align: 'end',
+      render: (row) => (
+        <OceanButton
+          variant="secondary"
+          size="xs"
+          onClick={(e) => {
+            e.stopPropagation();
+            openMemberModal(row);
+          }}
+        >
+          ویرایش نقش
+        </OceanButton>
+      ),
     },
   ];
 
@@ -161,11 +195,12 @@ export const OrganizationMembersPage: React.FC = () => {
       <PageHeader
         eyebrow={`مدیریت سازمان · ${org.name}`}
         title="اعضای سازمان"
-        subtitle="عضویت در سازمان با دسترسی به فضاهای کاری متفاوت است؛ هر عضو پس از عضویت در سازمان می‌تواند به یک یا چند فضای کاری مشخص اضافه شود."
+        subtitle="مدیریت عضویت همکاران، نقش‌های سازمانی و وضعیت دسترسی هر کاربر به فضاهای کاری."
         actions={
           canInvite ? (
             <OceanButton
               variant="primary"
+              size="sm"
               icon={<MailPlus className="w-4 h-4" />}
               onClick={() => navigate(`/organizations/${org.id}/invitations`)}
             >
@@ -175,64 +210,88 @@ export const OrganizationMembersPage: React.FC = () => {
         }
       />
 
-      {!isBackendConnected && (
-        <OceanBackendNotice endpoint={`GET /api/v1/organizations/${org.id}/members`} compact />
-      )}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <OceanWidget className="space-y-1">
+          <div className="flex items-center justify-between text-[12px] text-[var(--tadbir-text-muted)]">
+            <span>کل اعضای سازمان</span>
+            <Users className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+          </div>
+          <p className="text-[20px] font-bold text-[var(--tadbir-text-primary)] tabular-nums">
+            {toPersianDigits(allOrgMembers.length)} نفر
+          </p>
+        </OceanWidget>
+        <OceanWidget className="space-y-1">
+          <span className="text-[12px] text-[var(--tadbir-text-muted)]">اعضای فعال</span>
+          <p className="text-[20px] font-bold text-[var(--tadbir-success-fg)] tabular-nums">
+            {toPersianDigits(activeMembersCount)} نفر
+          </p>
+        </OceanWidget>
+        <OceanWidget className="space-y-1">
+          <span className="text-[12px] text-[var(--tadbir-text-muted)]">تعلیق‌شده</span>
+          <p className="text-[20px] font-bold text-[var(--tadbir-warning-fg)] tabular-nums">
+            {toPersianDigits(suspendedCount)} نفر
+          </p>
+        </OceanWidget>
+      </div>
 
-      <OceanDataTable
-        tableId={`org-members-${org.id}`}
-        rows={filteredMembers}
+      <OceanFilterBar
+        searchValue={query}
+        onSearchChange={setQuery}
+        searchPlaceholder="جستجوی نام، ایمیل یا نقش سازمانی..."
+        activeFilterCount={activeFilterCount}
+        onResetFilters={() => {
+          setRoleFilter('all');
+          setStatusFilter('all');
+        }}
+        filterColumns={2}
+      >
+        <OceanField label="نقش سازمانی">
+          <OceanSelect
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            options={[
+              { value: 'all', label: 'همه نقش‌ها' },
+              ...orgScopedRoles.map((r) => ({ value: r.key, label: r.title })),
+            ]}
+          />
+        </OceanField>
+        <OceanField label="وضعیت عضویت">
+          <OceanSelect
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            options={[
+              { value: 'all', label: 'همه وضعیت‌ها' },
+              { value: 'active', label: 'فعال' },
+              { value: 'suspended', label: 'تعلیق‌شده' },
+            ]}
+          />
+        </OceanField>
+      </OceanFilterBar>
+
+      <OceanTable
+        data={filteredMembers}
         columns={columns}
-        searchPlaceholder="جستجوی نام، ایمیل یا نقش..."
-        searchPredicate={(row, q) =>
-          row.fullName.toLowerCase().includes(q) ||
-          row.email.toLowerCase().includes(q) ||
-          row.roleTitle.toLowerCase().includes(q)
-        }
-        onRowClick={openMemberDrawer}
-        filters={
-          <>
-            <OceanSelect
-              aria-label="فیلتر نقش سازمانی"
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              fullWidth={false}
-              className="h-9 min-w-[140px]"
-              options={[
-                { value: 'all', label: 'همه نقش‌ها' },
-                ...orgScopedRoles.map((r) => ({ value: r.key, label: r.title })),
-              ]}
-            />
-            <OceanSelect
-              aria-label="فیلتر وضعیت عضویت"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              fullWidth={false}
-              className="h-9 min-w-[125px]"
-              options={[
-                { value: 'all', label: 'همه وضعیت‌ها' },
-                { value: 'active', label: 'فعال' },
-                { value: 'suspended', label: 'تعلیق‌شده' },
-              ]}
-            />
-          </>
-        }
+        keyExtractor={(row) => row.id}
+        onRowClick={openMemberModal}
+        emptyTitle="عضوی با این مشخصات یافت نشد"
+        emptyDescription="فیلترهای جستجو را پاک کنید یا از بخش دعوت‌نامه‌ها عضو جدید اضافه کنید."
       />
 
-      {/* Member Detail & Role Management Drawer */}
-      <OceanDrawer
+      {/* Lightweight Member Role Management Modal (replaces banned slide-over drawer) */}
+      <OceanDialog
         open={Boolean(selectedMember)}
         onClose={() => setSelectedMember(null)}
         title={selectedMember?.fullName ?? ''}
-        subtitle={selectedMember?.email}
+        description={selectedMember?.email}
         footer={
           selectedMember && canManage ? (
             <>
-              <OceanButton variant="secondary" onClick={() => setSelectedMember(null)}>
+              <OceanButton variant="secondary" size="sm" onClick={() => setSelectedMember(null)}>
                 بستن
               </OceanButton>
               <OceanButton
                 variant="primary"
+                size="sm"
                 icon={<UserCheck className="w-4 h-4" />}
                 disabled={pendingRoleKey === selectedMember.roleKey || selectedMember.isOwner}
                 onClick={handleUpdateRole}
@@ -240,30 +299,34 @@ export const OrganizationMembersPage: React.FC = () => {
                 ثبت تغییر نقش
               </OceanButton>
             </>
-          ) : undefined
+          ) : (
+            <OceanButton variant="secondary" size="sm" onClick={() => setSelectedMember(null)}>
+              بستن
+            </OceanButton>
+          )
         }
       >
         {selectedMember && (
           <div className="space-y-4">
             <OceanPanel className="space-y-2 text-[12.5px]">
               <div className="flex items-center justify-between">
-                <span className="text-[var(--ocean-ink-muted)]">وضعیت عضویت</span>
+                <span className="text-[var(--tadbir-text-muted)]">وضعیت عضویت</span>
                 <OceanStatusBadge
                   tone={selectedMember.status === 'active' ? 'success' : 'warning'}
                   label={selectedMember.status === 'active' ? 'فعال' : 'تعلیق‌شده'}
                 />
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[var(--ocean-ink-muted)]">تاریخ عضویت</span>
-                <span className="text-[var(--ocean-ink)]">{selectedMember.joinedAtJalali}</span>
+                <span className="text-[var(--tadbir-text-muted)]">تاریخ عضویت</span>
+                <span className="text-[var(--tadbir-text-primary)]">{selectedMember.joinedAtJalali}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[var(--ocean-ink-muted)]">آخرین فعالیت</span>
-                <span className="text-[var(--ocean-ink)]">{selectedMember.lastActiveJalali}</span>
+                <span className="text-[var(--tadbir-text-muted)]">آخرین فعالیت</span>
+                <span className="text-[var(--tadbir-text-primary)]">{selectedMember.lastActiveJalali}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[var(--ocean-ink-muted)]">تعداد فضاهای کاری</span>
-                <span className="tabular-nums text-[var(--ocean-ink)]">
+                <span className="text-[var(--tadbir-text-muted)]">تعداد فضاهای کاری</span>
+                <span className="tabular-nums text-[var(--tadbir-text-primary)]">
                   {toPersianDigits(selectedMember.workspaceCount)} فضای کاری
                 </span>
               </div>
@@ -275,7 +338,7 @@ export const OrganizationMembersPage: React.FC = () => {
               hint={
                 selectedMember.isOwner
                   ? 'تغییر نقش مالک تنها از طریق فرآیند انتقال مالکیت مجاز است.'
-                  : 'اعمال نقش جدید پس از تأیید سرور بک‌اند انجام می‌شود.'
+                  : undefined
               }
             >
               <OceanSelect
@@ -292,12 +355,12 @@ export const OrganizationMembersPage: React.FC = () => {
             </OceanField>
 
             {canManage && (
-              <div className="pt-3 border-t border-[var(--ocean-border-subtle)] space-y-2.5">
-                <p className="text-[12.5px] font-semibold text-[var(--ocean-ink)]">
+              <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] space-y-2.5">
+                <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)]">
                   لغو عضویت در سازمان
                 </p>
                 {!selectedRemoveGuard.allowed ? (
-                  <div className="rounded-[12px] border border-[#F2D9AE] dark:border-amber-800/50 bg-[#FDF5E7] dark:bg-amber-950/30 p-3 flex items-start gap-2 text-[12px] text-[#9A5809] dark:text-amber-200">
+                  <div className="rounded-[12px] border border-[var(--tadbir-warning-border)] bg-[var(--tadbir-warning-bg)] p-3 flex items-start gap-2 text-[12px] text-[var(--tadbir-warning-fg)]">
                     <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{selectedRemoveGuard.reason}</span>
                   </div>
@@ -315,7 +378,7 @@ export const OrganizationMembersPage: React.FC = () => {
             )}
           </div>
         )}
-      </OceanDrawer>
+      </OceanDialog>
 
       <OceanConfirmDialog
         open={Boolean(removeTarget)}

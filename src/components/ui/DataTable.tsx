@@ -314,14 +314,14 @@ export function AdvancedDataTable<T>({
   return (
     <section className="woodsy-card overflow-hidden">
       {/* Top Toolbar */}
-      <div className="p-4 border-b border-[var(--tadbir-border-subtle)] flex flex-col gap-3">
+      <div className="p-4 border-b border-[var(--tadbir-border-subtle)]/85 flex flex-col gap-3 bg-[var(--tadbir-surface)]/55">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
             {onSearchChange && (
-              <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px] sm:max-w-sm">
+              <div className="relative flex-1 min-w-0 w-full sm:min-w-[230px] sm:max-w-sm">
                 <Search
                   aria-hidden="true"
-                  className="w-4 h-4 text-[var(--tadbir-text-muted)] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[var(--tadbir-text-muted)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 />
                 <input
                   type="text"
@@ -329,14 +329,14 @@ export function AdvancedDataTable<T>({
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder={searchPlaceholder}
                   aria-label={searchPlaceholder}
-                  className="w-full h-9 bg-[var(--tadbir-control-bg)] hover:border-[var(--tadbir-control-border-hover)] border border-[var(--tadbir-control-border)] shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 rounded-[10px] ps-9 pe-8 text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none focus:outline-none"
+                  className="w-full h-9.5 bg-[var(--tadbir-glass-surface)] backdrop-blur-md hover:border-[var(--tadbir-control-border-hover)] border border-[var(--tadbir-control-border)]/80 shadow-[0_1px_2px_rgba(15,23,42,0.025)] dark:shadow-none outline-none focus:bg-[var(--tadbir-surface)] focus:border-[var(--tadbir-focus-ring)] focus:ring-[3px] focus:ring-[var(--tadbir-focus-ring)]/16 rounded-[12px] ps-10 pe-8 text-[13px] text-[var(--tadbir-text-primary)] placeholder:text-[var(--tadbir-text-muted)] transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none focus:outline-none"
                 />
                 {searchValue && (
                   <button
                     type="button"
                     aria-label="پاک کردن جستجو"
                     onClick={() => onSearchChange('')}
-                    className="absolute end-2.5 top-1/2 -translate-y-1/2 text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] cursor-pointer p-0.5 rounded-[6px]"
+                    className="absolute end-2.5 top-1/2 -translate-y-1/2 text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)] hover:bg-[var(--tadbir-surface-hover)] cursor-pointer p-1 rounded-full transition-colors"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -468,7 +468,7 @@ export function AdvancedDataTable<T>({
               {...OCEAN_ACCORDION_MOTION}
               className="hidden sm:block overflow-hidden"
             >
-              <div className="pt-3 border-t border-[var(--tadbir-border-subtle)] flex flex-wrap items-center gap-2.5">
+              <div className="mt-1 p-3 rounded-[16px] bg-[var(--tadbir-glass-subtle)]/80 backdrop-blur-md flex flex-wrap items-center gap-2.5">
                 {toolbarFilters}
                 {onResetFilters && (activeFiltersCount ?? 0) > 0 && (
                   <Button
@@ -600,9 +600,9 @@ export function AdvancedDataTable<T>({
       ) : sortedData.length === 0 ? (
         <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-[13px]">
-            <thead className="bg-[var(--tadbir-glass-subtle)] border-b border-[var(--tadbir-border-subtle)] text-[12px] text-[var(--tadbir-text-secondary)]">
+        <div className="overflow-x-auto max-h-[72vh] overflow-y-auto sidebar-scroll">
+          <table className="w-full text-[13px] border-separate border-spacing-0">
+            <thead className="sticky top-0 z-10 bg-[var(--tadbir-surface-subtle)]/92 backdrop-blur-md text-[12px] text-[var(--tadbir-text-secondary)] shadow-[0_1px_0_var(--tadbir-border-subtle)]">
               <tr>
                 {selectable && (
                   <th scope="col" className="w-11 py-3 ps-4 pe-2 text-center">
@@ -671,7 +671,7 @@ export function AdvancedDataTable<T>({
                 })}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--tadbir-border-subtle)]">
+            <tbody className="divide-y divide-[var(--tadbir-border-subtle)]/75">
               {pagination.items.map((row) => {
                 const id = getRowId(row);
                 const isSelected = selectedIds.includes(id);
@@ -690,10 +690,10 @@ export function AdvancedDataTable<T>({
                           }
                         : undefined
                     }
-                    className={`transition-colors duration-100 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tadbir-focus-ring)] ${
+                    className={`group/row transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tadbir-focus-ring)] ${
                       isSelected
-                        ? 'bg-[var(--tadbir-surface-selected)]/70'
-                        : 'hover:bg-[var(--tadbir-surface-hover)]/70'
+                        ? 'bg-[var(--tadbir-surface-selected)]/90 shadow-[inset_-3px_0_0_var(--tadbir-primary)]'
+                        : 'even:bg-[var(--tadbir-surface-subtle)]/35 hover:bg-[var(--tadbir-accent-wash)]'
                     } ${onRowClick ? 'cursor-pointer' : ''}`}
                   >
                     {selectable && (
@@ -745,7 +745,7 @@ export function AdvancedDataTable<T>({
 
       {/* Pagination & Summary Footer */}
       {!loading && sortedData.length > 0 && (
-        <div className="px-4 pb-3 bg-[var(--tadbir-glass-subtle)]">
+        <div className="px-4 py-3 border-t border-[var(--tadbir-border-subtle)]/75 bg-[var(--tadbir-glass-subtle)]/70">
           <OceanPaginationFooter
             page={pagination.page}
             pageSize={pagination.pageSize}
@@ -761,7 +761,6 @@ export function AdvancedDataTable<T>({
             }}
             pageSizeOptions={pageSizeOptions}
             footerSummary={footerSummary}
-            densityLabel={densityMeta.labelFa}
           />
         </div>
       )}

@@ -484,7 +484,7 @@ export const WorkflowDesignerPage: React.FC = () => {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="طراح اختصاصی فرآیند و نسخه‌بندی (Workflow Designer)"
+        eyebrow="طراح اختصاصی فرآیند و نسخه‌بندی"
         title={existingDef ? `ویرایش و نسخه‌بندی: ${existingDef.name}` : 'طراحی گردش کار جدید'}
         subtitle={
           existingDef
@@ -558,8 +558,8 @@ export const WorkflowDesignerPage: React.FC = () => {
                   ariaLabel="دسته‌بندی فرآیند"
                   options={[
                     { value: 'تأییدیه‌های عمومی', label: 'تأییدیه‌های عمومی' },
-                    { value: 'منابع انسانی (HRM)', label: 'منابع انسانی (HRM)' },
-                    { value: 'فروش و CRM', label: 'فروش و CRM' },
+                    { value: 'منابع انسانی', label: 'منابع انسانی' },
+                    { value: 'فروش و ارتباط با مشتریان', label: 'فروش و ارتباط با مشتریان' },
                     { value: 'رویداد و ثبت‌نام', label: 'رویداد و ثبت‌نام' },
                     { value: 'مسابقات و چالش‌ها', label: 'مسابقات و چالش‌ها' },
                     { value: 'تدارکات و خرید', label: 'تدارکات و خرید' },
@@ -578,7 +578,7 @@ export const WorkflowDesignerPage: React.FC = () => {
                   placeholder="هدف فرآیند، شرایط اجرا و خروجی مورد انتظار..."
                 />
               </OceanField>
-              <OceanField label="یادداشت تغییرات این نسخه (Change Note)">
+              <OceanField label="یادداشت تغییرات این نسخه">
                 <OceanTextarea
                   rows={2}
                   value={changeNote}
@@ -598,7 +598,7 @@ export const WorkflowDesignerPage: React.FC = () => {
                   <span>۲. گام‌های فرآیند ({toPersianDigits(snapshot.steps.length)} گام)</span>
                 </h2>
                 <p className="text-[11.5px] text-[var(--ocean-ink-muted)] mt-0.5">
-                  روی هر گام کلیک کنید تا تنظیمات تأیید، تخصیص، عملیات خودکار یا مهلت (SLA) آن را ویرایش کنید.
+                  روی هر گام کلیک کنید تا تنظیمات تأیید، تخصیص، عملیات خودکار یا مهلت زمانی آن را ویرایش کنید.
                 </p>
               </div>
 
@@ -709,7 +709,7 @@ export const WorkflowDesignerPage: React.FC = () => {
                       onChange={(e) => updateSelectedStep({ name: e.target.value })}
                     />
                   </OceanField>
-                  <OceanField label="کلید یکتا در نسخه (Step Key)">
+                  <OceanField label="کلید یکتا در نسخه">
                     <OceanInput
                       dir="ltr"
                       value={selectedStep.key}
@@ -728,7 +728,7 @@ export const WorkflowDesignerPage: React.FC = () => {
                 {(selectedStep.stepType === 'approval' || selectedStep.stepType === 'human_task') && (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-[var(--ocean-border-subtle)]">
                     {selectedStep.stepType === 'approval' && (
-                      <OceanField label="الگوی تأیید (Approval Mode)">
+                      <OceanField label="الگوی تأیید">
                         <CustomSelect
                           value={selectedStep.configuration.approvalMode ?? 'single'}
                           onChange={(val) =>
@@ -858,7 +858,7 @@ export const WorkflowDesignerPage: React.FC = () => {
                     </OceanField>
 
                     {currentTimeoutRule && (
-                      <OceanField label="رفتار هنگام اتمام مهلت (SLA)">
+                      <OceanField label="رفتار هنگام اتمام مهلت زمانی">
                         <CustomSelect
                           value={currentTimeoutRule.action}
                           onChange={(act) => {
@@ -906,7 +906,7 @@ export const WorkflowDesignerPage: React.FC = () => {
                         }))}
                       />
                     </OceanField>
-                    <OceanField label="سیاست تکرارناپذیری (Idempotency)">
+                    <OceanField label="سیاست جلوگیری از تکرار اجرا">
                       <CustomSelect
                         value={currentActionDef.idempotencyPolicy}
                         onChange={(pol) =>

@@ -16,10 +16,11 @@ import {
 import { Button } from '../../../components/ui/Button';
 import { CustomSelect } from '../../../components/ui/CustomSelect';
 import {
-  OceanInput,
+  OceanField,
   OceanPanel,
   OceanStatusBadge,
 } from '../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import type { useWorkflows } from '../useWorkflows';
 import {
@@ -65,34 +66,29 @@ export const WorkflowDefinitionsTab: React.FC<{ wf: WorkflowsState }> = ({ wf })
     <div className="space-y-5">
       {/* Workflow Definitions Directory */}
       <OceanPanel className="space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-[15px] font-bold text-[var(--ocean-ink)] flex items-center gap-2">
-              <GitBranch className="w-4.5 h-4.5 text-[#2563EB]" />
-              <span>تعاریف گردش کار فضای فعال ({toPersianDigits(filteredDefs.length)})</span>
-            </h2>
-            <p className="text-[12px] text-[var(--ocean-ink-muted)] mt-0.5">
-              نسخه‌های منتشرشده تغییرناپذیرند؛ ویرایش هر تعریف، نسخه پیش‌نویس جدید می‌سازد و اجراهای جاری را مختل نمی‌کند.
-            </p>
-          </div>
+        <div>
+          <h2 className="text-[15px] font-bold text-[var(--ocean-ink)] flex items-center gap-2">
+            <GitBranch className="w-4.5 h-4.5 text-[#2563EB]" />
+            <span>تعاریف گردش کار فضای فعال ({toPersianDigits(filteredDefs.length)})</span>
+          </h2>
+          <p className="text-[12px] text-[var(--ocean-ink-muted)] mt-0.5">
+            نسخه‌های منتشرشده تغییرناپذیرند؛ ویرایش هر تعریف، نسخه پیش‌نویس جدید می‌سازد و اجراهای جاری را مختل نمی‌کند.
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[210px]">
-              <Search className="w-3.5 h-3.5 text-[var(--ocean-ink-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <OceanInput
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="جستجوی نام، کد یا دسته..."
-                className="pr-8 h-9 text-[12.5px]"
-              />
-            </div>
-
+        <OceanFilterBar
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجوی نام، کد یا دسته گردش کار..."
+          activeFilterCount={statusFilter !== 'all' ? 1 : 0}
+          onResetFilters={() => setStatusFilter('all')}
+          filterColumns={3}
+        >
+          <OceanField label="وضعیت گردش کار">
             <CustomSelect
               value={statusFilter}
               onChange={(val) => setStatusFilter(val as 'all' | WorkflowDefinitionStatus)}
               ariaLabel="فیلتر وضعیت گردش کار"
-              size="sm"
-              className="w-[155px]"
               options={[
                 { value: 'all', label: 'همه وضعیت‌ها' },
                 { value: 'active', label: WORKFLOW_DEF_STATUS_LABELS.active },
@@ -102,8 +98,8 @@ export const WorkflowDefinitionsTab: React.FC<{ wf: WorkflowsState }> = ({ wf })
                 { value: 'archived', label: WORKFLOW_DEF_STATUS_LABELS.archived },
               ]}
             />
-          </div>
-        </div>
+          </OceanField>
+        </OceanFilterBar>
 
         {filteredDefs.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[var(--ocean-border)] p-8 text-center space-y-2">

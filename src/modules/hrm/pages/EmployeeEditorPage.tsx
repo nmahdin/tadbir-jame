@@ -26,6 +26,7 @@ import {
   PageSurface,
 } from '../../../shared/ocean-ui/OceanPrimitives';
 import { useHrm } from '../useHrm';
+import { HrmJalaliDatePicker } from '../components/HrmJalaliDatePicker';
 import {
   generateNextEmployeeCode,
   isEmployeeCodeUniqueInWorkspace,
@@ -338,10 +339,10 @@ export const EmployeeEditorPage: React.FC = () => {
                   </span>
                   <div>
                     <h2 className="text-[14.5px] font-bold text-[var(--ocean-ink)]">
-                      ۱. هویت سازمانی و اطلاعات تماس نمایشی
+                      ۱. هویت سازمانی و اطلاعات تماس
                     </h2>
                     <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
-                      کد پرسنلی در سطح همین فضای کاری یکتا است. اطلاعات نمونه و غیرحساس ثبت کنید.
+                      کد پرسنلی در سطح همین فضای کاری یکتا است و در تمام اسناد پرسنلی استفاده می‌شود.
                     </p>
                   </div>
                 </div>
@@ -377,16 +378,16 @@ export const EmployeeEditorPage: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <OceanField label="ایمیل کاری (نمونه)">
+                <OceanField label="ایمیل کاری">
                   <OceanInput
                     type="email"
                     dir="ltr"
                     value={workEmail}
                     onChange={(e) => setWorkEmail(e.target.value)}
-                    placeholder="arman.bahrami@demo-org.ir"
+                    placeholder="name@company.ir"
                   />
                 </OceanField>
-                <OceanField label="شماره تماس کاری (نمونه)">
+                <OceanField label="شماره تماس کاری">
                   <OceanInput
                     dir="ltr"
                     value={workPhone}
@@ -516,31 +517,29 @@ export const EmployeeEditorPage: React.FC = () => {
                     ))}
                   </OceanSelect>
                 </OceanField>
-                <OceanField label="تاریخ استخدام">
-                  <OceanInput
-                    type="date"
-                    dir="ltr"
+                <OceanField label="تاریخ استخدام (شمسی)">
+                  <HrmJalaliDatePicker
                     value={hireDate}
-                    onChange={(e) => setHireDate(e.target.value)}
+                    onChange={setHireDate}
+                    placeholder="انتخاب تاریخ استخدام..."
                   />
                 </OceanField>
-                <OceanField label="تاریخ شروع به کار">
-                  <OceanInput
-                    type="date"
-                    dir="ltr"
+                <OceanField label="تاریخ شروع به کار (شمسی)">
+                  <HrmJalaliDatePicker
                     value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
+                    onChange={setStartDate}
+                    placeholder="انتخاب تاریخ شروع به کار..."
                   />
                 </OceanField>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <OceanField label="پایان دوره آزمایشی (اختیاری)">
-                  <OceanInput
-                    type="date"
-                    dir="ltr"
+                  <HrmJalaliDatePicker
                     value={probationEndDate}
-                    onChange={(e) => setProbationEndDate(e.target.value)}
+                    onChange={setProbationEndDate}
+                    clearable
+                    placeholder="بدون تاریخ پایان دوره آزمایشی"
                   />
                 </OceanField>
                 <OceanField label="برچسب‌ها (با ویرگول جدا کنید)">
@@ -553,11 +552,11 @@ export const EmployeeEditorPage: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <OceanField label="تماس اضطراری (صرفاً برچسب نمایشی)">
+                <OceanField label="شخص تماس اضطراری">
                   <OceanInput
                     value={emergencyContactLabel}
                     onChange={(e) => setEmergencyContactLabel(e.target.value)}
-                    placeholder="مثلاً فرد مورد اعتماد نمایشی"
+                    placeholder="نام و نسبت فرد مورد اعتماد"
                   />
                 </OceanField>
                 {isEditMode && (
@@ -634,28 +633,22 @@ export const EmployeeEditorPage: React.FC = () => {
                     size="sm"
                     label={
                       <span className="text-[12px] font-normal text-[var(--ocean-ink)] leading-relaxed">
-                        ایجاد خودکار پیش‌نویس قرارداد همکاری نمایشی به همراه پرونده
+                        ایجاد خودکار پیش‌نویس قرارداد همکاری به همراه پرونده
                       </span>
                     }
                   />
                 </div>
 
                 {createInitialContract && (
-                  <OceanField label="خلاصه جبران خدمات نمایشی (غیرمالیاتی)">
+                  <OceanField label="خلاصه جبران خدمات و مزایا">
                     <OceanTextarea
                       rows={2}
                       value={fictionalCompSummary}
                       onChange={(e) => setFictionalCompSummary(e.target.value)}
+                      placeholder="شرح توافق مزایا، بیمه تکمیلی و شرایط قرارداد..."
                     />
                   </OceanField>
                 )}
-
-                <div className="rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 p-3 text-[11.5px] text-amber-800 dark:text-amber-200 leading-relaxed flex items-start gap-2">
-                  <FileText className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>
-                    این سامانه فاقد موتور محاسبه حقوق و دستمزد قانونی، بیمه و مالیات است و قراردادها صرفاً نمایشی هستند.
-                  </span>
-                </div>
               </OceanPanel>
             )}
 

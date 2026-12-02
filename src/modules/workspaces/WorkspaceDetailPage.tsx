@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FormsModulePage } from '../engagement/pages/FormsModulePage';
 import { SurveysModulePage } from '../engagement/pages/SurveysModulePage';
 import { EventsModulePage } from '../engagement/pages/EventsModulePage';
@@ -60,9 +60,18 @@ import {
 import { OceanBackendNotice, OceanEmptyState, OceanForbiddenState } from '../../shared/ocean-ui/OceanOverlays';
 import { resolveWorkspaceById } from '../../core/navigation/navigationRegistry';
 import { canAccessOwnerBilling } from '../../core/dashboard/workspaceHomeModel';
+import {
+  WORKSPACE_TEMPLATES,
+  getCapabilitiesForModule,
+  getDefaultModuleProfile,
+  getTierPresentation,
+  type ModuleCapabilityTier,
+} from '../../core/templates/workspaceTemplates';
+import { Checkbox } from '../../components/ui/Checkbox';
 
 export const WorkspaceDetailPage: React.FC = () => {
   const { workspaceId } = useParams<{ workspaceId: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const {
     user,
@@ -80,6 +89,9 @@ export const WorkspaceDetailPage: React.FC = () => {
     switchEnvironment,
     toggleWorkspaceModule,
     updateWorkspaceDetails,
+    workspaceModuleProfiles,
+    applyWorkspaceTemplate,
+    updateWorkspaceModuleProfile,
     runBackendAction,
   } = useTadbir();
 
@@ -95,11 +107,22 @@ export const WorkspaceDetailPage: React.FC = () => {
     }
   }, [workspace, activeWorkspaceId, switchEnvironment]);
 
+  const requestedModuleParam = searchParams.get('module');
   const [activeTab, setActiveTab] = useState<'overview' | 'modules' | 'members'>('modules');
   const [editSettingsMode, setEditSettingsMode] = useState(false);
   const [moduleCategory, setModuleCategory] = useState<'all' | ModuleCategory>('all');
+  const [expandedProfileModuleKey, setExpandedProfileModuleKey] = useState<string | null>(
+    requestedModuleParam
+  );
   const [wsName, setWsName] = useState(workspace?.name ?? '');
   const [wsDesc, setWsDesc] = useState(workspace?.description ?? '');
+
+  useEffect(() => {
+    if (requestedModuleParam) {
+      setActiveTab('modules');
+      setExpandedProfileModuleKey(requestedModuleParam);
+    }
+  }, [requestedModuleParam]);
 
   useEffect(() => {
     if (!workspace) return;
@@ -366,9 +389,65 @@ export const WorkspaceDetailPage: React.FC = () => {
 
         {activeTab === 'modules' && (
           <div className="space-y-4">
+            {/* Workspace Templates Selector */}
+            <OceanPanel className="space-y-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-[14.5px] font-bold text-[var(--ocean-ink)] flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#2563EB]" />
+                    <span>قالب‌های آماده فضای کاری</span>
+                  </h2>
+                  <p className="text-[12px] text-[var(--ocean-ink-muted)] mt-0.5">
+                    با یک کلیک چیدمان ماژول‌ها و سطح امکانات (ساده، استاندارد یا پیشرفته) را متناسب با مدل کاری تیم خود تنظیم کنید.
+                  </p>
+                </div>
+                <OceanButton
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => navigate('/programs')}
+                >
+                  ورود به میز یکپارچه برنامه‌ها
+                </OceanButton>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+                {WORKSPACE_TEMPLATES.map((tpl) => (
+                  <div
+                    key={tpl.id}
+                    className="rounded-[16px] bg-white dark:bg-[var(--tadbir-surface)] border border-[var(--ocean-border)] p-3.5 flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-1.5">
+                      <span className="inline-block px-2 py-0.5 rounded-[7px] bg-[var(--tadbir-surface-subtle)] text-[10.5px] font-medium text-[var(--ocean-ink-muted)]">
+                        {tpl.audienceTagFa}
+                      </span>
+                      <p className="text-[13px] font-bold text-[var(--ocean-ink)] leading-snug">
+                        {tpl.titleFa}
+                      </p>
+                      <p className="text-[11.5px] text-[var(--ocean-ink-secondary)] leading-relaxed line-clamp-2">
+                        {tpl.subtitleFa}
+                      </p>
+                    </div>
+                    <div className="pt-2 border-t border-[var(--ocean-border-subtle)] flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-[var(--ocean-ink-muted)] tabular-nums">
+                        {toPersianDigits(tpl.moduleKeys.length)} ماژول
+                      </span>
+                      <OceanButton
+                        size="sm"
+                        variant="secondary"
+                        disabled={!canManageModules}
+                        onClick={() => applyWorkspaceTemplate(workspace.id, tpl.id)}
+                      >
+                        اعمال قالب
+                      </OceanButton>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </OceanPanel>
+
             <OceanPanel className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="text-[12.5px] text-[var(--ocean-ink-secondary)] leading-relaxed min-w-0">
-                تغییر وضعیت هر ماژول بلافاصله در همین فضای کاری اعمال می‌شود. وضعیت‌ها:{' '}
+                تغییر وضعیت و سطح امکانات هر ماژول بلافاصله در همین فضای کاری اعمال می‌شود. وضعیت‌ها:{' '}
                 <strong className="text-[var(--ocean-ink)]">فعال</strong> ·{' '}
                 <strong className="text-[var(--ocean-ink)]">مجاز در اشتراک</strong> ·{' '}
                 <strong className="text-[var(--ocean-ink)]">قفل‌شده در طرح</strong> ·{' '}
@@ -411,21 +490,28 @@ export const WorkspaceDetailPage: React.FC = () => {
                           ? 'warning'
                           : 'neutral';
 
+                const currentProfile =
+                  workspaceModuleProfiles[workspace.id]?.[mod.key] ??
+                  getDefaultModuleProfile(mod.key, 'standard');
+                const tierMeta = getTierPresentation(currentProfile.tier);
+                const moduleCapabilities = getCapabilitiesForModule(mod.key);
+                const isProfileOpen = expandedProfileModuleKey === mod.key;
+
                 return (
                   <div
                     key={mod.key}
-                    className={`rounded-3xl p-4.5 flex flex-col justify-between gap-3.5 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 shadow-[var(--tadbir-shadow-card)] ${
+                    className={`rounded-[20px] p-4.5 flex flex-col justify-between gap-3.5 border transition-all duration-200 shadow-[var(--tadbir-shadow-card)] ${
                       lifecycle.state === 'activated'
-                        ? 'bg-emerald-50/45 dark:bg-emerald-500/10'
-                        : 'bg-[var(--tadbir-glass-bg)]'
+                        ? 'bg-white dark:bg-[var(--tadbir-surface)] border-emerald-200/80 dark:border-emerald-800/50'
+                        : 'bg-white/80 dark:bg-[var(--tadbir-surface)]/80 border-[var(--ocean-border)]'
                     }`}
                   >
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-[14px] font-bold text-[var(--ocean-ink)]">{mod.titleFa}</p>
-                          <p dir="ltr" className="text-[11px] font-mono text-[var(--ocean-ink-muted)] text-right">
-                            {mod.titleEn} · {mod.category === 'shared' ? 'Shared' : 'Specialized'}
+                          <p className="text-[11px] text-[var(--ocean-ink-muted)] mt-0.5">
+                            {mod.category === 'shared' ? 'ماژول اشتراکی' : 'ماژول تخصصی'}
                           </p>
                         </div>
                         <OceanStatusBadge tone={tone} label={lifecycle.statusLabelFa} />
@@ -433,6 +519,90 @@ export const WorkspaceDetailPage: React.FC = () => {
                       <p className="text-[12px] text-[var(--ocean-ink-secondary)] leading-relaxed">
                         {mod.summary}
                       </p>
+
+                      {lifecycle.state === 'activated' && (
+                        <div className="pt-1 space-y-2">
+                          <div className="flex items-center justify-between gap-2 rounded-[12px] bg-[var(--tadbir-surface-subtle)]/80 border border-[var(--ocean-border-subtle)] px-3 py-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <OceanStatusBadge tone={tierMeta.tone} label={`حالت ${tierMeta.label}`} />
+                              <span className="text-[11px] text-[var(--ocean-ink-muted)] tabular-nums truncate">
+                                {toPersianDigits(currentProfile.enabledCapabilities.length)} از{' '}
+                                {toPersianDigits(moduleCapabilities.length)} امکان
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedProfileModuleKey((prev) =>
+                                  prev === mod.key ? null : mod.key
+                                )
+                              }
+                              className="text-[11.5px] font-semibold text-[#2563EB] dark:text-blue-400 hover:underline shrink-0 cursor-pointer"
+                            >
+                              {isProfileOpen ? 'بستن تنظیم' : 'تنظیم سطح'}
+                            </button>
+                          </div>
+
+                          {isProfileOpen && (
+                            <div className="rounded-[14px] bg-[var(--tadbir-surface-subtle)]/60 border border-[var(--ocean-border)] p-3 space-y-3">
+                              <div className="grid grid-cols-3 gap-1 bg-white dark:bg-[var(--tadbir-surface)] p-1 rounded-[10px] border border-[var(--ocean-border-subtle)]">
+                                {(['simple', 'standard', 'advanced'] as ModuleCapabilityTier[]).map(
+                                  (tier) => {
+                                    const active = currentProfile.tier === tier;
+                                    return (
+                                      <button
+                                        key={tier}
+                                        type="button"
+                                        disabled={!canManageModules}
+                                        onClick={() =>
+                                          updateWorkspaceModuleProfile(
+                                            workspace.id,
+                                            mod.key,
+                                            getDefaultModuleProfile(mod.key, tier)
+                                          )
+                                        }
+                                        className={`py-1.5 px-1.5 rounded-[8px] text-[11px] font-semibold transition-all cursor-pointer disabled:opacity-50 ${
+                                          active
+                                            ? 'bg-[#2563EB] text-white'
+                                            : 'text-[var(--ocean-ink-secondary)] hover:bg-[var(--tadbir-surface-hover)]'
+                                        }`}
+                                      >
+                                        {getTierPresentation(tier).label}
+                                      </button>
+                                    );
+                                  }
+                                )}
+                              </div>
+
+                              <div className="flex flex-col items-start gap-2">
+                                {moduleCapabilities.map((cap) => {
+                                  const checked = currentProfile.enabledCapabilities.includes(cap.key);
+                                  return (
+                                    <Checkbox
+                                      key={cap.key}
+                                      checked={checked}
+                                      disabled={!canManageModules}
+                                      label={cap.label}
+                                      onChange={() => {
+                                        const nextCaps = checked
+                                          ? currentProfile.enabledCapabilities.filter(
+                                              (k) => k !== cap.key
+                                            )
+                                          : [...currentProfile.enabledCapabilities, cap.key];
+                                        updateWorkspaceModuleProfile(workspace.id, mod.key, {
+                                          tier: currentProfile.tier,
+                                          enabledCapabilities: nextCaps,
+                                        });
+                                      }}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {minPlan && (
                         <p className="text-[11.5px] text-amber-700 dark:text-amber-300 flex items-center gap-1 pt-0.5">
                           <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -709,44 +879,44 @@ export const WorkspaceModuleBoundaryPage: React.FC = () => {
 
   const linkedModuleRoute: { label: string; to: string } | null =
     mod.key === 'projects'
-      ? { label: 'ورود به مدیریت تخصصی پروژه‌ها (Projects)', to: '/projects' }
+      ? { label: 'ورود به مدیریت تخصصی پروژه‌ها', to: '/projects' }
       : mod.key === 'tasks'
-        ? { label: 'ورود به کارتابل جامع وظایف (Tasks)', to: '/tasks' }
+        ? { label: 'ورود به کارتابل جامع وظایف', to: '/tasks' }
         : mod.key === 'calendar'
-          ? { label: 'ورود به سامانه تقویم و رزرواسیون (Calendar)', to: '/calendar' }
+          ? { label: 'ورود به سامانه تقویم و رزرواسیون', to: '/calendar' }
           : mod.key === 'meetings'
-            ? { label: 'ورود به سامانه جلسات و مصوبات (Meetings)', to: '/meetings' }
+            ? { label: 'ورود به سامانه جلسات و مصوبات', to: '/meetings' }
             : mod.key === 'goals'
-              ? { label: 'ورود به سامانه مدیریت اهداف و OKR (Goals)', to: '/goals' }
+              ? { label: 'ورود به سامانه مدیریت اهداف', to: '/goals' }
               : mod.key === 'habits'
-                ? { label: 'ورود به سامانه مدیریت عادت‌ها (Habits)', to: '/habits' }
+                ? { label: 'ورود به سامانه مدیریت عادت‌ها', to: '/habits' }
                 : mod.key === 'chat'
-                  ? { label: 'ورود به سامانه گفتگو و همکاری (Chat)', to: '/chat' }
+                  ? { label: 'ورود به سامانه گفتگو و همکاری', to: '/chat' }
                   : mod.key === 'operational-records' || mod.key === 'operational_records'
-                    ? { label: 'ورود به سامانه سوابق عملیاتی (Operational Records)', to: '/operational-records' }
+                    ? { label: 'ورود به سامانه سوابق عملیاتی', to: '/operational-records' }
                     : mod.key === 'notes'
-                      ? { label: 'ورود به سامانه یادداشت و پایگاه دانش (Notes)', to: '/notes' }
+                      ? { label: 'ورود به سامانه یادداشت و پایگاه دانش', to: '/notes' }
                       : mod.key === 'crm'
-                        ? { label: 'ورود به مدیریت ارتباط با مشتریان (CRM)', to: '/crm' }
+                        ? { label: 'ورود به مدیریت ارتباط با مشتریان', to: '/crm' }
                         : mod.key === 'hrm'
-                          ? { label: 'ورود به مدیریت منابع انسانی (HRM)', to: '/hrm' }
+                          ? { label: 'ورود به مدیریت منابع انسانی', to: '/hrm' }
                           : mod.key === 'workflows'
-                            ? { label: 'ورود به مدیریت گردش کار (Workflows)', to: '/workflows' }
+                            ? { label: 'ورود به مدیریت گردش کار', to: '/workflows' }
                             : mod.key === 'finance'
-                              ? { label: 'ورود به مدیریت مالی و حسابداری (Finance)', to: '/finance' }
+                              ? { label: 'ورود به مدیریت مالی و حسابداری', to: '/finance' }
                               : mod.key === 'content'
-                                ? { label: 'ورود به سامانه عملیات محتوا (Content)', to: '/content' }
+                                ? { label: 'ورود به سامانه عملیات محتوا', to: '/content' }
                                 : mod.key === 'dam'
-                                  ? { label: 'ورود به سامانه دارایی‌های دیجیتال (DAM)', to: '/dam' }
+                                  ? { label: 'ورود به سامانه دارایی‌های دیجیتال', to: '/dam' }
                                   : mod.key === 'procurement'
-                                    ? { label: 'ورود به سامانه تدارکات و خرید (Procurement)', to: '/procurement' }
+                                    ? { label: 'ورود به سامانه تدارکات و خرید', to: '/procurement' }
                                     : null;
 
   return (
     <PageSurface className="space-y-5">
       <PageHeader
         eyebrow={`${workspace.name} · ${workspace.ownerName} · طرح ${sub?.planName ?? 'رایگان'}`}
-        title={`${mod.titleFa} (${mod.titleEn})`}
+        title={mod.titleFa}
         subtitle={mod.summary}
         actions={
           <OceanStatusBadge

@@ -269,6 +269,18 @@ export function WorkspaceSwitcher({
     onAfterSelect?.();
   };
 
+  const handleManagePersonalAccount = (targetRoute: '/personal' | '/billing') => {
+    const firstPersonalWs = workspaces.find(
+      (w) => w.ownerType === 'personal' && w.ownerId === user.id && w.status !== 'archived'
+    );
+    if (firstPersonalWs) {
+      switchEnvironment({ targetShell: 'workspace', targetWorkspaceId: firstPersonalWs.id });
+    }
+    closePopover(false);
+    navigate(targetRoute);
+    onAfterSelect?.();
+  };
+
   const handleSelectPlatform = () => {
     const res = switchEnvironment({ targetShell: 'platform' });
     closePopover(false);
@@ -406,18 +418,40 @@ export function WorkspaceSwitcher({
                   {/* Personal Account Section */}
                   {(!q || personalWorkspaces.length > 0) && (
                     <div className="space-y-1">
-                      <div className="px-2 py-1 flex items-center justify-between gap-2">
+                      <div className="px-2 py-1 flex items-center justify-between gap-1.5">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <User className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)] shrink-0" />
                           <span className="text-[11px] font-bold text-[var(--tadbir-text-secondary)] truncate">
                             حساب شخصی ({user.fullName})
                           </span>
                         </div>
-                        <span className="text-[10.5px] font-medium px-1.5 py-0.5 rounded-md bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] shrink-0 tabular-nums">
-                          {personalSub?.planName ?? 'رایگان شخصی'} ·{' '}
-                          {toPersianDigits(personalUsage.workspacesUsed)}/
-                          {toPersianDigits(personalUsage.limits.workspaces)}
-                        </span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            title="مدیریت اشتراک و سهمیه فضای شخصی"
+                            aria-label="مدیریت اشتراک فضای شخصی"
+                            onClick={() => handleManagePersonalAccount('/billing')}
+                            className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer tabular-nums"
+                          >
+                            {personalSub?.planName ?? 'رایگان شخصی'} ·{' '}
+                            {toPersianDigits(personalUsage.workspacesUsed)}/
+                            {toPersianDigits(personalUsage.limits.workspaces)}
+                          </button>
+                          <button
+                            type="button"
+                            title="مدیریت حساب و فضای کاری شخصی"
+                            aria-label="مدیریت فضای کاری شخصی"
+                            onClick={() => handleManagePersonalAccount('/personal')}
+                            className={`h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                              location.pathname === '/personal' || location.pathname.startsWith('/billing')
+                                ? 'bg-[var(--tadbir-primary)] text-white'
+                                : 'text-[#475569] dark:text-slate-300 hover:text-[#2563EB] hover:bg-white dark:hover:bg-white/10'
+                            }`}
+                          >
+                            <Settings className="w-3 h-3 shrink-0" />
+                            <span>مدیریت</span>
+                          </button>
+                        </div>
                       </div>
 
                       {personalWorkspaces.map((ws) => {

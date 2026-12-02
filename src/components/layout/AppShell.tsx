@@ -10,8 +10,10 @@ import {
   ChevronDown,
   ChevronLeft,
   Compass,
+  CreditCard,
   HelpCircle,
   Inbox,
+  Layers,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
@@ -20,6 +22,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   Search,
+  Settings,
   ShieldCheck,
   Sun,
   User,
@@ -42,6 +45,7 @@ import {
   togglePinnedModuleKey,
   type ModuleCapabilityCategoryId,
 } from '../../core/navigation/moduleShellRegistry';
+import { filterModuleShellByProfile } from '../../core/navigation/moduleTierFilter';
 import { renderNavIcon } from './navIcons';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { GlobalSearchModal } from './GlobalSearchModal';
@@ -53,7 +57,6 @@ import { FloatingBugReporter } from './FloatingBugReporter';
 import { useAdminStore } from '../../services/store';
 import { useTadbir } from '../../core/context/TadbirContext';
 import { toPersianDigits } from '../../core/logic/platformRules';
-import type { DensityMode } from '../../core/types';
 import {
   DOMAIN_ACCENTS,
   getDomainAccentByCategory,
@@ -73,12 +76,6 @@ import { useDialogFocus } from '../ui/useDialogFocus';
 
 type NotifTabId = 'inbox' | 'quotas' | 'messages';
 
-const DENSITY_OPTIONS: Array<{ id: DensityMode; label: string }> = [
-  { id: 'simple', label: 'ساده' },
-  { id: 'balanced', label: 'متعادل' },
-  { id: 'professional', label: 'حرفه‌ای' },
-];
-
 export function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -91,10 +88,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     registeredModules,
     activeWorkspace,
     activeOrganizationId,
+    workspaceModuleProfiles,
     actionInbox,
     systemMessages,
     density,
-    setDensity,
     theme,
     toggleTheme,
     sidebarCollapsed,
@@ -171,18 +168,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   );
 
-  // Active focused module shell (unified across ALL 30 modules!)
-  const activeModuleShell = useMemo(
-    () =>
-      navModel.environment === 'workspace'
-        ? resolveActiveModuleShell({
-            pathname: location.pathname,
-            activeWorkspace,
-            registeredModules,
-          })
-        : null,
-    [navModel.environment, location.pathname, activeWorkspace, registeredModules]
-  );
+  // Active focused module shell (unified across ALL 30 modules, governed by workspace capability tier)
+  const activeModuleShell = useMemo(() => {
+    if (navModel.environment !== 'workspace') return null;
+    const rawShell = resolveActiveModuleShell({
+      pathname: location.pathname,
+      activeWorkspace,
+      registeredModules,
+    });
+    if (!rawShell) return null;
+    const profile = workspaceModuleProfiles[activeWorkspace.id]?.[rawShell.moduleKey] ?? null;
+    return filterModuleShellByProfile(rawShell, profile);
+  }, [
+    navModel.environment,
+    location.pathname,
+    activeWorkspace,
+    registeredModules,
+    workspaceModuleProfiles,
+  ]);
 
   // Left/Right Rail model
   const moduleRailModel = useMemo(
@@ -251,6 +254,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // UI Popovers & Modals
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Lock background page scroll while mobile drawer is open so touch scrolling stays strictly inside the sidebar
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileMenuOpen]);
+
   const [searchOpen, setSearchOpen] = useState(false);
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -274,6 +288,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     right: number;
     maxHeight: number;
   } | null>(null);
+  const envFlyoutOpenTimerRef = useRef<number | null>(null);
   const envFlyoutTimerRef = useRef<number | null>(null);
   const envFlyoutRef = useRef<HTMLDivElement>(null);
 
@@ -295,6 +310,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const clearEnvFlyoutTimer = useCallback(() => {
+    if (envFlyoutOpenTimerRef.current !== null) {
+      window.clearTimeout(envFlyoutOpenTimerRef.current);
+      envFlyoutOpenTimerRef.current = null;
+    }
     if (envFlyoutTimerRef.current !== null) {
       window.clearTimeout(envFlyoutTimerRef.current);
       envFlyoutTimerRef.current = null;
@@ -323,13 +342,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         margin,
         Math.min(rect.top - 8, viewportH - estimatedH - margin)
       );
-      setHoveredEnvGroup({
-        groupId,
-        anchorTop: rect.top,
-        top: clampedTop,
-        right: Math.max(margin, window.innerWidth - rect.left + 12),
-        maxHeight: Math.max(180, viewportH - margin * 2),
-      });
+      const computedRight = Math.max(margin, window.innerWidth - rect.left + 12);
+      const computedMaxHeight = Math.max(180, viewportH - margin * 2);
+      envFlyoutOpenTimerRef.current = window.setTimeout(() => {
+        setHoveredEnvGroup({
+          groupId,
+          anchorTop: rect.top,
+          top: clampedTop,
+          right: computedRight,
+          maxHeight: computedMaxHeight,
+        });
+      }, 200);
     },
     [clearEnvFlyoutTimer, navModel.groups]
   );
@@ -577,18 +600,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     // 1. Focused Module Local Sidebar (ALL 30 modules!) — WorkspaceSwitcher ALWAYS pinned on top
     if (navModel.environment === 'workspace' && activeModuleShell) {
       return (
-        <div className="flex flex-col h-full select-none">
-          <div className="px-3 pt-3 pb-2.5 border-b border-[var(--tadbir-border-subtle)]/90">
+        <div className="flex flex-col flex-1 h-full min-h-0 select-none">
+          <div className="px-3 pt-3 pb-2.5 border-b border-[var(--tadbir-border-subtle)]/90 shrink-0">
             <WorkspaceSwitcher
               collapsed={false}
               isMobile={isMobile}
               onAfterSelect={closeIfMobile}
             />
           </div>
-          <div className="flex-1 min-h-0 overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
             <ModuleLocalSidebar
               key={activeModuleShell.moduleKey}
               shell={activeModuleShell}
+              workspaceId={activeWorkspace.id}
               workspaceName={activeWorkspace.name}
               onNavigate={closeIfMobile}
               layoutScope={isMobile ? 'mobile' : 'desktop'}
@@ -603,9 +627,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       const hasOrgAccess = organizations.length > 0;
 
       return (
-        <div className="flex flex-col h-full select-none">
+        <div className="flex flex-col flex-1 h-full min-h-0 select-none">
           {/* Clean Workspace Switcher Directly at Top (No repetitive branding text) */}
-          <div className="px-3 pt-3 pb-2.5 border-b border-[var(--tadbir-border-subtle)]/90">
+          <div className="px-3 pt-3 pb-2.5 border-b border-[var(--tadbir-border-subtle)]/90 shrink-0">
             <WorkspaceSwitcher
               collapsed={false}
               isMobile={isMobile}
@@ -616,7 +640,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <LayoutGroup id={isMobile ? 'mobile-overview-nav' : 'desktop-overview-nav'}>
             <nav
               aria-label="ناوبری فضای کاری"
-              className="flex-1 overflow-y-auto px-3 py-3 space-y-4 sidebar-scroll"
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-3 py-3 space-y-4 sidebar-scroll"
             >
               {/* Primary 3 Core Destinations — Sliding Active Capsule */}
               <div className="space-y-1">
@@ -638,6 +662,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     label: 'کارتابل اقدامات',
                     icon: <Inbox className="w-4 h-4 shrink-0" />,
                     badge: pendingInboxItems.length > 0 ? pendingInboxItems.length : undefined,
+                    exact: false,
+                  },
+                  {
+                    to: '/programs',
+                    label: 'میز یکپارچه برنامه‌ها',
+                    icon: <Layers className="w-4 h-4 shrink-0" />,
                     exact: false,
                   },
                 ].map((item) => {
@@ -769,32 +799,61 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
           </LayoutGroup>
 
-          {/* Compact Organization Governance Shortcut (Platform Console lives strictly in User Profile Menu) */}
-          {hasOrgAccess && (
-            <div className="p-3 border-t border-[var(--tadbir-border-subtle)]/70">
-              <button
-                type="button"
-                onClick={() => {
-                  const targetOrgId =
-                    activeWorkspace.ownerType === 'organization'
-                      ? activeWorkspace.ownerId
-                      : organizations[0]?.id;
-                  const res = switchEnvironment({
-                    targetShell: 'organization',
-                    targetOrganizationId: targetOrgId,
-                  });
-                  if (res.allowed) {
-                    navigate(res.redirectPath);
-                    closeIfMobile?.();
-                  }
-                }}
-                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-full text-[12px] font-medium text-[var(--tadbir-text-secondary)] bg-[var(--tadbir-glass-subtle)] hover:text-sky-700 dark:hover:text-sky-300 hover:bg-sky-50/90 dark:hover:bg-sky-500/15 transition-all active:scale-95 cursor-pointer"
-              >
-                <Building2 className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
-                <span className="truncate">پنل حاکمیت سازمان</span>
-              </button>
-            </div>
-          )}
+          {/* Contextual Workspace Footer: Personal Management & Subscription OR Organization Governance */}
+          <div className="p-3 border-t border-[var(--tadbir-border-subtle)]/70 space-y-1.5 shrink-0">
+            {activeWorkspace.ownerType === 'personal' ? (
+              <>
+                <Link
+                  to="/personal"
+                  onClick={closeIfMobile}
+                  className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-full text-[12px] font-medium transition-all active:scale-95 ${
+                    location.pathname === '/personal'
+                      ? 'bg-gradient-to-l from-[#2563EB] to-[#3B82F6] text-white font-semibold shadow-xs'
+                      : 'text-[var(--tadbir-text-secondary)] bg-[var(--tadbir-glass-subtle)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-surface-hover)]'
+                  }`}
+                >
+                  <Settings className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">مدیریت فضای کاری شخصی</span>
+                </Link>
+                <Link
+                  to="/billing"
+                  onClick={closeIfMobile}
+                  className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-full text-[12px] font-medium transition-all active:scale-95 ${
+                    location.pathname.startsWith('/billing')
+                      ? 'bg-gradient-to-l from-[#0D9488] to-[#14B8A6] text-white font-semibold shadow-xs'
+                      : 'text-[var(--tadbir-text-secondary)] bg-[var(--tadbir-glass-subtle)] hover:text-teal-700 dark:hover:text-teal-300 hover:bg-teal-50/90 dark:hover:bg-teal-500/15'
+                  }`}
+                >
+                  <CreditCard className="w-3.5 h-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
+                  <span className="truncate">اشتراک فضای شخصی</span>
+                </Link>
+              </>
+            ) : (
+              hasOrgAccess && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const targetOrgId =
+                      activeWorkspace.ownerType === 'organization'
+                        ? activeWorkspace.ownerId
+                        : organizations[0]?.id;
+                    const res = switchEnvironment({
+                      targetShell: 'organization',
+                      targetOrganizationId: targetOrgId,
+                    });
+                    if (res.allowed) {
+                      navigate(res.redirectPath);
+                      closeIfMobile?.();
+                    }
+                  }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-full text-[12px] font-medium text-[var(--tadbir-text-secondary)] bg-[var(--tadbir-glass-subtle)] hover:text-sky-700 dark:hover:text-sky-300 hover:bg-sky-50/90 dark:hover:bg-sky-500/15 transition-all active:scale-95 cursor-pointer"
+                >
+                  <Building2 className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+                  <span className="truncate">پنل حاکمیت سازمان</span>
+                </button>
+              )
+            )}
+          </div>
         </div>
       );
     }
@@ -804,16 +863,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const envAccent = isPlatformEnv ? DOMAIN_ACCENTS.platform : DOMAIN_ACCENTS.organization;
 
     return (
-      <div className="flex flex-col h-full select-none">
-        <div className="px-3.5 pt-3.5 pb-3 border-b border-[var(--tadbir-border-subtle)]/90 space-y-2.5">
+      <div className="flex flex-col flex-1 h-full min-h-0 select-none">
+        <div className="px-3.5 pt-3.5 pb-3 border-b border-[var(--tadbir-border-subtle)]/90 space-y-2.5 shrink-0">
           <div className="flex items-center gap-2.5">
             <span
-              className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${envAccent.softBgClass} ${envAccent.textClass}`}
+              className={`w-8 h-8 flex items-center justify-center shrink-0 bg-transparent ${envAccent.textClass}`}
             >
               {isPlatformEnv ? (
-                <ShieldCheck className="w-[18px] h-[18px]" />
+                <ShieldCheck className="w-[21px] h-[21px]" />
               ) : (
-                <Building2 className="w-[18px] h-[18px]" />
+                <Building2 className="w-[21px] h-[21px]" />
               )}
             </span>
             <div className="min-w-0">
@@ -830,7 +889,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <LayoutGroup id={`${isMobile ? 'mobile' : 'desktop'}-env-${navModel.environment}`}>
           <nav
             aria-label={navModel.environmentLabelFa}
-            className="flex-1 overflow-y-auto px-3 py-3 space-y-3.5 sidebar-scroll"
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-3 py-3 space-y-3.5 sidebar-scroll"
           >
             {navModel.groups.map((group) => (
               <div key={group.id} className="space-y-1">
@@ -866,7 +925,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 isActive ? 'text-white' : envAccent.textClass
                               }`}
                             >
-                              {renderNavIcon(group.iconKey, 'w-4 h-4')}
+                              {renderNavIcon(item.iconKey ?? group.iconKey, 'w-4 h-4')}
                             </span>
                             <span className="relative z-10 truncate">{item.label}</span>
                           </>
@@ -881,7 +940,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </LayoutGroup>
 
         {/* Clean Footer Return Action (Strictly separated from workspace menus) */}
-        <div className="p-3 border-t border-[var(--tadbir-border-subtle)]/90">
+        <div className="p-3 border-t border-[var(--tadbir-border-subtle)]/90 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -911,18 +970,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
     return (
       <div className="flex flex-col items-center h-full py-3.5 select-none">
-        {/* Top Environment Emblem */}
+        {/* Top Environment Emblem — Background-Free Icon */}
         <button
           type="button"
           onClick={() => setSidebarCollapsed(false)}
           title={`${navModel.environmentLabelFa} — باز کردن نوار کناری`}
           aria-label={`باز کردن منوی ${navModel.environmentLabelFa}`}
-          className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 mb-2.5 transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer text-white ${envAccent.activeGradientClass} ${envAccent.activeShadowClass}`}
+          className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 mb-2.5 bg-transparent ${envAccent.textClass} hover:opacity-80 transition-all duration-150 hover:scale-105 active:scale-95 cursor-pointer`}
         >
           {isPlatformEnv ? (
-            <ShieldCheck className="w-[18px] h-[18px]" />
+            <ShieldCheck className="w-[21px] h-[21px]" />
           ) : (
-            <Building2 className="w-[18px] h-[18px]" />
+            <Building2 className="w-[21px] h-[21px]" />
           )}
         </button>
 
@@ -997,13 +1056,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const hasDesktopRail = navModel.environment === 'workspace' && moduleRailModel !== null;
+  const isDedicatedProgramRoute = /^\/programs\/[^/]+/.test(location.pathname);
+  const effectiveSidebarCollapsed = sidebarCollapsed || isDedicatedProgramRoute;
   const desktopContentOffsetClass = hasDesktopRail
-    ? sidebarCollapsed
+    ? effectiveSidebarCollapsed
       ? 'lg:mr-[84px]'
       : 'lg:mr-[348px]'
-    : sidebarCollapsed
+    : effectiveSidebarCollapsed
       ? 'lg:mr-[84px]'
       : 'lg:mr-[272px]';
+
+  const desktopHeaderRightClass = hasDesktopRail
+    ? effectiveSidebarCollapsed
+      ? 'lg:right-[108px]'
+      : 'lg:right-[372px]'
+    : effectiveSidebarCollapsed
+      ? 'lg:right-[108px]'
+      : 'lg:right-[296px]';
 
   const activeDomainId =
     navModel.environment === 'platform'
@@ -1059,31 +1128,62 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <ModuleRail
             model={moduleRailModel}
             activeWorkspace={activeWorkspace}
-            sidebarCollapsed={sidebarCollapsed}
+            sidebarCollapsed={effectiveSidebarCollapsed}
+            launcherOpen={launcherOpen}
             onOpenLauncher={() => setLauncherOpen(true)}
             pendingInboxCount={pendingInboxItems.length}
             currentPathname={location.pathname}
           />
         )}
 
-        {/* 2. Desktop Context Sidebar (Shrinks to Compact Mini-Rail in Org/Platform; hides behind ModuleRail in Workspace) */}
+        {/* 2. Desktop Context Sidebar (Smooth ease-in-out width transition + graceful label fade without clipping) */}
         <aside
           aria-label="منوی ناوبری"
-          className={`hidden lg:flex flex-col fixed top-3 bottom-3 z-40 bg-[var(--tadbir-glass-surface)] backdrop-blur-2xl border border-[var(--tadbir-glass-border)] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.11)] transition-[width,border-radius,opacity] duration-200 ease-out overflow-hidden ${
+          aria-hidden={hasDesktopRail && effectiveSidebarCollapsed}
+          className={`hidden lg:flex flex-col fixed top-3 bottom-3 z-40 bg-[var(--tadbir-glass-surface)] backdrop-blur-2xl border border-[var(--tadbir-glass-border)] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.11)] transition-[width,border-radius,opacity,border-color,box-shadow] duration-300 ease-in-out motion-reduce:transition-none overflow-hidden ${
             hasDesktopRail
-              ? sidebarCollapsed
-                ? 'right-[88px] w-0 rounded-[22px] border-0 opacity-0 pointer-events-none'
+              ? effectiveSidebarCollapsed
+                ? 'right-[88px] w-0 rounded-[22px] border-transparent shadow-none opacity-0 pointer-events-none'
                 : 'right-[88px] w-[252px] rounded-[22px] opacity-100'
-              : sidebarCollapsed
+              : effectiveSidebarCollapsed
                 ? 'right-3 w-[64px] rounded-[26px] opacity-100'
                 : 'right-3 w-[252px] rounded-[22px] opacity-100'
           }`}
         >
-          {hasDesktopRail
-            ? !sidebarCollapsed && renderContextSidebarContent(false)
-            : sidebarCollapsed
-              ? renderCollapsedEnvMiniRail()
-              : renderContextSidebarContent(false)}
+          {hasDesktopRail ? (
+            <div
+              className={`w-[252px] h-full min-h-0 flex flex-col shrink-0 transition-[opacity,transform] duration-200 ease-in-out motion-reduce:transition-none ${
+                effectiveSidebarCollapsed
+                  ? 'opacity-0 translate-x-2 pointer-events-none'
+                  : 'opacity-100 translate-x-0 delay-75'
+              }`}
+            >
+              {renderContextSidebarContent(false)}
+            </div>
+          ) : (
+            <div className="relative w-full h-full flex-1 min-h-0">
+              <div
+                aria-hidden={effectiveSidebarCollapsed}
+                className={`w-[252px] h-full min-h-0 flex flex-col shrink-0 transition-[opacity,transform] duration-200 ease-in-out motion-reduce:transition-none ${
+                  effectiveSidebarCollapsed
+                    ? 'opacity-0 translate-x-2 pointer-events-none'
+                    : 'opacity-100 translate-x-0 delay-75'
+                }`}
+              >
+                {renderContextSidebarContent(false)}
+              </div>
+              <div
+                aria-hidden={!effectiveSidebarCollapsed}
+                className={`absolute inset-y-0 right-0 w-[64px] flex flex-col transition-[opacity,transform] duration-200 ease-in-out motion-reduce:transition-none ${
+                  effectiveSidebarCollapsed
+                    ? 'opacity-100 scale-100 delay-75'
+                    : 'opacity-0 scale-95 pointer-events-none'
+                }`}
+              >
+                {renderCollapsedEnvMiniRail()}
+              </div>
+            </div>
+          )}
         </aside>
 
         {/* Portal Hover Submenu Flyout for Collapsed Org / Platform Mini-Rail */}
@@ -1163,16 +1263,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 aria-modal="true"
                 aria-label="منوی ناوبری موبایل"
                 {...OCEAN_DRAWER_RTL_START_MOTION}
-                className="relative z-10 w-[296px] max-w-[85vw] h-full bg-[var(--tadbir-glass-elevated)] backdrop-blur-2xl border-l border-[var(--tadbir-glass-border)] shadow-2xl flex flex-col"
+                className="relative z-10 w-[304px] max-w-[86vw] h-dvh max-h-full bg-white dark:bg-[var(--tadbir-surface)] border-l border-[var(--tadbir-border-subtle)] shadow-[0_20px_50px_-12px_rgba(15,23,42,0.28)] flex flex-col overflow-hidden"
               >
-                <div className="px-4 py-3.5 border-b border-[var(--tadbir-border-subtle)]/90 flex items-center justify-between gap-2">
+                <div className="px-4 py-3.5 bg-white dark:bg-[var(--tadbir-surface)] border-b border-[var(--tadbir-border-subtle)] flex items-center justify-between gap-2 shrink-0">
                   <Link
-                    to="/"
+                    to={navModel.environment === 'platform' ? '/platform' : '/'}
                     onClick={closeMobileMenu}
-                    className="flex items-center gap-2.5 text-[var(--tadbir-primary-text)]"
+                    className="flex items-center gap-2.5 text-[var(--tadbir-text-primary)]"
                   >
-                    <span className="w-8.5 h-8.5 rounded-full bg-gradient-to-br from-[#2563EB] to-[#3B82F6] text-white flex items-center justify-center shadow-[0_2px_6px_-2px_rgba(37,99,235,0.28)]">
-                      <OceanHubLogo className="w-5 h-5" />
+                    <span className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-[#2563EB] to-[#3B82F6] text-white flex items-center justify-center shadow-[0_2px_6px_-2px_rgba(37,99,235,0.28)] shrink-0">
+                      <OceanHubLogo className="w-4.5 h-4.5" />
+                    </span>
+                    <span className="text-[13.5px] font-bold tracking-tight">
+                      {navModel.environment === 'platform'
+                        ? 'مدیریت پلتفرم'
+                        : navModel.environment === 'organization'
+                          ? 'مدیریت سازمان'
+                          : 'OceanHub'}
                     </span>
                   </Link>
                   <div className="flex items-center gap-1.5">
@@ -1184,7 +1291,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           setLauncherOpen(true);
                         }}
                         aria-label="همه ماژول‌ها"
-                        className="h-8 px-3 rounded-full bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] text-[11.5px] font-semibold inline-flex items-center gap-1.5 active:scale-95"
+                        className="h-8 px-3 rounded-[10px] bg-black/[0.06] hover:bg-black/[0.11] text-black dark:bg-white/[0.12] dark:hover:bg-white/[0.18] dark:text-white text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition-colors active:scale-95 cursor-pointer"
                       >
                         <LayoutGrid className="w-3.5 h-3.5" />
                         <span>ماژول‌ها</span>
@@ -1194,13 +1301,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       type="button"
                       onClick={closeMobileMenu}
                       aria-label="بستن منو"
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] active:scale-95"
+                      className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[var(--tadbir-text-muted)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-text-primary)] active:scale-95"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
-                <div className="flex-1 overflow-hidden">
+                <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-[var(--tadbir-surface)]">
                   {renderContextSidebarContent(true)}
                 </div>
               </motion.aside>
@@ -1210,9 +1317,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* 4. Main Column: Offset from Floating Capsule Sidebars + Floating Capsule Topbar */}
         <div
-          className={`min-w-0 flex flex-col min-h-screen transition-[margin] duration-200 ease-out ${desktopContentOffsetClass}`}
+          className={`min-w-0 flex flex-col min-h-screen transition-[margin] duration-300 ease-in-out motion-reduce:transition-none ${desktopContentOffsetClass}`}
         >
-          <header className="no-print sticky top-3 z-30 mx-3 sm:mx-5 lg:mx-6 mt-3 h-[54px] px-3 sm:px-4.5 rounded-full bg-[var(--tadbir-glass-elevated)] backdrop-blur-2xl border border-[var(--tadbir-glass-border)] shadow-[0_6px_20px_-12px_rgba(15,23,42,0.1)] flex items-center justify-between gap-3">
+          <header
+            className={`no-print fixed top-3 left-3 sm:left-5 lg:left-6 right-3 sm:right-5 ${desktopHeaderRightClass} z-30 h-[54px] px-3 sm:px-4.5 rounded-full bg-[var(--tadbir-glass-elevated)] backdrop-blur-2xl border border-[var(--tadbir-glass-border)] shadow-[0_6px_20px_-12px_rgba(15,23,42,0.1)] flex items-center justify-between gap-3 transition-[right] duration-300 ease-in-out motion-reduce:transition-none`}
+          >
             {/* Right: Menu / Sidebar Toggle + Clean Breadcrumbs */}
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -1505,37 +1614,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         </p>
                       </div>
 
-                      <div className="px-4 py-3 border-b border-[var(--tadbir-border-subtle)]/70 space-y-2">
-                        <span className="text-[11px] font-semibold text-[var(--tadbir-text-muted)]">
-                          چگالی نمایش
-                        </span>
-                        <div
-                          role="radiogroup"
-                          aria-label="چگالی نمایش"
-                          className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[var(--tadbir-glass-subtle)]"
-                        >
-                          {DENSITY_OPTIONS.map((opt) => {
-                            const active = density === opt.id;
-                            return (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                role="radio"
-                                aria-checked={active}
-                                onClick={() => setDensity(opt.id)}
-                                className={`h-7 rounded-full text-[11.5px] font-medium transition-all cursor-pointer ${
-                                  active
-                                    ? 'bg-gradient-to-l from-[#2563EB] to-[#3B82F6] text-white shadow-xs font-semibold'
-                                    : 'text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-text-primary)]'
-                                }`}
-                              >
-                                {opt.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
                       <div className="p-2.5 space-y-1">
                         <button
                           type="button"
@@ -1543,9 +1621,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             setUserMenuOpen(false);
                             navigate('/account/settings');
                           }}
-                          className="w-full text-right px-3.5 py-2.5 rounded-full text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] transition-colors flex items-center gap-2.5 cursor-pointer"
+                          className="group w-full text-right px-3.5 py-2.5 rounded-full text-[12.5px] font-medium text-[#475569] dark:text-slate-300 hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08] hover:text-[#1E293B] dark:hover:text-slate-100 transition-colors duration-150 flex items-center gap-2.5 cursor-pointer"
                         >
-                          <User className="w-4 h-4 text-[var(--tadbir-text-muted)] shrink-0" />
+                          <User className="w-4 h-4 text-slate-400 group-hover:text-[#334155] dark:group-hover:text-slate-200 transition-colors shrink-0" />
                           <span className="truncate">پروفایل و امنیت حساب</span>
                         </button>
 
@@ -1555,9 +1633,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             setUserMenuOpen(false);
                             navigate('/support');
                           }}
-                          className="w-full text-right px-3.5 py-2.5 rounded-full text-[12.5px] font-medium text-[var(--tadbir-text-secondary)] hover:bg-[var(--tadbir-surface-hover)] hover:text-[var(--tadbir-primary-text)] transition-colors flex items-center gap-2.5 cursor-pointer"
+                          className="group w-full text-right px-3.5 py-2.5 rounded-full text-[12.5px] font-medium text-[#475569] dark:text-slate-300 hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08] hover:text-[#1E293B] dark:hover:text-slate-100 transition-colors duration-150 flex items-center gap-2.5 cursor-pointer"
                         >
-                          <HelpCircle className="w-4 h-4 text-[var(--tadbir-text-muted)] shrink-0" />
+                          <HelpCircle className="w-4 h-4 text-slate-400 group-hover:text-[#334155] dark:group-hover:text-slate-200 transition-colors shrink-0" />
                           <span className="truncate">راهنما و پشتیبانی</span>
                         </button>
 
@@ -1573,7 +1651,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                               description: `نشست فعلی ${user.fullName} با موفقیت بسته شد.`,
                             });
                           }}
-                          className="w-full text-right px-3.5 py-2.5 rounded-full text-[12.5px] font-semibold text-[var(--tadbir-error-fg)] hover:bg-[var(--tadbir-error-bg)] transition-colors flex items-center gap-2.5 cursor-pointer"
+                          className="group w-full text-right px-3.5 py-2.5 rounded-full text-[12.5px] font-semibold text-[#B91C1C] dark:text-rose-400 hover:bg-rose-500/[0.08] dark:hover:bg-rose-500/[0.14] hover:text-[#991B1B] dark:hover:text-rose-300 transition-colors duration-150 flex items-center gap-2.5 cursor-pointer"
                         >
                           <LogOut className="w-4 h-4 shrink-0" />
                           <span className="truncate">خروج از حساب کاربری</span>
@@ -1587,7 +1665,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
 
           {/* Smooth Route Viewport with Generous Margins & Live Workspace Skeleton */}
-          <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7 pb-20 sm:pb-10">
+          <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] sm:pt-[88px] pb-20 sm:pb-10">
             {isSwitchingWorkspace ? (
               <div className="space-y-5" aria-busy="true" aria-label="در حال بارگذاری فضای کاری">
                 <div className="h-24 rounded-[18px] ocean-skeleton" />

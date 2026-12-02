@@ -7,6 +7,7 @@ import { hasVerifiedPermission, toPersianDigits } from '../../core/logic/platfor
 import type { RoleDefinition } from '../../core/types';
 import {
   OceanButton,
+  OceanCheckbox,
   OceanField,
   OceanInput,
   OceanPanel,
@@ -15,11 +16,11 @@ import {
   PageHeader,
   PageSurface,
 } from '../../shared/ocean-ui/OceanPrimitives';
-import { OceanBackendNotice, OceanDialog, OceanForbiddenState } from '../../shared/ocean-ui/OceanOverlays';
+import { OceanDialog, OceanForbiddenState } from '../../shared/ocean-ui/OceanOverlays';
 
 export const OrganizationRolesPage: React.FC = () => {
   const { organizationId } = useParams<{ organizationId: string }>();
-  const { organizations, roles, isBackendConnected, runBackendAction } = useTadbir();
+  const { organizations, roles, runBackendAction } = useTadbir();
 
   const org = useMemo(
     () => organizations.find((o) => o.id === organizationId) ?? null,
@@ -31,6 +32,16 @@ export const OrganizationRolesPage: React.FC = () => {
     () => VERIFIED_PERMISSION_DESCRIPTORS.filter((p) => p.scope === 'organization'),
     []
   );
+
+  const groupedPermissions = useMemo(() => {
+    const map = new Map<string, typeof orgPermissions>();
+    for (const p of orgPermissions) {
+      const list = map.get(p.group) ?? [];
+      list.push(p);
+      map.set(p.group, list);
+    }
+    return Array.from(map.entries());
+  }, [orgPermissions]);
 
   const [selectedRoleId, setSelectedRoleId] = useState<string>(orgRoles[0]?.id ?? '');
   const [createOpen, setCreateOpen] = useState(false);
@@ -62,16 +73,6 @@ export const OrganizationRolesPage: React.FC = () => {
   const selectedRole: RoleDefinition | undefined =
     orgRoles.find((r) => r.id === selectedRoleId) ?? orgRoles[0];
 
-  const groupedPermissions = useMemo(() => {
-    const map = new Map<string, typeof orgPermissions>();
-    for (const p of orgPermissions) {
-      const list = map.get(p.group) ?? [];
-      list.push(p);
-      map.set(p.group, list);
-    }
-    return Array.from(map.entries());
-  }, [orgPermissions]);
-
   const toggleNewPerm = (key: string) => {
     setNewRolePerms((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
@@ -83,11 +84,12 @@ export const OrganizationRolesPage: React.FC = () => {
       <PageHeader
         eyebrow={`مدیریت سازمان · ${org.name}`}
         title="نقش‌ها و مجوزهای سازمانی"
-        subtitle="فقط مجوزهای محدوده همین سازمان (organization.*) در این صفحه قابل مشاهده و تعریف هستند؛ نقش‌های سراسری پلتفرم در این محیط قابل ویرایش نیستند."
+        subtitle="تعریف و بررسی سطوح دسترسی اعضای این سازمان در بخش‌های اعضا، فضاهای کاری، اشتراک و تنظیمات."
         actions={
           canManageRoles ? (
             <OceanButton
               variant="primary"
+              size="sm"
               icon={<Plus className="w-4 h-4" />}
               onClick={() => setCreateOpen(true)}
             >
@@ -96,10 +98,6 @@ export const OrganizationRolesPage: React.FC = () => {
           ) : undefined
         }
       />
-
-      {!isBackendConnected && (
-        <OceanBackendNotice endpoint={`GET /api/v1/organizations/${org.id}/roles`} compact />
-      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Role Inventory List */}
@@ -113,13 +111,13 @@ export const OrganizationRolesPage: React.FC = () => {
                 onClick={() => setSelectedRoleId(role.id)}
                 className={`w-full text-right rounded-[16px] p-4 border transition-colors duration-150 cursor-pointer space-y-1.5 ${
                   active
-                    ? 'bg-[var(--ocean-primary-soft)] border-[var(--ocean-primary)]'
-                    : 'bg-[var(--ocean-surface)] border-[var(--ocean-border)] hover:bg-[var(--ocean-panel)]'
+                    ? 'bg-[var(--tadbir-surface)] border-[var(--tadbir-primary)] ring-1 ring-[var(--tadbir-primary)]/20 shadow-[var(--tadbir-shadow-card)]'
+                    : 'bg-white dark:bg-[var(--tadbir-surface)] border-[var(--tadbir-border-subtle)] hover:bg-[var(--tadbir-surface-hover)]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[14px] font-bold text-[var(--ocean-ink)] flex items-center gap-1.5">
-                    <KeyRound className="w-3.5 h-3.5 text-[var(--ocean-primary)]" />
+                  <span className="text-[14px] font-bold text-[var(--tadbir-text-primary)] flex items-center gap-1.5">
+                    <KeyRound className="w-3.5 h-3.5 text-[var(--tadbir-primary-text)]" />
                     {role.title}
                   </span>
                   <OceanStatusBadge
@@ -127,10 +125,10 @@ export const OrganizationRolesPage: React.FC = () => {
                     label={role.isBuiltIn ? 'سیستمی' : 'سفارشی'}
                   />
                 </div>
-                <p className="text-[12px] text-[var(--ocean-ink-muted)] leading-relaxed">
+                <p className="text-[12px] text-[var(--tadbir-text-muted)] leading-relaxed">
                   {role.description}
                 </p>
-                <div className="flex items-center justify-between text-[11.5px] text-[var(--ocean-ink-muted)] pt-1 tabular-nums">
+                <div className="flex items-center justify-between text-[11.5px] text-[var(--tadbir-text-muted)] pt-1 tabular-nums">
                   <span>{toPersianDigits(role.permissions.length)} مجوز</span>
                   <span>{toPersianDigits(role.assignedCount)} عضو</span>
                 </div>
@@ -143,21 +141,21 @@ export const OrganizationRolesPage: React.FC = () => {
         <OceanWidget className="lg:col-span-8 space-y-5">
           {selectedRole && (
             <>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--ocean-border-subtle)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--tadbir-border-subtle)]">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-[16px] font-bold text-[var(--ocean-ink)]">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-[16px] font-bold text-[var(--tadbir-text-primary)]">
                       ماتریس مجوزهای «{selectedRole.title}»
                     </h2>
                     {selectedRole.isBuiltIn && (
-                      <span className="inline-flex items-center gap-1 text-[11.5px] text-[var(--ocean-ink-muted)]">
+                      <span className="inline-flex items-center gap-1 text-[11.5px] text-[var(--tadbir-text-muted)]">
                         <Lock className="w-3.5 h-3.5" />
                         نقش پایه (فقط‌خواندنی)
                       </span>
                     )}
                   </div>
-                  <p dir="ltr" className="text-[11.5px] font-mono text-[var(--ocean-ink-muted)] text-right mt-0.5">
-                    role_key: {selectedRole.key} · scope: organization
+                  <p className="text-[12px] text-[var(--tadbir-text-muted)] mt-1">
+                    {selectedRole.description}
                   </p>
                 </div>
               </div>
@@ -165,7 +163,7 @@ export const OrganizationRolesPage: React.FC = () => {
               <div className="space-y-4">
                 {groupedPermissions.map(([group, perms]) => (
                   <div key={group} className="space-y-2">
-                    <h3 className="text-[12.5px] font-semibold text-[var(--ocean-primary)] flex items-center gap-1.5">
+                    <h3 className="text-[12.5px] font-semibold text-[var(--tadbir-primary-text)] flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5" />
                       {group}
                     </h3>
@@ -176,25 +174,22 @@ export const OrganizationRolesPage: React.FC = () => {
                           <OceanPanel
                             key={perm.key}
                             className={`p-3 flex items-start justify-between gap-2.5 ${
-                              granted ? 'border-[var(--ocean-primary)]/40' : 'opacity-65'
+                              granted ? 'border-[var(--tadbir-primary)]/40' : 'opacity-65'
                             }`}
                           >
                             <div className="min-w-0 space-y-0.5">
-                              <p className="text-[12.5px] font-semibold text-[var(--ocean-ink)]">
+                              <p className="text-[12.5px] font-semibold text-[var(--tadbir-text-primary)]">
                                 {perm.label}
                               </p>
-                              <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
+                              <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
                                 {perm.description}
-                              </p>
-                              <p dir="ltr" className="text-[10.5px] font-mono text-[var(--ocean-ink-muted)] text-right">
-                                {perm.key}
                               </p>
                             </div>
                             <span
                               className={`w-6 h-6 rounded-[8px] flex items-center justify-center shrink-0 ${
                                 granted
-                                  ? 'bg-[#EBF7F2] text-[#146C4C] dark:bg-emerald-950/60 dark:text-emerald-300'
-                                  : 'bg-[var(--ocean-surface)] text-[var(--ocean-ink-muted)] border border-[var(--ocean-border)]'
+                                  ? 'bg-[var(--tadbir-success-bg)] text-[var(--tadbir-success-fg)]'
+                                  : 'bg-[var(--tadbir-surface-subtle)] text-[var(--tadbir-text-muted)] border border-[var(--tadbir-border-subtle)]'
                               }`}
                               aria-label={granted ? 'دارای مجوز' : 'بدون مجوز'}
                             >
@@ -217,15 +212,16 @@ export const OrganizationRolesPage: React.FC = () => {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         title="تعریف نقش سفارشی سازمان"
-        description="تنها کلیدهای مجوز معتبر در سطح سازمان (organization.*) قابل انتخاب هستند."
+        description="مجوزهای مورد نیاز این نقش را در سطح سازمان انتخاب کنید."
         maxWidthClass="max-w-xl"
         footer={
           <>
-            <OceanButton variant="secondary" onClick={() => setCreateOpen(false)}>
+            <OceanButton variant="secondary" size="sm" onClick={() => setCreateOpen(false)}>
               انصراف
             </OceanButton>
             <OceanButton
               variant="primary"
+              size="sm"
               disabled={!newRoleTitle.trim() || newRolePerms.length === 0}
               onClick={async () => {
                 await runBackendAction({
@@ -234,6 +230,7 @@ export const OrganizationRolesPage: React.FC = () => {
                   body: { title: newRoleTitle.trim(), permissions: newRolePerms },
                   operationLabelFa: `تعریف نقش سفارشی «${newRoleTitle.trim()}»`,
                 });
+                setNewRoleTitle('');
                 setCreateOpen(false);
               }}
             >
@@ -252,28 +249,21 @@ export const OrganizationRolesPage: React.FC = () => {
             />
           </OceanField>
           <div className="space-y-2">
-            <p className="text-[12.5px] font-medium text-[var(--ocean-ink-secondary)]">
+            <p className="text-[12.5px] font-medium text-[var(--tadbir-text-secondary)]">
               انتخاب مجوزهای سازمانی ({toPersianDigits(newRolePerms.length)} مورد انتخاب‌شده)
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pl-1">
               {orgPermissions.map((perm) => (
-                <label
+                <div
                   key={perm.key}
-                  className="flex items-start gap-2 p-2.5 rounded-[12px] border border-[var(--ocean-border)] bg-[var(--ocean-panel)] cursor-pointer text-[12px]"
+                  className="p-2.5 rounded-[12px] border border-[var(--tadbir-border-subtle)] bg-[var(--tadbir-surface-subtle)]/50"
                 >
-                  <input
-                    type="checkbox"
+                  <OceanCheckbox
                     checked={newRolePerms.includes(perm.key)}
                     onChange={() => toggleNewPerm(perm.key)}
-                    className="mt-0.5 accent-[#39677C]"
+                    label={perm.label}
                   />
-                  <span className="min-w-0">
-                    <strong className="block text-[var(--ocean-ink)] font-medium">{perm.label}</strong>
-                    <code dir="ltr" className="text-[10.5px] font-mono text-[var(--ocean-ink-muted)]">
-                      {perm.key}
-                    </code>
-                  </span>
-                </label>
+                </div>
               ))}
             </div>
           </div>

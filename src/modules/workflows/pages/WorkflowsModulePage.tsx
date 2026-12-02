@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock,
   Download,
-  FastForward,
   GitBranch,
   Plus,
   UserCheck,
@@ -15,7 +14,6 @@ import { Button } from '../../../components/ui/Button';
 import {
   OceanPanel,
   OceanSegmentedTabs,
-  OceanStatusBadge,
 } from '../../../shared/ocean-ui/OceanPrimitives';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import { useWorkflows } from '../useWorkflows';
@@ -45,7 +43,7 @@ export const WorkflowsModulePage: React.FC = () => {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="موتور فرآیند و گردش کار (Workflows)"
+        eyebrow="موتور فرآیند و گردش کار"
         title="مدیریت گردش کار و اتوماسیون فرآیندها"
         subtitle={`فضای کاری ایزوله: ${wf.activeWorkspace.name} · ${toPersianDigits(
           wf.metrics.activeDefinitions
@@ -83,46 +81,6 @@ export const WorkflowsModulePage: React.FC = () => {
           />
         }
       />
-
-      {/* Deterministic Local Simulation Clock Bar (Honest Browser-Prototype Control) */}
-      <OceanPanel className="py-3 px-4 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-gradient-to-l from-[#EFF6FF]/70 via-white to-white dark:from-blue-950/30 dark:via-[#111B31] dark:to-[#111B31]">
-        <div className="flex flex-wrap items-center gap-2.5 text-[12px]">
-          <Clock className="w-4 h-4 text-[#2563EB] shrink-0" />
-          <span className="font-semibold text-[var(--ocean-ink)]">ساعت شبیه‌ساز قطعی (Demo Clock):</span>
-          <span
-            dir="ltr"
-            className="px-2.5 py-0.5 rounded-lg bg-[var(--ocean-surface)] border border-[var(--ocean-border)] font-mono text-[12px] text-[#1D4ED8] dark:text-blue-300"
-          >
-            {wf.demoClockIso.slice(0, 16).replace('T', ' ')} UTC
-          </span>
-          <OceanStatusBadge
-            tone="neutral"
-            label={`${toPersianDigits(wf.timers.filter((t) => t.status === 'pending').length)} تایمر در انتظار`}
-          />
-          <span className="text-[11.5px] text-[var(--ocean-ink-muted)]">
-            (گام‌های انتظار و ارجاع تصاعدی هنگام اجرای برنامه یا جلو بردن ساعت ارزیابی می‌شوند)
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Button
-            size="sm"
-            variant="secondary"
-            icon={<FastForward className="w-3.5 h-3.5" />}
-            onClick={() => wf.advanceDemoClockAndEvaluate(6)}
-          >
-            +۶ ساعت و ارزیابی SLA
-          </Button>
-          <Button
-            size="sm"
-            variant="subtle"
-            icon={<FastForward className="w-3.5 h-3.5" />}
-            onClick={() => wf.advanceDemoClockAndEvaluate(24)}
-          >
-            +۲۴ ساعت (آزمون Escalation)
-          </Button>
-        </div>
-      </OceanPanel>
 
       {/* Derived KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
@@ -181,7 +139,7 @@ export const WorkflowsModulePage: React.FC = () => {
               میانگین تکمیل:{' '}
               {wf.metrics.avgCompletionHours !== null
                 ? `${toPersianDigits(wf.metrics.avgCompletionHours)} ساعت`
-                : 'N/A'}
+                : 'ثبت‌نشده'}
             </p>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">

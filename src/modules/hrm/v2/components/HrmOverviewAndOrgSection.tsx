@@ -23,9 +23,11 @@ import {
   OceanStatusBadge,
   OceanTextarea,
 } from '../../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../../shared/ocean-ui/OceanFilterBar';
 import { toPersianDigits } from '../../../../core/logic/platformRules';
 import { EMPLOYEE_STATUS_LABELS, EMPLOYMENT_TYPE_LABELS } from '../../types';
 import { HrmStaffStructureTab } from '../../components/HrmStaffStructureTab';
+import { HrmJalaliDatePicker } from '../../components/HrmJalaliDatePicker';
 import {
   OFFER_STATUS_LABELS,
   POSITION_ASSIGNMENT_TYPE_LABELS,
@@ -125,12 +127,11 @@ export const HrmOverviewSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) => 
       <OceanPanel className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h3 className="text-[13.5px] font-bold text-[var(--ocean-ink)]">
-              میز کار تخصصی منابع انسانی (HRM 2.0 — گروه‌های A تا M)
+            <h3 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)]">
+              دسترسی سریع به بخش‌های منابع انسانی
             </h3>
-            <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
-              دسترسی سریع به ماژول‌های تخصصی با حفظ یکپارچگی داده‌ها در نسخه اسکیما{' '}
-              {toPersianDigits(v2.schemaVersion)}
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
+              جابه‌جایی سریع میان پرونده کارکنان، جذب و استخدام، حضور و غیاب، مرخصی، عملکرد و گزارش‌ها
             </p>
           </div>
           <OceanStatusBadge
@@ -307,8 +308,8 @@ export const HrmOverviewSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) => 
       {v2.offers.length > 0 && (
         <OceanPanel className="p-4">
           <div className="flex items-center justify-between mb-2.5">
-            <h4 className="text-[13px] font-bold text-[var(--ocean-ink)]">
-              وضعیت پیشنهادهای همکاری فعال (نمایشی)
+            <h4 className="text-[13px] font-bold text-[var(--tadbir-text-primary)]">
+              وضعیت پیشنهادهای همکاری فعال
             </h4>
             <OceanButton size="sm" variant="secondary" onClick={() => navigate('/hrm/recruitment')}>
               مدیریت جذب و استخدام
@@ -348,14 +349,17 @@ export const HrmOverviewSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) => 
 
 export const HrmEmployeesSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) => {
   const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [employmentTypeFilter, setEmploymentTypeFilter] = useState<string>('all');
+  const [departmentFilter, setDepartmentFilter] = useState<string>('all');
   const [rehireTargetId, setRehireTargetId] = useState<string | null>(null);
   const [rehireDate, setRehireDate] = useState(new Date().toISOString().slice(0, 10));
   const [rehireReason, setRehireReason] = useState('');
   const [dupCheckName, setDupCheckName] = useState('');
   const [dupCheckCode, setDupCheckCode] = useState('');
   const [importText, setImportText] = useState(
-    'employeeCode,firstName,lastName,workEmail,workPhone,locationLabel\nEMP-401,پریسا,شایسته,parisa.demo@tadbir.ir,۰۹۱۲۳۰۰۴۴۵۵,تهران — دفتر نمایشی'
+    'employeeCode,firstName,lastName,workEmail,workPhone,locationLabel\nEMP-401,پریسا,شایسته,parisa.shayesteh@tadbir.ir,۰۹۱۲۳۰۰۴۴۵۵,تهران — دفتر مرکزی'
   );
   const [importReport, setImportReport] = useState<{
     importedCount: number;
@@ -369,12 +373,32 @@ export const HrmEmployeesSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
   }, [dupCheckName, dupCheckCode, v2]);
 
   const filteredEmployees = useMemo(() => {
-    if (statusFilter === 'all') return v2.hrm.employees;
-    if (statusFilter === 'former') {
-      return v2.hrm.employees.filter((e) => e.status === 'terminated' || e.status === 'archived');
-    }
-    return v2.hrm.employees.filter((e) => e.status === statusFilter);
-  }, [v2.hrm.employees, statusFilter]);
+    const q = searchQuery.trim().toLowerCase();
+    return v2.hrm.employees.filter((e) => {
+      if (statusFilter === 'former') {
+        if (e.status !== 'terminated' && e.status !== 'archived') return false;
+      } else if (statusFilter !== 'all' && e.status !== statusFilter) {
+        return false;
+      }
+      if (employmentTypeFilter !== 'all' && e.employmentType !== employmentTypeFilter) {
+        return false;
+      }
+      if (departmentFilter !== 'all' && e.departmentId !== departmentFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        e.fullName.toLowerCase().includes(q) ||
+        e.employeeCode.toLowerCase().includes(q) ||
+        (e.workEmail ?? '').toLowerCase().includes(q)
+      );
+    });
+  }, [v2.hrm.employees, searchQuery, statusFilter, employmentTypeFilter, departmentFilter]);
+
+  const activeEmployeeFilters =
+    (statusFilter !== 'all' ? 1 : 0) +
+    (employmentTypeFilter !== 'all' ? 1 : 0) +
+    (departmentFilter !== 'all' ? 1 : 0);
 
   const handleImport = () => {
     const res = v2.importFictionalEmployees(importText);
@@ -404,40 +428,81 @@ export const HrmEmployeesSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
 
   return (
     <div className="space-y-5">
+      {/* Unified Search + Expandable Filter Bar for Employee Directory */}
+      <OceanFilterBar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="جستجو بر اساس نام، کد پرسنلی یا ایمیل کاری..."
+        activeFilterCount={activeEmployeeFilters}
+        onResetFilters={() => {
+          setStatusFilter('all');
+          setEmploymentTypeFilter('all');
+          setDepartmentFilter('all');
+        }}
+        filterColumns={3}
+        extraActions={
+          <OceanStatusBadge
+            tone={v2.activePermission.canViewConfidentialHrData ? 'success' : 'warning'}
+            label={
+              v2.activePermission.canViewConfidentialHrData
+                ? 'دسترسی کامل پرونده‌ها'
+                : 'نمای دایرکتوری عمومی'
+            }
+          />
+        }
+      >
+        <OceanField label="وضعیت همکاری">
+          <OceanSelect
+            value={statusFilter}
+            onValueChange={setStatusFilter}
+            options={[
+              { value: 'all', label: `همه پرونده‌ها (${toPersianDigits(v2.hrm.employees.length)})` },
+              { value: 'active', label: 'کارکنان فعال' },
+              { value: 'preboarding', label: 'پیش از آغاز همکاری' },
+              { value: 'on_leave', label: 'در مرخصی بلندمدت' },
+              { value: 'former', label: 'کارکنان پیشین / خاتمه‌یافته' },
+            ]}
+          />
+        </OceanField>
+        <OceanField label="نوع همکاری">
+          <OceanSelect
+            value={employmentTypeFilter}
+            onValueChange={setEmploymentTypeFilter}
+            options={[
+              { value: 'all', label: 'همه انواع همکاری' },
+              { value: 'full_time', label: EMPLOYMENT_TYPE_LABELS.full_time },
+              { value: 'part_time', label: EMPLOYMENT_TYPE_LABELS.part_time },
+              { value: 'contractor', label: EMPLOYMENT_TYPE_LABELS.contractor },
+              { value: 'intern', label: EMPLOYMENT_TYPE_LABELS.intern },
+            ]}
+          />
+        </OceanField>
+        <OceanField label="واحد سازمانی">
+          <OceanSelect
+            value={departmentFilter}
+            onValueChange={setDepartmentFilter}
+            options={[
+              { value: 'all', label: 'همه واحدها' },
+              ...v2.hrm.departments.map((d) => ({ value: d.id, label: d.name })),
+            ]}
+          />
+        </OceanField>
+      </OceanFilterBar>
+
       {/* Status Directory Strip & Engagements Overview */}
       <OceanPanel className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-[13.5px] font-bold text-[var(--ocean-ink)]">
-              فیلتر وضعیت دایرکتوری و دوره‌های همکاری (Engagements)
+            <h3 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)]">
+              دایرکتوری کارکنان و دوره‌های همکاری
             </h3>
-            <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
-              تفکیک صریح کارکنان فعال، پیش از شروع، مرخصی و کارکنان پیشین (پشتیبانی از استخدام مجدد بدون حذف سوابق)
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
+              تفکیک کارکنان فعال، پیش از شروع، مرخصی و کارکنان پیشین با امکان استخدام مجدد بدون حذف سوابق
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <OceanStatusBadge
-              tone={v2.activePermission.canViewConfidentialHrData ? 'success' : 'warning'}
-              label={
-                v2.activePermission.canViewConfidentialHrData
-                  ? 'دسترسی محرمانه HR: مجاز'
-                  : 'فقط دایرکتوری عمومی (داده‌های محرمانه پنهان)'
-              }
-            />
-            <div className="w-56">
-              <OceanSelect
-                value={statusFilter}
-                onValueChange={setStatusFilter}
-                options={[
-                  { value: 'all', label: `همه پرونده‌ها (${toPersianDigits(v2.hrm.employees.length)})` },
-                  { value: 'active', label: 'کارکنان فعال' },
-                  { value: 'preboarding', label: 'پیش از آغاز همکاری (جدید)' },
-                  { value: 'on_leave', label: 'در مرخصی بلندمدت' },
-                  { value: 'former', label: 'کارکنان پیشین / خاتمه‌یافته' },
-                ]}
-              />
-            </div>
-          </div>
+          <span className="text-[12px] text-[var(--tadbir-text-muted)] tabular-nums">
+            {toPersianDigits(filteredEmployees.length)} پرونده
+          </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           {filteredEmployees.map((emp) => {
@@ -471,10 +536,11 @@ export const HrmEmployeesSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
                   <div className="pt-1.5 border-t border-[var(--ocean-border)] space-y-2">
                     {rehireTargetId === emp.id ? (
                       <div className="space-y-1.5">
-                        <OceanInput
-                          type="date"
+                        <HrmJalaliDatePicker
+                          size="sm"
                           value={rehireDate}
-                          onChange={(e) => setRehireDate(e.target.value)}
+                          onChange={setRehireDate}
+                          placeholder="تاریخ استخدام مجدد..."
                         />
                         <OceanInput
                           value={rehireReason}
@@ -496,7 +562,7 @@ export const HrmEmployeesSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
                         variant="secondary"
                         onClick={() => setRehireTargetId(emp.id)}
                       >
-                        استخدام مجدد با حفظ سوابق (Rehire)
+                        استخدام مجدد با حفظ سوابق
                       </OceanButton>
                     )}
                   </div>
@@ -507,11 +573,11 @@ export const HrmEmployeesSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
         </div>
       </OceanPanel>
 
-      {/* Duplicate Detector & Safe Fictional Importer */}
+      {/* Duplicate Detector & Batch Importer */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <OceanPanel className="p-4 space-y-3">
-          <h4 className="text-[13px] font-bold text-[var(--ocean-ink)]">
-            شناسایی تکراری پرونده پرسنلی (Duplicate Guard)
+          <h4 className="text-[13px] font-bold text-[var(--tadbir-text-primary)]">
+            بررسی عدم تکرار پرونده پرسنلی
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <OceanField label="کد پرسنلی پیشنهادی">
@@ -542,7 +608,7 @@ export const HrmEmployeesSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
               ))}
             </div>
           ) : (
-            <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
               برای بررسی عدم تکرار کد پرسنلی یا نام در فضای کاری فعلی، مقدار وارد کنید.
             </p>
           )}
@@ -550,17 +616,17 @@ export const HrmEmployeesSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
 
         <OceanPanel className="p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-[13px] font-bold text-[var(--ocean-ink)] flex items-center gap-1.5">
-              <Upload className="w-4 h-4 text-[#2563EB]" />
-              درون‌ریزی امن کارکنان نمایشی (CSV / JSON)
+            <h4 className="text-[13px] font-bold text-[var(--tadbir-text-primary)] flex items-center gap-1.5">
+              <Upload className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+              درون‌ریزی گروهی پرونده کارکنان
             </h4>
-            <OceanStatusBadge tone="neutral" label="فقط داده‌های نمایشی" />
+            <OceanStatusBadge tone="neutral" label="CSV / JSON" />
           </div>
           <OceanTextarea
             rows={3}
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
-            placeholder="CSV یا JSON نمایشی وارد کنید..."
+            placeholder="داده‌های CSV یا JSON کارکنان را وارد کنید..."
           />
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-[var(--ocean-ink-muted)]">
@@ -768,7 +834,7 @@ export const HrmOrganizationSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 })
               />
             </OceanField>
             <OceanField label="تاریخ اجرا">
-              <OceanInput type="date" value={paFrom} onChange={(e) => setPaFrom(e.target.value)} />
+              <HrmJalaliDatePicker value={paFrom} onChange={setPaFrom} />
             </OceanField>
             <OceanField label="دلیل انتقال / ارتقا">
               <OceanInput

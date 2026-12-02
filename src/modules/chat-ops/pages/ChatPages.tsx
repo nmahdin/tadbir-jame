@@ -222,7 +222,7 @@ export const ChatWorkspacePage: React.FC = () => {
     <div className="space-y-4">
       <ChatOpsHeader
         domain="chat"
-        title="ارتباطات و گفتگوی تیمی (Chat 2.0)"
+        title="ارتباطات و گفتگوی تیمی"
         subtitle="گفتگوهای مستقیم خصوصی، گروه‌ها، کانال‌های موضوعی و اتاق‌های متصل به پرونده‌های کاری با رشته‌گفتگو و پیوند بین‌ماژولی."
         actions={
           <div className="flex items-center gap-2">

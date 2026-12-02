@@ -31,9 +31,9 @@ export interface ComboboxProps<T> {
 
 const COMBOBOX_SIZE_CLASS = {
   xs: 'h-8 text-[12px] rounded-[10px]',
-  sm: 'h-9 text-[13px] rounded-[12px]',
-  md: 'h-10 text-[14px] rounded-[14px]',
-  lg: 'h-11 text-[14px] rounded-[14px]',
+  sm: 'h-9 text-[13px] rounded-[10px]',
+  md: 'h-10 text-[14px] rounded-[12px]',
+  lg: 'h-11 text-[14px] rounded-[12px]',
 } as const;
 
 export function Combobox<T>({
@@ -212,12 +212,21 @@ export function Combobox<T>({
                             e.preventDefault();
                             handleChoose(item);
                           }}
-                          className={`w-full text-right px-3 py-2 rounded-[10px] transition-colors duration-100 motion-reduce:transition-none cursor-pointer block border-none ${
-                            isHighlighted
-                              ? 'bg-[var(--tadbir-surface-selected)]'
-                              : isSelected
-                                ? 'bg-[var(--tadbir-surface-subtle)]'
-                                : 'bg-transparent hover:bg-[var(--tadbir-surface-hover)]'
+                          style={
+                            isSelected
+                              ? {
+                                  backgroundImage:
+                                    'linear-gradient(270deg, var(--tadbir-accent-from), var(--tadbir-accent-to))',
+                                  boxShadow: '0 2px 8px -2px var(--tadbir-accent-shadow)',
+                                }
+                              : undefined
+                          }
+                          className={`w-full text-right px-3 py-2 rounded-[10px] transition-all duration-120 motion-reduce:transition-none cursor-pointer block border-none ${
+                            isSelected
+                              ? 'text-white [&_*]:!text-white font-semibold'
+                              : isHighlighted
+                                ? 'bg-[var(--tadbir-accent-wash)]'
+                                : 'bg-transparent hover:bg-[var(--tadbir-accent-wash)]'
                           }`}
                         >
                           {renderOption(item, isHighlighted, isSelected)}

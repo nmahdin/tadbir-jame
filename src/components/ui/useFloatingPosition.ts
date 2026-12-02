@@ -95,7 +95,6 @@ export function useFloatingPosition({
 
   useLayoutEffect(() => {
     if (!open) {
-      setCoords(null);
       return;
     }
     compute();

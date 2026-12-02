@@ -17,6 +17,7 @@ import {
   OceanPanel,
   OceanStatusBadge,
 } from '../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import type { useWorkflows } from '../useWorkflows';
 import {
@@ -37,6 +38,7 @@ function instanceTone(status: WorkflowInstanceStatus) {
 
 export const WorkflowInstancesTab: React.FC<{ wf: WorkflowsState }> = ({ wf }) => {
   const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | WorkflowInstanceStatus>('all');
 
   // Manual Start State
@@ -58,9 +60,17 @@ export const WorkflowInstancesTab: React.FC<{ wf: WorkflowsState }> = ({ wf }) =
   const [selectedFormId, setSelectedFormId] = useState(wf.wsForms[0]?.id ?? '');
 
   const filteredInstances = useMemo(() => {
-    if (statusFilter === 'all') return wf.instances;
-    return wf.instances.filter((i) => i.status === statusFilter);
-  }, [wf.instances, statusFilter]);
+    const q = searchQuery.trim().toLowerCase();
+    return wf.instances.filter((i) => {
+      if (statusFilter !== 'all' && i.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        i.workflowNameSnapshot.toLowerCase().includes(q) ||
+        (i.sourceEntityLabel ?? '').toLowerCase().includes(q) ||
+        i.id.toLowerCase().includes(q)
+      );
+    });
+  }, [wf.instances, statusFilter, searchQuery]);
 
   const handleEmitTrigger = () => {
     const cleanEvtId = triggerEventId.trim() || `evt-${Date.now().toString(36)}`;
@@ -288,35 +298,42 @@ export const WorkflowInstancesTab: React.FC<{ wf: WorkflowsState }> = ({ wf }) =
 
       {/* Instances Table */}
       <OceanPanel className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-[15px] font-bold text-[var(--ocean-ink)] flex items-center gap-2">
-              <Activity className="w-4.5 h-4.5 text-[#2563EB]" />
-              <span>فهرست اجراهای گردش کار ({toPersianDigits(filteredInstances.length)})</span>
-            </h2>
-            <p className="text-[12px] text-[var(--ocean-ink-muted)] mt-0.5">
-              هر اجرا به نسخه منتشرشده زمان شروع خود قفل است و تاریخچه آن در `localStorage` حفظ می‌شود.
-            </p>
-          </div>
-
-          <CustomSelect
-            value={statusFilter}
-            onChange={(v) => setStatusFilter(v as 'all' | WorkflowInstanceStatus)}
-            ariaLabel="فیلتر وضعیت اجرا"
-            size="sm"
-            className="w-[175px]"
-            options={[
-              { value: 'all', label: 'همه وضعیت‌های اجرا' },
-              { value: 'waiting', label: WORKFLOW_INSTANCE_STATUS_LABELS.waiting },
-              { value: 'running', label: WORKFLOW_INSTANCE_STATUS_LABELS.running },
-              { value: 'completed', label: WORKFLOW_INSTANCE_STATUS_LABELS.completed },
-              { value: 'rejected', label: WORKFLOW_INSTANCE_STATUS_LABELS.rejected },
-              { value: 'suspended', label: WORKFLOW_INSTANCE_STATUS_LABELS.suspended },
-              { value: 'failed', label: WORKFLOW_INSTANCE_STATUS_LABELS.failed },
-              { value: 'cancelled', label: WORKFLOW_INSTANCE_STATUS_LABELS.cancelled },
-            ]}
-          />
+        <div>
+          <h2 className="text-[15px] font-bold text-[var(--ocean-ink)] flex items-center gap-2">
+            <Activity className="w-4.5 h-4.5 text-[#2563EB]" />
+            <span>فهرست اجراهای گردش کار ({toPersianDigits(filteredInstances.length)})</span>
+          </h2>
+          <p className="text-[12px] text-[var(--ocean-ink-muted)] mt-0.5">
+            هر اجرا به نسخه منتشرشده زمان شروع خود قفل است و تاریخچه کامل آن حفظ می‌شود.
+          </p>
         </div>
+
+        <OceanFilterBar
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجو در نام گردش کار یا عنوان پرونده..."
+          activeFilterCount={statusFilter !== 'all' ? 1 : 0}
+          onResetFilters={() => setStatusFilter('all')}
+          filterColumns={3}
+        >
+          <OceanField label="وضعیت اجرا">
+            <CustomSelect
+              value={statusFilter}
+              onChange={(v) => setStatusFilter(v as 'all' | WorkflowInstanceStatus)}
+              ariaLabel="فیلتر وضعیت اجرا"
+              options={[
+                { value: 'all', label: 'همه وضعیت‌های اجرا' },
+                { value: 'waiting', label: WORKFLOW_INSTANCE_STATUS_LABELS.waiting },
+                { value: 'running', label: WORKFLOW_INSTANCE_STATUS_LABELS.running },
+                { value: 'completed', label: WORKFLOW_INSTANCE_STATUS_LABELS.completed },
+                { value: 'rejected', label: WORKFLOW_INSTANCE_STATUS_LABELS.rejected },
+                { value: 'suspended', label: WORKFLOW_INSTANCE_STATUS_LABELS.suspended },
+                { value: 'failed', label: WORKFLOW_INSTANCE_STATUS_LABELS.failed },
+                { value: 'cancelled', label: WORKFLOW_INSTANCE_STATUS_LABELS.cancelled },
+              ]}
+            />
+          </OceanField>
+        </OceanFilterBar>
 
         <div className="overflow-x-auto">
           <table className="w-full text-right text-[12.5px]">

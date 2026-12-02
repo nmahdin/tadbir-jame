@@ -77,10 +77,10 @@ export function TopProgressBar({ active }: { active: boolean }) {
           transition={
             prefersReducedMotion
               ? { duration: 0.08 }
-              : { duration: 0.18, ease: OCEAN_EASE_STANDARD }
+              : { duration: 0.2, ease: OCEAN_EASE_STANDARD }
           }
           style={{ transformOrigin: 'right center' }}
-          className="fixed top-0 inset-x-0 h-[3px] bg-gradient-to-l from-[#2563EB] via-[#3B82F6] to-[#60A5FA] z-50 pointer-events-none"
+          className="fixed top-0 inset-x-0 h-[3px] bg-gradient-to-l from-[var(--tadbir-accent-from)] to-[var(--tadbir-accent-to)] shadow-[0_1px_8px_var(--tadbir-accent-shadow)] z-[95] pointer-events-none"
         />
       )}
     </AnimatePresence>
@@ -89,14 +89,17 @@ export function TopProgressBar({ active }: { active: boolean }) {
 
 export function InlineLoadingBar({ label = 'در حال همگام‌سازی داده‌ها...' }: { label?: string }) {
   return (
-    <div
+    <motion.div
       role="status"
       aria-live="polite"
-      className="inline-flex items-center gap-2 text-[12.5px] text-[var(--tadbir-info-fg)] bg-[var(--tadbir-info-bg)] border border-[var(--tadbir-info-border)] rounded-xl px-3 py-1.5"
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.16, ease: OCEAN_EASE_STANDARD }}
+      className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[var(--tadbir-primary-text)] bg-[var(--tadbir-primary-subtle)]/90 backdrop-blur-md rounded-full px-3.5 py-1.5 shadow-xs"
     >
       <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" aria-hidden="true" />
       <span>{label}</span>
-    </div>
+    </motion.div>
   );
 }
 
@@ -111,15 +114,25 @@ export function EmptyState({
   action?: React.ReactNode;
   icon?: React.ReactNode;
 }) {
+  const prefersReducedMotion = useReducedMotion();
   return (
-    <div className="py-12 px-6 text-center flex flex-col items-center justify-center">
-      <div className="w-12 h-12 rounded-2xl bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] flex items-center justify-center mb-3.5">
-        {icon ?? <PackageOpen className="w-5 h-5" />}
+    <motion.div
+      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.22, ease: OCEAN_EASE_STANDARD }}
+      className="py-14 px-6 text-center flex flex-col items-center justify-center"
+    >
+      <div className="w-14 h-14 rounded-[18px] bg-[var(--tadbir-primary-subtle)] text-[var(--tadbir-primary-text)] flex items-center justify-center mb-4 shadow-[0_8px_20px_-10px_var(--tadbir-accent-shadow)]">
+        {icon ?? <PackageOpen className="w-6 h-6" />}
       </div>
-      <h3 className="text-[14.5px] font-semibold text-[var(--tadbir-text-primary)]">{title}</h3>
-      <p className="text-[13px] text-[var(--tadbir-text-muted)] mt-1 max-w-md">{description}</p>
-      {action && <div className="mt-4">{action}</div>}
-    </div>
+      <h3 className="text-[15px] font-semibold text-[var(--tadbir-text-primary)] tracking-[-0.01em]">
+        {title}
+      </h3>
+      <p className="text-[13px] text-[var(--tadbir-text-muted)] mt-1.5 max-w-md leading-relaxed">
+        {description}
+      </p>
+      {action && <div className="mt-5">{action}</div>}
+    </motion.div>
   );
 }
 
@@ -154,26 +167,40 @@ export function ContentLoadingOverlay({
 
 export function TableSkeleton({ rows = 5, columns = 5 }: { rows?: number; columns?: number }) {
   return (
-    <div aria-busy="true" aria-label="در حال بارگذاری جدول" className="divide-y divide-[var(--tadbir-border-subtle)]">
-      <div className="flex items-center gap-4 px-5 h-10 bg-[var(--tadbir-glass-subtle)]">
+    <div
+      aria-busy="true"
+      aria-label="در حال بارگذاری جدول"
+      className="divide-y divide-[var(--tadbir-border-subtle)]/80"
+    >
+      <div className="flex items-center gap-4 px-5 h-11 bg-[var(--tadbir-glass-subtle)]/80">
+        <div className="w-4 h-4 rounded-[5px] woodsy-skeleton shrink-0" />
         {Array.from({ length: columns }).map((_, idx) => (
           <div
             key={idx}
-            className="h-2.5 rounded-md woodsy-skeleton flex-1"
-            style={{ maxWidth: idx === 0 ? '140px' : '84px' }}
+            className="h-2.5 rounded-full woodsy-skeleton flex-1"
+            style={{
+              maxWidth: idx === 0 ? '148px' : idx === columns - 1 ? '72px' : '92px',
+              animationDelay: `${idx * 45}ms`,
+            }}
           />
         ))}
       </div>
       {Array.from({ length: rows }).map((_, rIdx) => (
-        <div key={rIdx} className="flex items-center gap-4 px-5 h-[56px]">
-          <div className="w-8 h-8 rounded-xl woodsy-skeleton shrink-0" />
+        <div
+          key={rIdx}
+          className={`flex items-center gap-4 px-5 h-[58px] ${
+            rIdx % 2 === 1 ? 'bg-[var(--tadbir-glass-subtle)]/30' : ''
+          }`}
+        >
+          <div className="w-4 h-4 rounded-[5px] woodsy-skeleton shrink-0" />
+          <div className="w-8 h-8 rounded-[11px] woodsy-skeleton shrink-0" />
           {Array.from({ length: columns }).map((__, cIdx) => (
             <div
               key={cIdx}
-              className="h-3.5 rounded-lg woodsy-skeleton flex-1"
+              className="h-3.5 rounded-[8px] woodsy-skeleton flex-1"
               style={{
-                maxWidth: cIdx === 0 ? '210px' : '116px',
-                animationDelay: `${(rIdx * 60 + cIdx * 30) % 300}ms`,
+                maxWidth: cIdx === 0 ? '210px' : cIdx === columns - 1 ? '88px' : '124px',
+                animationDelay: `${(rIdx * 70 + cIdx * 35) % 360}ms`,
               }}
             />
           ))}

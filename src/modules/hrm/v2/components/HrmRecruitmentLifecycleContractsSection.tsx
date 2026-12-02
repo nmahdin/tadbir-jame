@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Award,
   CheckCircle2,
   ClipboardCheck,
+  FileEdit,
   FileSignature,
   KeyRound,
   Lock,
+  Plus,
   ShieldAlert,
   UserCheck,
   UserMinus,
@@ -19,8 +22,14 @@ import {
   OceanStatusBadge,
 } from '../../../../shared/ocean-ui/OceanPrimitives';
 import { toPersianDigits } from '../../../../core/logic/platformRules';
-import { CONTRACT_STATUS_LABELS, EMPLOYMENT_TYPE_LABELS } from '../../types';
+import {
+  CONTRACT_STATUS_LABELS,
+  EMPLOYMENT_TYPE_LABELS,
+  JOB_OPENING_STATUS_LABELS,
+} from '../../types';
 import { HrmLifecycleTab, HrmRecruitmentTab } from '../../components/HrmRecruitmentLifecycleTab';
+import { HrmJalaliDatePicker } from '../../components/HrmJalaliDatePicker';
+import { formatHrmDateJalali } from '../../hrmDateBridge';
 import {
   EXIT_CATEGORY_LABELS,
   OFFER_STATUS_LABELS,
@@ -32,10 +41,11 @@ import type { UseHrmV2Return } from '../useHrmV2';
 /* ==================== Group D: Recruitment & ATS 2.0 (Offers, Interviews, Assessments, Pipelines) ==================== */
 
 export const HrmRecruitmentSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) => {
+  const navigate = useNavigate();
   const [selectedAppId, setSelectedAppId] = useState(v2.hrm.jobApplications[0]?.id ?? '');
   const [offerStart, setOfferStart] = useState('2026-12-15');
   const [offerExpire, setOfferExpire] = useState('2026-12-10');
-  const [offerBand, setOfferBand] = useState('رده نمایشی B2 (غیرحقوقی)');
+  const [offerBand, setOfferBand] = useState('رده جبران خدمات B2');
 
   const [intvTitle, setIntvTitle] = useState('');
   const [intvDate, setIntvDate] = useState('2026-11-30');
@@ -187,11 +197,11 @@ export const HrmRecruitmentSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) 
       <OceanPanel className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-[13.5px] font-bold text-[var(--ocean-ink)]">
-              قیف‌های قابل پیکربندی جذب (Pipelines) و پیشنهادهای همکاری نمایشی (Offers)
+            <h3 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)]">
+              قیف‌های جذب و مدیریت پیشنهادهای همکاری
             </h3>
-            <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
-              نامزدها هرگز به‌صورت خودکار به سرنخ CRM یا کاربر تدبیر تبدیل نمی‌شوند؛ تبدیل به کارمند کاملاً صریح و تکرارپذیر است.
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
+              پیگیری مراحل بررسی نامزدها، زمان‌بندی مصاحبه و تبدیل صریح نامزد پذیرفته‌شده به پرونده کارمند.
             </p>
           </div>
           <div className="w-64">
@@ -221,25 +231,95 @@ export const HrmRecruitmentSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) 
         )}
       </OceanPanel>
 
+      {/* Active Job Openings Quick Directory linking to Dedicated Full Page */}
+      <OceanPanel className="p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)]">
+              موقعیت‌های شغلی و آگهی‌های استخدام ({toPersianDigits(v2.hrm.jobOpenings.length)})
+            </h4>
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
+              برای تعریف شرح شغل کامل، الزامات تخصصی و مهلت پذیرش، از صفحه اختصاصی آگهی استفاده کنید.
+            </p>
+          </div>
+          <OceanButton
+            size="sm"
+            variant="primary"
+            icon={<Plus className="w-3.5 h-3.5" />}
+            onClick={() => navigate('/hrm/recruitment/new')}
+          >
+            ایجاد آگهی جدید
+          </OceanButton>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {v2.hrm.jobOpenings.map((job) => {
+            const dept = v2.hrm.departments.find((d) => d.id === job.departmentId);
+            const applicantsCount = v2.hrm.jobApplications.filter(
+              (a) => a.jobOpeningId === job.id
+            ).length;
+            return (
+              <div
+                key={job.id}
+                className="p-3 rounded-[12px] border border-[var(--tadbir-border)] bg-[var(--tadbir-surface)] flex flex-col justify-between gap-2.5 text-[12px]"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-[var(--tadbir-text-primary)] truncate">
+                      {job.title}
+                    </p>
+                    <p className="text-[11px] text-[var(--tadbir-text-muted)]">
+                      {dept?.name ?? '—'} · ظرفیت {toPersianDigits(job.headcountTarget)} نفر ·{' '}
+                      {toPersianDigits(applicantsCount)} متقاضی
+                    </p>
+                  </div>
+                  <OceanStatusBadge
+                    tone={
+                      job.status === 'open'
+                        ? 'success'
+                        : job.status === 'paused'
+                          ? 'warning'
+                          : 'neutral'
+                    }
+                    label={JOB_OPENING_STATUS_LABELS[job.status]}
+                  />
+                </div>
+                <div className="flex items-center justify-between pt-1.5 border-t border-[var(--tadbir-border-subtle)]">
+                  <span className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums">
+                    {formatHrmDateJalali(job.openedAt)}
+                  </span>
+                  <OceanButton
+                    size="xs"
+                    variant="secondary"
+                    icon={<FileEdit className="w-3 h-3" />}
+                    onClick={() => navigate(`/hrm/recruitment/${job.id}/edit`)}
+                  >
+                    ویرایش آگهی
+                  </OceanButton>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </OceanPanel>
+
       {/* Offers Lifecycle + Interviews & Assessments */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <OceanPanel className="p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-[13px] font-bold text-[var(--ocean-ink)] flex items-center gap-1.5">
-              <FileSignature className="w-4 h-4 text-[#2563EB]" />
-              چرخه پیشنهاد همکاری نمایشی (Employment Offers)
+            <h4 className="text-[13px] font-bold text-[var(--tadbir-text-primary)] flex items-center gap-1.5">
+              <FileSignature className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+              چرخه پیشنهاد همکاری
             </h4>
-            <OceanStatusBadge tone="neutral" label="غیرحقوقی / نمایشی" />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <OceanField label="تاریخ شروع پیشنهادی">
-              <OceanInput type="date" value={offerStart} onChange={(e) => setOfferStart(e.target.value)} />
+              <HrmJalaliDatePicker value={offerStart} onChange={setOfferStart} />
             </OceanField>
             <OceanField label="انقضای پیشنهاد">
-              <OceanInput type="date" value={offerExpire} onChange={(e) => setOfferExpire(e.target.value)} />
+              <HrmJalaliDatePicker value={offerExpire} onChange={setOfferExpire} />
             </OceanField>
-            <OceanField label="رده جبران خدمات نمایشی">
+            <OceanField label="رده جبران خدمات">
               <OceanInput value={offerBand} onChange={(e) => setOfferBand(e.target.value)} />
             </OceanField>
           </div>
@@ -371,7 +451,7 @@ export const HrmRecruitmentSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) 
               onChange={(e) => setIntvTitle(e.target.value)}
               placeholder="عنوان مصاحبه..."
             />
-            <OceanInput type="date" value={intvDate} onChange={(e) => setIntvDate(e.target.value)} />
+            <HrmJalaliDatePicker value={intvDate} onChange={setIntvDate} placeholder="تاریخ مصاحبه..." />
             <OceanButton size="sm" variant="secondary" onClick={handleScheduleInterview}>
               زمان‌بندی مصاحبه
             </OceanButton>
@@ -653,7 +733,7 @@ export const HrmLifecycleSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
                 onValueChange={(v) => setExitCat(v as ExitRecord['exitCategory'])}
                 options={Object.entries(EXIT_CATEGORY_LABELS).map(([value, label]) => ({ value, label }))}
               />
-              <OceanInput type="date" value={exitDate} onChange={(e) => setExitDate(e.target.value)} />
+              <HrmJalaliDatePicker value={exitDate} onChange={setExitDate} placeholder="تاریخ خاتمه همکاری..." />
               <OceanInput
                 value={exitReason}
                 onChange={(e) => setExitReason(e.target.value)}
@@ -691,70 +771,17 @@ export const HrmLifecycleSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
 /* ==================== Group F: Contracts & Immutable Revisions ==================== */
 
 export const HrmContractsSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) => {
-  const [newEmpId, setNewEmpId] = useState(v2.hrm.employees[0]?.id ?? '');
-  const [newTitle, setNewTitle] = useState('');
-  const [newStart, setNewStart] = useState('2026-12-01');
-  const [newEnd, setNewEnd] = useState('2027-11-30');
-  const [newHours, setNewHours] = useState('40');
+  const navigate = useNavigate();
   const [renewTargetId, setRenewTargetId] = useState<string | null>(null);
   const [renewEndDate, setRenewEndDate] = useState('2028-06-30');
 
   const canManage = v2.activePermission.canManageContracts;
 
-  const handleCreateDraft = () => {
-    if (!newEmpId || !newTitle.trim()) return;
-    const emp = v2.hrm.employees.find((e) => e.id === newEmpId);
-    const res = v2.createContractDraft({
-      employeeId: newEmpId,
-      title: newTitle,
-      employmentType: emp?.employmentType ?? 'full_time',
-      startDate: newStart,
-      endDate: newEnd || null,
-      weeklyHours: Number(newHours) || 40,
-      fictionalCompensationSummary: 'بسته جبران خدمات نمایشی (فاقد ارزش حقوقی/محاسبه حقوق)',
-    });
-    if (res.ok) setNewTitle('');
-  };
-
   return (
     <div className="space-y-5">
       {!canManage && (
-        <OceanPanel className="p-3 bg-amber-50/70 dark:bg-amber-500/10 border-amber-300/60 text-[12px] text-amber-800 dark:text-amber-200">
-          نقش فعال فعلی ({v2.activePermission.labelFa}) مجوز صدور، فعال‌سازی یا تمدید قرارداد ندارد. برای مدیریت قراردادها، نقش را از بخش «مدیریت HR» تغییر دهید.
-        </OceanPanel>
-      )}
-
-      {/* Create New Fictional Contract Draft */}
-      {canManage && (
-        <OceanPanel className="p-4 space-y-3">
-          <h4 className="text-[13px] font-bold text-[var(--ocean-ink)]">
-            ایجاد پیش‌نویس قرارداد همکاری نمایشی جدید
-          </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-            <OceanSelect
-              value={newEmpId}
-              onValueChange={setNewEmpId}
-              options={v2.hrm.employees.map((e) => ({ value: e.id, label: `${e.fullName} (${e.employeeCode})` }))}
-            />
-            <OceanInput
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="عنوان قرارداد نمایشی..."
-            />
-            <OceanInput type="date" value={newStart} onChange={(e) => setNewStart(e.target.value)} />
-            <OceanInput type="date" value={newEnd} onChange={(e) => setNewEnd(e.target.value)} />
-            <OceanInput
-              type="number"
-              value={newHours}
-              onChange={(e) => setNewHours(e.target.value)}
-              placeholder="ساعت هفتگی"
-            />
-          </div>
-          <div className="flex justify-end">
-            <OceanButton size="sm" variant="primary" onClick={handleCreateDraft} disabled={!newTitle.trim()}>
-              ثبت پیش‌نویس قرارداد
-            </OceanButton>
-          </div>
+        <OceanPanel className="p-3 bg-[var(--tadbir-warning-bg)] border-[var(--tadbir-warning-border)] text-[12px] text-[var(--tadbir-warning-fg)]">
+          نقش فعلی ({v2.activePermission.labelFa}) مجوز صدور، فعال‌سازی یا تمدید قرارداد ندارد.
         </OceanPanel>
       )}
 
@@ -762,12 +789,12 @@ export const HrmContractsSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
       <OceanPanel className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-[13.5px] font-bold text-[var(--ocean-ink)] flex items-center gap-1.5">
-              <Lock className="w-4 h-4 text-[#2563EB]" />
-              قراردادهای همکاری نمایشی و اسنپ‌شات‌های غیرقابل‌تغییر (Contract Revisions)
+            <h3 className="text-[13.5px] font-bold text-[var(--tadbir-text-primary)] flex items-center gap-1.5">
+              <Lock className="w-4 h-4 text-[var(--tadbir-primary-text)]" />
+              قراردادهای همکاری و نسخه‌های ثبت‌شده
             </h3>
-            <p className="text-[11.5px] text-[var(--ocean-ink-muted)]">
-              تمامی قراردادها نمایشی و فاقد امضای حقوقی یا موتور محاسبه حقوق و دستمزد هستند. هنگام فعال‌سازی، تمدید یا خاتمه، مفاد در یک Revision قفل می‌شوند.
+            <p className="text-[11.5px] text-[var(--tadbir-text-muted)]">
+              هنگام فعال‌سازی، تمدید یا خاتمه قرارداد، مفاد نسخه نهایی به‌صورت غیرقابل‌تغییر در تاریخچه قفل می‌شوند.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -800,9 +827,10 @@ export const HrmContractsSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
                     <p className="font-bold text-[var(--ocean-ink)]">
                       {c.contractNumber} — {c.title}
                     </p>
-                    <p className="text-[11px] text-[var(--ocean-ink-muted)]">
+                    <p className="text-[11px] text-[var(--tadbir-text-muted)] tabular-nums">
                       {emp?.fullName ?? c.employeeId} · {EMPLOYMENT_TYPE_LABELS[c.employmentType]} ·{' '}
-                      {c.startDate} تا {c.endDate ?? 'نامحدود'}
+                      {formatHrmDateJalali(c.startDate)} تا{' '}
+                      {c.endDate ? formatHrmDateJalali(c.endDate) : 'نامحدود'}
                     </p>
                   </div>
                   <OceanStatusBadge
@@ -810,37 +838,45 @@ export const HrmContractsSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
                     label={CONTRACT_STATUS_LABELS[c.status]}
                   />
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--ocean-border)]">
-                  <span className="text-[11px] text-[var(--ocean-ink-muted)]">
-                    تعداد اسنپ‌شات قفل‌شده: {toPersianDigits(revs.length)} نسخه
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--tadbir-border-subtle)]">
+                  <span className="text-[11px] text-[var(--tadbir-text-muted)]">
+                    نسخه‌های قفل‌شده: {toPersianDigits(revs.length)} نسخه
                   </span>
                   {canManage && (
                     <div className="flex flex-wrap items-center gap-1.5">
+                      <OceanButton
+                        size="xs"
+                        variant="secondary"
+                        icon={<FileEdit className="w-3 h-3" />}
+                        onClick={() => navigate(`/hrm/contracts/${c.id}/edit`)}
+                      >
+                        ویرایش و جزئیات
+                      </OceanButton>
                       {(c.status === 'draft' || c.status === 'pending_approval') && (
                         <OceanButton
-                          size="sm"
+                          size="xs"
                           variant="primary"
                           icon={<CheckCircle2 className="w-3.5 h-3.5" />}
                           onClick={() => v2.activateContractWithSnapshot(c.id)}
                         >
-                          فعال‌سازی + اسنپ‌شات
+                          فعال‌سازی
                         </OceanButton>
                       )}
                       {c.status === 'active' && (
                         <>
                           <OceanButton
-                            size="sm"
+                            size="xs"
                             variant="secondary"
                             onClick={() => setRenewTargetId(renewTargetId === c.id ? null : c.id)}
                           >
-                            تمدید + اسنپ‌شات
+                            تمدید
                           </OceanButton>
                           <OceanButton
-                            size="sm"
+                            size="xs"
                             variant="danger"
-                            onClick={() => v2.terminateContractWithSnapshot(c.id, 'خاتمه ثبت‌شده توسط HR')}
+                            onClick={() => v2.terminateContractWithSnapshot(c.id, 'خاتمه ثبت‌شده توسط منابع انسانی')}
                           >
-                            خاتمه قرارداد
+                            خاتمه
                           </OceanButton>
                         </>
                       )}
@@ -849,11 +885,13 @@ export const HrmContractsSection: React.FC<{ v2: UseHrmV2Return }> = ({ v2 }) =>
                 </div>
                 {renewTargetId === c.id && canManage && (
                   <div className="pt-2 flex flex-wrap items-center gap-2">
-                    <OceanInput
-                      type="date"
-                      value={renewEndDate}
-                      onChange={(e) => setRenewEndDate(e.target.value)}
-                    />
+                    <div className="w-48">
+                      <HrmJalaliDatePicker
+                        size="sm"
+                        value={renewEndDate}
+                        onChange={setRenewEndDate}
+                      />
+                    </div>
                     <OceanButton
                       size="sm"
                       variant="primary"

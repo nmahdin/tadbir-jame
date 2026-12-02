@@ -589,14 +589,15 @@ export function OceanDataTable<T extends { id: string }>({
   const canManipulateToolbar = !restricted && !error && !unavailable;
 
   return (
-    <div ref={configPanelRef} className="woodsy-card ocean-data-table p-4 sm:p-5 space-y-3.5">
-      {partialAccessNotice && <OceanPartialPermissionBanner message={partialAccessNotice} />}
+    <div ref={configPanelRef} className="woodsy-card ocean-data-table overflow-hidden">
+      <div className="p-4 sm:px-5 sm:py-4 border-b border-[var(--tadbir-border-subtle)]/80 bg-[var(--tadbir-surface)]/65 space-y-3">
+        {partialAccessNotice && <OceanPartialPermissionBanner message={partialAccessNotice} />}
 
-      {/* Toolbar */}
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-          {(searchPredicate || onSearchChange) && (
-            <div className="flex-1 min-w-[200px] max-w-sm">
+        {/* Toolbar */}
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
+            {(searchPredicate || onSearchChange) && (
+              <div className="flex-1 min-w-[210px] max-w-sm">
               <OceanInput
                 controlSize="sm"
                 leadingIcon={<Search className="w-4 h-4" />}
@@ -830,7 +831,7 @@ export function OceanDataTable<T extends { id: string }>({
 
       {/* Contextual Selection & Bulk Actions Toolbar */}
       {selectable && selectedIds.length > 0 && presentationState === 'ready' && (
-        <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-[12px] bg-[var(--tadbir-surface-selected)] border border-[var(--tadbir-info-border)]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-[14px] bg-[var(--tadbir-surface-selected)]/90 border border-[var(--tadbir-primary-border)]/70">
           <div className="flex flex-wrap items-center gap-2.5 text-[12.5px]">
             <span className="font-semibold text-[var(--tadbir-primary-text)] tabular-nums">
               {toPersianDigits(selectedIds.length)} مورد انتخاب شده
@@ -875,6 +876,7 @@ export function OceanDataTable<T extends { id: string }>({
           </div>
         </div>
       )}
+      </div>
 
       {/* Unified Results Area */}
       <OceanDataStateShell
@@ -894,7 +896,7 @@ export function OceanDataTable<T extends { id: string }>({
         skeletonRows={Math.min(pageSize, 6)}
       >
         {activeViewMode === 'cards' && renderCard ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
             {pagination.items.map((row) => (
               <React.Fragment key={row.id}>
                 {renderCard(row, {
@@ -905,27 +907,29 @@ export function OceanDataTable<T extends { id: string }>({
             ))}
           </div>
         ) : activeViewMode === 'list' && renderCompactItem ? (
-          <OceanCompactList items={pagination.items.map(renderCompactItem)} />
+          <div className="p-4 sm:p-5">
+            <OceanCompactList items={pagination.items.map(renderCompactItem)} />
+          </div>
         ) : (
           <div className="space-y-4">
             {groupedRows.map((group) => (
-              <div key={group.groupLabel ?? '__all__'} className="space-y-2">
+              <div key={group.groupLabel ?? '__all__'}>
                 {group.groupLabel && (
-                  <div className="flex items-center justify-between text-[12px] font-semibold text-[var(--ocean-primary)] px-1">
+                  <div className="flex items-center justify-between text-[12px] font-semibold text-[var(--tadbir-primary-text)] bg-[var(--tadbir-primary-subtle)]/55 px-4 sm:px-5 py-2 border-b border-[var(--tadbir-border-subtle)]/75">
                     <span>{group.groupLabel}</span>
-                    <span className="tabular-nums text-[var(--ocean-ink-muted)]">
+                    <span className="tabular-nums text-[var(--tadbir-text-muted)]">
                       {toPersianDigits(group.items.length)} مورد
                     </span>
                   </div>
                 )}
 
-                {/* Desktop / Tablet Data Table */}
-                <div className="hidden sm:block rounded-[16px] border border-[var(--ocean-border)] overflow-x-auto bg-[var(--ocean-surface)]">
-                  <table className="w-full border-collapse text-right">
-                    <thead>
-                      <tr className="border-b border-[var(--ocean-border)] bg-[var(--ocean-panel)]">
+                {/* Desktop / Tablet Data Table — Sticky Frosted Header & Crisp Row Rhythm */}
+                <div className="hidden sm:block overflow-x-auto max-h-[70vh] overflow-y-auto sidebar-scroll">
+                  <table className="w-full border-separate border-spacing-0 text-right">
+                    <thead className="sticky top-0 z-10 bg-[var(--tadbir-surface-subtle)]/95 backdrop-blur-md shadow-[0_1px_0_var(--tadbir-border)]">
+                      <tr>
                         {selectable && (
-                          <th scope="col" className="w-11 py-2.5 ps-3.5 pe-2 text-center">
+                          <th scope="col" className="w-11 py-3 ps-4 pe-2 text-center">
                             <Checkbox
                               size="sm"
                               ariaLabel="انتخاب همه سطرهای این صفحه"
@@ -994,7 +998,7 @@ export function OceanDataTable<T extends { id: string }>({
                         })}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--ocean-border-subtle)]">
+                    <tbody className="divide-y divide-[var(--tadbir-border-subtle)]/75">
                       {group.items.map((row) => {
                         const isSelected = selectedIds.includes(row.id);
                         return (
@@ -1012,13 +1016,11 @@ export function OceanDataTable<T extends { id: string }>({
                                   }
                                 : undefined
                             }
-                            className={`transition-colors duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tadbir-focus-ring)] ${
+                            className={`transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tadbir-focus-ring)] ${
                               isSelected
-                                ? 'bg-[var(--tadbir-surface-selected)]/70'
-                                : onRowClick
-                                  ? 'hover:bg-[var(--ocean-hover)] cursor-pointer'
-                                  : 'hover:bg-[var(--ocean-panel)]/70'
-                            }`}
+                                ? 'bg-[var(--tadbir-surface-selected)]/90 shadow-[inset_-3px_0_0_var(--tadbir-primary)]'
+                                : 'even:bg-[var(--tadbir-surface-subtle)]/35 hover:bg-[var(--tadbir-accent-wash)]'
+                            } ${onRowClick ? 'cursor-pointer' : ''}`}
                           >
                             {selectable && (
                               <td
@@ -1071,7 +1073,7 @@ export function OceanDataTable<T extends { id: string }>({
                 </div>
 
                 {/* Mobile Stacked Cards (<640px — Zero horizontal page overflow) */}
-                <div className="sm:hidden space-y-2.5">
+                <div className="sm:hidden p-3.5 space-y-2.5">
                   {group.items.map((row) => {
                     const isSelected = selectedIds.includes(row.id);
                     return (
@@ -1122,20 +1124,21 @@ export function OceanDataTable<T extends { id: string }>({
 
       {/* Pagination & Summary Footer */}
       {presentationState === 'ready' && (
-        <OceanPaginationFooter
-          page={pagination.page}
-          pageSize={pagination.pageSize}
-          totalPages={pagination.totalPages}
-          totalFilteredItems={filteredAndSorted.length}
-          totalUnfilteredItems={effectiveTotalUnfiltered}
-          startIndex={pagination.startIndex}
-          endIndex={pagination.endIndex}
-          onPageChange={setPage}
-          onPageSizeChange={enablePagination ? (sz) => { setPageSize(sz); setPage(1); } : undefined}
-          pageSizeOptions={pageSizeOptions}
-          footerSummary={footerSummary}
-          densityLabel={densityMeta.labelFa}
-        />
+        <div className="px-4 sm:px-5 py-3 border-t border-[var(--tadbir-border-subtle)]/80 bg-[var(--tadbir-surface-subtle)]/55">
+          <OceanPaginationFooter
+            page={pagination.page}
+            pageSize={pagination.pageSize}
+            totalPages={pagination.totalPages}
+            totalFilteredItems={filteredAndSorted.length}
+            totalUnfilteredItems={effectiveTotalUnfiltered}
+            startIndex={pagination.startIndex}
+            endIndex={pagination.endIndex}
+            onPageChange={setPage}
+            onPageSizeChange={enablePagination ? (sz) => { setPageSize(sz); setPage(1); } : undefined}
+            pageSizeOptions={pageSizeOptions}
+            footerSummary={footerSummary}
+          />
+        </div>
       )}
     </div>
   );

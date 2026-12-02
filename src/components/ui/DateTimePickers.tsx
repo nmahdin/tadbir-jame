@@ -27,9 +27,9 @@ export type PickerControlSize = 'xs' | 'sm' | 'md' | 'lg';
 
 const PICKER_SIZE_CLASS: Record<PickerControlSize, string> = {
   xs: 'h-8 text-[12px] rounded-[10px]',
-  sm: 'h-9 text-[13px] rounded-[12px]',
-  md: 'h-10 text-[14px] rounded-[14px]',
-  lg: 'h-11 text-[14px] rounded-[14px]',
+  sm: 'h-9 text-[13px] rounded-[10px]',
+  md: 'h-10 text-[14px] rounded-[12px]',
+  lg: 'h-11 text-[14px] rounded-[12px]',
 };
 
 function getTodayIso(): string {
@@ -285,18 +285,23 @@ export function CustomIsoDatePicker({
           <AnimatePresence>
             {open && !disabled && coords && (
               <motion.div
+                key="iso-date-picker-modal"
                 ref={panelRef}
                 role="dialog"
                 dir="rtl"
                 aria-label="انتخابگر اختصاصی تاریخ"
                 data-testid="custom-date-picker-dialog"
-                {...getOceanAnchoredPopoverMotion(coords.placement)}
+                initial={{ opacity: 0, y: coords.placement === 'top' ? 10 : -10, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: coords.placement === 'top' ? 8 : -8, scale: 0.96 }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 style={{
                   position: 'fixed',
                   top: coords.top,
                   bottom: coords.bottom,
                   left: coords.left,
                   width: coords.width,
+                  transformOrigin: coords.placement === 'top' ? 'bottom center' : 'top center',
                   zIndex: 9999,
                 }}
                 className="ocean-glass-overlay rounded-[18px] p-3.5"

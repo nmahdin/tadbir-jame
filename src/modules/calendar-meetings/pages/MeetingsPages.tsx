@@ -31,6 +31,7 @@ import {
   OceanTextarea,
   PageSurface,
 } from '../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import { MeetingsNavHeader } from '../components/MeetingsNavHeader';
 import { addDaysToDateIso, formatInstantInTimezone, localDateTimeToUtcIso } from '../engine';
@@ -495,32 +496,27 @@ export const MeetingsDirectoryPage: React.FC = () => {
       </OceanPanel>
 
       {/* Directory Table */}
-      <OceanPanel
-        title={`فهرست کل جلسات (${toPersianDigits(filtered.length)})`}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="w-[210px]">
-              <OceanInput
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="جستجوی عنوان یا شماره..."
-                className="h-9"
-              />
-            </div>
-            <div className="w-[180px]">
-              <OceanSelect
-                size="sm"
-                value={statusFilter}
-                onValueChange={setStatusFilter}
-                options={[
-                  { value: 'all', label: 'همه وضعیت‌ها' },
-                  ...Object.entries(MEETING_STATUS_LABELS).map(([k, l]) => ({ value: k, label: l })),
-                ]}
-              />
-            </div>
-          </div>
-        }
-      >
+      <OceanPanel title={`فهرست کل جلسات (${toPersianDigits(filtered.length)})`} className="space-y-3.5">
+        <OceanFilterBar
+          searchValue={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="جستجوی عنوان یا شماره جلسه..."
+          activeFilterCount={statusFilter !== 'all' ? 1 : 0}
+          onResetFilters={() => setStatusFilter('all')}
+          filterColumns={3}
+        >
+          <OceanField label="وضعیت جلسه">
+            <OceanSelect
+              size="sm"
+              value={statusFilter}
+              onValueChange={setStatusFilter}
+              options={[
+                { value: 'all', label: 'همه وضعیت‌ها' },
+                ...Object.entries(MEETING_STATUS_LABELS).map(([k, l]) => ({ value: k, label: l })),
+              ]}
+            />
+          </OceanField>
+        </OceanFilterBar>
         <div className="space-y-2">
           {filtered.map((m) => {
             const mType = cm.meetingTypes.find((t) => t.id === m.meetingTypeId);
@@ -587,7 +583,7 @@ export const DecisionsAndActionsPage: React.FC = () => {
     <PageSurface>
       <MeetingsNavHeader
         title="دفتر کل مصوبات و اقدامات پیگیری جلسات"
-        subtitle="تفکیک وضعیت تصویب از وضعیت اجرایی مصوبات، و همگام‌سازی یکتا (Idempotent) اقدامات با ماژول وظایف"
+        subtitle="تفکیک وضعیت تصویب از وضعیت اجرایی مصوبات، و همگام‌سازی بدون تکرار اقدامات با ماژول وظایف"
         simulatedRole={cm.simulatedRole}
         onChangeRole={cm.setSimulatedRole}
       />

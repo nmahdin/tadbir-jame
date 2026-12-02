@@ -22,10 +22,12 @@ import {
   OceanField,
   OceanInput,
   OceanPanel,
+  OceanSegmentedTabs,
   OceanSelect,
   OceanStatusBadge,
 } from '../../../shared/ocean-ui/OceanPrimitives';
 import { OceanEmptyState } from '../../../shared/ocean-ui/OceanOverlays';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { Checkbox } from '../../../components/ui/Checkbox';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import { diffDays } from '../engine';
@@ -263,29 +265,16 @@ export const TasksWorkspaceView: React.FC<TasksWorkspaceViewProps> = ({
       {/* Toolbar: View Switcher, Filters, Saved Views & Create Button */}
       <OceanPanel className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                { id: 'list', label: 'فهرست و زیروظایف', icon: ListChecks },
-                { id: 'kanban', label: 'برد کانبان', icon: Columns3 },
-                { id: 'calendar', label: 'نمای تقویمی', icon: CalendarDays },
-                { id: 'gantt', label: 'نوار زمانی (Timeline)', icon: GanttChart },
-              ] as const
-            ).map((m) => {
-              const Icon = m.icon;
-              return (
-                <OceanButton
-                  key={m.id}
-                  size="sm"
-                  variant={viewMode === m.id ? 'primary' : 'secondary'}
-                  icon={<Icon className="w-3.5 h-3.5" />}
-                  onClick={() => setViewMode(m.id)}
-                >
-                  {m.label}
-                </OceanButton>
-              );
-            })}
-          </div>
+          <OceanSegmentedTabs
+            activeId={viewMode}
+            onChange={(id) => setViewMode(id as PmTaskViewMode)}
+            tabs={[
+              { id: 'list', label: 'فهرست و زیروظایف', icon: <ListChecks className="w-3.5 h-3.5" /> },
+              { id: 'kanban', label: 'برد کانبان', icon: <Columns3 className="w-3.5 h-3.5" /> },
+              { id: 'calendar', label: 'نمای تقویمی', icon: <CalendarDays className="w-3.5 h-3.5" /> },
+              { id: 'gantt', label: 'نوار زمانی', icon: <GanttChart className="w-3.5 h-3.5" /> },
+            ]}
+          />
 
           {canEdit && (
             <OceanButton
@@ -340,68 +329,97 @@ export const TasksWorkspaceView: React.FC<TasksWorkspaceViewProps> = ({
           </div>
         </div>
 
-        {/* Filter Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[var(--ocean-ink-muted)] absolute right-3 top-3" />
-            <OceanInput
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="جستجوی عنوان، کد یا مسئول..."
-              className="!pr-8"
-            />
-          </div>
-          <OceanSelect value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="all">همه وضعیت‌ها</option>
-            {(Object.keys(TASK_STATUS_LABELS) as PmTaskStatus[]).map((st) => (
-              <option key={st} value={st}>
-                {TASK_STATUS_LABELS[st]}
-              </option>
-            ))}
-          </OceanSelect>
-          <OceanSelect value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}>
-            <option value="all">همه اولویت‌ها</option>
-            {(Object.keys(TASK_PRIORITY_LABELS) as PmTaskPriority[]).map((pr) => (
-              <option key={pr} value={pr}>
-                {TASK_PRIORITY_LABELS[pr]}
-              </option>
-            ))}
-          </OceanSelect>
-          {!fixedProjectId && (
-            <OceanSelect value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}>
-              <option value="all">همه پروژه‌ها + وظایف مستقل</option>
-              <option value="standalone">فقط وظایف مستقل فضای کاری</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.code} — {p.name}
+        {/* Unified Search + Collapsible Filters Bar */}
+        <OceanFilterBar
+          searchValue={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="جستجوی عنوان، کد یا مسئول..."
+          activeFilterCount={
+            (statusFilter !== 'all' ? 1 : 0) +
+            (priorityFilter !== 'all' ? 1 : 0) +
+            (!fixedProjectId && projectFilter !== 'all' ? 1 : 0) +
+            (onlyOverdue ? 1 : 0) +
+            (!fixedProjectId && onlyStandalone ? 1 : 0)
+          }
+          onResetFilters={() => {
+            setSearch('');
+            setStatusFilter('all');
+            setPriorityFilter('all');
+            if (!fixedProjectId) setProjectFilter('all');
+            setOnlyOverdue(false);
+            setOnlyStandalone(false);
+          }}
+          filterColumns={fixedProjectId ? 2 : 3}
+        >
+          <OceanField label="وضعیت وظیفه" htmlFor="tsk-status-filter">
+            <OceanSelect
+              id="tsk-status-filter"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="all">همه وضعیت‌ها</option>
+              {(Object.keys(TASK_STATUS_LABELS) as PmTaskStatus[]).map((st) => (
+                <option key={st} value={st}>
+                  {TASK_STATUS_LABELS[st]}
                 </option>
               ))}
             </OceanSelect>
+          </OceanField>
+          <OceanField label="اولویت" htmlFor="tsk-priority-filter">
+            <OceanSelect
+              id="tsk-priority-filter"
+              value={priorityFilter}
+              onChange={(e) => setPriorityFilter(e.target.value)}
+            >
+              <option value="all">همه اولویت‌ها</option>
+              {(Object.keys(TASK_PRIORITY_LABELS) as PmTaskPriority[]).map((pr) => (
+                <option key={pr} value={pr}>
+                  {TASK_PRIORITY_LABELS[pr]}
+                </option>
+              ))}
+            </OceanSelect>
+          </OceanField>
+          {!fixedProjectId && (
+            <OceanField label="پروژه مرتبط" htmlFor="tsk-project-filter">
+              <OceanSelect
+                id="tsk-project-filter"
+                value={projectFilter}
+                onChange={(e) => setProjectFilter(e.target.value)}
+              >
+                <option value="all">همه پروژه‌ها و وظایف مستقل</option>
+                <option value="standalone">فقط وظایف مستقل فضای کاری</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.code} — {p.name}
+                  </option>
+                ))}
+              </OceanSelect>
+            </OceanField>
           )}
-          <div className="flex flex-wrap items-center gap-3 px-3 min-h-[40px] py-1.5 rounded-xl bg-[var(--ocean-surface-2)] border border-[var(--ocean-border-subtle)]">
+          <div className="flex flex-col items-start gap-2 pt-1">
             <Checkbox
               size="sm"
               checked={onlyOverdue}
               onChange={setOnlyOverdue}
-              label="فقط دارای تأخیر"
+              label="فقط وظایف دارای تأخیر"
             />
             {!fixedProjectId && (
               <Checkbox
                 size="sm"
                 checked={onlyStandalone}
                 onChange={setOnlyStandalone}
-                label="مستقل"
+                label="فقط وظایف مستقل (بدون پروژه)"
               />
             )}
           </div>
-        </div>
+        </OceanFilterBar>
       </OceanPanel>
 
       {/* Create Task Form */}
       {showCreate && canEdit && (
         <OceanPanel
           title="ثبت وظیفه جدید (پروژه‌ای، زیروظیفه، یا وظیفه مستقل فضای کاری)"
-          subtitle="پشتیبانی از زیروظایف درختی، تکرار خودکار (Recurring) و برآورد نفر-ساعت."
+          subtitle="پشتیبانی از زیروظایف درختی، تکرار خودکار و برآورد نفر-ساعت."
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="md:col-span-2">

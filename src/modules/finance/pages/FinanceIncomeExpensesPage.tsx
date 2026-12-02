@@ -16,10 +16,13 @@ import { Button } from '../../../components/ui/Button';
 import { Checkbox } from '../../../components/ui/Checkbox';
 import { CustomSelect } from '../../../components/ui/CustomSelect';
 import {
+  OceanField,
   OceanPanel,
   OceanSegmentedTabs,
+  OceanSelect,
   OceanStatusBadge,
 } from '../../../shared/ocean-ui/OceanPrimitives';
+import { OceanFilterBar } from '../../../shared/ocean-ui/OceanFilterBar';
 import { toPersianDigits } from '../../../core/logic/platformRules';
 import { FinanceShellHeader, formatToman } from '../components/FinanceShellHeader';
 import {
@@ -37,6 +40,17 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
 }) => {
   const fin = useFinance();
   const [tab, setTab] = useState<IncExpTab>(initialTab);
+  const [expSearch, setExpSearch] = useState('');
+  const [expStatusFilter, setExpStatusFilter] = useState<'all' | 'submitted' | 'approved' | 'recorded' | 'rejected'>('all');
+  const [expPaymentFilter, setExpPaymentFilter] = useState<'all' | 'paid' | 'unpaid'>('all');
+
+  const filteredExpenses = fin.expenseRecords.filter((exp) => {
+    if (expStatusFilter !== 'all' && exp.status !== expStatusFilter) return false;
+    if (expPaymentFilter !== 'all' && exp.paymentStatus !== expPaymentFilter) return false;
+    const q = expSearch.trim().toLowerCase();
+    if (!q) return true;
+    return exp.description.toLowerCase().includes(q);
+  });
 
   const expenseCategories = fin.categories.filter((c) => c.kind === 'expense');
   const incomeCategories = fin.categories.filter((c) => c.kind === 'income');
@@ -106,7 +120,55 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
               }
             >
               <div className="space-y-3">
-                {fin.expenseRecords.map((exp) => {
+                <OceanFilterBar
+                  searchValue={expSearch}
+                  onSearchChange={setExpSearch}
+                  searchPlaceholder="جستجو در شرح هزینه‌ها..."
+                  activeFilterCount={
+                    (expStatusFilter !== 'all' ? 1 : 0) + (expPaymentFilter !== 'all' ? 1 : 0)
+                  }
+                  onResetFilters={() => {
+                    setExpSearch('');
+                    setExpStatusFilter('all');
+                    setExpPaymentFilter('all');
+                  }}
+                  filterColumns={2}
+                >
+                  <OceanField label="وضعیت تأیید و ثبت" htmlFor="fin-exp-status">
+                    <OceanSelect
+                      id="fin-exp-status"
+                      value={expStatusFilter}
+                      onValueChange={(v) => setExpStatusFilter(v as typeof expStatusFilter)}
+                      options={[
+                        { value: 'all', label: 'همه وضعیت‌ها' },
+                        { value: 'submitted', label: 'در انتظار تأیید' },
+                        { value: 'approved', label: 'تأییدشده' },
+                        { value: 'recorded', label: 'ثبت‌شده در دفتر کل' },
+                        { value: 'rejected', label: 'ردشده' },
+                      ]}
+                    />
+                  </OceanField>
+                  <OceanField label="وضعیت تسویه نقدی" htmlFor="fin-exp-payment">
+                    <OceanSelect
+                      id="fin-exp-payment"
+                      value={expPaymentFilter}
+                      onValueChange={(v) => setExpPaymentFilter(v as typeof expPaymentFilter)}
+                      options={[
+                        { value: 'all', label: 'همه وضعیت‌های تسویه' },
+                        { value: 'paid', label: 'تسویه‌شده' },
+                        { value: 'unpaid', label: 'پرداخت‌نشده' },
+                      ]}
+                    />
+                  </OceanField>
+                </OceanFilterBar>
+
+                {filteredExpenses.length === 0 && (
+                  <p className="text-center text-[12.5px] text-slate-500 py-6">
+                    هزینه‌ای مطابق جستجو و فیلتر انتخاب‌شده یافت نشد.
+                  </p>
+                )}
+
+                {filteredExpenses.map((exp) => {
                   const cat = fin.categories.find((c) => c.id === exp.categoryId);
                   const cc = fin.costCenters.find((c) => c.id === exp.costCenterId);
                   return (
@@ -125,7 +187,7 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
                             {cc && <span>· مرکز هزینه: {cc.code}</span>}
                             {exp.isReimbursement && (
                               <span className="text-indigo-600 dark:text-indigo-400 font-medium">
-                                · بازپرداخت کارمند (HRM)
+                                · بازپرداخت کارمند
                               </span>
                             )}
                             {exp.attachments.length > 0 && (
@@ -309,7 +371,7 @@ export const FinanceIncomeExpensesPage: React.FC<{ initialTab?: IncExpTab }> = (
                 <Checkbox
                   checked={expReimb}
                   onChange={setExpReimb}
-                  label="بازپرداخت تنخواه / هزینه کارمند (مرتبط با HRM، خارج از حقوق و دستمزد)"
+                  label="بازپرداخت تنخواه / هزینه کارمند (مرتبط با منابع انسانی، خارج از حقوق و دستمزد)"
                 />
                 <Button type="submit" variant="primary" className="w-full">
                   ثبت و ارسال برای تأیید مالی

@@ -2,18 +2,20 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import {
-  ArrowRight,
   ChevronDown,
   Plus,
+  Sliders,
 } from 'lucide-react';
-import type { ActiveModuleShellModel } from '../../core/navigation/moduleShellRegistry';
+import type { TierFilteredModuleShell } from '../../core/navigation/moduleTierFilter';
+import { getTierPresentation } from '../../core/templates/workspaceTemplates';
 import { getDomainAccentForModule } from '../../core/theme/domainAccents';
 import { renderNavIcon } from './navIcons';
 import { OCEAN_ACCORDION_MOTION, SPRING_NAV_INDICATOR } from '../ui/motionPresets';
 import { toPersianDigits } from '../../core/logic/platformRules';
 
 export interface ModuleLocalSidebarProps {
-  shell: ActiveModuleShellModel;
+  shell: TierFilteredModuleShell;
+  workspaceId: string;
   workspaceName: string;
   onNavigate?: () => void;
   layoutScope?: string;
@@ -21,10 +23,12 @@ export interface ModuleLocalSidebarProps {
 
 export const ModuleLocalSidebar: React.FC<ModuleLocalSidebarProps> = ({
   shell,
+  workspaceId,
   onNavigate,
   layoutScope = 'desktop',
 }) => {
   const accent = getDomainAccentForModule(shell.moduleKey);
+  const tierMeta = getTierPresentation(shell.activeTier);
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
@@ -50,20 +54,9 @@ export const ModuleLocalSidebar: React.FC<ModuleLocalSidebarProps> = ({
   };
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 select-none">
+    <div className="flex flex-col flex-1 h-full min-h-0 select-none">
       {/* Focused Active Module Header with Domain Color Accent */}
-      <div className="px-3.5 pt-3 pb-3">
-        <div className="flex items-center justify-between gap-2 mb-2.5">
-          <Link
-            to="/dashboard"
-            onClick={onNavigate}
-            className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-medium text-[var(--tadbir-text-muted)] hover:text-[var(--tadbir-primary-text)] hover:bg-[var(--tadbir-surface-hover)]/85 transition-all duration-150 active:scale-[0.98]"
-          >
-            <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
-            <span>خانه فضای کاری</span>
-          </Link>
-        </div>
-
+      <div className="px-3.5 pt-3.5 pb-3 shrink-0">
         <div className="flex items-center gap-2.5">
           <div
             className={`w-10 h-10 rounded-[13px] ${accent.softBgClass} ${accent.textClass} flex items-center justify-center shrink-0`}
@@ -95,7 +88,7 @@ export const ModuleLocalSidebar: React.FC<ModuleLocalSidebarProps> = ({
       <LayoutGroup id={`module-local-${layoutScope}-${shell.moduleKey}`}>
         <nav
           aria-label={`ناوبری ${shell.titleFa}`}
-          className="flex-1 overflow-y-auto px-3 pb-4 space-y-2 sidebar-scroll"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-3 pb-4 space-y-2 sidebar-scroll"
         >
           {shell.groups.map((group) => {
             const isSingleGroup = shell.groups.length === 1;
@@ -172,6 +165,33 @@ export const ModuleLocalSidebar: React.FC<ModuleLocalSidebarProps> = ({
           })}
         </nav>
       </LayoutGroup>
+
+      {/* Active Capability Tier Indicator Footer */}
+      <div className="shrink-0 px-3 py-2.5 border-t border-[var(--tadbir-border-subtle)]/90 flex items-center justify-between gap-2 text-[11.5px]">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span
+            className={`inline-block w-2 h-2 rounded-full shrink-0 ${
+              shell.activeTier === 'simple'
+                ? 'bg-emerald-500'
+                : shell.activeTier === 'advanced'
+                  ? 'bg-indigo-500'
+                  : 'bg-[#2563EB]'
+            }`}
+          />
+          <span className="font-semibold text-[var(--tadbir-text-secondary)] truncate">
+            سطح {tierMeta.label}
+          </span>
+        </div>
+        <Link
+          to={`/workspaces/${workspaceId}?module=${encodeURIComponent(shell.moduleKey)}`}
+          onClick={onNavigate}
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--tadbir-primary-text)] hover:underline shrink-0"
+        >
+          <Sliders className="w-3 h-3" />
+          <span>تنظیم سطح</span>
+        </Link>
+      </div>
     </div>
   );
 };
+

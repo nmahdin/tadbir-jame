@@ -33,9 +33,9 @@ export const ButtonSizeScopeContext = React.createContext<ButtonSize | null>(nul
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   xs: 'h-8 px-3 text-[12px] leading-none gap-1.5 rounded-[10px]',
-  sm: 'h-9 px-3.5 text-[13px] leading-none gap-1.5 rounded-[12px]',
-  md: 'h-10 px-4.5 text-[13.5px] leading-none gap-2 rounded-[14px]',
-  lg: 'h-11 px-5 text-[14px] leading-none gap-2 rounded-[14px]',
+  sm: 'h-9 px-3.5 text-[13px] leading-none gap-1.5 rounded-[10px]',
+  md: 'h-10 px-4.5 text-[13.5px] leading-none gap-2 rounded-[12px]',
+  lg: 'h-11 px-5 text-[14px] leading-none gap-2 rounded-[12px]',
 };
 
 const ICON_ONLY_SIZE_CLASSES: Record<ButtonSize, string> = {
